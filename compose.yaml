@@ -1,0 +1,50 @@
+x-backend: &backend
+  build: ./backend
+  environment: &env
+    SMS_MASTER_KEY: ${SMS_MASTER_KEY:?generate a base64 32 byte master key in .env}
+    SMS_ADMIN_USERNAME: ${SMS_ADMIN_USERNAME:-manager}
+    SMS_LOCAL: ${SMS_LOCAL:-false}
+    DATABASE_URL: postgres://arezo:${DB_PASSWORD:?copy .env.example to .env}@db/arezo?sslmode=disable
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: arezo
+      POSTGRES_USER: arezo
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes: [records:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U arezo -d arezo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+  migrate:
+    <<: *backend
+    command: ["arezo-migrate"]
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *backend
+    environment:
+      <<: *env
+      LISTEN_ADDR: ":8080"
+      SESSION_TTL: ${SESSION_TTL:-8h}
+      COOKIE_SECURE: "false"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  worker:
+    <<: *backend
+    command: ["arezo-worker"]
+    environment:
+      <<: *env
+      SESSION_CLEANUP_INTERVAL: ${SESSION_CLEANUP_INTERVAL:-15m}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  web:
+    build: {context: ".", dockerfile: web/Dockerfile}
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    depends_on: [api]
+volumes:
+  records:

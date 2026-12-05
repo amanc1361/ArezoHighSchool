@@ -1,0 +1,186 @@
+package sitecontent
+
+import (
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	_ "embed"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/url"
+	"strings"
+)
+
+//go:embed defaults.json
+var defaults []byte
+var Denied = errors.New("access denied")
+var Conflict = errors.New("revision conflict")
+var Invalid = errors.New("invalid content")
+
+type Work struct {
+	Title       string `json:"title"`
+	Category    string `json:"category"`
+	Medium      string `json:"medium"`
+	Description string `json:"description"`
+	Image       string `json:"image"`
+}
+type Program struct {
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	Art         int    `json:"art"`
+}
+type Event struct {
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	Href        string `json:"href"`
+}
+type Text struct {
+	Label   string `json:"label"`
+	Value   string `json:"value"`
+	Section string `json:"section"`
+}
+type Branding struct {
+	Logo     string `json:"logo"`
+	Identity string `json:"identity"`
+}
+type Content struct {
+	Branding   Branding        `json:"branding"`
+	Navigation [][]string      `json:"navigation"`
+	Works      []Work          `json:"works"`
+	Programs   []Program       `json:"programs"`
+	Events     []Event         `json:"events"`
+	Texts      map[string]Text `json:"texts"`
+}
+type Document struct {
+	Revision int64   `json:"revision"`
+	Content  Content `json:"content"`
+}
+type Service struct{ DB *sql.DB }
+
+func (s Service) Initialize(ctx context.Context) error {
+	_, e := s.DB.ExecContext(ctx, "INSERT INTO site_content(singleton,draft,published) VALUES(true,$1,$1) ON CONFLICT DO NOTHING", string(defaults))
+	return e
+}
+func (s Service) Read(ctx context.Context, token string, draft bool) (Document, error) {
+	var d Document
+	var raw []byte
+	tx, e := s.DB.BeginTx(ctx, nil)
+	if e != nil {
+		return d, e
+	}
+	defer tx.Rollback()
+	column := "published"
+	if draft {
+		if _, e = authorize(ctx, tx, token, "site.edit"); e != nil {
+			return d, e
+		}
+		column = "draft"
+	}
+	e = tx.QueryRowContext(ctx, "SELECT revision,"+column+" FROM site_content").Scan(&d.Revision, &raw)
+	if e != nil {
+		return d, e
+	}
+	e = json.Unmarshal(raw, &d.Content)
+	return d, e
+}
+func authorize(ctx context.Context, tx *sql.Tx, token, permission string) (string, error) {
+	hash := sha256.Sum256([]byte(token))
+	var actor string
+	e := tx.QueryRowContext(ctx, `SELECT a.username FROM sessions s JOIN memberships m USING(account_id,center) JOIN accounts a ON a.id=m.account_id WHERE s.token_hash=$1 AND s.expires_at>now() AND m.active AND m.center='school' AND EXISTS(SELECT FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center AND ep.code=$2) FOR SHARE OF m`, hash[:], permission).Scan(&actor)
+	if e == sql.ErrNoRows {
+		return "", Denied
+	}
+	return actor, e
+}
+func validPath(path string) bool {
+	return strings.HasPrefix(path, "/") && !strings.HasPrefix(path, "//") && !strings.ContainsAny(path, "\\\r\n")
+}
+func validate(c Content) error {
+	var initial Content
+	json.Unmarshal(defaults, &initial)
+	if len(c.Works) < 1 || len(c.Works) > 100 || len(c.Programs) > 100 || len(c.Events) > 100 || len(c.Navigation) > 15 {
+		return Invalid
+	}
+	for k := range initial.Texts {
+		t, ok := c.Texts[k]
+		if !ok || len(t.Value) > 10000 {
+			return Invalid
+		}
+	}
+	for _, n := range c.Navigation {
+		if len(n) != 2 || !validPath(n[0]) || strings.TrimSpace(n[1]) == "" {
+			return Invalid
+		}
+	}
+	for _, w := range c.Works {
+		if strings.TrimSpace(w.Title) == "" || len(w.Title) > 500 || len(w.Description) > 10000 {
+			return Invalid
+		}
+		if !validPath(w.Image) {
+			u, e := url.Parse(w.Image)
+			if e != nil || u.Scheme != "https" || u.Host == "" {
+				return Invalid
+			}
+		}
+	}
+	for _, p := range c.Programs {
+		if p.Title == "" || p.Art < 0 || p.Art >= len(c.Works) {
+			return Invalid
+		}
+	}
+	for _, e := range c.Events {
+		if e.Title == "" || !validPath(e.Href) {
+			return Invalid
+		}
+	}
+	return nil
+}
+func (s Service) Save(ctx context.Context, token string, d Document, publish bool) error {
+	if e := validate(d.Content); e != nil {
+		return e
+	}
+	tx, e := s.DB.BeginTx(ctx, nil)
+	if e != nil {
+		return e
+	}
+	defer tx.Rollback()
+	permission := "site.edit"
+	if publish {
+		permission = "site.publish"
+	}
+	actor, e := authorize(ctx, tx, token, permission)
+	if e != nil {
+		return e
+	}
+	var revision int64
+	if e = tx.QueryRowContext(ctx, "SELECT revision FROM site_content FOR UPDATE").Scan(&revision); e != nil {
+		return e
+	}
+	if revision != d.Revision {
+		return Conflict
+	}
+	raw, e := json.Marshal(d.Content)
+	if e != nil {
+		return e
+	}
+	action := "draft"
+	if publish {
+		action = "publish"
+	}
+	// A publication always requires edit permission as it carries content.
+	if publish {
+		if _, e = authorize(ctx, tx, token, "site.edit"); e != nil {
+			return e
+		}
+	}
+	_, e = tx.ExecContext(ctx, "UPDATE site_content SET draft=$1,published=CASE WHEN $2 THEN $1::jsonb ELSE published END,revision=revision+1", string(raw), publish)
+	if e != nil {
+		return e
+	}
+	_, e = tx.ExecContext(ctx, "INSERT INTO site_content_history(revision,actor,action,payload) VALUES($1,$2,$3,$4)", revision+1, actor, action, string(raw))
+	if e != nil {
+		return fmt.Errorf("content history: %w", e)
+	}
+	return tx.Commit()
+}

@@ -1,0 +1,27 @@
+{
+  "name": "arezo-portal",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "types": "openapi-typescript ../contracts/identity.json -o features/identity/schema.ts"
+  },
+  "dependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@types/node": "24",
+    "@types/react": "19",
+    "openapi-typescript": "7",
+    "playwright-core": "1.65.0",
+    "typescript": "5"
+  },
+  "overrides": {
+    "js-yaml": "4.1.1"
+  }
+}

@@ -1,0 +1,28 @@
+import { PageHeader } from "../../../../../features/workspace/PageHeader";
+import { SiteEditor } from "../../../../../features/identity/SiteEditor";
+import { currentWorkspace } from "../../../../../features/identity/server";
+import { siteDocument } from "../../../../../features/public-site/server";
+export default async function SitePage({
+  params,
+}: {
+  params: Promise<{ center: string }>;
+}) {
+  const { center } = await params;
+  const w = await currentWorkspace(center);
+  if (center !== "school" || !w?.grants.includes("site.edit"))
+    return <p>اختیار ویرایش سایت هنرستان را ندارید.</p>;
+  const doc = await siteDocument(true);
+  return (
+    <section className="stack">
+      <PageHeader
+        title="مدیریت محتوای سایت"
+        description="ویرایش، پیش‌نمایش و انتشار صفحات عمومی"
+        back={{ href: "/workspace/" + center, label: "پیشخوان" }}
+      />
+      <SiteEditor
+        initial={doc}
+        canPublish={w.grants.includes("site.publish")}
+      />
+    </section>
+  );
+}
