@@ -276,11 +276,16 @@ export function WeeklyEditor({
                   </p>
                 )}
               </div>
-              <p className="weekly-grid-help">
-                روی خانه کلیک کنید تا درس و دبیر انتخاب شوند. کلیدهای جهت‌نما
-                بین خانه‌ها حرکت می‌کنند؛ جلسات را می‌توانید بکشید یا با دکمهٔ
-                جابه‌جایی منتقل کنید.
-              </p>
+              <div className="weekly-grid-help">
+                برای انتخاب یا ویرایش درس، روی خانهٔ جدول کلیک کنید.
+                <details className="weekly-keyboard-help">
+                  <summary>راهنمای جابه‌جایی</summary>
+                  <span>
+                    با کلیدهای جهت‌نما بین خانه‌ها حرکت کنید. برای انتقال جلسه،
+                    آن را بکشید یا از دکمهٔ جابه‌جایی در فرم استفاده کنید.
+                  </span>
+                </details>
+              </div>
               {transfer && (
                 <div className="weekly-transfer" role="status">
                   <span>

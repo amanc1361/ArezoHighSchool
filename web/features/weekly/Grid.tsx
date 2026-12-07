@@ -1,5 +1,7 @@
 "use client";
 import { SchoolWeek } from "./SchoolWeek";
+import { ClassWeek } from "./ClassWeek";
+import styles from "./schedule-matrix.module.css";
 import { useRef, type KeyboardEvent } from "react";
 import {
   weekdays,
@@ -144,12 +146,18 @@ export function WeeklyGrid({
             <bdi>
               {clock(slot.startMinute)}–{clock(slot.endMinute)}
             </bdi>
+            <span className="weekly-cell-edit" aria-hidden="true">
+              {entry ? "ویرایش" : "افزودن"}
+            </span>
           </span>
           {entry ? (
             <>
               <strong>{offering(entry.offeringId)}</strong>
-              <span>{entry.instructorIds.map(teacher).join("، ")}</span>
-              <small>
+              <span className="weekly-cell-person">
+                <small>دبیر</small>
+                {entry.instructorIds.map(teacher).join("، ")}
+              </span>
+              <small className="weekly-cell-room">
                 {spaces.find((x) => x.id === entry.spaceId)?.title ||
                   "فضای انتخاب‌شده"}
               </small>
@@ -172,7 +180,7 @@ export function WeeklyGrid({
   return (
     <div
       ref={wrapper}
-      className="weekly-grid-wrap"
+      className={`weekly-grid-wrap ${styles.matrix}`}
       tabIndex={0}
       role="region"
       aria-label={
@@ -184,7 +192,37 @@ export function WeeklyGrid({
       }
     >
       <table
-        className={"weekly-grid" + (mode === "full" ? " weekly-full-grid" : "")}
+        style={
+          mode === "class"
+            ? {
+                minWidth: Math.max(
+                  640,
+                  116 +
+                    210 *
+                      Math.max(
+                        1,
+                        ...weekdays.map(
+                          (d) =>
+                            pattern.slots.filter(
+                              (s) =>
+                                s.shiftId === shiftId &&
+                                s.weekday === d.id &&
+                                s.kind !== "break",
+                            ).length,
+                        ),
+                      ),
+                ),
+              }
+            : undefined
+        }
+        className={
+          "weekly-grid" +
+          (mode === "full"
+            ? " weekly-full-grid"
+            : mode === "class"
+              ? " weekly-class-grid"
+              : " weekly-school-grid")
+        }
       >
         <caption>
           {mode === "full"
@@ -198,35 +236,12 @@ export function WeeklyGrid({
         {mode === "full" ? (
           <SchoolWeek pattern={pattern} classes={classes} renderCell={cell} />
         ) : mode === "class" ? (
-          <tbody>
-            {days.map((d) => {
-              const slots = pattern.slots
-                .filter((s) => s.shiftId === shiftId && s.weekday === d.id)
-                .sort((a, b) => a.startMinute - b.startMinute);
-              return (
-                <tr key={d.id}>
-                  <th scope="row">{d.title}</th>
-                  {!slots.length ? (
-                    <td className="weekly-day-off">بدون زنگ در این شیفت</td>
-                  ) : (
-                    slots.map((s) =>
-                      s.kind === "break" ? (
-                        <td key={s.id} className="weekly-rest">
-                          <strong>{s.title}</strong>
-                          <bdi>
-                            {clock(s.startMinute)}–{clock(s.endMinute)}
-                          </bdi>
-                          <small>استراحت</small>
-                        </td>
-                      ) : selectedClass ? (
-                        cell(selectedClass, s)
-                      ) : null,
-                    )
-                  )}
-                </tr>
-              );
-            })}
-          </tbody>
+          <ClassWeek
+            pattern={pattern}
+            shiftId={shiftId}
+            schoolClass={selectedClass}
+            renderCell={cell}
+          />
         ) : (
           <>
             <thead>

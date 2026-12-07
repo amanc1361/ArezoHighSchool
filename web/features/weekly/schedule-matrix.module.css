@@ -1,0 +1,189 @@
+/* Local scope isolates the planner from generic workspace table/button rules. */
+.matrix.matrix {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-height: none;
+}
+.matrix.matrix :global(.weekly-grid) {
+  border-spacing: 0;
+}
+.matrix.matrix :global(.weekly-grid caption) {
+  padding: 14px 18px;
+  font-size: 0.82rem;
+  font-weight: 650;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.matrix.matrix :global(.weekly-class-grid) {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 640px;
+}
+.matrix.matrix :global(.weekly-class-grid .weekly-day-column) {
+  width: 116px;
+}
+.matrix.matrix :global(.weekly-class-grid th),
+.matrix.matrix :global(.weekly-class-grid td) {
+  width: auto;
+  min-width: 0;
+  border-inline-end: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.matrix.matrix :global(.weekly-class-grid tr > :last-child) {
+  border-inline-end: 0;
+}
+.matrix.matrix :global(.weekly-class-grid tbody tr:last-child > *) {
+  border-bottom: 0;
+}
+.matrix.matrix :global(.weekly-class-grid thead th) {
+  position: static;
+  background: var(--canvas);
+  padding: 10px 14px;
+  color: var(--secondary);
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+.matrix.matrix :global(.weekly-class-grid tbody th) {
+  padding: 12px;
+  vertical-align: middle;
+  background: var(--canvas);
+}
+.matrix.matrix :global(.weekly-day-name) {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.matrix.matrix :global(.weekly-day-break) {
+  display: grid;
+  gap: 1px;
+  color: var(--secondary);
+  font-size: 0.65rem;
+  font-weight: 400;
+  line-height: 1.7;
+  margin-top: 8px;
+}
+.matrix.matrix :global(.weekly-day-break bdi) {
+  margin: 0;
+  font-size: inherit;
+}
+.matrix.matrix :global(.weekly-grid td:has(.weekly-cell)) {
+  padding: 7px;
+  background: var(--surface);
+}
+.matrix.matrix :global(.weekly-cell) {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-height: 112px;
+  height: 100%;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--text);
+  text-align: start;
+  line-height: 1.65;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.matrix.matrix :global(.weekly-cell.has-entry) {
+  background: color-mix(in srgb, var(--selected) 48%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--action) 12%, var(--border));
+  border-inline-start: 3px solid var(--action);
+}
+.matrix.matrix :global(.weekly-cell:hover),
+.matrix.matrix :global(.weekly-cell[aria-pressed="true"]) {
+  background: var(--selected);
+  border-color: var(--action);
+  box-shadow: none;
+}
+.matrix.matrix :global(.weekly-cell:focus-visible) {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.matrix.matrix :global(.weekly-cell.has-conflict) {
+  background: var(--attention);
+  border-color: var(--action);
+}
+.matrix.matrix :global(.weekly-cell-time) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--secondary);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+.matrix.matrix :global(.weekly-cell-edit) {
+  font-size: 0.65rem;
+  color: var(--action);
+  opacity: 0;
+}
+.matrix.matrix :global(.weekly-cell:hover .weekly-cell-edit),
+.matrix.matrix :global(.weekly-cell:focus-visible .weekly-cell-edit) {
+  opacity: 1;
+}
+.matrix.matrix :global(.weekly-cell strong) {
+  font-size: 0.84rem;
+  line-height: 1.8;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.matrix.matrix :global(.weekly-cell-person) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.75rem;
+}
+.matrix.matrix :global(.weekly-cell-person > small) {
+  color: var(--secondary);
+  font-size: inherit;
+}
+.matrix.matrix :global(.weekly-cell-room) {
+  color: var(--secondary);
+  font-size: 0.7rem;
+}
+.matrix.matrix :global(.weekly-cell-empty) {
+  margin-block: auto;
+  font-size: 0.75rem;
+  color: var(--secondary);
+}
+.matrix.matrix :global(.weekly-day-off) {
+  font-size: 0.74rem;
+  padding: 12px;
+  color: var(--secondary);
+}
+@media (max-width: 640px) {
+  .matrix.matrix :global(.weekly-class-grid .weekly-day-column) {
+    width: 96px;
+  }
+  .matrix.matrix :global(.weekly-cell) {
+    padding: 10px;
+  }
+  .matrix.matrix :global(.weekly-cell-edit) {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .matrix.matrix :global(.weekly-cell) {
+    transition: none;
+  }
+}
+@media print {
+  .matrix.matrix {
+    overflow: visible;
+  }
+  .matrix.matrix :global(.weekly-class-grid) {
+    min-width: 0;
+  }
+  .matrix.matrix :global(.weekly-cell-edit) {
+    display: none;
+  }
+}
