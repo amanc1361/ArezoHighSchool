@@ -22,8 +22,8 @@
   width: 100%;
   min-width: 640px;
 }
-.matrix.matrix :global(.weekly-class-grid .weekly-day-column) {
-  width: 116px;
+.matrix.matrix :global(.weekly-class-grid .weekly-bell-column) {
+  width: 64px;
 }
 .matrix.matrix :global(.weekly-class-grid th),
 .matrix.matrix :global(.weekly-class-grid td) {
@@ -41,14 +41,16 @@
 .matrix.matrix :global(.weekly-class-grid thead th) {
   position: static;
   background: var(--canvas);
-  padding: 10px 14px;
+  padding: 12px 8px;
+  text-align: center;
   color: var(--secondary);
   font-size: 0.74rem;
   font-weight: 500;
 }
 .matrix.matrix :global(.weekly-class-grid tbody th) {
-  padding: 12px;
+  padding: 10px;
   vertical-align: middle;
+  text-align: center;
   background: var(--canvas);
 }
 .matrix.matrix :global(.weekly-day-name) {
@@ -80,12 +82,12 @@
   justify-content: flex-start;
   gap: 6px;
   width: 100%;
-  min-height: 112px;
+  min-height: 124px;
   height: 100%;
-  padding: 12px 14px;
+  padding: 10px 12px;
   border: 1px solid transparent;
   border-radius: 10px;
-  background: var(--canvas);
+  background: var(--surface);
   color: var(--text);
   text-align: start;
   line-height: 1.65;
@@ -94,9 +96,9 @@
     border-color 0.15s;
 }
 .matrix.matrix :global(.weekly-cell.has-entry) {
-  background: color-mix(in srgb, var(--selected) 48%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--action) 12%, var(--border));
-  border-inline-start: 3px solid var(--action);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--action);
 }
 .matrix.matrix :global(.weekly-cell:hover),
 .matrix.matrix :global(.weekly-cell[aria-pressed="true"]) {
@@ -147,6 +149,7 @@
   font-size: inherit;
 }
 .matrix.matrix :global(.weekly-cell-room) {
+  margin-top: auto;
   color: var(--secondary);
   font-size: 0.7rem;
 }
@@ -161,8 +164,8 @@
   color: var(--secondary);
 }
 @media (max-width: 640px) {
-  .matrix.matrix :global(.weekly-class-grid .weekly-day-column) {
-    width: 96px;
+  .matrix.matrix :global(.weekly-class-grid .weekly-bell-column) {
+    width: 52px;
   }
   .matrix.matrix :global(.weekly-cell) {
     padding: 10px;
@@ -186,4 +189,31 @@
   .matrix.matrix :global(.weekly-cell-edit) {
     display: none;
   }
+}
+
+.matrix.matrix :global(.weekly-class-grid .weekly-day-break) {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 0.62rem;
+}
+.matrix.matrix :global(.weekly-bell-number) {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--secondary);
+}
+.matrix.matrix :global(.weekly-off-summary) {
+  padding: 9px 14px;
+  font-size: 0.7rem;
+  color: var(--secondary);
+  background: var(--canvas);
+  border: 0;
 }

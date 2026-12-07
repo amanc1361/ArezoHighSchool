@@ -48,7 +48,6 @@ export function WeeklyGrid({
   editable: boolean;
 }) {
   const wrapper = useRef<HTMLDivElement>(null),
-    days = mode === "class" ? weekdays : weekdays.filter((d) => d.id === day),
     selectedClass = classes.find((c) => c.id === classId),
     classRows =
       mode !== "class" ? classes : selectedClass ? [selectedClass] : [];
@@ -197,20 +196,16 @@ export function WeeklyGrid({
             ? {
                 minWidth: Math.max(
                   640,
-                  116 +
-                    210 *
-                      Math.max(
-                        1,
-                        ...weekdays.map(
-                          (d) =>
-                            pattern.slots.filter(
-                              (s) =>
-                                s.shiftId === shiftId &&
-                                s.weekday === d.id &&
-                                s.kind !== "break",
-                            ).length,
+                  64 +
+                    190 *
+                      weekdays.filter((d) =>
+                        pattern.slots.some(
+                          (s) =>
+                            s.shiftId === shiftId &&
+                            s.weekday === d.id &&
+                            s.kind !== "break",
                         ),
-                      ),
+                      ).length,
                 ),
               }
             : undefined

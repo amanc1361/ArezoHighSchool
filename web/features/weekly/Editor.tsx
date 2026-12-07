@@ -1,4 +1,5 @@
 "use client";
+import editorStyles from "./editor-layout.module.css";
 import { AsyncRecordPicker } from "../../components/forms/AsyncRecordPicker";
 import { DeleteButton } from "../deletion/DeleteButton";
 import { RecordActions } from "../deletion/RecordActions";
@@ -74,116 +75,136 @@ export function WeeklyEditor({
     save,
   } = useWeeklyEditor({ center, year, initial, canEdit });
   return (
-    <div className="weekly-editor">
+    <div className={`weekly-editor ${editorStyles.editor}`}>
       <form onSubmit={save} aria-label="طرح هفتگی مدرسه">
-        <section className="weekly-setup">
-          <div className="weekly-section-heading">
-            <div>
-              <span className="weekly-eyebrow">میزکار برنامه‌ریزی</span>
-              <h2>{record ? "ویرایش طرح هفتگی" : "طرح هفتگی جدید"}</h2>
-            </div>
-            <span className="weekly-badge">منتشرنشده</span>
-            {record && (
-              <RecordActions>
-                <DeleteButton
-                  center={center}
-                  resource="weekly-plans"
-                  recordKey={record.id}
-                  redirectTo={root + "?year=" + year.id}
-                />
-              </RecordActions>
-            )}
-          </div>
-          <fieldset disabled={!editable}>
-            <div className="weekly-form-grid">
-              <label>
-                عنوان طرح
-                <input
-                  required
-                  maxLength={200}
-                  value={value.title}
-                  onChange={(e) => edit({ title: e.target.value })}
-                  placeholder="مثلاً برنامهٔ نیمسال اول"
-                />
-              </label>
-              {record ? (
-                <div className="weekly-snapshot">
-                  <strong>{pattern?.title}</strong>
-                  <span>
-                    نسخهٔ {pattern?.revision.toLocaleString("fa")} ·{" "}
-                    {pattern?.periodTitle}
-                  </span>
-                </div>
-              ) : (
-                <AsyncRecordPicker<Choice>
-                  label="ساعت‌بندی مدرسه"
-                  endpoint={api + "/options?kind=patterns&yearId=" + year.id}
-                  value={value.patternId}
-                  selectedTitle={pattern?.title}
-                  disabled={!editable}
-                  onChange={(item) => {
-                    if (
-                      value.patternId &&
-                      value.patternId !== item.id &&
-                      (value.entries.length || value.goals.length)
-                    )
-                      F({
-                        message:
-                          "تغییر ساعت‌بندی، جلسات و هدف‌های واردشده را از این طرح پاک می‌کند. ادامه می‌دهید؟",
-                        run: () => void choosePattern(item),
-                      });
-                    else void choosePattern(item);
-                  }}
-                />
+        <details
+          className="weekly-setup"
+          open={!record || undefined}
+          onInvalidCapture={(e) => {
+            e.currentTarget.open = true;
+          }}
+        >
+          <summary className={editorStyles.setupSummary}>
+            <span>
+              <strong>{value.title || "طرح هفتگی جدید"}</strong>
+              <small>
+                {selectedClasses.length.toLocaleString("fa")} کلاس ·{" "}
+                {pattern?.title || "انتخاب ساعت‌بندی مدرسه"}
+              </small>
+            </span>
+            <span className={editorStyles.settingsLabel}>
+              تنظیمات طرح <span aria-hidden="true">⌄</span>
+            </span>
+          </summary>
+          <div className={editorStyles.setupBody}>
+            <div className="weekly-section-heading">
+              <div>
+                <span className="weekly-eyebrow">میزکار برنامه‌ریزی</span>
+                <h2>{record ? "ویرایش طرح هفتگی" : "طرح هفتگی جدید"}</h2>
+              </div>
+              <span className="weekly-badge">منتشرنشده</span>
+              {record && (
+                <RecordActions>
+                  <DeleteButton
+                    center={center}
+                    resource="weekly-plans"
+                    recordKey={record.id}
+                    redirectTo={root + "?year=" + year.id}
+                  />
+                </RecordActions>
               )}
             </div>
-            {pattern && (
-              <p className="weekly-hint">
-                {date(pattern.startsOn)} تا {date(pattern.endsOn)} · این طرح از
-                نسخهٔ مشخص ساعت‌بندی استفاده می‌کند.
-              </p>
-            )}
-            <div className="weekly-class-picker">
-              <AsyncRecordPicker<Choice>
-                label="افزودن کلاس به طرح"
-                endpoint={api + "/options?kind=classes&yearId=" + year.id}
-                value=""
-                disabled={!editable || !pattern}
-                onChange={addClass}
-              />
-            </div>
-            <div className="weekly-class-chips">
-              {selectedClasses.map((cl) => (
-                <div key={cl.id}>
-                  <button
-                    type="button"
-                    className="secondary"
-                    aria-pressed={cl.id === classId}
-                    onClick={() => CL(cl.id)}
-                  >
-                    {cl.title}
-                  </button>
-                  <button
-                    type="button"
-                    className="secondary"
-                    aria-label={"برداشتن کلاس " + cl.title}
-                    onClick={() => removeClass(cl.id)}
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-            </div>
-            <label className="weekly-checkbox">
-              <input
-                type="checkbox"
-                checked={value.active}
-                onChange={(e) => edit({ active: e.target.checked })}
-              />
-              طرح فعال برای ادامهٔ برنامه‌ریزی
-            </label>
-          </fieldset>
-        </section>
+            <fieldset disabled={!editable}>
+              <div className="weekly-form-grid">
+                <label>
+                  عنوان طرح
+                  <input
+                    required
+                    maxLength={200}
+                    value={value.title}
+                    onChange={(e) => edit({ title: e.target.value })}
+                    placeholder="مثلاً برنامهٔ نیمسال اول"
+                  />
+                </label>
+                {record ? (
+                  <div className="weekly-snapshot">
+                    <strong>{pattern?.title}</strong>
+                    <span>
+                      نسخهٔ {pattern?.revision.toLocaleString("fa")} ·{" "}
+                      {pattern?.periodTitle}
+                    </span>
+                  </div>
+                ) : (
+                  <AsyncRecordPicker<Choice>
+                    label="ساعت‌بندی مدرسه"
+                    endpoint={api + "/options?kind=patterns&yearId=" + year.id}
+                    value={value.patternId}
+                    selectedTitle={pattern?.title}
+                    disabled={!editable}
+                    onChange={(item) => {
+                      if (
+                        value.patternId &&
+                        value.patternId !== item.id &&
+                        (value.entries.length || value.goals.length)
+                      )
+                        F({
+                          message:
+                            "تغییر ساعت‌بندی، جلسات و هدف‌های واردشده را از این طرح پاک می‌کند. ادامه می‌دهید؟",
+                          run: () => void choosePattern(item),
+                        });
+                      else void choosePattern(item);
+                    }}
+                  />
+                )}
+              </div>
+              {pattern && (
+                <p className="weekly-hint">
+                  {date(pattern.startsOn)} تا {date(pattern.endsOn)} · این طرح
+                  از نسخهٔ مشخص ساعت‌بندی استفاده می‌کند.
+                </p>
+              )}
+              <div className="weekly-class-picker">
+                <AsyncRecordPicker<Choice>
+                  label="افزودن کلاس به طرح"
+                  endpoint={api + "/options?kind=classes&yearId=" + year.id}
+                  value=""
+                  disabled={!editable || !pattern}
+                  onChange={addClass}
+                />
+              </div>
+              <div className="weekly-class-chips">
+                {selectedClasses.map((cl) => (
+                  <div key={cl.id}>
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-pressed={cl.id === classId}
+                      onClick={() => CL(cl.id)}
+                    >
+                      {cl.title}
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-label={"برداشتن کلاس " + cl.title}
+                      onClick={() => removeClass(cl.id)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <label className="weekly-checkbox">
+                <input
+                  type="checkbox"
+                  checked={value.active}
+                  onChange={(e) => edit({ active: e.target.checked })}
+                />
+                طرح فعال برای ادامهٔ برنامه‌ریزی
+              </label>
+            </fieldset>
+          </div>
+        </details>
         {pattern && (
           <>
             <section className="weekly-board">
