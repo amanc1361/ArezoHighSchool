@@ -1,4 +1,5 @@
 "use client";
+import { DeleteButton } from "../deletion/DeleteButton";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { components } from "./schema";
@@ -46,6 +47,7 @@ export function GroupEditor({
   center: string;
 }) {
   const router = useRouter();
+  const [persisted, setPersisted] = useState(initial.groups.map((g) => g.id));
   const [policy, set] = useState(initial),
     [user, U] = useState(directory.members[0]?.username ?? ""),
     [message, status] = useState(""),
@@ -92,6 +94,7 @@ export function GroupEditor({
         return;
       }
       status("تنظیمات ذخیره شد.");
+      setPersisted(policy.groups.map((g) => g.id));
       set((p) => ({ ...p, revision: p.revision + 1 }));
       router.refresh();
     } catch {
@@ -143,17 +146,34 @@ export function GroupEditor({
                 selected={g.features}
                 change={(features) => editGroup(g.id, { features })}
               />
-              <button
-                type="button"
-                onClick={() =>
-                  set({
-                    ...policy,
-                    groups: policy.groups.filter((other) => other.id !== g.id),
-                  })
-                }
-              >
-                حذف گروه از پیش‌نویس
-              </button>
+              {persisted.includes(g.id) ? (
+                JSON.stringify(policy) === JSON.stringify(initial) ? (
+                  <DeleteButton
+                    center={center}
+                    resource="groups"
+                    recordKey={g.id}
+                    onSuccess={() => location.reload()}
+                  />
+                ) : (
+                  <small>
+                    پیش از حذف گروه، تغییرات را ذخیره و صفحه را بازخوانی کنید.
+                  </small>
+                )
+              ) : (
+                <button
+                  type="button"
+                  onClick={() =>
+                    set({
+                      ...policy,
+                      groups: policy.groups.filter(
+                        (other) => other.id !== g.id,
+                      ),
+                    })
+                  }
+                >
+                  حذف گروه ثبت‌نشده
+                </button>
+              )}
             </fieldset>
           ))}
           <button

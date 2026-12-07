@@ -1,0 +1,40 @@
+.ui-popover[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 36px var(--nav-shadow);
+  direction: rtl;
+  font: inherit;
+  text-align: start;
+}
+.ui-popover[popover]:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+.ui-popover[popover] button {
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
+  box-shadow: none;
+}
+.ui-popover[popover] button:focus-visible,
+.ui-popover[popover] input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.ui-popover[popover] button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.ui-popover[popover] p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.9;
+}

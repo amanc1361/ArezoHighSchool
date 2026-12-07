@@ -1,0 +1,453 @@
+.attendance-page {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.attendance-page h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.attendance-page p {
+  line-height: 1.9;
+  margin: 8px 0;
+}
+.attendance-page button,
+.attendance-link {
+  min-height: var(--control);
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  background: var(--surface);
+  color: var(--action);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.attendance-page button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.attendance-page .attendance-primary {
+  background: var(--action);
+  color: var(--on-dark);
+  border-color: var(--action);
+}
+.attendance-page label {
+  display: grid;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--text);
+  min-width: 0;
+}
+.attendance-page input,
+.attendance-page select,
+.attendance-page textarea {
+  font: inherit;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--control);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 10px 12px;
+}
+.attendance-page textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+.attendance-page input:focus-visible,
+.attendance-page select:focus-visible,
+.attendance-page textarea:focus-visible,
+.attendance-page button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.attendance-page select:disabled,
+.attendance-page input:disabled,
+.attendance-page textarea:disabled {
+  background: var(--canvas);
+  color: var(--secondary);
+}
+.attendance-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 20px;
+  align-items: end;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.attendance-hint {
+  background: var(--info);
+  padding: 16px 20px;
+  border-radius: 12px;
+  color: var(--secondary);
+}
+.attendance-error {
+  background: var(--attention);
+  border: 1px solid var(--border);
+  padding: 16px 20px;
+  border-radius: 12px;
+  color: var(--text);
+}
+.attendance-notice {
+  background: var(--selected);
+  padding: 16px 20px;
+  border-radius: 12px;
+}
+.attendance-warning {
+  background: var(--attention);
+  padding: 20px;
+  border-radius: 12px;
+}
+.attendance-session-list {
+  display: grid;
+  gap: 14px;
+}
+.attendance-session-list article {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.attendance-session-date,
+.attendance-session-summary {
+  display: grid;
+  gap: 8px;
+}
+.attendance-session-date {
+  min-width: 120px;
+}
+.attendance-session-title {
+  flex: 1;
+  min-width: 0;
+}
+.attendance-session-title p,
+.attendance-session-summary small {
+  color: var(--secondary);
+}
+.attendance-badge {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  align-self: start;
+  border-radius: var(--pill);
+  padding: 7px 14px;
+  background: var(--selected);
+  font-size: 0.8rem;
+  color: var(--action);
+}
+.attendance-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+}
+.attendance-pagination span {
+  color: var(--secondary);
+  font-size: 0.85rem;
+}
+.attendance-empty {
+  padding: 40px 24px;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.attendance-overview {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.attendance-eyebrow {
+  display: block;
+  color: var(--action);
+  font-size: 0.8rem;
+  margin-bottom: 12px;
+}
+.attendance-overview p {
+  color: var(--secondary);
+}
+.attendance-summary {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  min-width: 150px;
+}
+.attendance-summary > strong {
+  font-size: 1.6rem;
+}
+.attendance-summary small {
+  color: var(--secondary);
+}
+.attendance-roster,
+.attendance-finalization,
+.attendance-history {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.attendance-roster-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+}
+.attendance-roster-heading p {
+  color: var(--secondary);
+  font-size: 0.85rem;
+}
+.attendance-roster-heading > span {
+  white-space: nowrap;
+  color: var(--secondary);
+}
+.attendance-search {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  margin: 24px 0;
+}
+.attendance-search label {
+  max-width: 380px;
+  flex: 1;
+}
+.attendance-roster-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 20px 0;
+  color: var(--secondary);
+  font-size: 0.85rem;
+}
+.attendance-student-list {
+  display: grid;
+  gap: 12px;
+}
+.attendance-student {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(180px, 1fr) minmax(
+      100px,
+      0.6fr
+    );
+  align-items: start;
+  gap: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.attendance-student-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 10px;
+}
+.attendance-student-name > span {
+  font-size: 0.8rem;
+  background: var(--selected);
+  color: var(--action);
+  border-radius: 8px;
+  min-width: 30px;
+  min-height: 30px;
+  display: grid;
+  place-items: center;
+}
+.attendance-note {
+  grid-column: 1/-1;
+  color: var(--secondary);
+  font-size: 0.85rem;
+}
+.attendance-note summary {
+  cursor: pointer;
+  min-height: 32px;
+}
+.attendance-note label {
+  margin-top: 12px;
+}
+.attendance-student.status-absent {
+  border-inline-start: 4px solid var(--action);
+}
+.attendance-student.status-late {
+  border-inline-start: 4px solid var(--focus);
+}
+.attendance-savebar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  padding: 20px;
+  background: var(--canvas);
+  border-radius: 12px;
+}
+.attendance-savebar > div {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+}
+.attendance-savebar small {
+  color: var(--secondary);
+  line-height: 1.8;
+}
+.attendance-finalization > div > p {
+  color: var(--secondary);
+}
+.attendance-finalization > button {
+  margin-top: 16px;
+}
+.attendance-action-form {
+  margin-top: 24px;
+}
+.attendance-action-form fieldset {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.attendance-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.attendance-page .attendance-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.9;
+}
+.attendance-page .attendance-check input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  flex: 0 0 18px;
+  accent-color: var(--action);
+  padding: 0;
+}
+.attendance-history > article {
+  border-bottom: 1px solid var(--border);
+  padding: 20px 0;
+}
+.attendance-history article header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.attendance-history time {
+  display: block;
+  color: var(--secondary);
+  font-size: 0.8rem;
+  margin-top: 10px;
+}
+.attendance-history details {
+  margin-top: 16px;
+}
+.attendance-history summary {
+  cursor: pointer;
+  color: var(--action);
+}
+.attendance-change {
+  background: var(--canvas);
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 12px;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) {
+  .attendance-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .attendance-session-list article {
+    flex-wrap: wrap;
+  }
+  .attendance-session-title {
+    flex-basis: 50%;
+  }
+  .attendance-student {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .attendance-filters {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+  .attendance-session-list article {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+  }
+  .attendance-session-date {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .attendance-session-summary {
+    justify-items: start;
+  }
+  .attendance-overview {
+    flex-direction: column;
+    padding: 20px;
+  }
+  .attendance-summary {
+    justify-items: start;
+  }
+  .attendance-roster,
+  .attendance-finalization,
+  .attendance-history {
+    padding: 18px;
+  }
+  .attendance-roster-heading,
+  .attendance-roster-tools {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .attendance-student {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  .attendance-note {
+    grid-column: auto;
+  }
+  .attendance-search {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .attendance-search label {
+    max-width: none;
+  }
+  .attendance-savebar {
+    padding: 16px;
+  }
+  .attendance-savebar button {
+    width: 100%;
+  }
+  .attendance-history article header {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .attendance-page button {
+    font-size: 0.85rem;
+  }
+}

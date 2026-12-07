@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	_ "github.com/lib/pq"
@@ -35,6 +36,18 @@ func TestDraftAndPublication(t *testing.T) {
 	sum := sha256.Sum256([]byte(token))
 	hash := sum[:]
 	if _, e = db.Exec("INSERT INTO sessions(token_hash,account_id,center,expires_at) SELECT $1,id,'school',$2 FROM accounts WHERE username='manager' ON CONFLICT(token_hash) DO UPDATE SET expires_at=EXCLUDED.expires_at", hash, time.Now().Add(time.Hour)); e != nil {
+		t.Fatal(e)
+	}
+
+	image, _ := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX1kAAAAASUVORK5CYII=")
+	if _, e = s.Upload(ctx, "", image); !errors.Is(e, Denied) {
+		t.Fatal(e)
+	}
+	path, e := s.Upload(ctx, token, image)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, _, e = s.Media(ctx, path[len("/api/site/media/"):]); e != nil {
 		t.Fatal(e)
 	}
 	original, e := s.Read(ctx, token, true)

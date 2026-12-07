@@ -42,6 +42,8 @@ test("ورود دو مرکز، نقش جاری، بازخوانی و خروج ر
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
+      if (width === 390)
+        await page.locator(".workspace-mobile-account summary").click();
       await page.getByRole("button", { name: "خروج از حساب" }).click();
       await page.waitForURL(new URL("/", baseURL).href);
       await page.goto("/workspace/academy");

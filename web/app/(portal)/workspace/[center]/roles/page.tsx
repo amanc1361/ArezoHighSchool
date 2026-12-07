@@ -1,3 +1,4 @@
+import { DeleteButton } from "../../../../../features/deletion/DeleteButton";
 import { PageHeader } from "../../../../../features/workspace/PageHeader";
 import Link from "next/link";
 import {
@@ -24,6 +25,32 @@ export default async function Roles({
           label: "کاربران و دسترسی‌ها",
         }}
       />
+      {d && (
+        <div className="records-table-wrap">
+          <table className="records-table">
+            <thead>
+              <tr>
+                <th>نقش</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.roles.map((r) => (
+                <tr key={r.code}>
+                  <td>{r.title}</td>
+                  <td>
+                    <DeleteButton
+                      center={center}
+                      resource="roles"
+                      recordKey={r.code}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {w?.grants.includes("roles.manage") && d ? (
         <RoleForm center={center} permissions={d.permissions} />
       ) : (

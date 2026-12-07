@@ -1,11 +1,24 @@
 package main
 
 import (
+	"arezo/internal/attendance"
+	"arezo/internal/calendar"
+	"arezo/internal/classroom"
+	"arezo/internal/deletion"
+	"arezo/internal/education"
+	"arezo/internal/enrollment"
+	"arezo/internal/exams"
+	"arezo/internal/guardians"
 	"arezo/internal/httpapi"
 	"arezo/internal/identity"
 	"arezo/internal/mobile"
 	"arezo/internal/postgres"
+	"arezo/internal/questions"
+	"arezo/internal/reports"
+	"arezo/internal/sessions"
 	"arezo/internal/sitecontent"
+	"arezo/internal/timetable"
+	"arezo/internal/weekly"
 	"context"
 	"database/sql"
 	_ "github.com/lib/pq"
@@ -33,6 +46,25 @@ func main() {
 	if err = content.Initialize(context.Background()); err != nil {
 		log.Fatal(err)
 	}
-	srv := http.Server{Addr: os.Getenv("LISTEN_ADDR"), Handler: httpapi.SiteRoutes(httpapi.MobileRoutes(httpapi.New(identity.New(postgres.Identity{DB: db}, ttl), os.Getenv("COOKIE_SECURE") != "false"), sms), content), ReadHeaderTimeout: 5 * time.Second}
+	questionStore := questions.Postgres{DB: db}
+	var handler http.Handler = httpapi.New(identity.New(postgres.Identity{DB: db}, ttl), os.Getenv("COOKIE_SECURE") != "false")
+	handler = httpapi.MobileRoutes(handler, sms)
+	handler = httpapi.SiteRoutes(handler, content)
+	handler = httpapi.QuestionRoutes(handler, questions.Service{Repository: questionStore}, questionStore)
+	handler = httpapi.ExamRoutes(handler, exams.Service{Repository: exams.Postgres{DB: db}, Images: questionStore})
+	handler = httpapi.EducationRoutes(handler, education.Service{Repository: education.Postgres{DB: db}}, education.InstructorService{Repository: education.Postgres{DB: db}}, education.PlanningService{Repository: education.Postgres{DB: db}})
+	handler = httpapi.EnrollmentRoutes(handler, enrollment.Service{Repository: enrollment.Postgres{DB: db}})
+	handler = httpapi.GuardianRoutes(handler, guardians.Service{Repository: guardians.Postgres{DB: db}})
+	handler = httpapi.CalendarRoutes(handler, calendar.Service{Repository: calendar.Postgres{DB: db}})
+	handler = httpapi.ReportRoutes(handler, reports.Service{Repository: reports.Postgres{DB: db}})
+	handler = httpapi.ClassroomRoutes(handler, classroom.Service{Repository: classroom.Postgres{DB: db}})
+	handler = httpapi.AttendanceRoutes(handler, attendance.Service{Repository: attendance.Postgres{DB: db}})
+	handler = httpapi.ChangeRoutes(handler, weekly.ChangeService{Repository: weekly.Postgres{DB: db}})
+	handler = httpapi.PublicationRoutes(handler, weekly.PublicationService{Repository: weekly.Postgres{DB: db}})
+	handler = httpapi.WeeklyRoutes(handler, weekly.Service{Repository: weekly.Postgres{DB: db}})
+	handler = httpapi.BellRoutes(handler, timetable.Service{Repository: timetable.Postgres{DB: db}})
+	handler = httpapi.SessionRoutes(handler, sessions.Service{Repository: sessions.Postgres{DB: db}})
+	handler = httpapi.DeletionRoutes(handler, deletion.Service{DB: db})
+	srv := http.Server{Addr: os.Getenv("LISTEN_ADDR"), Handler: handler, ReadHeaderTimeout: 5 * time.Second}
 	log.Fatal(srv.ListenAndServe())
 }

@@ -36,7 +36,7 @@ func (s Service) Upload(ctx context.Context, token string, data []byte) (string,
 func (s Service) Media(ctx context.Context, id string) (string, []byte, error) {
 	var mime string
 	var data []byte
-	e := s.DB.QueryRowContext(ctx, "SELECT mime,data FROM site_media WHERE id::text=$1", id).Scan(&mime, &data)
+	e := s.DB.QueryRowContext(ctx, "SELECT mime,data FROM site_media WHERE deleted_at IS NULL AND id::text=$1", id).Scan(&mime, &data)
 	if e == sql.ErrNoRows {
 		return "", nil, Invalid
 	}

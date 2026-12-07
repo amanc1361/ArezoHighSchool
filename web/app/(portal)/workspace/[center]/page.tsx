@@ -40,8 +40,16 @@ export default async function WorkspacePage({
       <div className="workspace-banner">
         <img src="/assets/art.webp" alt="نقاشی روستای زیر ماه" />
         <div>
-          <h2>مدیریت آموزش</h2>
-          <p>دسترسی‌های مرکز و حساب‌های هنرجویان را مدیریت کنید.</p>
+          <h2>
+            {workspace.role === "guardian"
+              ? "پیگیری آموزش فرزندان"
+              : "مدیریت آموزش"}
+          </h2>
+          <p>
+            {workspace.role === "guardian"
+              ? "اطلاعات آموزشی فرزندتان را در محدودهٔ ارتباط ثبت‌شده مشاهده کنید."
+              : "دسترسی‌های مرکز و حساب‌های هنرجویان را مدیریت کنید."}
+          </p>
         </div>
       </div>
       {workspace.role === "admin" && (
@@ -62,6 +70,14 @@ export default async function WorkspacePage({
               <span>سرویس ارسال و کدهای احراز هویت</span>
             </Link>
           )}
+        </div>
+      )}
+      {(workspace.hasFamilyLinks || workspace.role === "guardian") && (
+        <div className="workspace-actions">
+          <Link href={base + "/family"}>
+            <strong>فرزندان من</strong>
+            <span>سال تحصیلی، کلاس‌ها و درس‌های مجاز هر فرزند</span>
+          </Link>
         </div>
       )}
       <FeatureDecisions items={workspace.features} />

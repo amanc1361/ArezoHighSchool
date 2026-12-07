@@ -34,7 +34,7 @@ func (s *Service) adminTransaction(ctx context.Context, token string) (*sql.Tx, 
 		return nil, err
 	}
 	var ok int
-	err = tx.QueryRowContext(ctx, `SELECT 1 FROM sessions s JOIN memberships m USING(account_id,center) JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=$1 AND s.expires_at>now() AND m.active AND m.role='admin' AND a.username=$2 FOR SHARE OF m`, sessionHash(token), s.admin).Scan(&ok)
+	err = tx.QueryRowContext(ctx, `SELECT 1 FROM sessions s JOIN memberships m USING(account_id,center) JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=$1 AND s.expires_at>now() AND m.deleted_at IS NULL AND m.active AND m.role='admin' AND a.username=$2 FOR SHARE OF m`, sessionHash(token), s.admin).Scan(&ok)
 	if err != nil {
 		tx.Rollback()
 		if err == sql.ErrNoRows {

@@ -1,0 +1,643 @@
+.education-page {
+  max-width: 1380px;
+  margin-inline: auto;
+}
+.education-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+.education-tabs a {
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  text-decoration: none;
+  color: var(--secondary);
+}
+.education-tabs a[aria-current="page"] {
+  background: var(--selected);
+  color: var(--action);
+  font-weight: 700;
+}
+.education-overview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.education-eyebrow {
+  color: var(--action);
+  font-size: 0.75rem;
+}
+.education-overview h2 {
+  margin: 8px 0;
+  font-size: 1.3rem;
+}
+.education-overview p {
+  font-size: 0.85rem;
+  color: var(--secondary);
+  margin: 0;
+}
+.education-overview-stat {
+  background: var(--attention);
+  padding: 16px 24px;
+  text-align: center;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+.education-overview-stat strong {
+  display: block;
+  font-size: 1.7rem;
+}
+.education-overview-stat span {
+  font-size: 0.7rem;
+}
+.education-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.education-toolbar > form {
+  flex: 1;
+  max-width: 440px;
+}
+.education-toolbar > form > label {
+  font-size: 0.8rem;
+}
+.education-toolbar > form > div {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.education-toolbar > form input {
+  background: var(--surface);
+}
+.education-toolbar-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.education-toolbar-actions a {
+  font-size: 0.8rem;
+}
+.education-page button,
+.education-dialog button {
+  border-radius: 10px;
+}
+.education-year-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 18px;
+}
+.education-year-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.education-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.education-card-head small {
+  color: var(--secondary);
+}
+.education-year-card h3 {
+  margin: 4px 0;
+  font-size: 1.25rem;
+}
+.education-year-card p {
+  font-size: 0.85rem;
+  color: var(--secondary);
+  margin: 0;
+}
+.education-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--pill);
+  background: var(--selected);
+  color: var(--action);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.education-status.inactive {
+  background: var(--canvas);
+  color: var(--secondary);
+}
+.education-period-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.education-period-tags span {
+  padding: 4px 10px;
+  background: var(--info);
+  border-radius: 8px;
+  font-size: 0.75rem;
+}
+.education-year-unit {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  font-size: 0.8rem;
+  margin-top: auto;
+}
+.education-year-card footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+.education-program-link {
+  font-size: 0.85rem;
+  color: var(--action);
+  font-weight: 700;
+}
+.education-edit {
+  background: var(--selected);
+  color: var(--action);
+  border: 0;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 0.8rem;
+  min-height: 44px;
+}
+.education-secondary {
+  background: var(--canvas);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 0.8rem;
+  min-height: 44px;
+}
+.education-table {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: auto;
+}
+.education-table table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  font-size: 0.85rem;
+}
+.education-table th {
+  padding: 16px 22px;
+  background: var(--selected);
+  font-size: 0.75rem;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+.education-table td {
+  padding: 18px 22px;
+  border-top: 1px solid var(--border);
+  min-width: 120px;
+}
+.education-table small {
+  display: block;
+  color: var(--secondary);
+  font-size: 0.75rem;
+  margin-top: 6px;
+  max-width: 260px;
+}
+.education-empty {
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 48px 24px;
+}
+.education-empty > span {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--selected);
+  color: var(--action);
+  font-size: 2rem;
+}
+.education-empty h3 {
+  font-size: 1rem;
+  margin-top: 16px;
+}
+.education-empty p,
+.education-footnote {
+  font-size: 0.8rem;
+  color: var(--secondary);
+}
+.education-dialog {
+  width: min(720px, calc(100% - 24px));
+  max-height: 90dvh;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  margin: auto;
+}
+.education-dialog::backdrop {
+  background: var(--modal-backdrop);
+}
+.education-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 26px;
+  border-bottom: 1px solid var(--border);
+  background: var(--canvas);
+}
+.education-dialog header small {
+  font-size: 0.75rem;
+  color: var(--secondary);
+}
+.education-dialog h2 {
+  font-size: 1.2rem;
+  margin: 6px 0 0;
+}
+.education-close {
+  font-size: 1.5rem !important;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  width: 44px;
+  height: 44px;
+  padding: 0 !important;
+  flex-shrink: 0;
+}
+.education-fields {
+  display: grid;
+  gap: 20px;
+  padding: 26px;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+.education-fields label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.85rem;
+  min-width: 0;
+}
+.education-fields input,
+.education-fields select,
+.education-fields textarea {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--identity-white);
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  min-height: 46px;
+  color: var(--text);
+  min-width: 0;
+}
+.education-fields input:focus,
+.education-fields textarea:focus,
+.education-fields select:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.education-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.education-form-intro {
+  padding: 14px 16px;
+  background: var(--info);
+  border-radius: 12px;
+  font-size: 0.8rem;
+  line-height: 2;
+  color: var(--text);
+}
+.education-toggle {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px !important;
+}
+.education-toggle input {
+  width: 18px !important;
+  min-height: 18px !important;
+  accent-color: var(--action);
+  flex-shrink: 0;
+}
+.education-dialog footer {
+  border-top: 1px solid var(--border);
+  padding: 18px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: var(--canvas);
+}
+.education-dialog footer p {
+  font-size: 0.75rem;
+  flex: 1;
+  max-width: 380px;
+  color: var(--secondary);
+  margin: 0;
+}
+.education-dialog footer > div {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.education-dialog button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.education-periods {
+  display: grid;
+  gap: 16px;
+}
+.education-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.education-section-title h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+.education-section-title span,
+.education-periods p,
+.education-fields > small {
+  font-size: 0.75rem;
+  color: var(--secondary);
+}
+.education-period {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.education-total {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--attention);
+  font-size: 0.85rem;
+  margin: 0;
+}
+.education-copy-preview {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  background: var(--selected);
+  border-radius: 14px;
+}
+.education-copy-preview h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+.education-copy-preview p {
+  font-size: 0.8rem;
+  margin: 0;
+}
+.education-copy-preview table {
+  font-size: 0.8rem;
+  width: 100%;
+  text-align: right;
+}
+.education-copy-preview td,
+.education-copy-preview th {
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.education-inline {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.8rem;
+}
+@media (max-width: 700px) {
+  .education-overview {
+    padding: 18px;
+    align-items: start;
+  }
+  .education-overview-stat {
+    padding: 10px 14px;
+  }
+  .education-overview p {
+    font-size: 0.8rem;
+  }
+  .education-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .education-toolbar > form {
+    max-width: none;
+  }
+  .education-toolbar-actions {
+    justify-content: space-between;
+  }
+  .education-tabs {
+    gap: 4px;
+  }
+  .education-tabs a {
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+  .education-two {
+    grid-template-columns: 1fr;
+  }
+  .education-fields {
+    padding: 18px;
+  }
+  .education-dialog header {
+    padding: 18px;
+  }
+  .education-dialog footer {
+    padding: 16px;
+    flex-wrap: wrap;
+  }
+  .education-dialog footer > div {
+    width: 100%;
+    justify-content: end;
+  }
+  .education-dialog footer p {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .education-table td,
+  .education-table th {
+    padding: 14px;
+  }
+  .education-year-card {
+    padding: 20px;
+  }
+  .education-copy-preview {
+    padding: 14px;
+    overflow: auto;
+  }
+}
+/* Explicit page rhythm must survive workspace section selectors. */
+.workspace-body .education-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-bottom: 28px;
+}
+.education-toolbar {
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin: 0;
+}
+.education-toolbar > form > div {
+  gap: 12px;
+  margin-top: 10px;
+}
+.education-toolbar-actions {
+  margin-inline-start: 24px;
+}
+.education-modules {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--canvas);
+}
+.education-modules h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.education-modules p {
+  font-size: 0.8rem;
+  margin: 0;
+}
+.education-fields label {
+  gap: 10px;
+}
+.education-fields {
+  gap: 24px;
+}
+.education-two {
+  column-gap: 24px;
+  row-gap: 24px;
+}
+.education-table ol {
+  list-style: decimal;
+  padding-inline-start: 20px;
+  min-width: 180px;
+}
+.education-table li {
+  padding-block: 6px;
+}
+.education-tabs {
+  margin-bottom: 0;
+}
+.education-toolbar > form input {
+  min-height: 48px;
+}
+.education-toolbar button {
+  min-height: 48px;
+  white-space: nowrap;
+}
+.education-year-grid {
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .workspace-body .education-page {
+    gap: 20px;
+  }
+  .education-toolbar {
+    padding: 18px;
+  }
+  .education-toolbar-actions {
+    margin-inline-start: 0;
+    margin-top: 8px;
+  }
+  .education-toolbar-actions > button {
+    width: 100%;
+  }
+  .education-overview-stat {
+    padding: 10px;
+  }
+  .education-fields {
+    gap: 22px;
+  }
+  .education-modules {
+    padding: 16px;
+  }
+}
+
+.education-dialog > form {
+  display: block;
+  width: 100%;
+  max-width: none;
+  flex: none;
+}
+.education-dialog .education-fields {
+  width: 100%;
+  box-sizing: border-box;
+}
+.education-dialog header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.education-dialog footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+}
+/* The dialog lives at body level, outside toolbar selectors and page grids. */
+body > .education-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  max-width: 720px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: start;
+}
+body > .education-dialog > form {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body > .education-dialog > form > header,
+body > .education-dialog > form > fieldset,
+body > .education-dialog > form > footer {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+.education-dialog .education-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 700px) {
+  body > .education-dialog {
+    max-height: calc(100dvh - 24px);
+  }
+  .education-dialog .education-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.education-period-delete-list{display:grid;gap:.5rem;width:100%;margin-top:.75rem}.education-period-delete-list>div{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.6rem .75rem;background:var(--canvas);border-radius:var(--radius)}

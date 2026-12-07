@@ -4,7 +4,7 @@ import { cookies, draftMode } from "next/headers";
 import type { SiteDocument } from "./content";
 export const siteDocument = cache(
   async (draft = false): Promise<SiteDocument> => {
-    draft = draft || (await draftMode()).isEnabled;
+    draft = draft || (await cookies()).get("arezo_preview")?.value==="1";
     const origin = process.env.API_ORIGIN;
     if (!origin) throw Error("API_ORIGIN is required");
     const headers: Record<string, string> = {};

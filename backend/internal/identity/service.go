@@ -18,6 +18,7 @@ type Center struct {
 	Description string `json:"description"`
 }
 type Workspace struct {
+	HasFamilyLinks  bool       `json:"hasFamilyLinks"`
 	HasMobile       bool       `json:"hasMobile"`
 	SMSAdmin        bool       `json:"smsAdmin"`
 	CandidateGroups bool       `json:"candidateGroups"`

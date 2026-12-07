@@ -1,0 +1,215 @@
+.schedule-print {
+  display: grid;
+  gap: 24px;
+  color: var(--text);
+}
+.print-back {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: var(--action);
+}
+.print-controls {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.print-controls h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.print-controls p {
+  color: var(--secondary);
+  line-height: 1.9;
+}
+.print-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 20px;
+  align-items: end;
+}
+.print-fields label {
+  display: grid;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+.print-fields select {
+  width: 100%;
+  min-height: var(--control);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.print-fields .print-checkbox {
+  display: flex;
+  align-items: center;
+  min-height: var(--control);
+}
+.print-controls button {
+  justify-self: start;
+  min-height: var(--control);
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--action);
+  color: var(--on-dark);
+  font: inherit;
+  cursor: pointer;
+}
+.print-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.print-heading {
+  display: grid;
+  gap: 10px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.print-heading h1,
+.print-heading p {
+  margin: 0;
+}
+.print-heading > span {
+  color: var(--action);
+}
+.print-heading small {
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+.print-day {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.print-day h2 {
+  font-size: 1rem;
+  margin: 0;
+  padding: 16px;
+  background: var(--selected);
+}
+.print-day table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 650px;
+  font-size: 0.85rem;
+}
+.print-day th,
+.print-day td {
+  text-align: right;
+  border: 1px solid var(--border);
+  padding: 14px;
+  vertical-align: top;
+  line-height: 1.8;
+}
+.print-day th {
+  font-weight: bold;
+}
+.print-day td:first-child {
+  white-space: nowrap;
+}
+.print-day small {
+  display: block;
+  color: var(--secondary);
+}
+.print-cancelled td {
+  text-decoration: line-through;
+}
+.print-cancelled td:last-child {
+  text-decoration: none;
+  font-weight: bold;
+}
+.print-footnote,
+.print-empty {
+  color: var(--secondary);
+  line-height: 1.9;
+}
+@page {
+  size: A4 landscape;
+  margin: 12mm;
+}
+@media print {
+  body:has(.schedule-print) {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+  }
+  body:has(.schedule-print) > header,
+  body:has(.schedule-print) > footer,
+  .workspace-sidebar,
+  .workspace-topbar,
+  .workspace-mobile-navigation,
+  .workspace-mobile,
+  .print-controls,
+  .print-back {
+    display: none !important;
+  }
+  .workspace-shell,
+  .workspace-body,
+  body:has(.schedule-print) > main {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .schedule-print {
+    display: block;
+    font-size: 10pt;
+  }
+  .print-heading {
+    padding: 0 0 6mm;
+    border: 0;
+    border-radius: 0;
+    margin-bottom: 6mm;
+  }
+  .print-heading h1 {
+    font-size: 18pt;
+  }
+  .print-day {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    margin-bottom: 6mm;
+  }
+  .print-day table {
+    min-width: 0;
+    font-size: 9pt;
+    table-layout: fixed;
+  }
+  .print-day th,
+  .print-day td {
+    padding: 2.5mm;
+    overflow-wrap: anywhere;
+  }
+  .print-day thead {
+    display: table-header-group;
+  }
+  .print-day tr {
+    break-inside: avoid;
+  }
+  .print-day h2 {
+    break-after: avoid;
+    padding: 3mm;
+  }
+  .print-day td:first-child {
+    white-space: normal;
+  }
+  .print-footnote {
+    font-size: 8pt;
+  }
+  .schedule-print * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+}
+.print-fields .print-checkbox { justify-content: flex-start; gap: 10px; white-space: nowrap; }
+.print-checkbox input { width: 18px; height: 18px; min-height: 0; flex: 0 0 18px; accent-color: var(--action); }

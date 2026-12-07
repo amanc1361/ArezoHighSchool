@@ -1,0 +1,649 @@
+.instructors-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1380px;
+  margin-inline: auto;
+  padding-bottom: 24px;
+}
+.instructor-eyebrow {
+  color: var(--action);
+  font-size: 0.75rem;
+}
+.instructor-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.instructor-list-heading h2 {
+  margin: 8px 0;
+  font-size: 1.2rem;
+}
+.instructor-list-heading p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.instructor-year-switch {
+  position: relative;
+  min-width: 220px;
+}
+.instructor-secondary {
+  display: inline-flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  min-height: 46px;
+  text-decoration: none !important;
+}
+.instructor-year-switch > button {
+  width: 100%;
+}
+.instructor-year-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 8px);
+  width: min(340px, calc(100vw - 48px));
+  z-index: 20;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.instructor-year-panel label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+.instructor-year-panel > div:not(.instructor-pagination) {
+  max-height: 260px;
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+  margin-block: 14px;
+}
+.instructor-year-panel a {
+  padding: 10px;
+  background: var(--canvas);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  text-decoration: none !important;
+  display: flex;
+  justify-content: space-between;
+}
+.instructor-list-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.instructor-list-toolbar > form {
+  max-width: 440px;
+  flex: 1;
+}
+.instructor-list-toolbar label {
+  font-size: 0.8rem;
+}
+.instructor-list-toolbar > form > div {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+.instructor-list-toolbar input {
+  border-color: var(--border);
+  border-radius: 10px;
+  background: var(--identity-white);
+}
+.instructor-list-toolbar button {
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+.instructor-directory {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: auto;
+}
+.instructor-directory table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 0.85rem;
+}
+.instructor-directory th {
+  padding: 16px 20px;
+  background: var(--selected);
+  color: var(--secondary);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.instructor-directory td {
+  padding: 22px 20px;
+  border-top: 1px solid var(--border);
+  min-width: 110px;
+}
+.instructor-directory td:first-child {
+  min-width: 175px;
+}
+.instructor-directory small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--secondary);
+  margin-top: 6px;
+}
+.instructor-directory a {
+  white-space: nowrap;
+  font-size: 0.8rem;
+  color: var(--action);
+}
+.instructor-status {
+  display: inline-block;
+  padding: 4px 12px;
+  background: var(--selected);
+  color: var(--action);
+  border-radius: var(--pill);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.instructor-status.pending {
+  background: var(--attention);
+  color: var(--text);
+}
+.instructor-empty {
+  padding: 48px 24px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.instructor-directory .instructor-empty {
+  border: 0;
+}
+.instructor-empty h3 {
+  font-size: 1.05rem;
+  margin-bottom: 12px;
+}
+.instructor-empty p,
+.instructor-empty a {
+  font-size: 0.85rem;
+}
+.instructor-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.8rem;
+  padding: 12px;
+}
+.instructor-pagination button {
+  background: var(--selected);
+  color: var(--action);
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+.instructor-next {
+  background: var(--info);
+  border-radius: 16px;
+  padding: 18px 22px;
+}
+.instructor-next strong {
+  font-size: 0.85rem;
+}
+.instructor-next p {
+  font-size: 0.8rem;
+  margin-top: 6px;
+}
+.instructor-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 22px;
+  align-items: start;
+}
+.instructor-editor > form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-width: 0;
+  overflow: clip;
+}
+.instructor-editor-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 26px;
+  border-bottom: 1px solid var(--border);
+}
+.instructor-editor-head h2 {
+  margin: 8px 0 4px;
+  font-size: 1.25rem;
+}
+.instructor-editor-head small {
+  font-size: 0.75rem;
+  color: var(--secondary);
+}
+.instructor-editor-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  background: var(--canvas);
+}
+.instructor-editor-tabs button {
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--secondary);
+  font-size: 0.8rem;
+}
+.instructor-editor-tabs button[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--action);
+  font-weight: 700;
+}
+.instructor-editor-tabs span {
+  font-size: 0.75rem;
+}
+.instructor-editor-fields {
+  padding: 26px;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+.instructor-editor-fields > section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.instructor-editor-fields > section[hidden] {
+  display: none;
+}
+.instructor-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.instructor-section-title h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+.instructor-section-title > span {
+  font-size: 0.75rem;
+  color: var(--secondary);
+}
+.instructor-help {
+  font-size: 0.8rem;
+  line-height: 2;
+  margin: 0;
+}
+.instructor-editor-fields label {
+  display: grid;
+  gap: 10px;
+  font-size: 0.85rem;
+}
+.instructor-editor-fields input {
+  min-height: 46px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--identity-white);
+  min-width: 0;
+  font: inherit;
+  color: var(--text);
+}
+.instructor-course-list {
+  display: grid;
+  gap: 12px;
+}
+.instructor-course-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--canvas);
+}
+.instructor-course-list strong {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.instructor-course-list small {
+  display: block;
+  font-size: 0.7rem;
+  margin-top: 6px;
+  color: var(--secondary);
+}
+.instructor-remove {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 4px;
+  font-size: 1.3rem;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.instructor-inline-empty {
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  font-size: 0.8rem;
+  margin: 0;
+}
+.instructor-divider {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  margin-top: 4px;
+}
+.instructor-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.instructor-save {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 26px;
+  background: var(--canvas);
+  border-top: 1px solid var(--border);
+}
+.instructor-save p {
+  font-size: 0.8rem;
+  margin: 0;
+}
+.instructor-save > button {
+  font-size: 0.85rem;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.instructor-editor-summary {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  background: var(--surface);
+  position: sticky;
+  top: 20px;
+}
+.instructor-editor-summary h3 {
+  font-size: 1rem;
+  margin: 12px 0 18px;
+}
+.instructor-editor-summary dl {
+  margin: 0;
+}
+.instructor-editor-summary dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+  font-size: 0.8rem;
+}
+.instructor-editor-summary dd {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.instructor-editor-summary > p {
+  font-size: 0.75rem;
+  margin-top: 18px;
+  line-height: 2;
+}
+.instructor-notice {
+  background: var(--attention);
+  padding: 12px;
+  border-radius: 10px;
+  color: var(--text);
+}
+.instructor-days {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.instructor-days button {
+  display: grid;
+  gap: 6px;
+  border-radius: 12px;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px 8px;
+}
+.instructor-days button[aria-pressed="true"] {
+  background: var(--selected);
+  border-color: var(--action);
+  color: var(--action);
+}
+.instructor-days strong {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.instructor-days small {
+  font-size: 0.65rem;
+  color: var(--secondary);
+}
+.instructor-day-editor {
+  padding: 20px;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  display: grid;
+  gap: 18px;
+}
+.instructor-day-editor > p {
+  font-size: 0.8rem;
+  margin: 0;
+}
+.instructor-ranges {
+  display: grid;
+  gap: 16px;
+}
+.instructor-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 38px;
+  gap: 14px;
+  align-items: end;
+}
+.instructor-range input {
+  direction: ltr;
+  width: 100%;
+}
+.instructor-text-action {
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 0;
+  background: transparent;
+  color: var(--action);
+  font-size: 0.8rem;
+}
+.instructor-week-summary {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+}
+.instructor-week-summary h3 {
+  font-size: 0.9rem;
+  margin: 0 0 12px;
+}
+.instructor-week-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+.instructor-week-summary strong {
+  font-weight: 500;
+}
+.instructor-week-summary span {
+  color: var(--secondary);
+  text-align: end;
+  unicode-bidi: plaintext;
+}
+.instructor-exception {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  display: grid;
+  gap: 20px;
+}
+.instructor-exception-state {
+  background: var(--info);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 0.8rem;
+}
+.instructor-editor button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.instructor-editor input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (max-width: 1050px) {
+  .instructor-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .instructor-editor-summary {
+    position: static;
+  }
+  .instructor-editor-summary dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+  }
+}
+@media (max-width: 650px) {
+  .instructors-page {
+    gap: 20px;
+  }
+  .instructor-list-heading {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px;
+    gap: 18px;
+  }
+  .instructor-year-switch {
+    min-width: 0;
+  }
+  .instructor-list-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px;
+  }
+  .instructor-list-toolbar > form {
+    max-width: none;
+    width: 100%;
+  }
+  .instructor-list-toolbar .instructor-secondary {
+    justify-content: center;
+  }
+  .instructor-directory th,
+  .instructor-directory td {
+    padding: 16px;
+  }
+  .instructor-editor-head {
+    padding: 20px;
+    align-items: start;
+    flex-wrap: wrap;
+  }
+  .instructor-editor-tabs {
+    padding: 14px;
+    gap: 8px;
+  }
+  .instructor-editor-tabs button {
+    flex: 1;
+    min-width: 120px;
+    font-size: 0.75rem;
+  }
+  .instructor-editor-fields {
+    padding: 18px;
+  }
+  .instructor-two {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .instructor-save {
+    padding: 18px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .instructor-save > button {
+    width: 100%;
+  }
+  .instructor-days {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .instructor-day-editor {
+    padding: 16px;
+  }
+  .instructor-range {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px;
+    gap: 8px;
+  }
+  .instructor-range input {
+    padding: 8px 5px;
+    font-size: 0.8rem;
+  }
+  .instructor-remove {
+    min-width: 34px;
+  }
+  .instructor-exception {
+    padding: 16px;
+  }
+  .instructor-editor-summary dl {
+    grid-template-columns: 1fr;
+  }
+  .instructor-week-summary > div {
+    gap: 12px;
+    font-size: 0.75rem;
+  }
+  .instructor-week-summary span {
+    max-width: 190px;
+  }
+  .instructor-next {
+    padding: 18px;
+  }
+}
+
+/* Keep record actions visible on narrow screens instead of beyond a wide table. */
+@media(max-width:650px){
+ .instructor-directory{overflow:clip}
+ .instructor-directory thead{display:none}
+ .instructor-directory tbody{display:block}
+ .instructor-directory tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:20px;border-bottom:1px solid var(--border)}
+ .instructor-directory tr:last-child{border-bottom:0}
+ .instructor-directory td,.instructor-directory td:first-child{display:block;min-width:0;border:0;padding:0;overflow-wrap:anywhere}
+ .instructor-directory td::before{content:attr(data-label);display:block;font-size:.7rem;color:var(--secondary);margin-bottom:8px}
+ .instructor-directory td:first-child,.instructor-directory td:last-child{grid-column:1/-1}
+ .instructor-directory td:first-child::before{display:none}
+ .instructor-directory td:last-child{border-top:1px solid var(--border);padding-top:14px}
+ .instructor-directory td:last-child::before{display:none}
+ .instructor-directory .record-actions{width:100%;justify-content:space-between}
+}

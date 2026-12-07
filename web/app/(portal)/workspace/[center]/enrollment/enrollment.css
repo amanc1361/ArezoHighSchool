@@ -1,0 +1,181 @@
+@import "../resources/planning.css";
+.enrollment-list-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  color: var(--secondary);
+  font-size: 0.85rem;
+}
+.enrollment-list-heading strong {
+  color: var(--text);
+}
+.enrollment-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.enrollment-profile-header h2 {
+  margin: 0.5rem 0;
+  font-size: 1.35rem;
+}
+.enrollment-profile-header p {
+  margin: 0.5rem 0;
+  color: var(--secondary);
+}
+.enrollment-profile-header small {
+  color: var(--secondary);
+}
+.enrollment-profile-header > .record-actions {
+  margin-inline-start: auto;
+}
+.enrollment-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--radius);
+  background: var(--selected);
+  color: var(--action);
+  font-size: 1.6rem;
+}
+.enrollment-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+.enrollment-section-heading h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.enrollment-section-heading p {
+  margin: 0.5rem 0 0;
+  color: var(--secondary);
+  font-size: 0.85rem;
+}
+.enrollment-cards {
+  display: grid;
+  gap: 1rem;
+}
+.enrollment-membership {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 1.4rem;
+}
+.enrollment-membership h3 {
+  margin: 0.5rem 0;
+}
+.enrollment-membership p {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 0.85rem;
+}
+.enrollment-note {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--info);
+  line-height: 1.9;
+}
+.enrollment-note p {
+  margin: 0.5rem 0 0;
+  white-space: pre-wrap;
+}
+.enrollment-person {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--selected);
+  padding: 1rem;
+  border-radius: var(--control-radius);
+}
+.enrollment-history {
+  padding: 1.5rem;
+  margin: 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.enrollment-history li {
+  display: flex;
+  gap: 1rem;
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+.enrollment-history li:last-child {
+  padding-bottom: 0;
+}
+.enrollment-history-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  border-radius: var(--pill);
+  background: var(--action);
+  margin-top: 0.5rem;
+}
+.enrollment-history p {
+  color: var(--secondary);
+  margin: 0.3rem 0;
+  font-size: 0.85rem;
+}
+.enrollment-history time {
+  color: var(--secondary);
+  font-size: 0.75rem;
+}
+.planning-tabs a span {
+  margin-inline-start: 0.5rem;
+  font-size: 0.8rem;
+}
+@media (max-width: 650px) {
+  .enrollment-profile-header {
+    padding: 1.25rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .enrollment-profile-header > .record-actions {
+    width: 100%;
+    margin-inline-start: 0;
+    justify-content: flex-end;
+  }
+  .enrollment-section-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .enrollment-membership {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+  .enrollment-membership > .record-actions {
+    justify-content: flex-end;
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
+  }
+  .enrollment-list-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+.enrollment-profile-header > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .enrollment-profile-header {
+    align-items: flex-start;
+  }
+}

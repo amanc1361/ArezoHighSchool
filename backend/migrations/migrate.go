@@ -34,8 +34,68 @@ var customRoles string
 //go:embed 009_site_content.sql
 var siteContent string
 
+//go:embed 010_question_authoring.sql
+var questionAuthoring string
+
+//go:embed 011_exam_publication.sql
+var examPublication string
+
+//go:embed 012_exam_scoring.sql
+var examScoring string
+
+//go:embed 013_education_foundation.sql
+var educationFoundation string
+
+//go:embed 014_course_structure.sql
+var courseStructure string
+
+//go:embed 015_instructor_availability.sql
+var instructorAvailability string
+
+//go:embed 016_spaces_and_teaching.sql
+var spacesAndTeaching string
+
+//go:embed 017_record_deletion.sql
+var recordDeletion string
+
+//go:embed 018_student_enrollment.sql
+var studentEnrollment string
+
+//go:embed 019_guardian_relationships.sql
+var guardianRelationships string
+
 //go:embed demo.sql
 var demo string
+
+//go:embed 020_exam_education_audience.sql
+var examEducationAudience string
+
+//go:embed 021_calendar_blackouts.sql
+var calendarBlackouts string
+
+//go:embed 022_session_drafts.sql
+var sessionDrafts string
+
+//go:embed 023_bell_patterns.sql
+var bellPatterns string
+
+//go:embed 024_weekly_plans.sql
+var weeklyPlans string
+
+//go:embed 025_schedule_publication.sql
+var schedulePublication string
+
+//go:embed 026_session_attendance.sql
+var sessionAttendance string
+
+//go:embed 027_session_changes.sql
+var sessionChanges string
+
+//go:embed 028_classroom_learning.sql
+var classroomLearning string
+
+//go:embed 029_student_reports.sql
+var studentReports string
 
 func Apply(ctx context.Context, db *sql.DB, seed bool) error {
 	tx, err := db.BeginTx(ctx, nil)
@@ -49,7 +109,7 @@ func Apply(ctx context.Context, db *sql.DB, seed bool) error {
 	if _, err = tx.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS schema_versions(version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"); err != nil {
 		return err
 	}
-	for i, script := range []string{identity, membershipHistory, memberAccess, groupAccess, mobile, invitations, permissions, customRoles, siteContent} {
+	for i, script := range []string{identity, membershipHistory, memberAccess, groupAccess, mobile, invitations, permissions, customRoles, siteContent, questionAuthoring, examPublication, examScoring, educationFoundation, courseStructure, instructorAvailability, spacesAndTeaching, recordDeletion, studentEnrollment, guardianRelationships, examEducationAudience, calendarBlackouts, sessionDrafts, bellPatterns, weeklyPlans, schedulePublication, sessionAttendance, sessionChanges, classroomLearning, studentReports} {
 		var present bool
 		if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM schema_versions WHERE version=$1)", i+1).Scan(&present); err != nil {
 			return err

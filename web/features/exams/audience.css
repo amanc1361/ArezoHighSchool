@@ -1,0 +1,303 @@
+.audience-panel {
+  min-width: 0;
+  display: grid;
+  gap: 24px;
+}
+.audience-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: flex-start;
+}
+.audience-eyebrow {
+  font-size: 0.72rem;
+  color: var(--action);
+}
+.audience-heading h2 {
+  margin: 8px 0 !important;
+}
+.audience-total {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 94px;
+  padding: 16px;
+  background: var(--attention);
+  border-radius: var(--radius);
+  font-size: 1.65rem;
+  font-weight: 700;
+}
+.audience-total small {
+  font-size: 0.68rem;
+  color: var(--secondary);
+  font-weight: 400;
+}
+.audience-year {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.audience-year p,
+.audience-review-heading p {
+  font-size: 0.78rem;
+  color: var(--secondary);
+  line-height: 1.9;
+  margin: 0;
+}
+.audience-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px;
+  background: var(--canvas);
+  border-radius: var(--control-radius);
+}
+.audience-tabs button {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: transparent;
+  color: var(--secondary);
+  border: 1px solid transparent !important;
+  border-radius: var(--control-radius) !important;
+  padding: 10px 12px !important;
+  font-size: 0.78rem !important;
+}
+.audience-tabs button[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--border) !important;
+  color: var(--action);
+}
+.audience-tabs button span {
+  background: var(--selected);
+  min-width: 22px;
+  border-radius: var(--pill);
+  font-size: 0.7rem;
+  padding: 2px 6px;
+}
+.audience-source-list {
+  display: grid;
+  gap: 16px;
+}
+.audience-source-list > label,
+.audience-review > label {
+  display: grid;
+  gap: 10px;
+  font-size: 0.8rem;
+}
+.audience-source-results {
+  display: grid;
+  gap: 10px;
+  max-height: 360px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.audience-choice {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  cursor: pointer;
+  margin: 0 !important;
+}
+.audience-choice:has(input:checked) {
+  background: var(--selected);
+  border-color: var(--action);
+}
+.audience-choice input {
+  width: 18px !important;
+  height: 18px !important;
+  min-height: 0 !important;
+  margin: 0;
+  accent-color: var(--action);
+  flex-shrink: 0;
+}
+.audience-choice > span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.audience-choice strong {
+  font-size: 0.84rem;
+}
+.audience-choice small {
+  font-size: 0.72rem;
+  color: var(--secondary);
+}
+.audience-empty {
+  padding: 24px;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: var(--control-radius);
+  background: var(--canvas);
+  font-size: 0.83rem;
+}
+.audience-empty p {
+  color: var(--secondary);
+  font-size: 0.76rem;
+  line-height: 1.9;
+  margin: 8px 0 0;
+}
+.audience-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.76rem;
+}
+.audience-pagination button {
+  min-height: 40px;
+}
+.audience-selected summary {
+  cursor: pointer;
+  color: var(--action);
+  font-size: 0.8rem;
+  padding: 10px 0;
+}
+.audience-selected > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-height: 180px;
+  overflow: auto;
+}
+.audience-chip {
+  background: var(--selected) !important;
+  color: var(--action) !important;
+  font-size: 0.76rem !important;
+  padding: 8px 12px !important;
+  border-radius: var(--control-radius) !important;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.audience-chip span {
+  margin-inline-start: 8px;
+}
+.audience-review {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  display: grid;
+  gap: 18px;
+}
+.audience-review h3 {
+  font-size: 1rem;
+  margin: 0 0 8px;
+}
+.audience-count {
+  font-size: 0.8rem;
+  color: var(--secondary);
+  margin: 0;
+}
+.audience-people {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  overflow: hidden;
+}
+.audience-people li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.audience-people li:last-child {
+  border-bottom: 0;
+}
+.audience-people li > div:first-child {
+  display: grid;
+  gap: 4px;
+  font-size: 0.82rem;
+}
+.audience-people bdi {
+  font-size: 0.73rem;
+  color: var(--secondary);
+}
+.audience-people li > div:last-child {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.audience-people li span {
+  background: var(--info);
+  padding: 4px 8px;
+  border-radius: var(--control-radius);
+  font-size: 0.68rem;
+}
+.audience-year-confirm,
+.audience-error {
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  padding: 16px;
+  background: var(--attention);
+  font-size: 0.8rem;
+}
+.audience-year-confirm button {
+  margin: 6px;
+}
+.audience-year .record-picker-panel {
+  z-index: 20;
+}
+@media (max-width: 700px) {
+  .audience-heading {
+    gap: 12px;
+  }
+  .audience-total {
+    min-width: 76px;
+    padding: 12px;
+  }
+  .audience-year {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .audience-tabs button {
+    flex-basis: calc(50% - 8px);
+  }
+  .audience-people li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .audience-panel {
+    gap: 20px;
+  }
+}
+.exam-audience-review {
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.exam-audience-review > summary {
+  cursor: pointer;
+  font-size: 0.86rem;
+  color: var(--action);
+}
+.exam-audience-review[open] > summary {
+  margin-bottom: 20px;
+}
+.exam-audience-review .audience-review {
+  border-top: 0;
+  padding-top: 0;
+}
+/* The picker lives in a narrow editor column, so source tabs keep a steady grid. */
+.audience-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.audience-tabs button {
+  min-width: 0;
+  width: 100%;
+}
+.audience-year {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}

@@ -1,0 +1,509 @@
+@import "../../resources/planning.css";
+.session-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.session-list-heading h2 {
+  font-size: 1.15rem;
+  margin: 10px 0;
+}
+.session-list-heading p {
+  font-size: 0.82rem;
+  line-height: 1.9;
+  color: var(--secondary);
+  max-width: 680px;
+  margin: 0;
+}
+.session-eyebrow {
+  font-size: 0.72rem;
+  color: var(--action);
+}
+.session-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.session-toolbar form {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex: 1;
+  flex-wrap: wrap;
+}
+.session-toolbar label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.8rem;
+  min-width: 0;
+  flex: 1;
+  max-width: 420px;
+}
+.session-toolbar input {
+  min-height: 44px;
+  border-radius: var(--control-radius);
+}
+.session-toolbar button,
+.session-toolbar .button {
+  min-height: 44px;
+  border-radius: var(--control-radius);
+}
+.session-toolbar a {
+  font-size: 0.8rem;
+}
+.session-list-count {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.78rem;
+  color: var(--secondary);
+}
+.session-draft-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.session-draft-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  min-width: 0;
+}
+.session-draft-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.session-draft-state {
+  background: var(--selected);
+  color: var(--action);
+  padding: 5px 10px;
+  border-radius: var(--control-radius);
+  font-size: 0.7rem;
+}
+.session-draft-card-header small {
+  font-size: 0.7rem;
+  color: var(--secondary);
+}
+.session-draft-card h3 {
+  margin: 18px 0 8px;
+  font-size: 1.05rem;
+}
+.session-draft-card > p {
+  font-size: 0.8rem;
+  color: var(--secondary);
+  margin: 0;
+}
+.session-draft-time {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: var(--canvas);
+  padding: 16px;
+  border-radius: var(--control-radius);
+  font-size: 0.8rem;
+  margin-block: 20px;
+}
+.session-draft-time bdi {
+  direction: ltr;
+}
+.session-draft-time > span {
+  font-size: 0.72rem;
+  color: var(--secondary);
+}
+.session-draft-teachers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.session-draft-teachers > span {
+  background: var(--info);
+  padding: 5px 10px;
+  border-radius: var(--control-radius);
+  font-size: 0.74rem;
+}
+.session-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+}
+.session-editor {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  min-width: 0;
+}
+.session-editor-heading {
+  padding: 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.session-editor-heading h2 {
+  font-size: 1.1rem;
+  margin: 8px 0;
+}
+.session-editor-heading p {
+  font-size: 0.74rem;
+  color: var(--secondary);
+  margin: 0;
+}
+.session-editor-fields {
+  border: 0;
+  padding: 24px;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 28px;
+}
+.session-editor-fields > section {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.session-editor-fields > section + section {
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.session-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.session-section-heading > span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--selected);
+  color: var(--action);
+  font-size: 0.8rem;
+}
+.session-section-heading h3 {
+  font-size: 0.94rem;
+  margin: 0;
+}
+.session-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.session-editor-fields label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.83rem;
+  min-width: 0;
+}
+.session-editor-fields input,
+.session-editor-fields select,
+.session-editor-fields textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.session-editor-fields textarea {
+  resize: vertical;
+  line-height: 1.9;
+}
+.session-toggle {
+  display: flex !important;
+  align-items: center;
+  gap: 10px !important;
+  font-size: 0.78rem !important;
+  line-height: 1.8;
+}
+.session-toggle input {
+  width: 18px !important;
+  min-height: 18px !important;
+  accent-color: var(--action);
+  flex-shrink: 0;
+}
+.session-help {
+  font-size: 0.76rem;
+  line-height: 1.9;
+  color: var(--secondary);
+  margin: 0;
+}
+.session-teachers {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.session-teachers li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  padding: 12px 14px;
+}
+.session-teachers li > div {
+  display: grid;
+  gap: 5px;
+}
+.session-teachers strong {
+  font-size: 0.83rem;
+}
+.session-teachers small {
+  font-size: 0.72rem;
+  color: var(--secondary);
+}
+.session-secondary {
+  background: var(--canvas) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--control-radius) !important;
+  padding: 8px 12px !important;
+  font-size: 0.78rem !important;
+}
+.session-editor-footer {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--border);
+  background: var(--canvas);
+}
+.session-editor-footer p {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.9;
+  color: var(--secondary);
+  max-width: 440px;
+}
+.session-editor-footer button {
+  border-radius: var(--control-radius);
+  min-height: 44px;
+  white-space: nowrap;
+}
+.session-report {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  position: sticky;
+  top: 24px;
+  min-width: 0;
+}
+.session-report h2 {
+  font-size: 1.05rem;
+  margin: 10px 0;
+}
+.session-check-button {
+  width: 100%;
+  border-radius: var(--control-radius);
+  margin-block: 20px;
+  min-height: 44px;
+}
+.session-report-content {
+  display: grid;
+  gap: 20px;
+}
+.session-report-content.stale {
+  border-inline-start: 3px solid var(--border);
+  padding-inline-start: 12px;
+}
+.session-result {
+  display: grid;
+  gap: 8px;
+  border-radius: var(--control-radius);
+  padding: 16px;
+  background: var(--attention);
+  font-size: 0.85rem;
+  line-height: 1.9;
+}
+.session-result.ready {
+  background: var(--info);
+}
+.session-result small {
+  font-size: 0.72rem;
+  color: var(--secondary);
+}
+.session-report-metrics {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.session-report-metrics > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.77rem;
+}
+.session-report-metrics dt {
+  color: var(--secondary);
+}
+.session-report-metrics dd {
+  margin: 0;
+  font-weight: 600;
+}
+.session-report h3 {
+  font-size: 0.84rem;
+  margin: 0 0 10px;
+}
+.session-report ul {
+  padding: 0 18px 0 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  font-size: 0.76rem;
+  line-height: 1.9;
+}
+.session-warnings {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  color: var(--secondary);
+}
+.session-checked-at {
+  font-size: 0.68rem;
+  color: var(--secondary);
+}
+.session-notice,
+.session-error,
+.session-report-empty,
+.session-empty-inline {
+  padding: 16px;
+  background: var(--attention);
+  border-radius: var(--control-radius);
+  font-size: 0.78rem;
+  line-height: 1.9;
+  margin: 0;
+}
+.session-notice button {
+  margin: 6px;
+  border-radius: var(--control-radius);
+  font-size: 0.78rem;
+}
+.session-history {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.session-history h2 {
+  font-size: 1.05rem;
+  margin: 0 0 24px;
+}
+.session-history ol {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 24px;
+}
+.session-history li {
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: 18px;
+  font-size: 0.8rem;
+  line-height: 1.9;
+}
+.session-history li > small {
+  font-size: 0.72rem;
+  color: var(--secondary);
+}
+.session-history-diff {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.session-history-diff > div {
+  background: var(--canvas);
+  padding: 14px;
+  border-radius: var(--control-radius);
+}
+.session-history-diff p {
+  margin: 5px 0;
+}
+@media (max-width: 1100px) {
+  .session-editor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .session-report {
+    position: static;
+  }
+  .session-draft-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .session-list-heading,
+  .session-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .session-toolbar form {
+    align-items: stretch;
+  }
+  .session-toolbar label {
+    flex-basis: 100%;
+  }
+  .session-list-count {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .session-editor-heading,
+  .session-editor-fields,
+  .session-history,
+  .session-report,
+  .session-draft-card {
+    padding: 20px 16px;
+  }
+  .session-two,
+  .session-history-diff {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .session-editor-footer {
+    padding: 16px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .session-draft-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .session-draft-time {
+    gap: 12px;
+  }
+}
+.session-mobile-check {
+  display: none;
+  margin-top: 12px;
+}
+.session-report {
+  scroll-margin-top: 24px;
+}
+@media (max-width: 1100px) {
+  .session-mobile-check {
+    display: inline-flex;
+  }
+}

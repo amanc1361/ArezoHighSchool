@@ -111,7 +111,7 @@ type Confirm struct {
 func sessionHash(token string) []byte { h := sha256.Sum256([]byte(token)); return h[:] }
 func sessionAccount(ctx context.Context, tx *sql.Tx, center, token string) (int64, error) {
 	var id int64
-	err := tx.QueryRowContext(ctx, `SELECT s.account_id FROM sessions s JOIN memberships m USING(account_id,center) WHERE s.token_hash=$1 AND s.center=$2 AND s.expires_at>now() AND m.active`, sessionHash(token), center).Scan(&id)
+	err := tx.QueryRowContext(ctx, `SELECT s.account_id FROM sessions s JOIN memberships m USING(account_id,center) WHERE s.token_hash=$1 AND s.center=$2 AND s.expires_at>now() AND m.deleted_at IS NULL AND m.active`, sessionHash(token), center).Scan(&id)
 	return id, err
 }
 func (s *Service) Request(ctx context.Context, r Request, token string) (string, error) {
@@ -150,7 +150,7 @@ func (s *Service) Request(ctx context.Context, r Request, token string) (string,
 	eligible := true
 	switch r.Purpose {
 	case "reset":
-		err = tx.QueryRowContext(ctx, "SELECT a.id FROM accounts a JOIN memberships m ON m.account_id=a.id WHERE a.mobile=$1 AND m.center=$2 AND m.active", phone, r.Center).Scan(&account)
+		err = tx.QueryRowContext(ctx, "SELECT a.id FROM accounts a JOIN memberships m ON m.account_id=a.id WHERE a.mobile=$1 AND m.center=$2 AND m.deleted_at IS NULL AND m.active", phone, r.Center).Scan(&account)
 		if err == sql.ErrNoRows {
 			eligible = false
 		} else if err != nil {
@@ -171,12 +171,12 @@ func (s *Service) Request(ctx context.Context, r Request, token string) (string,
 		}
 		eligible = available
 	case "activate":
-		err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM mobile_invitations WHERE mobile=$1 AND center=$2 AND expires>now())", phone, r.Center).Scan(&eligible)
+		err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM mobile_invitations WHERE deleted_at IS NULL AND mobile=$1 AND center=$2 AND expires>now())", phone, r.Center).Scan(&eligible)
 		if err != nil {
 			return "", err
 		}
 	case "register":
-		if err = tx.QueryRowContext(ctx, "SELECT NOT EXISTS(SELECT FROM accounts WHERE mobile=$1) AND NOT EXISTS(SELECT FROM mobile_invitations WHERE mobile=$1 AND expires>now())", phone).Scan(&eligible); err != nil {
+		if err = tx.QueryRowContext(ctx, "SELECT NOT EXISTS(SELECT FROM accounts WHERE mobile=$1) AND NOT EXISTS(SELECT FROM mobile_invitations WHERE deleted_at IS NULL AND mobile=$1 AND expires>now())", phone).Scan(&eligible); err != nil {
 			return "", err
 		}
 	}
@@ -238,12 +238,12 @@ func (s *Service) Confirm(ctx context.Context, p Confirm, token string) error {
 	case "activate":
 		var aid int64
 		var role string
-		if err = tx.QueryRowContext(ctx, "SELECT role FROM mobile_invitations WHERE center=$1 AND mobile=$2 AND expires>now() FOR UPDATE", center, phone).Scan(&role); err == sql.ErrNoRows {
+		if err = tx.QueryRowContext(ctx, "SELECT role FROM mobile_invitations WHERE deleted_at IS NULL AND center=$1 AND mobile=$2 AND expires>now() FOR UPDATE", center, phone).Scan(&role); err == sql.ErrNoRows {
 			return Denied
 		} else if err != nil {
 			return err
 		}
-		err = tx.QueryRowContext(ctx, `WITH invitation AS (DELETE FROM mobile_invitations WHERE center=$1 AND mobile=$2 AND expires>now() RETURNING *) INSERT INTO accounts(mobile,username,display_name,password_hash) SELECT mobile,username,display_name,password_hash FROM invitation RETURNING id`, center, phone).Scan(&aid)
+		err = tx.QueryRowContext(ctx, `WITH invitation AS (DELETE FROM mobile_invitations WHERE deleted_at IS NULL AND center=$1 AND mobile=$2 AND expires>now() RETURNING *) INSERT INTO accounts(mobile,username,display_name,password_hash) SELECT mobile,username,display_name,password_hash FROM invitation RETURNING id`, center, phone).Scan(&aid)
 		if err == nil {
 			_, err = tx.ExecContext(ctx, "INSERT INTO memberships(account_id,center,role) VALUES($1,$2,$3)", aid, center, role)
 		}
@@ -254,7 +254,7 @@ func (s *Service) Confirm(ctx context.Context, p Confirm, token string) error {
 			return Invalid
 		}
 		var aid int64
-		err = tx.QueryRowContext(ctx, "INSERT INTO accounts(username,display_name,mobile,password_hash) SELECT $1,$2,$3,crypt($4,gen_salt('bf',12)) WHERE NOT EXISTS(SELECT FROM mobile_invitations WHERE (mobile=$3 OR username=$1) AND expires>now()) RETURNING id", p.Username, p.Name, phone, p.Password).Scan(&aid)
+		err = tx.QueryRowContext(ctx, "INSERT INTO accounts(username,display_name,mobile,password_hash) SELECT $1,$2,$3,crypt($4,gen_salt('bf',12)) WHERE NOT EXISTS(SELECT FROM mobile_invitations WHERE deleted_at IS NULL AND (mobile=$3 OR username=$1) AND expires>now()) RETURNING id", p.Username, p.Name, phone, p.Password).Scan(&aid)
 		if err == nil {
 			_, err = tx.ExecContext(ctx, "INSERT INTO memberships(account_id,center,role) VALUES($1,$2,'student')", aid, center)
 		}
@@ -312,7 +312,7 @@ func (s *Service) Invite(ctx context.Context, token string, p Invitation) error 
 	}
 	defer tx.Rollback()
 	var actor string
-	err = tx.QueryRowContext(ctx, `SELECT a.username FROM sessions s JOIN memberships m USING(account_id,center) JOIN accounts a ON a.id=m.account_id WHERE s.center=$1 AND s.token_hash=$2 AND s.expires_at>now() AND m.active AND EXISTS(SELECT FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center AND ep.code='members.invite') FOR SHARE OF m`, p.Center, sessionHash(token)).Scan(&actor)
+	err = tx.QueryRowContext(ctx, `SELECT a.username FROM sessions s JOIN memberships m USING(account_id,center) JOIN accounts a ON a.id=m.account_id WHERE s.center=$1 AND s.token_hash=$2 AND s.expires_at>now() AND m.deleted_at IS NULL AND m.active AND EXISTS(SELECT FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center AND ep.code='members.invite') FOR SHARE OF m`, p.Center, sessionHash(token)).Scan(&actor)
 	if err == sql.ErrNoRows {
 		return Denied
 	}
@@ -324,7 +324,7 @@ func (s *Service) Invite(ctx context.Context, token string, p Invitation) error 
 		return err
 	}
 	var validRole bool
-	if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM roles WHERE code=$1 AND (center IS NULL OR center=$2))", p.Role, p.Center).Scan(&validRole); err != nil {
+	if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM roles WHERE deleted_at IS NULL AND code=$1 AND (center IS NULL OR center=$2))", p.Role, p.Center).Scan(&validRole); err != nil {
 		return err
 	}
 	if !validRole {

@@ -1,0 +1,265 @@
+.education-report-print {
+  display: grid;
+  gap: 1.5rem;
+  color: var(--text);
+  min-width: 0;
+}
+.education-print-controls,
+.education-report-paper {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 3vw, 2rem);
+  min-width: 0;
+}
+.education-print-controls h1 {
+  font-size: 1.2rem;
+}
+.education-print-controls p {
+  line-height: 1.9;
+  color: var(--secondary);
+}
+.education-print-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-block: 1rem;
+}
+.education-print-controls input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  min-height: 0;
+  accent-color: var(--action);
+}
+.education-print-controls a {
+  color: var(--action);
+}
+.education-print-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.education-print-actions button {
+  min-height: var(--control);
+  border-radius: var(--control-radius);
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+}
+.education-print-actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.education-print-heading h1 {
+  font-size: 1.4rem;
+  margin: 0.5rem 0;
+}
+.education-print-heading p {
+  margin: 0.5rem 0;
+  line-height: 1.9;
+}
+.education-print-heading {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.education-print-scope {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1.25rem;
+}
+.education-print-scope dt {
+  font-size: 0.8rem;
+  color: var(--secondary);
+}
+.education-print-scope dd {
+  margin: 0.4rem 0 0;
+  overflow-wrap: anywhere;
+}
+.education-print-note,
+.education-print-footnote {
+  font-size: 0.8rem;
+  line-height: 1.9;
+  color: var(--secondary);
+}
+.education-print-footnote {
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  margin-top: 1.5rem;
+}
+.education-print-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-block: 1.25rem;
+}
+.education-print-table caption {
+  text-align: start;
+  font-weight: 700;
+  padding-bottom: 0.75rem;
+}
+.education-print-table th,
+.education-print-table td {
+  border: 1px solid var(--border);
+  padding: 0.6rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.education-print-table th {
+  background: var(--selected);
+  font-size: 0.8rem;
+}
+.education-print-table td {
+  font-size: 0.8rem;
+}
+.education-report-paper small {
+  display: block;
+  color: var(--secondary);
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+}
+.education-print-activities > article {
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.education-print-activities h2 {
+  font-size: 1.05rem;
+  margin: 0.5rem 0;
+}
+.education-print-prose p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.9;
+}
+@page educational-report {
+  size: A4 portrait;
+  margin: 14mm 12mm;
+}
+@page educational-overview {
+  size: A4 landscape;
+  margin: 12mm;
+}
+@media screen and (max-width: 650px) {
+  .education-print-scope {
+    grid-template-columns: 1fr 1fr;
+  }
+  .education-print-table,
+  .education-print-table tbody,
+  .education-print-table tr,
+  .education-print-table td {
+    display: block;
+  }
+  .education-print-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .education-print-table tr {
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
+    margin-block: 1rem;
+    padding: 0.5rem;
+  }
+  .education-print-table td {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    border: 0;
+    padding: 0.5rem;
+  }
+  .education-print-table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--secondary);
+  }
+  .education-print-table caption {
+    display: block;
+  }
+  .education-print-actions button {
+    flex: 1;
+  }
+}
+@media print {
+  body:has(.education-report-print) {
+    background: var(--surface) !important;
+  }
+  body:has(.education-report-print) .workspace-sidebar,
+  body:has(.education-report-print) .workspace-topbar,
+  body:has(.education-report-print) .workspace-mobile,
+  .education-print-controls {
+    display: none !important;
+  }
+  body:has(.education-report-print) .workspace-shell,
+  body:has(.education-report-print) .workspace-body {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+  .education-report-print {
+    display: block;
+  }
+  .education-report-paper {
+    page: educational-report;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    font-size: 10pt;
+  }
+  .education-report-wide {
+    page: educational-overview;
+  }
+  .education-print-heading {
+    break-after: avoid;
+  }
+  .education-print-heading h1 {
+    font-size: 16pt;
+  }
+  .education-print-scope {
+    break-inside: avoid;
+    gap: 3mm;
+    margin-block: 4mm;
+  }
+  .education-print-scope dt,
+  .education-print-note,
+  .education-print-footnote {
+    font-size: 8pt;
+  }
+  .education-print-table thead {
+    display: table-header-group;
+  }
+  .education-print-table tr {
+    break-inside: avoid;
+  }
+  .education-print-table th,
+  .education-print-table td {
+    padding: 2mm;
+    font-size: 8pt;
+  }
+  .education-print-table caption {
+    break-after: avoid;
+  }
+  .education-print-activities h2 {
+    break-after: avoid;
+  }
+  .education-print-prose {
+    orphans: 3;
+    widows: 3;
+  }
+  .education-report-print * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+}
+@media print {
+  body:has(.education-report-print) main {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}

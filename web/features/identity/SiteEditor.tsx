@@ -95,7 +95,7 @@ export function SiteEditor({
         ? textEntries.map(([id, t]) => ({
             id,
             title: t.label,
-            subtitle: t.section,
+            subtitle: ({Header:"سربرگ سایت",Gallery:"نگارخانه",Contact:"تماس"} as Record<string,string>)[t.section]||t.section,
           }))
         : tab === "navigation"
           ? c.navigation.map((n, i) => ({

@@ -1,0 +1,157 @@
+import { Versions } from "../../../../../../../features/publications/Versions";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { currentWorkspace } from "../../../../../../../features/identity/server";
+import { PageHeader } from "../../../../../../../features/workspace/PageHeader";
+import { HistorySnapshot } from "../../../../../../../features/weekly/HistorySnapshot";
+import { WeeklyEditor } from "../../../../../../../features/weekly/Editor";
+import { weeklyData } from "../../../../../../../features/weekly/server";
+import {
+  type Detail,
+  type Choice,
+  type Event,
+  type Page,
+} from "../../../../../../../features/weekly/types";
+import "../weekly.css";
+import "../../publications/publications.css";
+export default async function DetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ center: string; id: string }>;
+  searchParams: Promise<{ page?: string; publicationsPage?: string }>;
+}) {
+  const { center, id } = await params,
+    q = await searchParams,
+    w = await currentWorkspace(center);
+  if (
+    !w?.grants.some(
+      (g) => g === "calendar.weekly.view" || g === "calendar.weekly.manage",
+    )
+  )
+    return <p>اختیار مشاهدهٔ جدول هفتگی را ندارید.</p>;
+  const detail = await weeklyData<Detail>(center, "/" + encodeURIComponent(id));
+  if (!detail) notFound();
+  const year = (
+      await weeklyData<Page<Choice>>(
+        center,
+        "/years?yearId=" + detail.record.yearId,
+      )
+    )?.items[0],
+    history = await weeklyData<Page<Event>>(
+      center,
+      "/" + id + "/history?page=" + encodeURIComponent(q.page || "1"),
+    );
+  if (!year) notFound();
+  const root = "/workspace/" + center + "/calendar/weekly";
+  return (
+    <section className="planning-page weekly-page">
+      <Link className="weekly-back" href={root + "?year=" + year.id}>
+        ← فهرست طرح‌های هفتگی
+      </Link>
+      <PageHeader
+        title={detail.record.title}
+        description={
+          year.title +
+          " · نسخهٔ " +
+          detail.record.revision.toLocaleString("fa") +
+          " · طرح منتشرنشده"
+        }
+      />
+      <WeeklyEditor
+        key={id + ":" + detail.record.revision}
+        center={center}
+        year={year}
+        initial={detail}
+        canEdit={w.grants.includes("calendar.weekly.manage")}
+        canPublish={w.grants.includes("calendar.publications.publish")}
+      />
+      {w.grants.some((g) =>
+        [
+          "calendar.publications.view",
+          "calendar.publications.publish",
+          "calendar.publications.withdraw",
+        ].includes(g),
+      ) && <Versions center={center} planId={id} page={q.publicationsPage} />}
+      <section className="weekly-history">
+        <h2>تاریخچهٔ تغییرات طرح</h2>
+        {history?.items.map((event) => (
+          <details key={event.id}>
+            <summary>
+              <strong>{event.actor}</strong>
+              <span>
+                {event.action === "save"
+                  ? event.reason
+                  : event.action === "restore"
+                    ? "بازیابی"
+                    : "حذف"}
+              </span>
+              <time>{new Date(event.createdAt).toLocaleString("fa-IR")}</time>
+            </summary>
+            <div className="weekly-history-states">
+              {[
+                { label: "پیش از تغییر", value: event.before },
+                { label: "پس از تغییر", value: event.after },
+              ].map((s) => (
+                <div key={s.label}>
+                  <h3>{s.label}</h3>
+                  {s.value ? (
+                    <>
+                      <p>
+                        {s.value.title} · نسخهٔ{" "}
+                        {s.value.revision.toLocaleString("fa")}
+                      </p>
+                      <p>
+                        {s.value.classIds.length.toLocaleString("fa")} کلاس ·{" "}
+                        {s.value.entries.length.toLocaleString("fa")} جلسه ·
+                        ساعت‌بندی نسخهٔ{" "}
+                        {s.value.pattern.revision.toLocaleString("fa")}
+                      </p>
+                      <details>
+                        <summary>جزئیات ثبت‌شدهٔ نسخه</summary>
+                        <HistorySnapshot
+                          value={s.value}
+                          choices={[
+                            ...detail.classes,
+                            ...detail.offerings,
+                            ...detail.instructors,
+                            ...detail.spaces,
+                          ]}
+                        />
+                      </details>
+                    </>
+                  ) : (
+                    <p>
+                      {event.action === "save"
+                        ? "ایجاد اولیه"
+                        : "رویداد حذف/بازیابی"}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </details>
+        ))}
+        {history && (
+          <nav className="weekly-pagination" aria-label="صفحه‌بندی تاریخچه">
+            {history.page > 1 ? (
+              <Link href={root + "/" + id + "?page=" + (history.page - 1)}>
+                قبلی
+              </Link>
+            ) : (
+              <span>قبلی</span>
+            )}
+            <span>صفحهٔ {history.page.toLocaleString("fa")}</span>
+            {history.page * history.pageSize < history.total ? (
+              <Link href={root + "/" + id + "?page=" + (history.page + 1)}>
+                بعدی
+              </Link>
+            ) : (
+              <span>بعدی</span>
+            )}
+          </nav>
+        )}
+      </section>
+    </section>
+  );
+}

@@ -1,4 +1,4 @@
-import { draftMode } from "next/headers";
+import { cookies } from "next/headers";
 import "../../features/public-site/site.css";
 import { Header } from "../../features/public-site/Header";
 import { siteDocument } from "../../features/public-site/server";
@@ -16,7 +16,7 @@ export default async function Layout({
   return (
     <html dir="rtl" lang="fa">
       <body>
-        {(await draftMode()).isEnabled && (
+        {(await cookies()).get("arezo_preview")?.value==="1" && (
           <div className="preview-notice">
             پیش‌نمایش پیش‌نویس{" "}
             <a href="/site-preview?exit=1">پایان پیش‌نمایش</a>

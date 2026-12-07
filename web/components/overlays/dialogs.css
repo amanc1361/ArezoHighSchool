@@ -1,0 +1,168 @@
+/* Shared geometry for portal forms: fixed chrome, one scrollable content area. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+body > dialog:is(.education-dialog, .record-dialog, .exam-publish-dialog) {
+  --dialog-width: 640px;
+  width: min(var(--dialog-width), calc(100vw - 48px));
+  max-width: var(--dialog-width);
+  max-height: calc(100dvh - 64px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 80px var(--modal-backdrop);
+  overflow: hidden;
+  margin: auto;
+  text-align: start;
+}
+body
+  > dialog:is(
+    .education-dialog,
+    .record-dialog,
+    .exam-publish-dialog
+  )::backdrop {
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(3px);
+}
+body > dialog.education-dialog[open] > form,
+body > dialog.record-dialog[open],
+body > dialog.education-dialog[open]:not(:has(> form)) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 64px);
+  min-height: 0;
+}
+body > dialog.education-dialog > form {
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+body > dialog.education-dialog > form > .dialog-scroll,
+body > dialog.education-dialog > .education-fields,
+body > dialog.record-dialog > .record-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px;
+  margin: 0;
+  scrollbar-gutter: stable;
+}
+body > dialog.education-dialog .education-fields {
+  gap: 22px;
+}
+body > dialog:is(.education-dialog, .record-dialog) > header,
+body > dialog.education-dialog > form > header {
+  position: static;
+  flex: 0 0 auto;
+  padding: 20px 24px;
+  min-height: 88px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  gap: 16px;
+  z-index: 1;
+}
+body > dialog:is(.education-dialog, .record-dialog) h2 {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+body
+  > :is(.education-dialog, .record-dialog)
+  :is(.education-close, .record-close) {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  border-radius: var(--control-radius);
+  font-size: 1.25rem !important;
+  background: var(--canvas) !important;
+  border-color: var(--border) !important;
+}
+body > dialog:is(.education-dialog, .record-dialog) > footer,
+body > dialog.education-dialog > form > footer {
+  position: static;
+  flex: 0 0 auto;
+  padding: 16px 24px;
+  background: var(--canvas);
+  border-top: 1px solid var(--border);
+  gap: 16px;
+  z-index: 1;
+}
+body > dialog.education-dialog footer button {
+  border-radius: var(--control-radius);
+  min-height: 44px;
+}
+body > dialog.education-dialog .education-two {
+  gap: 20px;
+}
+body
+  > .education-dialog
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  border-radius: var(--control-radius);
+}
+@media (max-width: 700px) {
+  body > dialog:is(.education-dialog, .record-dialog, .exam-publish-dialog) {
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  body > dialog.education-dialog[open] > form,
+  body > dialog.record-dialog[open],
+  body > dialog.education-dialog[open]:not(:has(> form)) {
+    max-height: calc(100dvh - 24px);
+  }
+  body > dialog.education-dialog > form > .dialog-scroll,
+  body > dialog.education-dialog > .education-fields,
+  body > dialog.record-dialog > .record-dialog-body {
+    padding: 20px 16px;
+  }
+  body > dialog:is(.education-dialog, .record-dialog) > header,
+  body > dialog.education-dialog > form > header {
+    padding: 16px;
+    min-height: 76px;
+  }
+  body > dialog:is(.education-dialog, .record-dialog) > footer,
+  body > dialog.education-dialog > form > footer {
+    padding: 14px 16px;
+  }
+  body > dialog.education-dialog footer p {
+    display: block;
+  }
+}
+
+body > dialog.education-dialog .dialog-scroll > fieldset {
+  min-width: 0;
+  min-height: auto;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+}
+/* Longer forms opt into width explicitly rather than inheriting page layout. */
+body > dialog.education-dialog.record-dialog-wide {
+  --dialog-width: 880px;
+}
+body > dialog.education-dialog.record-dialog-wide .education-fields {
+  gap: 16px;
+}
+body > dialog.education-dialog.record-dialog-wide .education-form-intro {
+  margin: 0;
+  padding: 10px 14px;
+  line-height: 1.9;
+}
+body > dialog.education-dialog.record-dialog-wide > form > header {
+  min-height: 76px;
+  padding-block: 16px;
+}
+body > dialog.education-dialog.record-dialog-wide > form > .dialog-scroll {
+  padding: 20px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+body > dialog.education-dialog.record-dialog-wide textarea {
+  min-height: 72px;
+  resize: vertical;
+}

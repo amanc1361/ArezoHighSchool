@@ -1,3 +1,5 @@
+import { RecordActions } from "../../../../../features/deletion/RecordActions";
+import { DeleteButton } from "../../../../../features/deletion/DeleteButton";
 import { PageHeader } from "../../../../../features/workspace/PageHeader";
 import { InviteMember } from "../../../../../features/identity/InviteMember";
 import Link from "next/link";
@@ -138,19 +140,26 @@ export default async function MembersPage({
                       </span>
                     </td>
                     <td>
-                      <Link
-                        href={
-                          base +
-                          "?" +
-                          new URLSearchParams({
-                            q: query.q || "",
-                            page: String(directory.page),
-                            user: m.username,
-                          })
-                        }
-                      >
-                        مشاهده و مدیریت
-                      </Link>
+                      <RecordActions>
+                        <Link
+                          href={
+                            base +
+                            "?" +
+                            new URLSearchParams({
+                              q: query.q || "",
+                              page: String(directory.page),
+                              user: m.username,
+                            })
+                          }
+                        >
+                          مشاهده و مدیریت
+                        </Link>
+                        <DeleteButton
+                          center={center}
+                          resource="members"
+                          recordKey={m.username}
+                        />
+                      </RecordActions>{" "}
                     </td>
                   </tr>
                 ))}

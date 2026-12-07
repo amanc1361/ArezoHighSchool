@@ -1,0 +1,188 @@
+package questions
+
+import (
+	"arezo/internal/access"
+	"arezo/internal/education"
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"strconv"
+	"time"
+)
+
+type Postgres struct{ DB *sql.DB }
+
+func author(ctx context.Context, tx *sql.Tx, hash []byte, center string) (access.Actor, error) {
+	a, e := access.Require(ctx, tx, hash, center, "questions.view")
+	if errors.Is(e, access.Denied) {
+		return access.Require(ctx, tx, hash, center, "questions.design")
+	}
+	return a, e
+}
+func ability(ctx context.Context, tx *sql.Tx, actor int64, center, code string) (bool, error) {
+	var yes bool
+	e := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM effective_permissions WHERE account_id=$1 AND center=$2 AND code=$3)", actor, center, code).Scan(&yes)
+	return yes, e
+}
+func read(ctx context.Context, tx *sql.Tx, a access.Actor, center, id string, version int) (Version, error) {
+	var v Version
+	var raw []byte
+	var owner int64
+	var key int
+	var at time.Time
+	e := tx.QueryRowContext(ctx, `SELECT q.id,v.version,v.content,v.answer_key,a.display_name,q.author_id,v.created_at FROM questions q
+ JOIN question_versions v ON v.center=q.center AND v.question_id=q.id JOIN accounts a ON a.id=q.author_id
+ WHERE q.deleted_at IS NULL AND q.center=$1 AND q.id::text=$2 AND v.version=CASE WHEN $3=0 THEN q.current_version ELSE $3 END`, center, id, version).Scan(&v.ID, &v.Version, &raw, &key, &v.Author, &owner, &at)
+	if errors.Is(e, sql.ErrNoRows) {
+		return v, Missing
+	}
+	if e != nil {
+		return v, e
+	}
+	design, e := ability(ctx, tx, a.ID, center, "questions.design")
+	if e != nil {
+		return v, e
+	}
+	v.CanEdit = owner == a.ID && design
+	keys, e := ability(ctx, tx, a.ID, center, "questions.keys")
+	if e != nil {
+		return v, e
+	}
+	if keys || v.CanEdit {
+		v.Key = &key
+	}
+	v.CreatedAt = at.UTC().Format(time.RFC3339)
+	e = json.Unmarshal(raw, &v.Content)
+	return v, e
+}
+func (s Postgres) Read(ctx context.Context, hash []byte, center, id string, version int) (Version, error) {
+	tx, e := s.DB.BeginTx(ctx, nil)
+	if e != nil {
+		return Version{}, e
+	}
+	defer tx.Rollback()
+	a, e := author(ctx, tx, hash, center)
+	if e != nil {
+		return Version{}, e
+	}
+	return read(ctx, tx, a, center, id, version)
+}
+func (s Postgres) Save(ctx context.Context, hash []byte, center, id string, c Command) (Version, error) {
+	tx, e := s.DB.BeginTx(ctx, nil)
+	if e != nil {
+		return Version{}, e
+	}
+	defer tx.Rollback()
+	a, e := access.Require(ctx, tx, hash, center, "questions.design")
+	if e != nil {
+		return Version{}, e
+	}
+	// The request lock makes a retry and concurrent duplicate return the same stored version.
+	if _, e = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", center+":"+strconv.FormatInt(a.ID, 10)+":"+c.RequestID); e != nil {
+		return Version{}, e
+	}
+	encoded, _ := json.Marshal(struct {
+		ID      string
+		Command Command
+	}{id, c})
+	fingerprint := sha256.Sum256(encoded)
+	var priorID string
+	var priorVersion int
+	var priorHash []byte
+	e = tx.QueryRowContext(ctx, "SELECT question_id,version,fingerprint FROM question_versions WHERE center=$1 AND actor_id=$2 AND request_id=$3", center, a.ID, c.RequestID).Scan(&priorID, &priorVersion, &priorHash)
+	if e == nil {
+		if string(priorHash) != string(fingerprint[:]) {
+			return Version{}, Conflict
+		}
+		return read(ctx, tx, a, center, priorID, priorVersion)
+	}
+	if !errors.Is(e, sql.ErrNoRows) {
+		return Version{}, e
+	}
+	// Educational labels are server snapshots of stable, center-scoped references.
+	subject, topic, e := education.ResolveQuestionReference(ctx, tx, center, c.Content.CourseID, c.Content.TopicID)
+	if errors.Is(e, education.Invalid) {
+		return Version{}, Invalid
+	}
+	if e != nil {
+		return Version{}, e
+	}
+	c.Content.Subject = subject
+	c.Content.Topic = topic
+	c.Content.TopicID = ""
+	if c.Content.ImageID != "" {
+		var exists bool
+		e = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM question_images WHERE deleted_at IS NULL AND center=$1 AND id::text=$2 AND owner_id=$3 FOR SHARE)", center, c.Content.ImageID, a.ID).Scan(&exists)
+		if e != nil {
+			return Version{}, e
+		}
+		if !exists {
+			return Version{}, Invalid
+		}
+	}
+	version := 1
+	if id == "" {
+		e = tx.QueryRowContext(ctx, "INSERT INTO questions(center,author_id) VALUES($1,$2) RETURNING id", center, a.ID).Scan(&id)
+	} else {
+		var owner int64
+		e = tx.QueryRowContext(ctx, "SELECT current_version,author_id FROM questions WHERE deleted_at IS NULL AND center=$1 AND id::text=$2 FOR UPDATE", center, id).Scan(&version, &owner)
+		if errors.Is(e, sql.ErrNoRows) {
+			return Version{}, Missing
+		}
+		if e != nil {
+			return Version{}, e
+		}
+		if owner != a.ID {
+			return Version{}, access.Denied
+		}
+		if version != c.ExpectedVersion {
+			return Version{}, Conflict
+		}
+		version++
+		_, e = tx.ExecContext(ctx, "UPDATE questions SET current_version=$3 WHERE center=$1 AND id::text=$2", center, id, version)
+	}
+	if e != nil {
+		return Version{}, e
+	}
+	raw, _ := json.Marshal(c.Content)
+	_, e = tx.ExecContext(ctx, "INSERT INTO question_versions(center,question_id,version,content,answer_key,actor_id,request_id,fingerprint,course_id,topic_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,NULLIF($10,'')::uuid)", center, id, version, string(raw), c.Key, a.ID, c.RequestID, fingerprint[:], c.Content.CourseID, c.Content.TopicID)
+	if e != nil {
+		return Version{}, e
+	}
+	result, e := read(ctx, tx, a, center, id, version)
+	if e != nil {
+		return Version{}, e
+	}
+	return result, tx.Commit()
+}
+func (s Postgres) List(ctx context.Context, hash []byte, center string, q Query) (Page, error) {
+	p := Page{Items: []Item{}, Page: q.Page, PageSize: 10}
+	tx, e := s.DB.BeginTx(ctx, nil)
+	if e != nil {
+		return p, e
+	}
+	defer tx.Rollback()
+	if _, e = author(ctx, tx, hash, center); e != nil {
+		return p, e
+	}
+	const filter = ` FROM questions q JOIN question_versions v ON v.center=q.center AND v.question_id=q.id AND v.version=q.current_version
+ JOIN accounts a ON a.id=q.author_id WHERE q.deleted_at IS NULL AND q.center=$1 AND ($2='' OR strpos(translate((v.content->>'prompt')||' '||(v.content->>'subject'),'يك','یک'),$2)>0)`
+	if e = tx.QueryRowContext(ctx, "SELECT count(*)"+filter, center, q.Search).Scan(&p.Total); e != nil {
+		return p, e
+	}
+	rows, e := tx.QueryContext(ctx, "SELECT q.id,q.current_version,v.content->>'prompt',v.content->>'subject',a.display_name,coalesce(v.content->>'imageId','')<>'',v.course_id IS NULL"+filter+" ORDER BY q.created_at DESC,q.id LIMIT 10 OFFSET $3", center, q.Search, (q.Page-1)*10)
+	if e != nil {
+		return p, e
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var item Item
+		if e = rows.Scan(&item.ID, &item.Version, &item.Prompt, &item.Subject, &item.Author, &item.HasImage, &item.NeedsMapping); e != nil {
+			return p, e
+		}
+		p.Items = append(p.Items, item)
+	}
+	return p, rows.Err()
+}

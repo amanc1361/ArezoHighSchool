@@ -1,0 +1,12 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+
+// Keep native dialog focus trapping and Escape behavior, while removing the
+// dialog from page toolbars, forms and grids that must not size its contents.
+export function DialogPortal({ children }: { children: ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return mounted ? createPortal(children, document.body) : null;
+}

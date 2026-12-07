@@ -1,0 +1,531 @@
+.student-report {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+.student-report button {
+  min-height: var(--control);
+  border-radius: var(--control-radius);
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+}
+.student-report button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.report-student-select,
+.report-person,
+.report-filters,
+.report-record,
+.report-empty {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+.report-student-select {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) 2fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+.report-student-select p,
+.report-person small,
+.report-person span,
+.report-note,
+.report-details dt,
+.report-record-heading p,
+.report-result-heading p {
+  color: var(--secondary);
+}
+.report-person,
+.report-record-heading,
+.report-result-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.report-person h2,
+.report-record h3,
+.report-result-heading h2 {
+  margin: 0.35rem 0;
+  font-size: 1.12rem;
+}
+.report-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.report-tabs button,
+.student-report .report-secondary,
+.student-report .report-clear {
+  background: var(--surface);
+  color: var(--action);
+  border: 1px solid var(--border);
+}
+.report-tabs button[aria-pressed="true"] {
+  background: var(--selected);
+  border-color: var(--action);
+}
+.report-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+.report-filter-grid > label {
+  display: grid;
+  gap: 0.6rem;
+}
+.report-filter-grid select {
+  width: 100%;
+  height: var(--control);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  padding-inline: 0.75rem;
+}
+.report-filter-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  margin-top: 1.25rem;
+}
+.report-filter-footer small {
+  color: var(--secondary);
+}
+.student-report .report-clear {
+  border: 0;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+}
+.report-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.report-summary > div {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1rem;
+  border-radius: var(--control-radius);
+}
+.report-summary dt {
+  font-size: 0.82rem;
+  color: var(--secondary);
+}
+.report-summary dd {
+  margin: 0.5rem 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--action);
+}
+.report-records {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+.report-badge {
+  background: var(--selected);
+  color: var(--action);
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--pill);
+  font-size: 0.8rem;
+}
+.report-badge[data-state="absent"],
+.report-badge[data-state="overdue"],
+.report-badge[data-state="late"] {
+  background: var(--attention);
+  color: var(--text);
+}
+.report-badge[data-state="present"],
+.report-badge[data-state="scored"] {
+  background: var(--info);
+  color: var(--focus);
+}
+.report-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 0.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.report-details dt {
+  font-size: 0.8rem;
+}
+.report-details dd {
+  margin: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+.report-feedback {
+  background: var(--info);
+  padding: 1rem;
+  border-radius: var(--control-radius);
+  margin-block: 1rem;
+}
+.report-feedback p,
+.report-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 2;
+}
+.report-record details {
+  margin-top: 1rem;
+}
+.report-record summary {
+  cursor: pointer;
+  color: var(--action);
+}
+.report-note {
+  font-size: 0.83rem;
+  line-height: 1.9;
+}
+.report-empty {
+  text-align: center;
+  padding: 2rem;
+}
+.report-error {
+  background: var(--attention);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  padding: 1rem;
+}
+.student-report .attendance-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+@media (max-width: 1100px) {
+  .report-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .report-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .report-student-select,
+  .report-filter-grid,
+  .report-details {
+    grid-template-columns: 1fr;
+  }
+  .report-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .report-filter-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .report-result-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .report-result-heading button {
+    width: 100%;
+  }
+  .report-person > div {
+    width: 100%;
+  }
+  .report-tabs button {
+    flex: 1;
+  }
+  .report-details {
+    gap: 0.65rem;
+  }
+  .report-details > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .report-details dd {
+    text-align: end;
+  }
+  .report-record-heading {
+    align-items: flex-start;
+  }
+}
+
+.attendance-trend {
+  --report-present: var(--blue-700);
+  --report-late: var(--stage-gold);
+  --report-absent: var(--purple-700);
+  --report-excused: var(--purple-600);
+  --report-pending: var(--muted);
+  --report-upcoming: var(--border);
+  --report-cancelled: var(--paper);
+  --report-not-held: var(--button-neutral);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  margin-block: 1.25rem;
+}
+.attendance-trend-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.attendance-trend-heading h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.attendance-trend-heading p,
+.attendance-trend-heading > small {
+  color: var(--secondary);
+  font-size: 0.82rem;
+}
+.attendance-trend-legend {
+  display: flex;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  margin-block: 1rem 1.25rem;
+}
+.attendance-trend-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+}
+.attendance-trend-legend i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: var(--control-radius);
+  border: 1px solid var(--border);
+}
+.attendance-trend [data-status="present"] {
+  background: var(--report-present);
+}
+.attendance-trend [data-status="late"] {
+  background: var(--report-late);
+}
+.attendance-trend [data-status="absent"] {
+  background: var(--report-absent);
+}
+.attendance-trend [data-status="excused"] {
+  background: var(--report-excused);
+}
+.attendance-trend [data-status="pending"] {
+  background: var(--report-pending);
+}
+.attendance-trend [data-status="upcoming"] {
+  background: var(--report-upcoming);
+}
+.attendance-trend [data-status="cancelled"] {
+  background: var(--report-cancelled);
+}
+.attendance-trend [data-status="not_held"] {
+  background: var(--report-not-held);
+}
+.attendance-trend-week {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) 2fr;
+  gap: 1.25rem;
+  align-items: center;
+  padding-block: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+.student-report .attendance-trend-range {
+  display: grid;
+  gap: 0.4rem;
+  text-align: start;
+  background: var(--surface);
+  color: var(--action);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.attendance-trend-range small {
+  color: var(--secondary);
+  font-size: 0.75rem;
+}
+.attendance-trend-track {
+  display: flex;
+  direction: rtl;
+  height: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--pill);
+  overflow: hidden;
+  background: var(--surface);
+}
+.attendance-trend-track span {
+  flex-shrink: 0;
+  height: 100%;
+}
+.attendance-trend-values p {
+  font-size: 0.75rem;
+  color: var(--secondary);
+  margin: 0.6rem 0 0;
+  line-height: 1.9;
+}
+.attendance-trend-expand {
+  margin-top: 1rem;
+}
+@media (max-width: 600px) {
+  .attendance-trend-week {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .attendance-trend-expand {
+    width: 100%;
+  }
+}
+
+.report-quick-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-block: 1.25rem;
+}
+.student-report .report-quick-filters button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  text-align: start;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.student-report .report-quick-filters button[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--selected);
+  color: var(--action);
+}
+.report-quick-filters strong {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .report-quick-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .student-report .report-quick-filters button {
+    gap: 0.5rem;
+    font-size: 0.8rem;
+  }
+}
+.report-submission-meta {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--secondary);
+  font-size: 0.75rem;
+}
+
+.report-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0 1.5rem;
+}
+.report-navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  padding: 0.65rem 1rem;
+  background: var(--surface);
+  color: var(--action);
+  text-decoration: none;
+}
+.report-navigation a[aria-current="page"] {
+  background: var(--selected);
+  border-color: var(--action);
+}
+.overview-page .report-filter-grid input {
+  width: 100%;
+  min-height: var(--control);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.65rem 0.75rem;
+}
+.overview-student-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1.25rem;
+}
+.overview-student-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+.overview-student-stats dt {
+  color: var(--secondary);
+  font-size: 0.78rem;
+}
+.overview-student-stats dd {
+  margin: 0.5rem 0 0;
+  font-weight: 600;
+}
+.overview-student-link {
+  color: var(--action);
+  text-decoration: none;
+  font-size: 0.85rem;
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+}
+.report-scope-context {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--info);
+  border-radius: var(--control-radius);
+  padding: 1rem;
+}
+.report-scope-context p {
+  margin: 0;
+}
+@media (max-width: 1100px) {
+  .overview-student-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .report-navigation a {
+    flex: 1;
+    justify-content: center;
+  }
+  .overview-student-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.report-print-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control);
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--action);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+@media (max-width: 600px) {
+  .report-result-heading .report-print-link {
+    width: 100%;
+  }
+}

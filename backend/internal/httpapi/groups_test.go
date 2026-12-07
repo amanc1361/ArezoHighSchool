@@ -1,6 +1,7 @@
 package httpapi_test
 
 import (
+	"arezo/internal/deletion"
 	"arezo/internal/httpapi"
 	"arezo/internal/identity"
 	"arezo/internal/postgres"
@@ -29,7 +30,7 @@ func TestCandidatePolicy(t *testing.T) {
 	if err = migrations.Apply(context.Background(), db, true); err != nil {
 		t.Fatal(err)
 	}
-	router := httpapi.New(identity.New(postgres.Identity{DB: db}, time.Hour), false)
+	router := httpapi.DeletionRoutes(httpapi.New(identity.New(postgres.Identity{DB: db}, time.Hour), false), deletion.Service{DB: db})
 	call := func(method, path string, c *http.Cookie, body any, status int) *httptest.ResponseRecorder {
 		t.Helper()
 		b, err := json.Marshal(body)
@@ -63,8 +64,21 @@ func TestCandidatePolicy(t *testing.T) {
 		return p
 	}
 	original := get()
-	defer func() { original.Revision = get().Revision; call("PUT", path, admin, original, 204) }()
-	p := identity.Policy{Revision: original.Revision, Enabled: []string{"exam.participate"}, Groups: []identity.Group{{ID: "72ae0123-8755-43ef-b2cc-ab185b1c105a", Title: "گروه طراحی", Members: []string{"roya"}, Features: []string{"exam.participate"}}}, Individuals: []identity.IndividualRule{}}
+	var groupID, requestID string
+	if err = db.QueryRow("SELECT gen_random_uuid()::text,gen_random_uuid()::text").Scan(&groupID, &requestID); err != nil {
+		t.Fatal(err)
+	}
+	deletePath := "/api/centers/academy/deletions/groups/" + groupID
+	defer func() {
+		var preview deletion.Preview
+		if err = json.Unmarshal(call("GET", deletePath, admin, nil, 200).Body.Bytes(), &preview); err != nil {
+			t.Fatal(err)
+		}
+		call("DELETE", deletePath, admin, deletion.Command{RequestID: requestID, Token: preview.Token}, 200)
+		original.Revision = get().Revision
+		call("PUT", path, admin, original, 204)
+	}()
+	p := identity.Policy{Revision: original.Revision, Enabled: []string{"exam.participate"}, Groups: append(append([]identity.Group{}, original.Groups...), identity.Group{ID: groupID, Title: "گروه طراحی " + groupID[:8], Members: []string{"roya"}, Features: []string{"exam.participate"}}), Individuals: []identity.IndividualRule{}}
 	call("GET", path, student, nil, 403)
 	call("PUT", path, student, p, 403)
 	call("PUT", path, school, p, 403)
@@ -86,7 +100,7 @@ func TestCandidatePolicy(t *testing.T) {
 	}
 	check("group")
 	p.Revision = get().Revision
-	p.Groups[0].Members = []string{"sara"}
+	p.Groups[len(p.Groups)-1].Members = []string{"sara"}
 	call("PUT", path, admin, p, 422)
 	check("group")
 	p = get()

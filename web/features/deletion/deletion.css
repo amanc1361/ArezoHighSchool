@@ -1,0 +1,453 @@
+/* Quiet destructive actions share the dimensions of adjacent record controls. */
+.record-delete,
+.record-restore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: var(--record-action-height);
+  min-height: var(--record-action-height);
+  box-sizing: border-box;
+  padding: 0 0.8rem;
+  border: 1px solid transparent;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--secondary);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  vertical-align: middle;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.record-delete svg,
+.record-restore svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.record-delete:hover,
+.record-restore:hover {
+  background: var(--selected);
+  color: var(--action);
+  border-color: var(--border);
+}
+.record-restore {
+  color: var(--action);
+  background: var(--selected);
+}
+.record-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--record-action-gap);
+  vertical-align: middle;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.record-actions.record-actions > :is(a, .education-edit) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: var(--record-action-height);
+  min-height: var(--record-action-height);
+  box-sizing: border-box;
+  padding: 0 0.9rem;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--action);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.record-actions.record-actions > :is(a, .education-edit):hover {
+  background: var(--selected);
+  border-color: var(--action);
+}
+.record-actions :is(a, button):focus-visible,
+.record-delete:focus-visible,
+.record-restore:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.record-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+.record-actions:empty {
+  display: none;
+}
+.record-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto !important;
+  padding: 0 !important;
+  width: min(36rem, calc(100vw - 2rem)) !important;
+  max-width: 36rem !important;
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1rem 3rem var(--nav-shadow);
+  direction: rtl;
+}
+.record-dialog::backdrop {
+  background: var(--modal-backdrop);
+}
+.record-dialog header,
+.record-dialog footer {
+  display: flex !important;
+  width: 100% !important;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--canvas);
+  position: sticky;
+  z-index: 1;
+}
+.record-dialog header {
+  top: 0;
+  border-bottom: 1px solid var(--border);
+}
+.record-dialog h2 {
+  font-size: 1.15rem;
+  margin: 0.3rem 0 0;
+}
+.record-eyebrow,
+.record-target small {
+  color: var(--secondary);
+  font-size: 0.8rem;
+}
+.record-dialog footer {
+  bottom: 0;
+  border-top: 1px solid var(--border);
+  justify-content: flex-end;
+}
+.record-close {
+  height: 2.5rem;
+  width: 2.5rem;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 1.4rem;
+}
+.record-dialog-body {
+  padding: 1.5rem;
+  display: grid;
+  gap: 1.25rem;
+}
+.record-target {
+  padding: 1rem;
+  background: var(--selected);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 0.5rem;
+}
+.record-target strong {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 10rem;
+  overflow: auto;
+}
+.record-blockers {
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--attention);
+  color: var(--action);
+}
+.record-effects,
+.record-blockers ul {
+  padding-inline-start: 1.25rem;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+  line-height: 1.9;
+}
+.record-blockers ul {
+  margin-top: 0.6rem;
+}
+.record-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  line-height: 1.9;
+}
+.record-confirm input {
+  width: 1.1rem !important;
+  height: 1.1rem !important;
+  flex-shrink: 0;
+  margin-top: 0.4rem;
+  accent-color: var(--action);
+}
+.record-error {
+  color: var(--action);
+  line-height: 1.9;
+  margin: 0;
+}
+.record-danger,
+.record-cancel {
+  padding: 0.7rem 1.15rem;
+  border-radius: var(--radius);
+  font: inherit;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.record-danger {
+  background: var(--action);
+  color: var(--on-dark);
+  border-color: var(--action);
+}
+.record-cancel {
+  background: var(--surface);
+  color: var(--text);
+}
+.record-dialog button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.records-page {
+  display: grid;
+  gap: 1.5rem;
+}
+.records-intro {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  line-height: 1.9;
+}
+.records-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.records-tabs a {
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+.records-tabs a[aria-current="page"] {
+  background: var(--selected);
+  color: var(--action);
+  border-color: var(--action);
+}
+.records-filters {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 2fr) auto;
+  align-items: end;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.records-filters label {
+  display: grid;
+  gap: 0.5rem;
+}
+.records-filters input,
+.records-filters select {
+  width: 100%;
+  min-height: 2.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 0.65rem;
+  font: inherit;
+  box-sizing: border-box;
+}
+.records-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+}
+.records-table th {
+  background: var(--canvas);
+  padding: 1rem;
+  color: var(--secondary);
+  font-weight: 500;
+}
+.records-table td {
+  padding: 1rem;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+.records-table td:first-child {
+  max-width: 32rem;
+  overflow-wrap: anywhere;
+}
+.records-table td strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.records-table td small {
+  display: block;
+  color: var(--secondary);
+  margin-top: 0.5rem;
+  direction: ltr;
+  text-align: right;
+  font-size: 0.75rem;
+}
+.records-status {
+  background: var(--selected);
+  color: var(--action);
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.records-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.records-pagination a {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+.records-empty {
+  text-align: center;
+  line-height: 2.2;
+  padding: 3rem 1rem;
+}
+.records-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+@media (max-width: 640px) {
+  .records-filters {
+    grid-template-columns: 1fr;
+  }
+  .records-table th {
+    display: none;
+  }
+  .records-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 0.75rem;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .records-table td {
+    padding: 0.3rem;
+    border: 0;
+  }
+  .records-table td:first-child {
+    grid-column: 1/-1;
+  }
+  .record-dialog-body {
+    padding: 1rem;
+  }
+  .record-dialog header,
+  .record-dialog footer {
+    padding: 1rem;
+  }
+}
+.record-notice {
+  position: fixed;
+  inset-inline-end: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: min(32rem, calc(100vw - 3rem));
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--navigation);
+  color: var(--on-dark);
+  box-shadow: 0 0.5rem 2rem var(--nav-shadow);
+  line-height: 1.8;
+}
+.record-notice button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  font-size: 1.3rem;
+}
+.records-thumbnail {
+  width: 5rem;
+  height: 4rem;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  float: inline-start;
+  margin-inline-end: 1rem;
+  background: var(--canvas);
+}
+@media (max-width: 640px) {
+  .record-notice {
+    bottom: 5.5rem;
+    inset-inline: 1rem;
+    max-width: none;
+  }
+}
+.record-close {
+  color: var(--text);
+}
+
+@media (max-width: 650px) {
+  .record-delete,
+  .record-restore,
+  .record-actions.record-actions > :is(a, .education-edit) {
+    height: var(--control);
+    min-height: var(--control);
+  }
+  .record-header-actions {
+    margin-inline-start: 0;
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+.record-actions.record-actions > .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control);
+  padding: 0.6rem 1rem;
+  border-radius: var(--control-radius);
+  font-size: 0.85rem;
+}

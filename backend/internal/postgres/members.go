@@ -13,7 +13,7 @@ import (
 func authorizePermission(ctx context.Context, tx *sql.Tx, hash []byte, center, permission string) (string, error) {
 	var username string
 	err := tx.QueryRowContext(ctx, `SELECT a.username FROM sessions s JOIN memberships m USING(account_id,center)
- JOIN accounts a ON a.id=m.account_id WHERE s.token_hash=$1 AND s.center=$2 AND s.expires_at>now() AND m.active AND EXISTS(SELECT FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center AND ep.code=$3) FOR SHARE OF m`, hash, center, permission).Scan(&username)
+ JOIN accounts a ON a.id=m.account_id WHERE s.token_hash=$1 AND s.center=$2 AND s.expires_at>now() AND m.deleted_at IS NULL AND m.active AND EXISTS(SELECT FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center AND ep.code=$3) FOR SHARE OF m`, hash, center, permission).Scan(&username)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", identity.ErrDenied
 	}
@@ -65,7 +65,7 @@ func (s Identity) Directory(ctx context.Context, hash []byte, center string, q i
 		return d, err
 	}
 
-	const filter = " FROM memberships m JOIN accounts a ON a.id=m.account_id WHERE m.center=$1 AND ($2='' OR strpos(translate(a.display_name||' '||a.username||' '||coalesce(a.mobile,''),'يك','یک'),$2)>0) AND ($3='' OR a.username=$3)"
+	const filter = " FROM memberships m JOIN accounts a ON a.id=m.account_id WHERE m.deleted_at IS NULL AND m.center=$1 AND ($2='' OR strpos(translate(a.display_name||' '||a.username||' '||coalesce(a.mobile,''),'يك','یک'),$2)>0) AND ($3='' OR a.username=$3)"
 	if err = tx.QueryRowContext(ctx, "SELECT count(*)"+filter, center, search, q.Username).Scan(&d.Total); err != nil {
 		return d, err
 	}
@@ -109,7 +109,7 @@ func (s Identity) ChangeMember(ctx context.Context, hash []byte, center, user st
 	var role string
 	var active bool
 	err = tx.QueryRowContext(ctx, `SELECT account_id,m.revision,m.role,m.active FROM memberships m JOIN accounts a ON a.id=m.account_id
- WHERE a.username=$1 AND m.center=$2 FOR UPDATE OF m`, user, center).Scan(&id, &revision, &role, &active)
+ WHERE m.deleted_at IS NULL AND a.username=$1 AND m.center=$2 FOR UPDATE OF m`, user, center).Scan(&id, &revision, &role, &active)
 	if errors.Is(err, sql.ErrNoRows) {
 		return identity.ErrMissing
 	}

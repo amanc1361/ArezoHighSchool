@@ -54,7 +54,7 @@ func (s Identity) CreateRole(ctx context.Context, hash []byte, center string, p 
 }
 
 func roleChoices(ctx context.Context, tx *sql.Tx, center string) ([]identity.Choice, error) {
-	rows, e := tx.QueryContext(ctx, "SELECT code,title,ARRAY(SELECT permission FROM role_permissions WHERE role=roles.code ORDER BY permission) FROM roles WHERE center IS NULL OR center=$1 ORDER BY title", center)
+	rows, e := tx.QueryContext(ctx, "SELECT code,title,ARRAY(SELECT permission FROM role_permissions WHERE role=roles.code ORDER BY permission) FROM roles WHERE deleted_at IS NULL AND (center IS NULL OR center=$1) ORDER BY title", center)
 	if e != nil {
 		return nil, e
 	}

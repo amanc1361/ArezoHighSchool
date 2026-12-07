@@ -70,3 +70,9 @@
   --identity-purple: #852783;
   --identity-muted: #514451;
 }
+
+:root {
+  --control-radius: 10px;
+  --record-action-height: 40px;
+  --record-action-gap: 8px;
+}

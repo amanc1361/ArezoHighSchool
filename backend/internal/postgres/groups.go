@@ -12,11 +12,11 @@ import (
 const policySnapshot = `SELECT jsonb_build_object('revision',p.revision,
 'enabled',ARRAY(SELECT feature FROM center_features WHERE center=p.center ORDER BY feature),
 'groups',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',g.id,'title',g.title,
-'members',ARRAY(SELECT a.username FROM candidate_group_members gm JOIN accounts a ON a.id=gm.account_id WHERE gm.center=g.center AND gm.group_id=g.id ORDER BY a.username),
+'members',ARRAY(SELECT a.username FROM candidate_group_members gm JOIN accounts a ON a.id=gm.account_id JOIN memberships live ON live.account_id=gm.account_id AND live.center=gm.center AND live.deleted_at IS NULL WHERE gm.center=g.center AND gm.group_id=g.id ORDER BY a.username),
 'features',ARRAY(SELECT feature FROM candidate_group_features gf WHERE gf.center=g.center AND gf.group_id=g.id ORDER BY feature)) ORDER BY g.title)
- FROM candidate_groups g WHERE g.center=p.center),'[]'),
+ FROM candidate_groups g WHERE g.deleted_at IS NULL AND g.center=p.center),'[]'),
 'individuals',COALESCE((SELECT jsonb_agg(jsonb_build_object('username',a.username,'feature',i.feature,'allowed',i.allowed) ORDER BY a.username,i.feature)
- FROM individual_features i JOIN accounts a ON a.id=i.account_id WHERE i.center=p.center),'[]'))
+ FROM individual_features i JOIN accounts a ON a.id=i.account_id JOIN memberships live ON live.account_id=i.account_id AND live.center=i.center AND live.deleted_at IS NULL WHERE i.center=p.center),'[]'))
  FROM center_policies p JOIN centers c ON c.slug=p.center WHERE p.center=$1 AND c.candidate_groups_enabled`
 
 func readPolicy(ctx context.Context, tx *sql.Tx, center string) (identity.Policy, error) {
@@ -94,7 +94,7 @@ func (s Identity) SaveGroupPolicy(ctx context.Context, hash []byte, center strin
 	return tx.Commit()
 }
 func replacePolicy(ctx context.Context, tx *sql.Tx, center string, p identity.Policy) error {
-	for _, stmt := range []string{"DELETE FROM individual_features WHERE center=$1", "DELETE FROM center_features WHERE center=$1", "DELETE FROM candidate_group_members WHERE center=$1", "DELETE FROM candidate_group_features WHERE center=$1"} {
+	for _, stmt := range []string{"DELETE FROM individual_features WHERE center=$1 AND account_id IN(SELECT account_id FROM memberships WHERE center=$1 AND deleted_at IS NULL)", "DELETE FROM center_features WHERE center=$1", "DELETE FROM candidate_group_members WHERE center=$1 AND account_id IN(SELECT account_id FROM memberships WHERE center=$1 AND deleted_at IS NULL) AND group_id IN(SELECT id FROM candidate_groups WHERE center=$1 AND deleted_at IS NULL)", "DELETE FROM candidate_group_features WHERE center=$1 AND group_id IN(SELECT id FROM candidate_groups WHERE center=$1 AND deleted_at IS NULL)"} {
 		if _, err := tx.ExecContext(ctx, stmt, center); err != nil {
 			return err
 		}
@@ -108,8 +108,12 @@ func replacePolicy(ctx context.Context, tx *sql.Tx, center string, p identity.Po
 		seen[g.ID] = true
 		ids = append(ids, g.ID)
 	}
-	if _, err := tx.ExecContext(ctx, "DELETE FROM candidate_groups WHERE center=$1 AND NOT(id=ANY($2::uuid[]))", center, pq.Array(ids)); err != nil {
+	var omitted bool
+	if err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM candidate_groups WHERE center=$1 AND deleted_at IS NULL AND NOT(id=ANY($2::uuid[])))", center, pq.Array(ids)).Scan(&omitted); err != nil {
 		return err
+	}
+	if omitted {
+		return identity.ErrConflict
 	}
 	if _, err := tx.ExecContext(ctx, "INSERT INTO center_features SELECT $1,unnest($2::text[])", center, pq.Array(p.Enabled)); err != nil {
 		return err
@@ -121,7 +125,7 @@ func replacePolicy(ctx context.Context, tx *sql.Tx, center string, p identity.Po
 		if _, err := tx.ExecContext(ctx, "INSERT INTO candidate_group_features SELECT $1,$2,unnest($3::text[])", center, g.ID, pq.Array(g.Features)); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO candidate_group_members SELECT $1,$2,(SELECT a.id FROM accounts a JOIN memberships m ON m.account_id=a.id WHERE a.username=u AND m.center=$1 AND m.role='student') FROM unnest($3::text[]) u`, center, g.ID, pq.Array(g.Members)); err != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO candidate_group_members SELECT $1,$2,(SELECT a.id FROM accounts a JOIN memberships m ON m.account_id=a.id WHERE a.username=u AND m.center=$1 AND m.deleted_at IS NULL AND m.role='student') FROM unnest($3::text[]) u`, center, g.ID, pq.Array(g.Members)); err != nil {
 			return err
 		}
 	}

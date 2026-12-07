@@ -9,6 +9,8 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"regexp"
+	"sort"
 	"strings"
 )
 
@@ -164,6 +166,9 @@ func (s Service) Save(ctx context.Context, token string, d Document, publish boo
 	if e != nil {
 		return e
 	}
+	if e = validateMediaReferences(ctx, tx, raw); e != nil {
+		return e
+	}
 	action := "draft"
 	if publish {
 		action = "publish"
@@ -183,4 +188,31 @@ func (s Service) Save(ctx context.Context, token string, d Document, publish boo
 		return fmt.Errorf("content history: %w", e)
 	}
 	return tx.Commit()
+}
+
+// Lock referenced uploads until the content transaction commits, so deletion
+// cannot race publication or accept a previously deleted URL.
+var mediaReference = regexp.MustCompile(`/api/site/media/([0-9a-fA-F-]{36})`)
+
+func validateMediaReferences(ctx context.Context, tx *sql.Tx, raw []byte) error {
+	seen := map[string]bool{}
+	ids := []string{}
+	for _, m := range mediaReference.FindAllSubmatch(raw, -1) {
+		id := string(m[1])
+		if !seen[id] {
+			seen[id] = true
+			ids = append(ids, id)
+		}
+	}
+	sort.Strings(ids)
+	for _, id := range ids {
+		var found string
+		if e := tx.QueryRowContext(ctx, "SELECT id FROM site_media WHERE id::text=$1 AND deleted_at IS NULL FOR SHARE", id).Scan(&found); e != nil {
+			if errors.Is(e, sql.ErrNoRows) {
+				return Invalid
+			}
+			return e
+		}
+	}
+	return nil
 }

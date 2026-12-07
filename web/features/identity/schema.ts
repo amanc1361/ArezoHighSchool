@@ -647,6 +647,5620 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["QuestionCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionVersion"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/questions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    version?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionVersion"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["QuestionCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionVersion"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/questions/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        image: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Success */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionImage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/questions/images/{image}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    image: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
+                        "image/jpeg": string;
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamList"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExamCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamPreview"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/exams/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamPreview"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExamCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamPreview"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/exams/audience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamOptions"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/exams/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExamPublication"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamPreview"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/exams/{id}/images/{image}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Private image referenced by an authorized exam preview. Candidate access is not exposed by this route. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                    image: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
+                        "image/jpeg": string;
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: string;
+                    kind?: string;
+                    parentId?: string;
+                    id?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EducationCatalogPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EducationCatalogCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EducationCatalog"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/catalog/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EducationCatalogCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EducationCatalog"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: string;
+                    id?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EducationYearPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EducationYearCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EducationYear"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/years/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EducationYearCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EducationYear"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/curriculum": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: string;
+                    yearId?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EducationCurriculumPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EducationCurriculumCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EducationCurriculum"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/curriculum/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EducationCurriculumCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EducationCurriculum"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    source?: string;
+                    target?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EducationCopyPreview"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EducationCopyCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EducationCopyResult"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/instructors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    yearId: string;
+                    q?: string;
+                    page?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InstructorPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/instructors/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    yearId: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    username: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Instructor"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    username: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InstructorCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Instructor"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/resource-definitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: string;
+                    id?: string;
+                    kind?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResourceDefinitionPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ResourceDefinitionCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResourceDefinition"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/resource-definitions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ResourceDefinitionCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResourceDefinition"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/spaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: string;
+                    id?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SpaceRecordPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SpaceRecordCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SpaceRecord"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/spaces/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SpaceRecord"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SpaceRecordCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SpaceRecord"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: string;
+                    id?: string;
+                    yearId?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClassRecordPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ClassRecordCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClassRecord"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/classes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ClassRecordCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClassRecord"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/offerings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: string;
+                    id?: string;
+                    yearId?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OfferingPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OfferingCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Offering"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/offerings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Offering"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OfferingCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Offering"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/space-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: string;
+                    id?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SpaceNeed"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SpaceCheckPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/planning-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: string;
+                    id?: string;
+                    kind?: string;
+                    yearId?: string;
+                    courseId?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlanningOptionPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/deletions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    resource?: string;
+                    mode?: string;
+                    q?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeletionPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/deletions/{resource}/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    action?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    resource: string;
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeletionPreview"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    resource: string;
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DeletionCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                        };
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/deletions/{resource}/{key}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    resource: string;
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DeletionCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                        };
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/enrollment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    yearId?: string;
+                    q?: string;
+                    page?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudentEnrollmentPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudentEnrollmentCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudentEnrollment"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/enrollment/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudentEnrollment"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudentEnrollmentCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudentEnrollment"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/enrollment/years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    id?: string;
+                    page?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EnrollmentYearPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/enrollment/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    kind?: string;
+                    profileId?: string;
+                    q?: string;
+                    page?: string;
+                    membershipId?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EnrollmentChoicePage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/enrollment/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EnrollmentEventPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/enrollment/{id}/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EnrollmentPlacementCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudentEnrollment"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/enrollment/{id}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EnrollmentTransferCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudentEnrollment"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/enrollment/{id}/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EnrollmentSelectionCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudentEnrollment"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/guardians/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    student?: string;
+                    page?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GuardianLinkPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GuardianCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GuardianLink"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/guardians/links/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GuardianLink"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GuardianCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GuardianLink"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/guardians/links/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GuardianEventPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/guardians/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GuardianSettings"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/guardians/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    kind?: string;
+                    q?: string;
+                    page?: string;
+                    student?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GuardianChoicePage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/family/children": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FamilyChildPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/family/children/{student}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    student: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FamilyChild"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/family/children/{student}/years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    student: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FamilyAnnualPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/family/children/{student}/enrollments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    student: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FamilyRecord"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/exams/audience-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: number;
+                    kind?: string;
+                    year?: string;
+                    selected?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description مخاطبان مجاز */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamAudienceSourcePage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/exams/audience-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExamContent"];
+                };
+            };
+            responses: {
+                /** @description مخاطبان مجاز */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamAudiencePreviewPage"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/exams/{id}/audience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description فهرست فعلی مخاطبان آزمون */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamAudiencePreviewPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/calendar/years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    yearId?: string;
+                    q?: string;
+                    page?: number;
+                    scope?: string;
+                    date?: string;
+                    kind?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description محدودیت تقویم */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarChoicePage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/calendar/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    yearId?: string;
+                    q?: string;
+                    page?: number;
+                    scope?: string;
+                    date?: string;
+                    kind?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description محدودیت تقویم */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarChoicePage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/calendar/blackouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    yearId?: string;
+                    q?: string;
+                    page?: number;
+                    scope?: string;
+                    date?: string;
+                    kind?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description محدودیت تقویم */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarRecordPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CalendarCommand"];
+                };
+            };
+            responses: {
+                /** @description محدودیت تقویم */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarRecord"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/calendar/blackouts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CalendarCommand"];
+                };
+            };
+            responses: {
+                /** @description محدودیت تقویم */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarRecord"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/calendar/blackouts/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    yearId?: string;
+                    q?: string;
+                    page?: number;
+                    scope?: string;
+                    date?: string;
+                    kind?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description محدودیت تقویم */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarEventPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/calendar/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CalendarWindow"];
+                };
+            };
+            responses: {
+                /** @description محدودیت تقویم */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CalendarRecord"][];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/session-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    yearId?: string;
+                    offeringId?: string;
+                    kind?: string;
+                    q?: string;
+                    date?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description جلسهٔ پیش‌نویس */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionDraftPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SessionDraftCommand"];
+                };
+            };
+            responses: {
+                /** @description جلسهٔ پیش‌نویس */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionDraftDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/session-drafts/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    yearId?: string;
+                    offeringId?: string;
+                    kind?: string;
+                    q?: string;
+                    date?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description جلسهٔ پیش‌نویس */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionDraftChoicePage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/session-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    yearId?: string;
+                    offeringId?: string;
+                    kind?: string;
+                    q?: string;
+                    date?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description جلسهٔ پیش‌نویس */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionDraftDetail"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SessionDraftCommand"];
+                };
+            };
+            responses: {
+                /** @description جلسهٔ پیش‌نویس */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionDraftDetail"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/session-drafts/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    yearId?: string;
+                    offeringId?: string;
+                    kind?: string;
+                    q?: string;
+                    date?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description جلسهٔ پیش‌نویس */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionDraftEventPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/session-drafts/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SessionDraftCheck"];
+                };
+            };
+            responses: {
+                /** @description جلسهٔ پیش‌نویس */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionDraftReport"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/bell-patterns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listBellPatterns"];
+        put?: never;
+        post: operations["createBellPattern"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/bell-patterns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBellPattern"];
+        put: operations["updateBellPattern"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/bell-patterns/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bellPatternOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/bell-patterns/years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bellPatternYears"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/bell-patterns/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bellPatternHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/weekly-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listWeeklyPlans"];
+        put?: never;
+        post: operations["createWeeklyPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/weekly-plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getWeeklyPlan"];
+        put: operations["updateWeeklyPlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/weekly-plans/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["weeklyOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/weekly-plans/years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["weeklyYears"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/weekly-plans/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["checkWeeklyPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/weekly-plans/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["weeklyHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/weekly-plans/pattern": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["weeklyBellSnapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/weekly-plans/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["previewWeeklyOccurrences"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/calendar-publications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPublications"];
+        put?: never;
+        post: operations["publishWeeklyPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/calendar-publications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPublication"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/calendar-publications/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["withdrawPublication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/weekly-plans/{id}/prepare-publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["preparePublication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/calendar-agenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myPublishedAgenda"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/calendar-agenda/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["publicationContext"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/calendar-publications/{id}/print": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Printable published snapshot, all sessions, staff only */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Complete immutable schedule with current cancellation state */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PrintDocument"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/attendance/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized attendance data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttendanceContext"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    startsOn: string;
+                    endsOn: string;
+                    q?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized attendance data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttendanceSessionPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/attendance/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: number;
+                    eventsPage?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized attendance data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttendanceDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AttendanceCommand"];
+                };
+            };
+            responses: {
+                /** @description Authorized attendance data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttendanceResult"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/session-changes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized session change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangeDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeCommand"];
+                };
+            };
+            responses: {
+                /** @description Authorized session change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionChange"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/session-changes/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeInput"];
+                };
+            };
+            responses: {
+                /** @description Authorized session change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionDraftReport"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/session-changes/{id}/spaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized session change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionDraftChoicePage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/classroom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized learning data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningCoursePage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/classroom/courses/{course}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    course: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized learning data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningCourse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/classroom/courses/{course}/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    state?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    course: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized learning data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningActivityPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    course: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LearningCommand"];
+                };
+            };
+            responses: {
+                /** @description Authorized learning data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningResult"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/classroom/courses/{course}/activities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    course: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LearningCommand"];
+                };
+            };
+            responses: {
+                /** @description Authorized learning data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningResult"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/classroom/courses/{course}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    course: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized learning data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningLessonPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/classroom/courses/{course}/grades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    module?: number;
+                    q?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    course: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized learning data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningBoardRowPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/classroom/activities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: number;
+                    eventsPage?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized learning data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/classroom/activities/{id}/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    account?: number;
+                    page?: number;
+                    reviewsPage?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized learning data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningWork"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/classroom/activities/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LearningSubmitCommand"];
+                };
+            };
+            responses: {
+                /** @description Authorized learning data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningResult"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/classroom/activities/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    account?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LearningReviewCommand"];
+                };
+            };
+            responses: {
+                /** @description Authorized learning data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningResult"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/classroom/activities/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Filename": string;
+                };
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            responses: {
+                /** @description Authorized learning data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningFile"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/classroom/files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized immutable attachment */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized report */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportContext"];
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current record scope denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid query or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized report */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["ReportStudent"][];
+                            total: number;
+                            page: number;
+                            pageSize: number;
+                        };
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current record scope denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid query or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/students/{student}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    student: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized personal records within allowed dates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportAuthority"];
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current record scope denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid query or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/students/{student}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    startsOn: string;
+                    endsOn: string;
+                    offeringId?: string;
+                    page?: number;
+                    status?: string;
+                    yearId?: string;
+                    classId?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    student: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized personal records within allowed dates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportAttendanceReport"];
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current record scope denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid query or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/students/{student}/learning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    startsOn: string;
+                    endsOn: string;
+                    offeringId?: string;
+                    page?: number;
+                    /** @description Aggregate learning filters use the same predicates as summary counts; pending assignments are ordered by earliest due date. */
+                    status?: "" | "missing" | "overdue" | "submitted" | "late" | "scored" | "exempt" | "unreleased" | "cancelled" | "not_submitted" | "all_submitted" | "awaiting_result" | "all_late";
+                    module?: number;
+                    yearId?: string;
+                    classId?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    student: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized personal records within allowed dates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportLearningReport"];
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current record scope denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid query or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/students/{student}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    startsOn: string;
+                    endsOn: string;
+                    offeringId?: string;
+                    page?: number;
+                    /** @description Aggregate learning filters use the same predicates as summary counts; pending assignments are ordered by earliest due date. */
+                    status?: "" | "missing" | "overdue" | "submitted" | "late" | "scored" | "exempt" | "unreleased" | "cancelled" | "not_submitted" | "all_submitted" | "awaiting_result" | "present" | "absent" | "excused" | "pending" | "upcoming" | "not_held" | "all_late";
+                    module?: number;
+                    section: "attendance" | "learning";
+                    yearId?: string;
+                    classId?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    student: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized personal records within allowed dates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportExport"];
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current record scope denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid query or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/students/{student}/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    q?: string;
+                    page?: number;
+                    startsOn: string;
+                    endsOn: string;
+                    offeringId?: string;
+                    yearId?: string;
+                    classId?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    student: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized personal records within allowed dates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["ReportCourse"][];
+                            total: number;
+                            page: number;
+                            pageSize: number;
+                        };
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current record scope denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid query or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/family/{student}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    student: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized personal records within allowed dates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportAuthority"];
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current record scope denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid query or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/family/{student}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    startsOn: string;
+                    endsOn: string;
+                    offeringId?: string;
+                    page?: number;
+                    status?: string;
+                    yearId?: string;
+                    classId?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    student: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized personal records within allowed dates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportAttendanceReport"];
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current record scope denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid query or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/family/{student}/learning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    startsOn: string;
+                    endsOn: string;
+                    offeringId?: string;
+                    page?: number;
+                    /** @description Aggregate learning filters use the same predicates as summary counts; pending assignments are ordered by earliest due date. */
+                    status?: "" | "missing" | "overdue" | "submitted" | "late" | "scored" | "exempt" | "unreleased" | "cancelled" | "not_submitted" | "all_submitted" | "awaiting_result" | "all_late";
+                    module?: number;
+                    yearId?: string;
+                    classId?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    student: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized personal records within allowed dates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportLearningReport"];
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current record scope denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid query or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/family/{student}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    startsOn: string;
+                    endsOn: string;
+                    offeringId?: string;
+                    page?: number;
+                    /** @description Aggregate learning filters use the same predicates as summary counts; pending assignments are ordered by earliest due date. */
+                    status?: "" | "missing" | "overdue" | "submitted" | "late" | "scored" | "exempt" | "unreleased" | "cancelled" | "not_submitted" | "all_submitted" | "awaiting_result" | "present" | "absent" | "excused" | "pending" | "upcoming" | "not_held" | "all_late";
+                    module?: number;
+                    section: "attendance" | "learning";
+                    yearId?: string;
+                    classId?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    student: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized personal records within allowed dates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportExport"];
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current record scope denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid query or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/family/{student}/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    q?: string;
+                    page?: number;
+                    startsOn: string;
+                    endsOn: string;
+                    offeringId?: string;
+                    yearId?: string;
+                    classId?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    student: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized personal records within allowed dates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["ReportCourse"][];
+                            total: number;
+                            page: number;
+                            pageSize: number;
+                        };
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current record scope denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid query or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    startsOn: string;
+                    endsOn: string;
+                    yearId?: string;
+                    classId?: string;
+                    offeringId?: string;
+                    q?: string;
+                    focus?: string;
+                    order?: string;
+                    page?: number;
+                    /** @description Attendance overview requires zero. */
+                    module?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized staff attendance overview */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportOverview"];
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Staff scope or export permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid filters or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/overview/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    startsOn: string;
+                    endsOn: string;
+                    yearId?: string;
+                    classId?: string;
+                    offeringId?: string;
+                    q?: string;
+                    focus?: string;
+                    order?: string;
+                    page?: number;
+                    /** @description Attendance overview requires zero. */
+                    module?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized staff attendance overview */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportOverview"];
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Staff scope or export permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid filters or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/overview/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    startsOn: string;
+                    endsOn: string;
+                    yearId?: string;
+                    classId?: string;
+                    offeringId?: string;
+                    q?: string;
+                    focus?: string;
+                    order?: string;
+                    page?: number;
+                    kind: "years" | "classes" | "courses";
+                    /** @description Attendance overview requires zero. */
+                    module?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized staff attendance overview */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["ReportOverviewChoice"][];
+                            total: number;
+                            page: number;
+                            pageSize: number;
+                        };
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Staff scope or export permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid filters or export exceeds 5000 rows */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/learning-overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    module?: number;
+                    startsOn: string;
+                    endsOn: string;
+                    yearId?: string;
+                    classId?: string;
+                    offeringId?: string;
+                    q?: string;
+                    focus?: "" | "missing" | "overdue" | "unreleased" | "late" | "scored";
+                    order?: "" | "name" | "missing" | "overdue" | "unreleased";
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized staff projection of opened learning activities and published results */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportLearningOverview"];
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Staff scope or export permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid filter or export exceeds 5000 students */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/learning-overview/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    module?: number;
+                    startsOn: string;
+                    endsOn: string;
+                    yearId?: string;
+                    classId?: string;
+                    offeringId?: string;
+                    q?: string;
+                    focus?: "" | "missing" | "overdue" | "unreleased" | "late" | "scored";
+                    order?: "" | "name" | "missing" | "overdue" | "unreleased";
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized staff projection of opened learning activities and published results */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportLearningOverview"];
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Staff scope or export permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid filter or export exceeds 5000 students */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reports/learning-overview/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    module?: number;
+                    startsOn: string;
+                    endsOn: string;
+                    yearId?: string;
+                    classId?: string;
+                    offeringId?: string;
+                    q?: string;
+                    focus?: "" | "missing" | "overdue" | "unreleased" | "late" | "scored";
+                    order?: "" | "name" | "missing" | "overdue" | "unreleased";
+                    page?: number;
+                    kind: "years" | "classes" | "courses";
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized staff projection of opened learning activities and published results */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["ReportOverviewChoice"][];
+                            total: number;
+                            page: number;
+                            pageSize: number;
+                        };
+                    };
+                };
+                /** @description Sign in required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Staff scope or export permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid filter or export exceeds 5000 students */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -672,6 +6286,7 @@ export interface components {
             features: components["schemas"]["Decision"][];
             hasMobile: boolean;
             smsAdmin: boolean;
+            hasFamilyLinks: boolean;
         };
         Error: {
             message: string;
@@ -1276,6 +6891,1842 @@ export interface components {
             revision: number;
             content: components["schemas"]["SiteContent"];
         };
+        QuestionContent: {
+            prompt: string;
+            choices: string[];
+            imageId: string;
+            alt: string;
+            subject: string;
+            topic: string;
+            skill: string;
+            source: string;
+            /** @enum {string} */
+            difficulty: "easy" | "medium" | "hard";
+            points100: number;
+            fixedOptions: boolean;
+            /** @description Stable education reference. Empty only in historical versions predating education linkage. */
+            courseId: string;
+            /** @description Stable education reference. Empty only in historical versions predating education linkage. */
+            topicId: string;
+        };
+        QuestionCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedVersion: number;
+            content: components["schemas"]["QuestionContent"];
+            key: number;
+        };
+        QuestionVersion: {
+            id: string;
+            version: number;
+            content: components["schemas"]["QuestionContent"];
+            author: string;
+            /** Format: date-time */
+            createdAt: string;
+            canEdit: boolean;
+            key?: number;
+        };
+        QuestionItem: {
+            id: string;
+            version: number;
+            prompt: string;
+            subject: string;
+            author: string;
+            hasImage: boolean;
+            needsMapping: boolean;
+        };
+        QuestionPage: {
+            items: components["schemas"]["QuestionItem"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        QuestionImage: {
+            id: string;
+        };
+        ExamSelection: {
+            id: string;
+            version: number;
+        };
+        ExamContent: {
+            title: string;
+            instructions: string;
+            opensLocal: string;
+            closesLocal: string;
+            minutes: number;
+            groups: string[];
+            users: string[];
+            questions: components["schemas"]["ExamSelection"][];
+            yearId?: string;
+            classes?: string[];
+            offerings?: string[];
+        };
+        ExamCommand: {
+            requestId: string;
+            expectedRevision: number;
+            content: components["schemas"]["ExamContent"];
+        };
+        ExamQuestion: {
+            id: string;
+            version: number;
+            prompt: string;
+            choices: string[];
+            imageId: string;
+            alt: string;
+            subject: string;
+            points100: number;
+            fixedOptions: boolean;
+            needsMapping: boolean;
+        };
+        ExamPreview: {
+            id: string;
+            revision: number;
+            author: string;
+            publishedAt: string;
+            content: components["schemas"]["ExamContent"];
+            questions: components["schemas"]["ExamQuestion"][];
+            points100: number;
+            images: number;
+            timezone: string;
+            opensAt: string;
+            closesAt: string;
+            audience: number;
+            warnings: string[];
+            canEdit: boolean;
+            canPublish: boolean;
+            scoring: components["schemas"]["ExamScoring"];
+        };
+        ExamSummary: {
+            id: string;
+            title: string;
+            published: boolean;
+            minutes: number;
+            count: number;
+        };
+        ExamList: {
+            items: components["schemas"]["ExamSummary"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        ExamOption: {
+            id: string;
+            title: string;
+        };
+        ExamOptions: {
+            groups: components["schemas"]["ExamOption"][];
+            users: components["schemas"]["ExamOption"][];
+            timezone: string;
+        };
+        ExamPublication: {
+            revision: number;
+        };
+        ExamScoring: {
+            version: number;
+            method: string;
+            wrong100: number;
+            blank100: number;
+        };
+        EducationCatalog: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @enum {string} */
+            kind: "course" | "track" | "grade" | "topic";
+            code: string;
+            title: string;
+            parentId: string;
+            active: boolean;
+            readonly revision: number;
+            readonly parentTitle: string;
+            /** @enum {string} */
+            branch: "general" | "technical";
+            /** @enum {string} */
+            courseType: "annual" | "modular";
+            trackId: string;
+            modules: string[];
+        };
+        EducationPeriod: {
+            id: string;
+            title: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+        };
+        EducationYear: {
+            readonly id: string;
+            title: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            unitMinutes: number;
+            active: boolean;
+            readonly revision: number;
+            periods: components["schemas"]["EducationPeriod"][];
+        };
+        EducationCurriculum: {
+            readonly id: string;
+            /** Format: uuid */
+            yearId: string;
+            /** Format: uuid */
+            courseId: string;
+            /** Format: uuid */
+            trackId: string;
+            /** Format: uuid */
+            gradeId: string;
+            theoryMinutes: number;
+            practicalMinutes: number;
+            sessionMinutes: number[];
+            requirements: string;
+            active: boolean;
+            readonly revision: number;
+            readonly courseTitle: string;
+            readonly trackTitle: string;
+            readonly gradeTitle: string;
+        };
+        EducationCopyPreview: {
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: uuid */
+            targetId: string;
+            token: string;
+            items: components["schemas"]["EducationCurriculum"][];
+            blockers: string[];
+        };
+        EducationCopyCommand: {
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: uuid */
+            targetId: string;
+            token: string;
+            /** Format: uuid */
+            requestId: string;
+        };
+        EducationCopyResult: {
+            count: number;
+        };
+        EducationCatalogPage: {
+            items: components["schemas"]["EducationCatalog"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        EducationCatalogCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["EducationCatalog"];
+        };
+        EducationYearPage: {
+            items: components["schemas"]["EducationYear"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        EducationYearCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["EducationYear"];
+        };
+        EducationCurriculumPage: {
+            items: components["schemas"]["EducationCurriculum"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        EducationCurriculumCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["EducationCurriculum"];
+        };
+        InstructorTimeRange: {
+            start: number;
+            end: number;
+        };
+        InstructorWeeklyRange: {
+            day: number;
+            start: number;
+            end: number;
+        };
+        InstructorException: {
+            /** Format: date */
+            date: string;
+            reason: string;
+            ranges: components["schemas"]["InstructorTimeRange"][];
+        };
+        InstructorInput: {
+            yearId: string;
+            dailyMinutes: number;
+            weeklyMinutes: number;
+            courseIds: string[];
+            availability: components["schemas"]["InstructorWeeklyRange"][];
+            exceptions: components["schemas"]["InstructorException"][];
+        };
+        Instructor: {
+            id: string;
+            username: string;
+            name: string;
+            yearId: string;
+            revision: number;
+            dailyMinutes: number;
+            weeklyMinutes: number;
+            courses: components["schemas"]["EducationCatalog"][];
+            availability: components["schemas"]["InstructorWeeklyRange"][];
+            exceptions: components["schemas"]["InstructorException"][];
+            timezone: string;
+        };
+        InstructorSummary: {
+            username: string;
+            name: string;
+            revision: number;
+            courseCount: number;
+            weeklyMinutes: number;
+            availabilityMinutes: number;
+            id: string;
+            deleted: boolean;
+        };
+        InstructorPage: {
+            items: components["schemas"]["InstructorSummary"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        InstructorCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["InstructorInput"];
+        };
+        ResourceDefinition: {
+            id: string;
+            /** @enum {string} */
+            kind: "space-type" | "equipment";
+            code: string;
+            title: string;
+            active: boolean;
+            revision: number;
+        };
+        StockItem: {
+            id: string;
+            title: string;
+            quantity: number;
+        };
+        SpaceRecord: {
+            id: string;
+            code: string;
+            title: string;
+            kindId: string;
+            kindTitle: string;
+            capacity: number;
+            location: string;
+            equipment: components["schemas"]["StockItem"][];
+            active: boolean;
+            revision: number;
+        };
+        ClassRecord: {
+            id: string;
+            yearId: string;
+            trackId: string;
+            trackTitle: string;
+            gradeId: string;
+            gradeTitle: string;
+            code: string;
+            title: string;
+            capacity: number;
+            active: boolean;
+            revision: number;
+        };
+        PlanningOption: {
+            id: string;
+            title: string;
+            detail: string;
+            active: boolean;
+        };
+        Offering: {
+            id: string;
+            yearId: string;
+            periodId: string;
+            periodTitle: string;
+            classId: string;
+            classTitle: string;
+            courseId: string;
+            courseTitle: string;
+            title: string;
+            capacity: number;
+            theoryMinutes: number;
+            practicalMinutes: number;
+            sessionMinutes: number[];
+            spaceKindId: string;
+            spaceKindTitle: string;
+            spaceId: string;
+            spaceTitle: string;
+            instructors: components["schemas"]["PlanningOption"][];
+            equipment: components["schemas"]["StockItem"][];
+            active: boolean;
+            revision: number;
+            blockers: string[];
+        };
+        SpaceNeed: {
+            kindId: string;
+            capacity: number;
+            equipment: components["schemas"]["StockItem"][];
+        };
+        SpaceCheck: {
+            spaceId: string;
+            title: string;
+            capacity: number;
+            suitable: boolean;
+            blockers: string[];
+        };
+        ResourceDefinitionPage: {
+            items: components["schemas"]["ResourceDefinition"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        ResourceDefinitionCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["ResourceDefinition"];
+        };
+        SpaceRecordPage: {
+            items: components["schemas"]["SpaceRecord"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        SpaceRecordCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["SpaceRecord"];
+        };
+        ClassRecordPage: {
+            items: components["schemas"]["ClassRecord"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        ClassRecordCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["ClassRecord"];
+        };
+        OfferingPage: {
+            items: components["schemas"]["Offering"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        OfferingCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["Offering"];
+        };
+        SpaceCheckPage: {
+            items: components["schemas"]["SpaceCheck"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        PlanningOptionPage: {
+            items: components["schemas"]["PlanningOption"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        DeletionRecord: {
+            resource: string;
+            label: string;
+            key: string;
+            title: string;
+            deletedAt: string;
+        };
+        DeletionPreview: {
+            resource: string;
+            label: string;
+            key: string;
+            title: string;
+            deletedAt: string;
+            token: string;
+            allowed: boolean;
+            blockers: string[];
+            effects: string[];
+        };
+        DeletionCommand: {
+            /** Format: uuid */
+            requestId: string;
+            token: string;
+        };
+        DeletionPage: {
+            items: components["schemas"]["DeletionRecord"][];
+            resources: {
+                code: string;
+                label: string;
+            }[];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        EnrollmentYear: {
+            id: string;
+            title: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            active: boolean;
+        };
+        StudentClassMembership: {
+            id: string;
+            classId: string;
+            title: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            revision: number;
+        };
+        StudentUnitSelection: {
+            id: string;
+            offeringId: string;
+            membershipId: string;
+            title: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            revision: number;
+        };
+        StudentEnrollment: {
+            id: string;
+            yearId: string;
+            username: string;
+            name: string;
+            trackId: string;
+            trackTitle: string;
+            gradeId: string;
+            gradeTitle: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            note: string;
+            revision: number;
+            classes: components["schemas"]["StudentClassMembership"][];
+            units: components["schemas"]["StudentUnitSelection"][];
+        };
+        EnrollmentChoice: {
+            id: string;
+            title: string;
+            detail: string;
+            active: boolean;
+            startsOn: string;
+            endsOn: string;
+        };
+        EnrollmentEvent: {
+            id: number;
+            action: string;
+            actor: string;
+            /** Format: date-time */
+            createdAt: string;
+            payload: {
+                [key: string]: unknown;
+            };
+        };
+        EnrollmentPlacement: {
+            classId: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+        };
+        EnrollmentTransfer: {
+            membershipId: string;
+            classId: string;
+            /** Format: date */
+            effectiveOn: string;
+            reason: string;
+        };
+        EnrollmentSelection: {
+            membershipId: string;
+            offeringId: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+        };
+        StudentEnrollmentPage: {
+            items: components["schemas"]["StudentEnrollment"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        EnrollmentYearPage: {
+            items: components["schemas"]["EnrollmentYear"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        EnrollmentChoicePage: {
+            items: components["schemas"]["EnrollmentChoice"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        EnrollmentEventPage: {
+            items: components["schemas"]["EnrollmentEvent"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        StudentEnrollmentCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["StudentEnrollment"];
+        };
+        EnrollmentPlacementCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["EnrollmentPlacement"];
+        };
+        EnrollmentTransferCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["EnrollmentTransfer"];
+        };
+        EnrollmentSelectionCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["EnrollmentSelection"];
+        };
+        GuardianScopes: {
+            enrollment: boolean;
+            classes: boolean;
+            units: boolean;
+            attendance: boolean;
+            learning: boolean;
+        };
+        GuardianKind: {
+            code: string;
+            title: string;
+        };
+        GuardianSettings: {
+            /** Format: date */
+            today: string;
+            timezone: string;
+            kinds: components["schemas"]["GuardianKind"][];
+        };
+        GuardianInput: {
+            guardian: string;
+            student: string;
+            kind: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            active: boolean;
+            scopes: components["schemas"]["GuardianScopes"];
+            reason: string;
+        };
+        GuardianLink: {
+            id: string;
+            guardian: string;
+            guardianName: string;
+            student: string;
+            studentName: string;
+            kind: string;
+            kindTitle: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            active: boolean;
+            scopes: components["schemas"]["GuardianScopes"];
+            revision: number;
+            status: string;
+        };
+        GuardianChoice: {
+            id: string;
+            title: string;
+            detail: string;
+            active: boolean;
+        };
+        GuardianEvent: {
+            id: number;
+            action: string;
+            actor: string;
+            reason: string;
+            /** Format: date-time */
+            createdAt: string;
+            before: components["schemas"]["GuardianLink"] | null;
+            after: components["schemas"]["GuardianLink"] | null;
+        };
+        FamilyChild: {
+            student: string;
+            name: string;
+            kindTitle: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            scopes: components["schemas"]["GuardianScopes"];
+        };
+        FamilyAnnual: {
+            id: string;
+            yearTitle: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+        };
+        FamilyEducation: {
+            trackTitle: string;
+            gradeTitle: string;
+        };
+        FamilyActivity: {
+            title: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+        };
+        FamilyRecord: {
+            student: string;
+            name: string;
+            annual: components["schemas"]["FamilyAnnual"];
+            scopes: components["schemas"]["GuardianScopes"];
+            education: components["schemas"]["FamilyEducation"] | null;
+            classes: components["schemas"]["FamilyActivity"][];
+            units: components["schemas"]["FamilyActivity"][];
+        };
+        GuardianLinkPage: {
+            items: components["schemas"]["GuardianLink"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        GuardianChoicePage: {
+            items: components["schemas"]["GuardianChoice"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        GuardianEventPage: {
+            items: components["schemas"]["GuardianEvent"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        FamilyChildPage: {
+            items: components["schemas"]["FamilyChild"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        FamilyAnnualPage: {
+            items: components["schemas"]["FamilyAnnual"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        GuardianCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["GuardianInput"];
+        };
+        ExamAudienceChoice: {
+            id: string;
+            title: string;
+            detail: string;
+            active: boolean;
+        };
+        ExamAudiencePerson: {
+            username: string;
+            name: string;
+            sources: string[];
+        };
+        ExamAudienceSourcePage: {
+            items: components["schemas"]["ExamAudienceChoice"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        ExamAudiencePreviewPage: {
+            items: components["schemas"]["ExamAudiencePerson"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        CalendarInput: {
+            yearId: string;
+            title: string;
+            /** @enum {string} */
+            scope: "center" | "space" | "instructor";
+            resourceId: string;
+            startsOn: string;
+            endsOn: string;
+            startMinute: number;
+            endMinute: number;
+            reason: string;
+            active: boolean;
+        };
+        CalendarRecord: {
+            yearId: string;
+            title: string;
+            /** @enum {string} */
+            scope: "center" | "space" | "instructor";
+            resourceId: string;
+            startsOn: string;
+            endsOn: string;
+            startMinute: number;
+            endMinute: number;
+            reason: string;
+            active: boolean;
+            id: string;
+            revision: number;
+            resourceTitle: string;
+        };
+        CalendarCommand: {
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["CalendarInput"];
+        };
+        CalendarChoice: {
+            id: string;
+            title: string;
+            detail: string;
+            active: boolean;
+            startsOn: string;
+            endsOn: string;
+            timezone: string;
+        };
+        CalendarEvent: {
+            id: number;
+            actor: string;
+            reason: string;
+            createdAt: string;
+            before: components["schemas"]["CalendarRecord"];
+            after: components["schemas"]["CalendarRecord"];
+            action: string;
+        };
+        CalendarWindow: {
+            yearId: string;
+            date: string;
+            startMinute: number;
+            endMinute: number;
+            spaceId: string;
+            instructorIds: string[];
+        };
+        CalendarRecordPage: {
+            items: components["schemas"]["CalendarRecord"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        CalendarChoicePage: {
+            items: components["schemas"]["CalendarChoice"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        CalendarEventPage: {
+            items: components["schemas"]["CalendarEvent"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        SessionDraftInput: {
+            yearId: string;
+            offeringId: string;
+            spaceId: string;
+            date: string;
+            startMinute: number;
+            endMinute: number;
+            /** @enum {string} */
+            lessonKind: "theory" | "practical";
+            instructorIds: string[];
+            note: string;
+            enabled: boolean;
+        };
+        SessionDraftChoice: {
+            id: string;
+            title: string;
+            detail: string;
+            active: boolean;
+            startsOn: string;
+            endsOn: string;
+            timezone: string;
+            preferredSpaceId: string;
+            preferredSpaceTitle: string;
+        };
+        SessionDraft: {
+            yearId: string;
+            offeringId: string;
+            spaceId: string;
+            date: string;
+            startMinute: number;
+            endMinute: number;
+            /** @enum {string} */
+            lessonKind: "theory" | "practical";
+            instructorIds: string[];
+            note: string;
+            enabled: boolean;
+            id: string;
+            revision: number;
+            offeringTitle: string;
+            classTitle: string;
+            spaceTitle: string;
+            instructors: components["schemas"]["SessionDraftChoice"][];
+        };
+        SessionDraftIssue: {
+            code: string;
+            message: string;
+        };
+        SessionDraftReport: {
+            feasible: boolean;
+            blockers: components["schemas"]["SessionDraftIssue"][];
+            warnings: components["schemas"]["SessionDraftIssue"][];
+            participants: number;
+            minutes: number;
+            timezone: string;
+            checkedAt: string;
+        };
+        SessionDraftDetail: {
+            draft: components["schemas"]["SessionDraft"];
+            report: components["schemas"]["SessionDraftReport"];
+        };
+        SessionDraftCommand: {
+            requestId: string;
+            expectedRevision: number;
+            reason: string;
+            value: components["schemas"]["SessionDraftInput"];
+        };
+        SessionDraftCheck: {
+            id: string;
+            value: components["schemas"]["SessionDraftInput"];
+        };
+        SessionDraftEvent: {
+            id: number;
+            action: string;
+            actor: string;
+            reason: string;
+            createdAt: string;
+            before: components["schemas"]["SessionDraft"];
+            after: components["schemas"]["SessionDraft"];
+        };
+        SessionDraftPage: {
+            items: components["schemas"]["SessionDraft"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        SessionDraftChoicePage: {
+            items: components["schemas"]["SessionDraftChoice"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        SessionDraftEventPage: {
+            items: components["schemas"]["SessionDraftEvent"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        BellShift: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+        };
+        BellSlot: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            shiftId: string;
+            weekday: number;
+            title: string;
+            /** @enum {string} */
+            kind: "teaching" | "break";
+            startMinute: number;
+            endMinute: number;
+        };
+        BellInput: {
+            /** Format: uuid */
+            yearId: string;
+            /** Format: uuid */
+            periodId: string;
+            title: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            active: boolean;
+            shifts: components["schemas"]["BellShift"][];
+            slots: components["schemas"]["BellSlot"][];
+        };
+        BellRecord: components["schemas"]["BellInput"] & {
+            /** Format: uuid */
+            id: string;
+            revision: number;
+            periodTitle: string;
+        };
+        BellCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            reason: string;
+            value: components["schemas"]["BellInput"];
+        };
+        BellChoice: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            active: boolean;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            timezone: string;
+            unitMinutes: number;
+        };
+        BellEvent: {
+            id: number;
+            actor: string;
+            reason: string;
+            action: string;
+            createdAt: string;
+            before: components["schemas"]["BellRecord"];
+            after: components["schemas"]["BellRecord"];
+        };
+        BellPage: {
+            items: components["schemas"]["BellRecord"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        BellChoices: {
+            items: components["schemas"]["BellChoice"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        BellHistory: {
+            items: components["schemas"]["BellEvent"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        WeeklyEntry: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            classId: string;
+            /** Format: uuid */
+            offeringId: string;
+            slotIds: string[];
+            /** Format: uuid */
+            spaceId: string;
+            instructorIds: string[];
+            /** @enum {string} */
+            lessonKind: "theory" | "practical";
+            note: string;
+        };
+        WeeklyGoal: {
+            /** Format: uuid */
+            offeringId: string;
+            minutes: number;
+        };
+        WeeklyInput: {
+            /** Format: uuid */
+            yearId: string;
+            /** Format: uuid */
+            patternId: string;
+            title: string;
+            classIds: string[];
+            entries: components["schemas"]["WeeklyEntry"][];
+            goals: components["schemas"]["WeeklyGoal"][];
+            active: boolean;
+        };
+        WeeklyRecord: components["schemas"]["WeeklyInput"] & {
+            /** Format: uuid */
+            id: string;
+            revision: number;
+            pattern: components["schemas"]["BellRecord"];
+        };
+        WeeklyChoice: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            detail: string;
+            active: boolean;
+            classId: string;
+            spaceId: string;
+            spaceTitle: string;
+            theoryMinutes: number;
+            practicalMinutes: number;
+        };
+        WeeklyIssue: {
+            entryId: string;
+            otherId: string;
+            code: string;
+            message: string;
+        };
+        WeeklyProgress: {
+            /** Format: uuid */
+            offeringId: string;
+            title: string;
+            /** Format: uuid */
+            classId: string;
+            classTitle: string;
+            weeklyMinutes: number;
+            goalMinutes: number;
+            approvedMinutes: number;
+        };
+        WeeklyReport: {
+            feasible: boolean;
+            blockers: components["schemas"]["WeeklyIssue"][];
+            warnings: components["schemas"]["WeeklyIssue"][];
+            progress: components["schemas"]["WeeklyProgress"][];
+            checkedAt: string;
+        };
+        WeeklyDetail: {
+            record: components["schemas"]["WeeklyRecord"];
+            report: components["schemas"]["WeeklyReport"];
+            classes: components["schemas"]["WeeklyChoice"][];
+            offerings: components["schemas"]["WeeklyChoice"][];
+            spaces: components["schemas"]["WeeklyChoice"][];
+            instructors: components["schemas"]["WeeklyChoice"][];
+        };
+        WeeklyCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            reason: string;
+            value: components["schemas"]["WeeklyInput"];
+        };
+        WeeklyEvent: {
+            id: number;
+            actor: string;
+            reason: string;
+            action: string;
+            createdAt: string;
+            before: components["schemas"]["WeeklyRecord"];
+            after: components["schemas"]["WeeklyRecord"];
+        };
+        WeeklyPage: {
+            items: components["schemas"]["WeeklyRecord"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        WeeklyChoices: {
+            items: components["schemas"]["WeeklyChoice"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        WeeklyHistory: {
+            items: components["schemas"]["WeeklyEvent"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        OccurrencePreviewQuery: {
+            expectedRevision: number;
+            startsOn: string;
+            endsOn: string;
+            page: number;
+        };
+        WeeklyOccurrence: {
+            entryId: string;
+            date: string;
+            startMinute: number;
+            endMinute: number;
+            teachingMinutes: number;
+            classTitle: string;
+            offeringTitle: string;
+            spaceTitle: string;
+            instructorTitles: string[];
+            lessonKind: string;
+            /** @enum {string} */
+            status: "checked" | "blocked" | "skipped";
+            skipReason: string;
+            participants: number;
+            blockers: {
+                code: string;
+                message: string;
+            }[];
+            warnings: {
+                code: string;
+                message: string;
+            }[];
+        };
+        OccurrencePreview: {
+            planId: string;
+            revision: number;
+            startsOn: string;
+            endsOn: string;
+            timezone: string;
+            checkedAt: string;
+            items: components["schemas"]["WeeklyOccurrence"][];
+            total: number;
+            skipped: number;
+            teachingMinutes: number;
+            page: number;
+            pageSize: number;
+            planBlockers: components["schemas"]["WeeklyIssue"][];
+            planWarnings: components["schemas"]["WeeklyIssue"][];
+        };
+        PublicationContext: {
+            today: string;
+            timezone: string;
+        };
+        Publication: {
+            id: string;
+            planId: string;
+            title: string;
+            revision: number;
+            planRevision: number;
+            startsOn: string;
+            endsOn: string;
+            timezone: string;
+            /** @enum {string} */
+            status: "published" | "withdrawn";
+            publishedAt: string;
+            sessions: number;
+            cancelled: number;
+        };
+        PublicationIssue: {
+            date: string;
+            title: string;
+            message: string;
+        };
+        PublicationPreparation: {
+            token: string;
+            expiresAt: string;
+            planRevision: number;
+            sessions: number;
+            skipped: number;
+            teachingMinutes: number;
+            blockerCount: number;
+            issues: components["schemas"]["PublicationIssue"][];
+        };
+        PublishCommand: {
+            requestId: string;
+            token: string;
+            reason: string;
+        };
+        WithdrawCommand: {
+            requestId: string;
+            expectedRevision: number;
+            reason: string;
+        };
+        PublishedSession: {
+            id: string;
+            publicationId: string;
+            date: string;
+            startMinute: number;
+            endMinute: number;
+            teachingMinutes: number;
+            /** @enum {string} */
+            state: "scheduled" | "cancelled";
+            snapshot: components["schemas"]["WeeklyOccurrence"];
+            changeKind: string;
+        };
+        PublicationEvent: {
+            id: number;
+            actor: string;
+            action: string;
+            reason: string;
+            createdAt: string;
+        };
+        Publications: {
+            items: components["schemas"]["Publication"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        PublishedSessions: {
+            items: components["schemas"]["PublishedSession"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        PublicationDetail: {
+            publication: components["schemas"]["Publication"];
+            sessions: components["schemas"]["PublishedSessions"];
+            events: components["schemas"]["PublicationEvent"][];
+        };
+        PrintSession: components["schemas"]["PublishedSession"] & {
+            /** Format: uuid */
+            classId: string;
+            instructorIds: string[];
+        };
+        PrintDocument: {
+            publication: components["schemas"]["Publication"];
+            sessions: components["schemas"]["PrintSession"][];
+        };
+        AttendanceSession: {
+            id: string;
+            date: string;
+            startMinute: number;
+            endMinute: number;
+            title: string;
+            classTitle: string;
+            teachers: string[];
+            state: string;
+            revision: number;
+            registerState: string;
+            outcome: string;
+            students: number;
+            marked: number;
+            canRecord: boolean;
+            canFinalize: boolean;
+            canReopen: boolean;
+            timezone: string;
+        };
+        AttendanceMark: {
+            accountId: number;
+            /** @enum {string} */
+            status: "unmarked" | "present" | "absent" | "late" | "excused";
+            lateMinutes: number;
+            note: string;
+        };
+        AttendanceStudent: components["schemas"]["AttendanceMark"] & {
+            name: string;
+        };
+        AttendanceEvent: {
+            id: number;
+            actor: string;
+            action: string;
+            reason: string;
+            revision: number;
+            createdAt: string;
+            changes: components["schemas"]["AttendanceChange"][];
+        };
+        AttendanceSessionPage: {
+            items: components["schemas"]["AttendanceSession"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        AttendanceStudentPage: {
+            items: components["schemas"]["AttendanceStudent"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        AttendanceEventPage: {
+            items: components["schemas"]["AttendanceEvent"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        AttendanceDetail: {
+            session: components["schemas"]["AttendanceSession"];
+            students: components["schemas"]["AttendanceStudentPage"];
+            events: components["schemas"]["AttendanceEventPage"];
+        };
+        AttendanceContext: {
+            today: string;
+            timezone: string;
+        };
+        AttendanceResult: {
+            revision: number;
+        };
+        AttendanceCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            /** @enum {string} */
+            action: "save" | "finalize" | "reopen";
+            /** @enum {string} */
+            outcome: "" | "held" | "not_held";
+            reason: string;
+            marks: components["schemas"]["AttendanceMark"][];
+        };
+        AttendanceChange: {
+            name: string;
+            before: components["schemas"]["AttendanceMark"];
+            after: components["schemas"]["AttendanceMark"];
+        };
+        SessionChange: {
+            id: string;
+            sourceId: string;
+            replacementId: string;
+            publicationId: string;
+            /** @enum {string} */
+            action: "cancel" | "reschedule" | "makeup";
+            reason: string;
+            actor: string;
+            createdAt: string;
+        };
+        ChangeSource: components["schemas"]["PublishedSession"] & {
+            spaceId: string;
+            attendanceRevision: number;
+            attendanceState: string;
+            outcome: string;
+            timezone: string;
+            today: string;
+            canCancel: boolean;
+            canReschedule: boolean;
+            canMakeup: boolean;
+            canManage: boolean;
+            parentId: string;
+            replacementId: string;
+        };
+        ChangeInput: {
+            /** @enum {string} */
+            action: "cancel" | "reschedule" | "makeup";
+            /** @enum {string} */
+            expectedState: "scheduled" | "cancelled";
+            attendanceRevision: number;
+            date: string;
+            startMinute: number;
+            spaceId: string;
+        };
+        ChangeCommand: components["schemas"]["ChangeInput"] & {
+            /** Format: uuid */
+            requestId: string;
+            reason: string;
+        };
+        SessionChangePage: {
+            items: components["schemas"]["SessionChange"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        ChangeDetail: {
+            source: components["schemas"]["ChangeSource"];
+            events: components["schemas"]["SessionChangePage"];
+        };
+        LearningCourse: {
+            active: boolean;
+            id: string;
+            title: string;
+            classTitle: string;
+            yearTitle: string;
+            startsOn: string;
+            endsOn: string;
+            timezone: string;
+            today: string;
+            modules: string[];
+            canAssign: boolean;
+            canGrade: boolean;
+            canRelease: boolean;
+            staff: boolean;
+        };
+        LearningInput: {
+            title: string;
+            body: string;
+            /** @enum {string} */
+            kind: "assignment" | "assessment";
+            moduleIndex: number;
+            opensAt: string;
+            dueAt: string;
+            maxScore: number;
+            weight: number;
+            allowLate: boolean;
+            sessionId: string;
+            fileIds: string[];
+        };
+        LearningActivity: components["schemas"]["LearningInput"] & {
+            id: string;
+            offeringId: string;
+            moduleTitle: string;
+            /** @enum {string} */
+            state: "draft" | "published" | "cancelled" | "deleted";
+            revision: number;
+            students: number;
+            submitted: number;
+            graded: number;
+            released: number;
+            timezone: string;
+            canSubmit: boolean;
+        };
+        LearningFile: {
+            id: string;
+            name: string;
+            size: number;
+            mime: string;
+        };
+        LearningSubmission: {
+            version: number;
+            body: string;
+            submittedAt: string;
+            late: boolean;
+            files: components["schemas"]["LearningFile"][];
+        };
+        LearningReview: {
+            revision: number;
+            submissionVersion: number;
+            /** @enum {string} */
+            status: "scored" | "exempt";
+            score: number;
+            feedback: string;
+            createdAt: string;
+            releasedAt: string;
+        };
+        LearningLearner: {
+            accountId: number;
+            name: string;
+            submissionVersion: number;
+            submittedAt: string;
+            late: boolean;
+            review: components["schemas"]["LearningReview"] | null;
+            publishedReview: components["schemas"]["LearningReview"] | null;
+        };
+        LearningEvent: {
+            id: number;
+            actor: string;
+            action: string;
+            reason: string;
+            createdAt: string;
+        };
+        LearningDetail: {
+            course: components["schemas"]["LearningCourse"];
+            activity: components["schemas"]["LearningActivity"];
+            files: components["schemas"]["LearningFile"][];
+            learners: components["schemas"]["LearningLearnerPage"];
+            events: components["schemas"]["LearningEventPage"];
+        };
+        LearningWork: {
+            course: components["schemas"]["LearningCourse"];
+            activity: components["schemas"]["LearningActivity"];
+            learner: components["schemas"]["LearningLearner"];
+            submissions: components["schemas"]["LearningSubmissionPage"];
+            reviews: components["schemas"]["LearningReviewPage"];
+        };
+        LearningBoardRow: {
+            accountId: number;
+            name: string;
+            evaluated: number;
+            pending: number;
+            exempt: number;
+            weightedScore: number | null;
+        };
+        LearningResult: {
+            id: string;
+            revision: number;
+        };
+        LearningLesson: {
+            id: string;
+            date: string;
+            startMinute: number;
+            endMinute: number;
+            state: string;
+            changeKind: string;
+            canAttend: boolean;
+        };
+        LearningCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            /** @enum {string} */
+            action: "save" | "publish" | "cancel" | "delete" | "restore" | "extend";
+            reason: string;
+            value: components["schemas"]["LearningInput"];
+        };
+        LearningSubmitCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedVersion: number;
+            body: string;
+            fileIds: string[];
+        };
+        LearningReviewCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            submissionVersion: number;
+            /** @enum {string} */
+            action: "grade" | "release";
+            /** @enum {string} */
+            status: "scored" | "exempt";
+            score: number;
+            feedback: string;
+            reason: string;
+        };
+        LearningCoursePage: {
+            items: components["schemas"]["LearningCourse"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        LearningActivityPage: {
+            items: components["schemas"]["LearningActivity"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        LearningLearnerPage: {
+            items: components["schemas"]["LearningLearner"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        LearningEventPage: {
+            items: components["schemas"]["LearningEvent"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        LearningSubmissionPage: {
+            items: components["schemas"]["LearningSubmission"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        LearningReviewPage: {
+            items: components["schemas"]["LearningReview"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        LearningBoardRowPage: {
+            items: components["schemas"]["LearningBoardRow"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        LearningLessonPage: {
+            items: components["schemas"]["LearningLesson"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        ReportQuery: {
+            q: string;
+            section: string;
+            startsOn: string;
+            endsOn: string;
+            offeringId: string;
+            module: number;
+            status: string;
+            page: number;
+            yearId: string;
+            classId: string;
+        };
+        ReportContext: {
+            today: string;
+            timezone: string;
+            selfStudent: string;
+            canSearch: boolean;
+        };
+        ReportStudent: {
+            id: string;
+            title: string;
+            detail: string;
+            active: boolean;
+        };
+        ReportAuthority: {
+            student: string;
+            name: string;
+            startsOn: string;
+            endsOn: string;
+            timezone: string;
+            today: string;
+            attendance: boolean;
+            learning: boolean;
+            family: boolean;
+            canExport: boolean;
+        };
+        ReportCourse: {
+            active: boolean;
+            detail: string;
+            id: string;
+            title: string;
+            classTitle: string;
+            yearTitle: string;
+            modules: string[];
+        };
+        ReportAttendanceRow: {
+            timezone: string;
+            id: string;
+            date: string;
+            startMinute: number;
+            endMinute: number;
+            teachingMinutes: number;
+            courseTitle: string;
+            classTitle: string;
+            status: string;
+            lateMinutes: number;
+            changeKind: string;
+        };
+        ReportAttendanceSummary: {
+            total: number;
+            present: number;
+            absent: number;
+            late: number;
+            excused: number;
+            pending: number;
+            upcoming: number;
+            cancelled: number;
+            notHeld: number;
+            markedMinutes: number;
+            lateMinutes: number;
+            presencePercent: number | null;
+        };
+        ReportAttendanceReport: {
+            authority: components["schemas"]["ReportAuthority"];
+            query: components["schemas"]["ReportQuery"];
+            summary: components["schemas"]["ReportAttendanceSummary"];
+            rows: {
+                items: components["schemas"]["ReportAttendanceRow"][];
+                total: number;
+                page: number;
+                pageSize: number;
+            };
+            checkedAt: string;
+            weeks: components["schemas"]["ReportAttendanceWeek"][];
+            labels: components["schemas"]["ReportLabels"];
+        };
+        ReportLearningRow: {
+            id: string;
+            courseTitle: string;
+            classTitle: string;
+            title: string;
+            body: string;
+            kind: string;
+            moduleTitle: string;
+            state: string;
+            opensAt: string;
+            dueAt: string;
+            timezone: string;
+            submissionVersion: number;
+            submittedAt: string;
+            late: boolean;
+            reviewStatus: string;
+            score: number | null;
+            maxScore: number;
+            feedback: string;
+            releasedAt: string;
+            status: string;
+        };
+        ReportLearningSummary: {
+            total: number;
+            assignments: number;
+            missing: number;
+            overdue: number;
+            submitted: number;
+            late: number;
+            scored: number;
+            exempt: number;
+            unreleased: number;
+            cancelled: number;
+        };
+        ReportLearningReport: {
+            authority: components["schemas"]["ReportAuthority"];
+            query: components["schemas"]["ReportQuery"];
+            summary: components["schemas"]["ReportLearningSummary"];
+            rows: {
+                items: components["schemas"]["ReportLearningRow"][];
+                total: number;
+                page: number;
+                pageSize: number;
+            };
+            checkedAt: string;
+            labels: components["schemas"]["ReportLabels"];
+        };
+        ReportExport: {
+            attendance: components["schemas"]["ReportAttendanceReport"] | null;
+            learning: components["schemas"]["ReportLearningReport"] | null;
+        };
+        ReportAttendanceWeek: {
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            summary: components["schemas"]["ReportAttendanceSummary"];
+        };
+        ReportOverviewQuery: {
+            module: number;
+            startsOn: string;
+            endsOn: string;
+            yearId: string;
+            classId: string;
+            offeringId: string;
+            q: string;
+            focus: string;
+            order: string;
+            page: number;
+        };
+        ReportOverviewStudent: {
+            student: string;
+            name: string;
+            summary: components["schemas"]["ReportAttendanceSummary"];
+        };
+        ReportOverview: {
+            absentStudents: number;
+            lateStudents: number;
+            pendingStudents: number;
+            query: components["schemas"]["ReportOverviewQuery"];
+            students: number;
+            sessions: number;
+            summary: components["schemas"]["ReportAttendanceSummary"];
+            rows: {
+                items: components["schemas"]["ReportOverviewStudent"][];
+                page: number;
+                pageSize: number;
+                total: number;
+            };
+            canExport: boolean;
+            assignedOnly: boolean;
+            timezone: string;
+            checkedAt: string;
+            labels: components["schemas"]["ReportLabels"];
+        };
+        ReportOverviewChoice: {
+            id: string;
+            title: string;
+            detail: string;
+            active: boolean;
+            modules: string[];
+        };
+        ReportLearningOverviewStudent: {
+            student: string;
+            name: string;
+            summary: components["schemas"]["ReportLearningSummary"];
+        };
+        ReportLearningOverview: {
+            query: components["schemas"]["ReportOverviewQuery"];
+            students: number;
+            activities: number;
+            missingStudents: number;
+            overdueStudents: number;
+            unreleasedStudents: number;
+            lateStudents: number;
+            scoredStudents: number;
+            summary: components["schemas"]["ReportLearningSummary"];
+            rows: {
+                items: components["schemas"]["ReportLearningOverviewStudent"][];
+                page: number;
+                pageSize: number;
+                total: number;
+            };
+            canExport: boolean;
+            assignedOnly: boolean;
+            timezone: string;
+            checkedAt: string;
+            labels: components["schemas"]["ReportLabels"];
+        };
+        ReportLabels: {
+            year: string;
+            class: string;
+            offering: string;
+            module: string;
+        };
     };
     responses: {
         /** @description Request failed */
@@ -1294,4 +8745,627 @@ export interface components {
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+    listBellPatterns: {
+        parameters: {
+            query: {
+                yearId: string;
+                q?: string;
+                page?: string;
+            };
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BellPage"];
+                };
+            };
+        };
+    };
+    createBellPattern: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BellCommand"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BellRecord"];
+                };
+            };
+        };
+    };
+    getBellPattern: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                center: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BellRecord"];
+                };
+            };
+        };
+    };
+    updateBellPattern: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                center: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BellCommand"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BellRecord"];
+                };
+            };
+        };
+    };
+    bellPatternOptions: {
+        parameters: {
+            query: {
+                kind: string;
+                yearId?: string;
+                q?: string;
+                page?: string;
+            };
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BellChoices"];
+                };
+            };
+        };
+    };
+    bellPatternYears: {
+        parameters: {
+            query?: {
+                yearId?: string;
+                q?: string;
+                page?: string;
+            };
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BellChoices"];
+                };
+            };
+        };
+    };
+    bellPatternHistory: {
+        parameters: {
+            query?: {
+                page?: string;
+            };
+            header?: never;
+            path: {
+                center: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BellHistory"];
+                };
+            };
+        };
+    };
+    listWeeklyPlans: {
+        parameters: {
+            query: {
+                yearId: string;
+                q?: string;
+                page?: string;
+            };
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyPage"];
+                };
+            };
+        };
+    };
+    createWeeklyPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeeklyCommand"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyDetail"];
+                };
+            };
+        };
+    };
+    getWeeklyPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                center: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyDetail"];
+                };
+            };
+        };
+    };
+    updateWeeklyPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                center: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeeklyCommand"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyDetail"];
+                };
+            };
+        };
+    };
+    weeklyOptions: {
+        parameters: {
+            query?: {
+                kind?: string;
+                yearId?: string;
+                classId?: string;
+                offeringId?: string;
+                q?: string;
+                page?: string;
+                patternId?: string;
+                periodId?: string;
+            };
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyChoices"];
+                };
+            };
+        };
+    };
+    weeklyYears: {
+        parameters: {
+            query?: {
+                yearId?: string;
+                q?: string;
+                page?: string;
+            };
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyChoices"];
+                };
+            };
+        };
+    };
+    checkWeeklyPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    id: string;
+                    value: components["schemas"]["WeeklyInput"];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyDetail"];
+                };
+            };
+        };
+    };
+    weeklyHistory: {
+        parameters: {
+            query?: {
+                page?: string;
+            };
+            header?: never;
+            path: {
+                center: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyHistory"];
+                };
+            };
+        };
+    };
+    weeklyBellSnapshot: {
+        parameters: {
+            query: {
+                patternId: string;
+            };
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BellRecord"];
+                };
+            };
+        };
+    };
+    previewWeeklyOccurrences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                center: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccurrencePreviewQuery"];
+            };
+        };
+        responses: {
+            /** @description Read-only dated preview; only returned page is checked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrencePreview"];
+                };
+            };
+        };
+    };
+    listPublications: {
+        parameters: {
+            query: {
+                planId: string;
+                page?: string;
+            };
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Publications"];
+                };
+            };
+        };
+    };
+    publishWeeklyPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishCommand"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Publication"];
+                };
+            };
+        };
+    };
+    getPublication: {
+        parameters: {
+            query?: {
+                page?: string;
+            };
+            header?: never;
+            path: {
+                center: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationDetail"];
+                };
+            };
+        };
+    };
+    withdrawPublication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                center: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawCommand"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Publication"];
+                };
+            };
+        };
+    };
+    preparePublication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                center: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccurrencePreviewQuery"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationPreparation"];
+                };
+            };
+        };
+    };
+    myPublishedAgenda: {
+        parameters: {
+            query: {
+                startsOn: string;
+                endsOn: string;
+                page?: string;
+            };
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedSessions"];
+                };
+            };
+        };
+    };
+    publicationContext: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                center: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationContext"];
+                };
+            };
+        };
+    };
+}
