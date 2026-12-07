@@ -1,4 +1,6 @@
 "use client";
+import { Pagination } from "../../components/navigation/Pagination";
+
 import { useEffect, useState } from "react";
 import type { components } from "../identity/schema";
 import "./audience.css";
@@ -151,28 +153,14 @@ export function AudienceRoster({
                 </ul>
               )}
               {preview.total > 20 && (
-                <nav
-                  className="audience-pagination"
-                  aria-label="صفحه‌بندی مخاطبان نهایی"
-                >
-                  <button
-                    className="exam-secondary"
-                    type="button"
-                    disabled={page === 1}
-                    onClick={() => P(page - 1)}
-                  >
-                    قبلی
-                  </button>
-                  <span>صفحهٔ {page.toLocaleString("fa")}</span>
-                  <button
-                    className="exam-secondary"
-                    type="button"
-                    disabled={page * 20 >= preview.total}
-                    onClick={() => P(page + 1)}
-                  >
-                    بعدی
-                  </button>
-                </nav>
+                <Pagination
+                  page={page}
+                  total={preview.total}
+                  size={20}
+                  onChange={(page) => P(page)}
+                  disabled={false}
+                  label="صفحه‌بندی مخاطبان نهایی"
+                />
               )}
             </>
           )}

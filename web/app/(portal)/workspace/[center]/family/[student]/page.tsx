@@ -1,3 +1,4 @@
+import { PageLinks } from "../../../../../../components/navigation/PageLinks";
 import Link from "next/link";
 import { PageHeader } from "../../../../../../features/workspace/PageHeader";
 import { ScopeBadges } from "../../../../../../features/guardians/ScopeBadges";
@@ -85,32 +86,13 @@ export default async function ChildYears({
           </p>
         </div>
       )}
-      <nav
-        className="instructor-pagination"
-        aria-label="صفحه‌بندی سال‌های فرزند"
-      >
-        <span>
-          {data.page > 1 && (
-            <Link
-              prefetch={false}
-              href={root + part + "?page=" + (data.page - 1)}
-            >
-              قبلی
-            </Link>
-          )}
-        </span>
-        <span>{data.page.toLocaleString("fa")}</span>
-        <span>
-          {data.page * 20 < data.total && (
-            <Link
-              prefetch={false}
-              href={root + part + "?page=" + (data.page + 1)}
-            >
-              بعدی
-            </Link>
-          )}
-        </span>
-      </nav>
+      <PageLinks
+        page={data?.page || 1}
+        total={data?.total || 0}
+        size={20}
+        label="صفحه‌بندی سال‌های فرزند"
+        href={(page) => root + part + "?page=" + page}
+      />
     </section>
   );
 }

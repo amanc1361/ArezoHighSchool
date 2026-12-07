@@ -1,3 +1,7 @@
+import { ListToolbar } from "../../../../../features/workspace/ListToolbar";
+import { ListPanel } from "../../../../../features/workspace/ListPanel";
+import { SectionHeader } from "../../../../../features/workspace/SectionHeader";
+import { PageLinks } from "../../../../../components/navigation/PageLinks";
 import Link from "next/link";
 import { currentWorkspace } from "../../../../../features/identity/server";
 import { PageHeader } from "../../../../../features/workspace/PageHeader";
@@ -65,148 +69,147 @@ export default async function GuardianDirectory({
         title="اولیا و دسترسی خانواده"
         description="ارتباط چند ولی و چند فرزند با محدودهٔ زمانی و اختیار مشخص"
       />
-      <div className="planning-overview">
-        <div>
-          <span className="planning-eyebrow">خانواده · {w.center.title}</span>
-          <h2>
+      <SectionHeader
+        title={
+          <>
             {student ? "اولیای " + student.title : "مدیریت ارتباط‌های خانواده"}
-          </h2>
-          <p>
+          </>
+        }
+        description={
+          <>
             هر ارتباط مستقل است؛ لغو دسترسی یک ولی، ارتباط سایر اولیا یا فرزندان
             او را تغییر نمی‌دهد.
-          </p>
-        </div>
-        <div className="guardian-count">
-          <strong>{(data?.total || 0).toLocaleString("fa")}</strong>
-          <small>ارتباط در فهرست</small>
-        </div>
-      </div>
-      <div className="planning-toolbar">
-        <form role="search">
-          <input type="hidden" name="student" value={q.student || ""} />
-          <label htmlFor="guardian-search">جست‌وجوی ارتباط</label>
-          <div>
-            <input
-              id="guardian-search"
-              name="q"
-              defaultValue={q.q || ""}
-              placeholder="نام، نام کاربری یا موبایل ولی و هنرجو"
-              maxLength={100}
-            />
-            <button>جست‌وجو</button>
+          </>
+        }
+        count={data?.total}
+      />
+      <ListPanel>
+        <ListToolbar
+          actions={
+            <>
+              {manage && settings && (
+                <LinkAction
+                  center={center}
+                  settings={settings}
+                  student={student}
+                />
+              )}
+            </>
+          }
+        >
+          <form role="search">
+            <input type="hidden" name="student" value={q.student || ""} />
+            <label htmlFor="guardian-search">جست‌وجوی ارتباط</label>
+            <div>
+              <input
+                id="guardian-search"
+                name="q"
+                defaultValue={q.q || ""}
+                placeholder="نام، نام کاربری یا موبایل ولی و هنرجو"
+                maxLength={100}
+              />
+              <button>جست‌وجو</button>
+            </div>
+          </form>
+        </ListToolbar>
+        {q.student && (
+          <div className="guardian-filter">
+            <span>
+              ارتباط‌های هنرجو: <bdi>{student?.title || q.student}</bdi>
+            </span>
+            <Link href={root}>نمایش همهٔ هنرجویان</Link>
           </div>
-        </form>
-        {manage && settings && (
-          <LinkAction center={center} settings={settings} student={student} />
         )}
-      </div>
-      {q.student && (
-        <div className="guardian-filter">
-          <span>
-            ارتباط‌های هنرجو: <bdi>{student?.title || q.student}</bdi>
-          </span>
-          <Link href={root}>نمایش همهٔ هنرجویان</Link>
-        </div>
-      )}
-      {data?.items.length ? (
-        <div className="planning-table">
-          <table>
-            <thead>
-              <tr>
-                <th>هنرجو</th>
-                <th>ولی و نسبت</th>
-                <th>بازهٔ ارتباط</th>
-                <th>بخش‌های قابل مشاهده</th>
-                <th>وضعیت</th>
-                <th>عملیات</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((link) => (
-                <tr key={link.id}>
-                  <PlanningCell label="هنرجو">
-                    <strong>{link.studentName}</strong>
-                    <small>
-                      <bdi>{link.student}</bdi>
-                    </small>
-                  </PlanningCell>
-                  <PlanningCell label="ولی و نسبت">
-                    <strong>{link.guardianName}</strong>
-                    <small>
-                      {link.kindTitle} · <bdi>{link.guardian}</bdi>
-                    </small>
-                  </PlanningCell>
-                  <PlanningCell label="بازهٔ ارتباط">
-                    {date(link.startsOn)}
-                    <small>تا {date(link.endsOn)}</small>
-                  </PlanningCell>
-                  <PlanningCell label="بخش‌های قابل مشاهده">
-                    <ScopeBadges scopes={link.scopes} />
-                  </PlanningCell>
-                  <PlanningCell label="وضعیت">
-                    <span
-                      className={
-                        "guardian-status " +
-                        (link.status === "active" ? "enabled" : "")
-                      }
-                    >
-                      {statuses[link.status]}
-                    </span>
-                  </PlanningCell>
-                  <PlanningCell label="عملیات">
-                    <RecordActions>
-                      <Link href={root + "/" + link.id}>جزئیات و دسترسی</Link>
-                      <DeleteButton
-                        center={center}
-                        resource="guardian-links"
-                        recordKey={link.id}
-                      />
-                    </RecordActions>
-                  </PlanningCell>
+        {data?.items.length ? (
+          <div className="planning-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>هنرجو</th>
+                  <th>ولی و نسبت</th>
+                  <th>بازهٔ ارتباط</th>
+                  <th>بخش‌های قابل مشاهده</th>
+                  <th>وضعیت</th>
+                  <th>عملیات</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="planning-empty">
-          <span aria-hidden>◇</span>
-          <h3>
-            {q.q
-              ? "ارتباطی با این مشخصات پیدا نشد"
-              : "هنوز ارتباطی ثبت نشده است"}
-          </h3>
-          <p>برای شروع، حساب فعال ولی و هنرجو را به هم متصل کنید.</p>
-          {w.grants.includes("members.invite") && (
-            <Link
-              href={
-                "/workspace/" + encodeURIComponent(center) + "/members?create=1"
-              }
-            >
-              تعریف حساب جدید در بخش کاربران
-            </Link>
-          )}
-        </div>
-      )}
-      <nav
-        className="instructor-pagination"
-        aria-label="صفحه‌بندی ارتباط اولیا"
-      >
-        <span>
-          {data && data.page > 1 && (
-            <Link href={href(data.page - 1)}>قبلی</Link>
-          )}
-        </span>
-        <span>
-          صفحهٔ {(data?.page || 1).toLocaleString("fa")} از{" "}
-          {pages.toLocaleString("fa")}
-        </span>
-        <span>
-          {data && data.page < pages && (
-            <Link href={href(data.page + 1)}>بعدی</Link>
-          )}
-        </span>
-      </nav>
+              </thead>
+              <tbody>
+                {data.items.map((link) => (
+                  <tr key={link.id}>
+                    <PlanningCell label="هنرجو">
+                      <strong>{link.studentName}</strong>
+                      <small>
+                        <bdi>{link.student}</bdi>
+                      </small>
+                    </PlanningCell>
+                    <PlanningCell label="ولی و نسبت">
+                      <strong>{link.guardianName}</strong>
+                      <small>
+                        {link.kindTitle} · <bdi>{link.guardian}</bdi>
+                      </small>
+                    </PlanningCell>
+                    <PlanningCell label="بازهٔ ارتباط">
+                      {date(link.startsOn)}
+                      <small>تا {date(link.endsOn)}</small>
+                    </PlanningCell>
+                    <PlanningCell label="بخش‌های قابل مشاهده">
+                      <ScopeBadges scopes={link.scopes} />
+                    </PlanningCell>
+                    <PlanningCell label="وضعیت">
+                      <span
+                        className={
+                          "guardian-status " +
+                          (link.status === "active" ? "enabled" : "")
+                        }
+                      >
+                        {statuses[link.status]}
+                      </span>
+                    </PlanningCell>
+                    <PlanningCell label="عملیات">
+                      <RecordActions>
+                        <Link href={root + "/" + link.id}>جزئیات و دسترسی</Link>
+                        <DeleteButton
+                          center={center}
+                          resource="guardian-links"
+                          recordKey={link.id}
+                        />
+                      </RecordActions>
+                    </PlanningCell>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="planning-empty">
+            <span aria-hidden>◇</span>
+            <h3>
+              {q.q
+                ? "ارتباطی با این مشخصات پیدا نشد"
+                : "هنوز ارتباطی ثبت نشده است"}
+            </h3>
+            <p>برای شروع، حساب فعال ولی و هنرجو را به هم متصل کنید.</p>
+            {w.grants.includes("members.invite") && (
+              <Link
+                href={
+                  "/workspace/" +
+                  encodeURIComponent(center) +
+                  "/members?create=1"
+                }
+              >
+                تعریف حساب جدید در بخش کاربران
+              </Link>
+            )}
+          </div>
+        )}
+        <PageLinks
+          page={data?.page || 1}
+          total={data?.total || 0}
+          size={20}
+          label="صفحه‌بندی ارتباط اولیا"
+          href={(page) => href(page)}
+        />
+      </ListPanel>
     </section>
   );
 }

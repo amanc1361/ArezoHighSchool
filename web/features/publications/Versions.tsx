@@ -1,3 +1,4 @@
+import { PageLinks } from "../../components/navigation/PageLinks";
 import Link from "next/link";
 import { publicationData } from "./server";
 import { date, type Publication, type Page } from "./types";
@@ -49,34 +50,13 @@ export async function Versions({
       ) : (
         <p>هنوز نسخه‌ای از این طرح منتشر نشده است.</p>
       )}
-      <nav
-        className="weekly-pagination"
-        aria-label="صفحه‌بندی نسخه‌های منتشرشده"
-      >
-        {data.page > 1 ? (
-          <Link
-            href={
-              root + "weekly/" + planId + "?publicationsPage=" + (data.page - 1)
-            }
-          >
-            نسخه‌های قبلی
-          </Link>
-        ) : (
-          <span>نسخه‌های قبلی</span>
-        )}
-        <span>صفحهٔ {data.page.toLocaleString("fa")}</span>
-        {data.page * data.pageSize < data.total ? (
-          <Link
-            href={
-              root + "weekly/" + planId + "?publicationsPage=" + (data.page + 1)
-            }
-          >
-            نسخه‌های بعدی
-          </Link>
-        ) : (
-          <span>نسخه‌های بعدی</span>
-        )}
-      </nav>
+      <PageLinks
+        page={data?.page || 1}
+        total={data?.total || 0}
+        size={data?.pageSize || 20}
+        label="صفحه‌بندی نسخه‌های منتشرشده"
+        href={(page) => root + "weekly/" + planId + "?publicationsPage=" + page}
+      />
     </section>
   );
 }

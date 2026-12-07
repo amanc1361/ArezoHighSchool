@@ -1,4 +1,6 @@
 "use client";
+import { Pagination } from "../../components/navigation/Pagination";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { PersianDateField } from "../../components/forms/PersianDateField";
 import { addDays } from "../../lib/persian-date";
@@ -273,34 +275,14 @@ export function Occurrences({
               در این بازه جلسه‌ای مطابق روزهای برنامه وجود ندارد.
             </div>
           )}
-          <nav
-            className="weekly-pagination"
-            aria-label="صفحه‌بندی جلسات تاریخ‌دار"
-          >
-            <button
-              type="button"
-              className="secondary"
-              disabled={busy || data.page <= 1}
-              onClick={() => void preview(data.page - 1)}
-            >
-              صفحهٔ قبل جلسات
-            </button>
-            <span>
-              صفحهٔ {data.page.toLocaleString("fa")} از{" "}
-              {Math.max(
-                1,
-                Math.ceil(data.total / data.pageSize),
-              ).toLocaleString("fa")}
-            </span>
-            <button
-              type="button"
-              className="secondary"
-              disabled={busy || data.page * data.pageSize >= data.total}
-              onClick={() => void preview(data.page + 1)}
-            >
-              صفحهٔ بعد جلسات
-            </button>
-          </nav>
+          <Pagination
+            page={data.page}
+            total={data.total}
+            size={data.pageSize}
+            onChange={(page) => void preview(page)}
+            disabled={busy}
+            label="صفحه‌بندی جلسات تاریخ‌دار"
+          />
           <p className="occurrence-scope">
             جلسه‌های کنارگذاشته‌شده و دارای مانع در این برش ایجاد نمی‌شوند. رزرو
             و انتشار در مرحلهٔ بعد، با بررسی مجدد منابع و نسخه انجام خواهد شد.

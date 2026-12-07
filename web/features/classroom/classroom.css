@@ -82,12 +82,6 @@
   flex: 0 0 18px;
   accent-color: var(--action);
 }
-.learning-course-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 20px;
-}
-.learning-course-list article,
 .learning-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -398,8 +392,7 @@
     align-items: flex-start;
     padding: 22px;
   }
-  .learning-card,
-  .learning-course-list article {
+  .learning-card {
     padding: 20px;
   }
   .learning-form-grid,

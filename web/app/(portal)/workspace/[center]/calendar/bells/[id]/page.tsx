@@ -1,3 +1,4 @@
+import { PageLinks } from "../../../../../../../components/navigation/PageLinks";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { currentWorkspace } from "../../../../../../../features/identity/server";
@@ -151,23 +152,13 @@ export default async function Detail({
           </details>
         ))}
         {history && (
-          <nav className="bell-pagination" aria-label="صفحه‌بندی تاریخچه">
-            {history.page > 1 ? (
-              <Link href={root + "/" + id + "?page=" + (history.page - 1)}>
-                قبلی
-              </Link>
-            ) : (
-              <span>قبلی</span>
-            )}
-            <span>صفحهٔ {history.page.toLocaleString("fa")}</span>
-            {history.page * history.pageSize < history.total ? (
-              <Link href={root + "/" + id + "?page=" + (history.page + 1)}>
-                بعدی
-              </Link>
-            ) : (
-              <span>بعدی</span>
-            )}
-          </nav>
+          <PageLinks
+            page={history?.page || 1}
+            total={history?.total || 0}
+            size={history?.pageSize || 20}
+            label="صفحه‌بندی تاریخچه"
+            href={(page) => root + "/" + id + "?page=" + page}
+          />
         )}
       </section>
     </section>

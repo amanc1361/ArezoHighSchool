@@ -1,4 +1,6 @@
 "use client";
+import { Pagination } from "../../components/navigation/Pagination";
+
 import { useEffect, useState } from "react";
 import type { Page, SpaceCheck, SpaceNeed } from "./types";
 export function SpaceChooser({
@@ -142,23 +144,14 @@ export function SpaceChooser({
             </p>
           )}
           {data && data.total > data.pageSize && (
-            <div className="planning-pagination">
-              <button
-                type="button"
-                disabled={page === 1}
-                onClick={() => setPage(page - 1)}
-              >
-                قبلی
-              </button>
-              <span>صفحهٔ {page.toLocaleString("fa")}</span>
-              <button
-                type="button"
-                disabled={page * data.pageSize >= data.total}
-                onClick={() => setPage(page + 1)}
-              >
-                بعدی
-              </button>
-            </div>
+            <Pagination
+              page={page}
+              total={data.total}
+              size={data.pageSize}
+              onChange={(page) => setPage(page)}
+              disabled={false}
+              label="صفحه‌بندی"
+            />
           )}
         </>
       )}

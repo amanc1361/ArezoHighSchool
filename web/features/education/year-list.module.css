@@ -1,0 +1,176 @@
+.list {
+  display: grid;
+}
+.year {
+  min-width: 0;
+  background: var(--surface);
+}
+.year + .year {
+  border-top: 1px solid var(--border);
+}
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  flex-wrap: wrap;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.identity h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  line-height: 1.8;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--selected);
+  color: var(--action);
+}
+.icon svg {
+  width: 24px;
+  height: 24px;
+}
+.range {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--secondary);
+  font-size: 0.76rem;
+  line-height: 1.9;
+}
+.until {
+  color: var(--secondary);
+}
+.metadata {
+  display: flex;
+  gap: 28px;
+  margin: 0;
+}
+.metadata div {
+  display: grid;
+  gap: 5px;
+}
+.metadata dt {
+  color: var(--secondary);
+  font-size: 0.72rem;
+}
+.metadata dd {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--pill);
+  background: var(--selected);
+  color: var(--action);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+.status > span {
+  font-size: 0.5rem;
+}
+.inactive {
+  color: var(--secondary);
+  background: var(--canvas);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.periods {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding: 16px 24px;
+  background: var(--canvas);
+  border-top: 1px solid var(--border);
+}
+.periodLabel {
+  color: var(--secondary);
+  font-size: 0.75rem;
+  padding-block: 9px;
+}
+.periods ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.periods li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 36px;
+}
+.periods li + li {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.periodTitle {
+  font-size: 0.8rem;
+  font-weight: 550;
+  min-width: 140px;
+}
+.periodAction {
+  margin-inline-start: auto;
+}
+.empty {
+  margin: 7px 0;
+  color: var(--secondary);
+  font-size: 0.78rem;
+}
+@media (max-width: 700px) {
+  .summary {
+    gap: 16px;
+    padding: 18px;
+  }
+  .identity {
+    flex-basis: calc(100% - 90px);
+  }
+  .metadata {
+    order: 2;
+    flex: 1;
+    gap: 24px;
+  }
+  .actions {
+    order: 3;
+  }
+  .periods {
+    padding: 14px 18px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .periods li {
+    gap: 6px 12px;
+  }
+  .periodTitle {
+    min-width: 0;
+    flex: 1;
+  }
+  .periods li > .range {
+    order: 3;
+    flex-basis: 100%;
+  }
+}

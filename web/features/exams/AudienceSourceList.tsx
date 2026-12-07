@@ -1,4 +1,6 @@
 "use client";
+import { Pagination } from "../../components/navigation/Pagination";
+
 import { useEffect, useState } from "react";
 import type { components } from "../identity/schema";
 type Choice = components["schemas"]["ExamAudienceChoice"];
@@ -149,28 +151,14 @@ export function AudienceSourceList({
         )}
       </div>
       {data && data.total > 20 && (
-        <nav className="audience-pagination" aria-label={"صفحه‌بندی " + label}>
-          <button
-            type="button"
-            className="exam-secondary"
-            disabled={page === 1 || disabled}
-            onClick={() => P(page - 1)}
-          >
-            قبلی
-          </button>
-          <span>
-            صفحهٔ {page.toLocaleString("fa")} از{" "}
-            {Math.ceil(data.total / 20).toLocaleString("fa")}
-          </span>
-          <button
-            type="button"
-            className="exam-secondary"
-            disabled={page * 20 >= data.total || disabled}
-            onClick={() => P(page + 1)}
-          >
-            بعدی
-          </button>
-        </nav>
+        <Pagination
+          page={page}
+          total={data.total}
+          size={20}
+          onChange={(page) => P(page)}
+          disabled={disabled}
+          label={"صفحه‌بندی " + label}
+        />
       )}
       {!!selected.length && (
         <details className="audience-selected" open>

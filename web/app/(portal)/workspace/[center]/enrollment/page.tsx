@@ -1,3 +1,7 @@
+import { ListToolbar } from "../../../../../features/workspace/ListToolbar";
+import { ListPanel } from "../../../../../features/workspace/ListPanel";
+import { SectionHeader } from "../../../../../features/workspace/SectionHeader";
+import { PageLinks } from "../../../../../components/navigation/PageLinks";
 import Link from "next/link";
 import { currentWorkspace } from "../../../../../features/identity/server";
 import { PageHeader } from "../../../../../features/workspace/PageHeader";
@@ -65,122 +69,121 @@ export default async function Enrollments({
         title="ثبت‌نام و انتخاب واحد"
         description="پروندهٔ سالانهٔ هنرجو، عضویت تاریخ‌دار در کلاس و انتخاب درس"
       />
-      <div className="planning-overview">
-        <div>
-          <span className="planning-eyebrow">آموزش · {w.center.title}</span>
-          <h2>{year?.title || "انتخاب سال تحصیلی"}</h2>
-          <p>
+      <SectionHeader
+        title={<>سال تحصیلی</>}
+        description={
+          <>
             هر هنرجو یک حساب و برای هر سال یک پروندهٔ مستقل دارد. تغییر کلاس،
             سابقهٔ قبلی را پاک نمی‌کند.
-          </p>
-        </div>
-        <YearSwitcher
-          center={center}
-          current={year}
-          basePath="/enrollment"
-          endpoint={api + "/years"}
-        />
-      </div>
+          </>
+        }
+        actions={
+          <YearSwitcher
+            center={center}
+            current={year}
+            basePath="/enrollment"
+            endpoint={api + "/years"}
+          />
+        }
+      />
       {year ? (
         <>
-          <div className="planning-toolbar">
-            <form role="search">
-              <input type="hidden" name="year" value={year.id} />
-              <label htmlFor="enrollment-search">جست‌وجوی هنرجو</label>
-              <div>
-                <input
-                  id="enrollment-search"
-                  name="q"
-                  defaultValue={q.q || ""}
-                  placeholder="نام، نام کاربری یا شماره موبایل"
-                />
-                <button>جست‌وجو</button>
-              </div>
-            </form>
-            {manage && year.active && (
-              <ProfileAction center={center} year={year} />
-            )}
-          </div>
-          <div className="enrollment-list-heading">
-            <strong>
-              {(data?.total || 0).toLocaleString("fa")} پروندهٔ سالانه
-            </strong>
-            <span>عضویت کلاس و درس‌ها را از پروندهٔ هنرجو مدیریت کنید.</span>
-          </div>
-          {data?.items.length ? (
-            <div className="planning-table">
-              <table>
-                <thead>
-                  <tr>
-                    <th>هنرجو</th>
-                    <th>رشته و پایه</th>
-                    <th>بازهٔ ثبت‌نام</th>
-                    <th>عملیات</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.items.map((p) => (
-                    <tr key={p.id}>
-                      <PlanningCell label="هنرجو">
-                        <strong>{p.name}</strong>
-                        <small>
-                          <bdi>{p.username}</bdi>
-                        </small>
-                      </PlanningCell>
-                      <PlanningCell label="رشته و پایه">
-                        <strong>{p.trackTitle}</strong>
-                        <small>{p.gradeTitle}</small>
-                      </PlanningCell>
-                      <PlanningCell label="بازهٔ ثبت‌نام">
-                        {date(p.startsOn)}
-                        <small>تا {date(p.endsOn)}</small>
-                      </PlanningCell>
-                      <PlanningCell label="عملیات">
-                        <RecordActions>
-                          <Link href={root + "/" + p.id}>
-                            پرونده و انتخاب واحد
-                          </Link>
-                          <DeleteButton
-                            center={center}
-                            resource="enrollments"
-                            recordKey={p.id}
-                          />
-                        </RecordActions>
-                      </PlanningCell>
+          <ListPanel>
+            <ListToolbar
+              actions={
+                <>
+                  {manage && year.active && (
+                    <ProfileAction center={center} year={year} />
+                  )}
+                </>
+              }
+            >
+              <form role="search">
+                <input type="hidden" name="year" value={year.id} />
+                <label htmlFor="enrollment-search">جست‌وجوی هنرجو</label>
+                <div>
+                  <input
+                    id="enrollment-search"
+                    name="q"
+                    defaultValue={q.q || ""}
+                    placeholder="نام، نام کاربری یا شماره موبایل"
+                  />
+                  <button>جست‌وجو</button>
+                </div>
+              </form>
+            </ListToolbar>
+            <div className="enrollment-list-heading">
+              <strong>
+                {(data?.total || 0).toLocaleString("fa")} پروندهٔ سالانه
+              </strong>
+              <span>عضویت کلاس و درس‌ها را از پروندهٔ هنرجو مدیریت کنید.</span>
+            </div>
+            {data?.items.length ? (
+              <div className="planning-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>هنرجو</th>
+                      <th>رشته و پایه</th>
+                      <th>بازهٔ ثبت‌نام</th>
+                      <th>عملیات</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="planning-empty">
-              <span aria-hidden>◇</span>
-              <h3>
-                {q.q
-                  ? "هنرجویی با این مشخصات پیدا نشد"
-                  : "هنوز ثبت‌نامی در این سال ثبت نشده است"}
-              </h3>
-              <p>
-                برای شروع، هنرجوی دارای حساب فعال را در همین سال ثبت‌نام کنید.
-              </p>
-            </div>
-          )}
-          <nav className="instructor-pagination" aria-label="صفحه‌بندی ثبت‌نام">
-            <span>
-              {data && data.page > 1 && (
-                <Link href={href(data.page - 1)}>قبلی</Link>
-              )}
-            </span>
-            <span>
-              صفحهٔ {(data?.page || 1).toLocaleString("fa")} از{" "}
-              {pages.toLocaleString("fa")}
-            </span>
-            <span>
-              {data && data.page < pages && (
-                <Link href={href(data.page + 1)}>بعدی</Link>
-              )}
-            </span>
-          </nav>
+                  </thead>
+                  <tbody>
+                    {data.items.map((p) => (
+                      <tr key={p.id}>
+                        <PlanningCell label="هنرجو">
+                          <strong>{p.name}</strong>
+                          <small>
+                            <bdi>{p.username}</bdi>
+                          </small>
+                        </PlanningCell>
+                        <PlanningCell label="رشته و پایه">
+                          <strong>{p.trackTitle}</strong>
+                          <small>{p.gradeTitle}</small>
+                        </PlanningCell>
+                        <PlanningCell label="بازهٔ ثبت‌نام">
+                          {date(p.startsOn)}
+                          <small>تا {date(p.endsOn)}</small>
+                        </PlanningCell>
+                        <PlanningCell label="عملیات">
+                          <RecordActions>
+                            <Link href={root + "/" + p.id}>
+                              پرونده و انتخاب واحد
+                            </Link>
+                            <DeleteButton
+                              center={center}
+                              resource="enrollments"
+                              recordKey={p.id}
+                            />
+                          </RecordActions>
+                        </PlanningCell>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="planning-empty">
+                <span aria-hidden>◇</span>
+                <h3>
+                  {q.q
+                    ? "هنرجویی با این مشخصات پیدا نشد"
+                    : "هنوز ثبت‌نامی در این سال ثبت نشده است"}
+                </h3>
+                <p>
+                  برای شروع، هنرجوی دارای حساب فعال را در همین سال ثبت‌نام کنید.
+                </p>
+              </div>
+            )}
+            <PageLinks
+              page={data?.page || 1}
+              total={data?.total || 0}
+              size={20}
+              label="صفحه‌بندی ثبت‌نام"
+              href={(page) => href(page)}
+            />
+          </ListPanel>
         </>
       ) : (
         <div className="planning-empty">

@@ -1,3 +1,4 @@
+import { PageLinks } from "../../../../../../components/navigation/PageLinks";
 import { EventDetail } from "../../../../../../features/enrollment/EventDetail";
 import Link from "next/link";
 import { currentWorkspace } from "../../../../../../features/identity/server";
@@ -248,19 +249,13 @@ export default async function StudentProfile({
           {!history?.items.length && (
             <div className="planning-empty">تغییری ثبت نشده است.</div>
           )}
-          <nav className="instructor-pagination" aria-label="صفحه‌بندی تاریخچه">
-            <span>
-              {history && history.page > 1 && (
-                <Link href={href("history", history.page - 1)}>قبلی</Link>
-              )}
-            </span>
-            <span>{(history?.total || 0).toLocaleString("fa")} تغییر</span>
-            <span>
-              {history && history.page * 20 < history.total && (
-                <Link href={href("history", history.page + 1)}>بعدی</Link>
-              )}
-            </span>
-          </nav>
+          <PageLinks
+            page={history?.page || 1}
+            total={history?.total || 0}
+            size={20}
+            label="صفحه‌بندی تاریخچه"
+            href={(page) => href("history", page)}
+          />
         </>
       )}
     </section>

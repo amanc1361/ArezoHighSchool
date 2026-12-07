@@ -1,4 +1,6 @@
 "use client";
+import { Pagination } from "../../components/navigation/Pagination";
+
 import { useEffect, useState } from "react";
 import type { components } from "../identity/schema";
 type M = components["schemas"];
@@ -96,27 +98,14 @@ export function QuestionPicker({
       {results && !results.items.length && (
         <p>سؤالی پیدا نشد. ابتدا سؤال را در بانک تألیف کنید.</p>
       )}
-      <nav aria-label="صفحه‌بندی بانک سؤال" className="exam-picker-pages">
-        <button
-          type="button"
-          className="exam-secondary"
-          disabled={page <= 1 || loading}
-          onClick={() => P(page - 1)}
-        >
-          قبلی
-        </button>
-        <span>صفحهٔ {page.toLocaleString("fa")}</span>
-        <button
-          type="button"
-          className="exam-secondary"
-          disabled={
-            !results || page * results.pageSize >= results.total || loading
-          }
-          onClick={() => P(page + 1)}
-        >
-          بعدی
-        </button>
-      </nav>
+      <Pagination
+        page={page}
+        total={results?.total || 0}
+        size={results?.pageSize || 20}
+        onChange={(page) => P(page)}
+        disabled={loading}
+        label="صفحه‌بندی بانک سؤال"
+      />
     </section>
   );
 }

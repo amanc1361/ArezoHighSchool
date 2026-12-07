@@ -1,0 +1,550 @@
+/* One workspace scale; public pages and dedicated print documents retain theirs. */
+body:has(.workspace-shell) {
+  --control: 40px;
+  --control-radius: 8px;
+  --radius: 14px;
+  --ui-space: 16px;
+  --ui-control-border: var(--border);
+}
+@media screen {
+  .workspace-shell .workspace-body {
+    padding: 18px 24px;
+    font-size: 0.9rem;
+  }
+  .workspace-shell .workspace-topbar {
+    min-height: 44px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+  }
+  .workspace-shell .workspace-body h1 {
+    font-size: 1.35rem;
+    line-height: 1.65;
+  }
+  .workspace-shell .workspace-body .workspace-banner {
+    min-height: 148px;
+    margin: 0 0 16px;
+    padding: 20px;
+  }
+  .workspace-shell .workspace-body .workspace-page-heading {
+    padding: 0;
+    margin: 0 0 18px;
+    gap: 4px;
+    min-height: 0;
+  }
+  .workspace-shell .workspace-body .workspace-page-heading h1 {
+    font-size: 1.35rem;
+    line-height: 1.65;
+    margin: 0;
+  }
+  .workspace-shell .workspace-body .workspace-page-heading p {
+    font-size: 0.82rem;
+    line-height: 1.8;
+    margin: 2px 0 0;
+    max-width: 76ch;
+  }
+  .workspace-shell .workspace-body .workspace-back {
+    min-height: 28px;
+    padding: 0;
+    margin-bottom: 4px;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .education-overview,
+      .planning-overview,
+      .instructor-list-heading,
+      .attendance-overview,
+      .learning-course-heading,
+      .family-welcome,
+      .guardian-detail-heading,
+      .report-person
+    ) {
+    padding: 16px 18px;
+    gap: 16px;
+    min-height: 0;
+    margin-block: 0;
+    align-items: center;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .education-overview,
+      .planning-overview,
+      .instructor-list-heading,
+      .attendance-overview,
+      .learning-course-heading,
+      .family-welcome,
+      .guardian-detail-heading,
+      .report-person
+    )
+    :is(h2, h3) {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin: 0 0 4px;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .education-overview,
+      .planning-overview,
+      .instructor-list-heading,
+      .attendance-overview,
+      .family-welcome
+    )
+    p {
+    font-size: 0.8rem;
+    margin: 0;
+    line-height: 1.8;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(.education-overview-stat, .planning-counter, .guardian-count) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: var(--control-radius);
+    min-width: 0;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(.education-overview-stat, .planning-counter, .guardian-count)
+    strong {
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(.education-overview-stat, .planning-counter, .guardian-count)
+    :is(span, small) {
+    font-size: 0.72rem;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .planning-page,
+      .instructor-page,
+      .education-page,
+      .learning-page,
+      .student-report
+    ) {
+    row-gap: 16px;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .education-toolbar,
+      .planning-toolbar,
+      .instructor-list-toolbar,
+      .members-toolbar,
+      .question-list-toolbar,
+      .report-filters,
+      .learning-search,
+      .attendance-search,
+      .family-search,
+      .course-directory-search,
+      .report-student-select
+    ) {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    gap: 12px;
+    min-height: 0;
+    margin-block: 0;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .education-toolbar,
+      .planning-toolbar,
+      .instructor-list-toolbar,
+      .members-toolbar,
+      .question-list-toolbar
+    ) {
+    align-items: end;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .education-toolbar,
+      .planning-toolbar,
+      .instructor-list-toolbar,
+      .members-toolbar,
+      .question-list-toolbar
+    )
+    form
+    > div {
+    gap: 8px;
+    align-items: end;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .education-tabs,
+      .planning-tabs,
+      .report-tabs,
+      .report-navigation,
+      .learning-tabs
+    ) {
+    gap: 6px;
+    margin-block: 0 14px;
+    padding-block: 0 10px;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .education-tabs,
+      .planning-tabs,
+      .report-tabs,
+      .report-navigation,
+      .learning-tabs
+    )
+    :is(a, button) {
+    min-height: 36px;
+    padding: 7px 12px;
+    border-radius: var(--control-radius);
+    font-size: 0.8rem;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .planning-empty,
+      .instructor-empty,
+      .learning-empty,
+      .report-empty,
+      .attendance-empty
+    ) {
+    padding: 28px 20px;
+    min-height: 0;
+    border-radius: var(--radius);
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .planning-empty,
+      .instructor-empty,
+      .learning-empty,
+      .report-empty,
+      .attendance-empty
+    )
+    :is(h2, h3) {
+    font-size: 1rem;
+    margin: 0 0 6px;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .planning-empty,
+      .instructor-empty,
+      .learning-empty,
+      .report-empty,
+      .attendance-empty
+    )
+    p {
+    font-size: 0.82rem;
+    line-height: 1.9;
+    margin: 0;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(.planning-empty, .instructor-empty)
+    > span {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 12px;
+    font-size: 1.2rem;
+  }
+  .workspace-shell
+    .workspace-body
+    .course-directory-pagination:not(:has(.ui-pagination)) {
+    display: none;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .report-filter-grid,
+      .education-two,
+      .planning-form-grid,
+      .learning-form-grid
+    ) {
+    gap: 16px;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .record-actions,
+      .learning-actions,
+      .education-toolbar-actions,
+      .planning-actions
+    ) {
+    gap: 8px;
+  }
+  .workspace-shell .workspace-body table :is(th, td) {
+    padding: 12px 14px;
+    font-size: 0.82rem;
+    line-height: 1.8;
+  }
+  .workspace-shell .workspace-body .ui-pagination {
+    margin-top: 0;
+    padding: 12px 0;
+  }
+}
+/* Real inputs only: keep checkbox, upload, rich-editor and calendar geometry intact. */
+:is(.workspace-shell .workspace-body, body:has(.workspace-shell) > dialog)
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+        [type="hidden"]
+      ):not([type="range"]):not([type="color"]),
+    select,
+    textarea
+  ) {
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid var(--ui-control-border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  padding: 9px 12px;
+  min-height: var(--control);
+  box-shadow: none;
+}
+:is(.workspace-shell .workspace-body, body:has(.workspace-shell) > dialog)
+  textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+:is(.workspace-shell .workspace-body, body:has(.workspace-shell) > dialog)
+  :is(input, textarea)::placeholder {
+  color: var(--secondary);
+  opacity: 0.7;
+}
+:is(.workspace-shell .workspace-body, body:has(.workspace-shell) > dialog)
+  :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-color: var(--focus);
+}
+:is(.workspace-shell .workspace-body, body:has(.workspace-shell) > dialog)
+  :is(input, select, textarea):disabled {
+  background: var(--canvas);
+  color: var(--secondary);
+  cursor: not-allowed;
+}
+:is(.workspace-shell .workspace-body, body:has(.workspace-shell) > dialog)
+  label {
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+:is(.workspace-shell .workspace-body, body:has(.workspace-shell) > dialog)
+  label:has(
+    > :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea)
+  ) {
+  gap: 7px;
+}
+:is(.workspace-shell .workspace-body, body:has(.workspace-shell) > dialog)
+  button:not([role="option"]):not(.record-picker-option):not(
+    .persian-calendar-day
+  ):not(.education-close):not(.record-close) {
+  border-radius: var(--control-radius);
+  font-size: 0.83rem;
+  line-height: 1.6;
+}
+:is(.workspace-shell .workspace-body, body:has(.workspace-shell) > dialog)
+  :is(
+    .button,
+    .learning-link,
+    .course-card-open,
+    .family-open,
+    .workspace-back,
+    .report-print-link
+  ) {
+  border-radius: var(--control-radius);
+  text-decoration: none;
+  font-size: 0.83rem;
+}
+:is(.workspace-shell .workspace-body, body:has(.workspace-shell) > dialog)
+  :is(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+:is(.workspace-shell .workspace-body, body:has(.workspace-shell) > dialog)
+  :is(.record-picker-trigger, .persian-date-input) {
+  min-height: var(--control);
+  border-radius: var(--control-radius);
+}
+body:has(.workspace-shell)
+  > dialog:is(.education-dialog, .record-dialog)
+  > header,
+body:has(.workspace-shell) > dialog.education-dialog > form > header {
+  min-height: 0;
+  padding: 16px 20px;
+  gap: 12px;
+}
+body:has(.workspace-shell) > dialog:is(.education-dialog, .record-dialog) h2 {
+  font-size: 1rem;
+  line-height: 1.7;
+  margin: 0;
+}
+body:has(.workspace-shell) > dialog.record-dialog > .record-dialog-body,
+body:has(.workspace-shell) > dialog.education-dialog > form > .dialog-scroll,
+body:has(.workspace-shell) > dialog.education-dialog > .education-fields {
+  padding: 20px;
+}
+body:has(.workspace-shell)
+  > dialog:is(.education-dialog, .record-dialog)
+  .education-fields {
+  gap: 16px;
+}
+body:has(.workspace-shell)
+  > dialog.education-dialog
+  .dialog-scroll
+  > .education-fields {
+  padding: 0;
+}
+body:has(.workspace-shell)
+  > dialog:is(.education-dialog, .record-dialog)
+  > footer,
+body:has(.workspace-shell) > dialog.education-dialog > form > footer {
+  padding: 12px 20px;
+  gap: 8px;
+}
+@media (max-width: 750px) {
+  body:has(.workspace-shell) {
+    --control: 44px;
+  }
+  .workspace-shell .workspace-body {
+    padding: 16px 14px 100px;
+  }
+  .workspace-shell .workspace-body .workspace-page-heading h1 {
+    font-size: 1.2rem;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .education-overview,
+      .planning-overview,
+      .instructor-list-heading,
+      .attendance-overview,
+      .family-welcome
+    ) {
+    padding: 14px;
+    gap: 12px;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(.education-overview-stat, .planning-counter, .guardian-count) {
+    align-self: flex-start;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(
+      .education-toolbar,
+      .planning-toolbar,
+      .instructor-list-toolbar,
+      .members-toolbar,
+      .question-list-toolbar
+    ) {
+    padding: 14px;
+  }
+  .workspace-shell .workspace-body table :is(th, td) {
+    padding: 10px 12px;
+  }
+}
+
+@media screen {
+  .workspace-shell
+    .workspace-body
+    :is(
+      .education-toolbar,
+      .planning-toolbar,
+      .instructor-list-toolbar,
+      .members-toolbar,
+      .question-list-toolbar,
+      .learning-search
+    )
+    button {
+    min-height: var(--control);
+    padding: 9px 14px;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(.course-directory-search, .report-filters, .report-student-select) {
+    padding: 16px;
+  }
+  .workspace-shell .workspace-body .course-directory-search-heading h2 {
+    font-size: 1rem;
+  }
+}
+
+:is(.workspace-shell .workspace-body, body:has(.workspace-shell) > dialog)
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+        [type="hidden"]
+      ):not([type="range"]):not([type="color"]),
+    select
+  ) {
+  height: var(--control);
+  padding: 8px 12px;
+  line-height: 1.5;
+}
+:is(.workspace-shell .workspace-body, body:has(.workspace-shell) > dialog)
+  button:not([role="option"]):not(.record-picker-option):not(
+    .persian-calendar-day
+  ):not(.education-close):not(.record-close) {
+  min-height: var(--control);
+  padding: 8px 12px;
+}
+
+.workspace-shell
+  .workspace-body
+  :is(
+    .button,
+    .learning-link,
+    .report-print-link,
+    .course-card-open,
+    .family-open
+  ) {
+  min-height: var(--control);
+  padding: 8px 12px;
+}
+@media screen {
+  .workspace-shell
+    .workspace-body
+    :is(.education-tabs, .planning-tabs, .report-navigation, .report-tabs) {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    gap: 18px;
+    padding: 0;
+    margin-bottom: 16px;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(.education-tabs, .planning-tabs, .report-navigation, .report-tabs)
+    :is(a, button) {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 9px 0;
+    color: var(--secondary);
+    min-height: 38px;
+  }
+  .workspace-shell
+    .workspace-body
+    :is(.education-tabs, .planning-tabs, .report-navigation, .report-tabs)
+    :is([aria-current="page"], [aria-pressed="true"]) {
+    background: transparent;
+    border-bottom-color: var(--action);
+    color: var(--action);
+    font-weight: 600;
+  }
+  .workspace-shell .workspace-body .ui-list-panel {
+    margin-bottom: 16px;
+  }
+}

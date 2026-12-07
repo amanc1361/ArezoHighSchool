@@ -1,4 +1,8 @@
-import { DeleteButton } from "../../../../../features/deletion/DeleteButton";
+import { ListToolbar } from "../../../../../features/workspace/ListToolbar";
+import { ListPanel } from "../../../../../features/workspace/ListPanel";
+import { SectionHeader } from "../../../../../features/workspace/SectionHeader";
+import { PageLinks } from "../../../../../components/navigation/PageLinks";
+import { YearList } from "../../../../../features/education/YearList";
 import Link from "next/link";
 import { PageHeader } from "../../../../../features/workspace/PageHeader";
 import { currentWorkspace } from "../../../../../features/identity/server";
@@ -20,11 +24,6 @@ const tabs = {
   course: "درس‌ها",
   grade: "پایه‌ها",
 };
-function date(v: string) {
-  return new Date(v + "T12:00:00Z").toLocaleDateString("fa-IR", {
-    timeZone: "UTC",
-  });
-}
 export default async function Education({
   params,
   searchParams,
@@ -78,206 +77,159 @@ export default async function Education({
           </Link>
         ))}
       </nav>
-      <div className="education-overview">
-        <div>
-          <span className="education-eyebrow">آموزش · {w.center.title}</span>
-          <h2>{tabs[tab]}</h2>
-          <p>
-            {tab === "years"
-              ? "سال تحصیلی و دوره‌های آن را با بازهٔ زمانی مشخص تعریف کنید."
-              : tab === "track"
+      {tab !== "years" && (
+        <SectionHeader
+          title={<>{tabs[tab]}</>}
+          description={
+            <>
+              {tab === "track"
                 ? "ابتدا رشته و شاخهٔ تحصیلی را تعریف کنید؛ درس‌ها به رشته متصل می‌شوند."
                 : tab === "course"
                   ? "درس‌های هر رشته را با نوع سالی‌واحدی یا پودمانی مدیریت کنید."
                   : "پایه‌های تحصیلی قابل استفاده در مرکز را تعریف کنید."}
-          </p>
-        </div>
-        <div className="education-overview-stat">
-          <strong>{(data?.total || 0).toLocaleString("fa")}</strong>
-          <span>تعریف در فهرست</span>
-        </div>
-      </div>
-      <div className="education-toolbar">
-        <form role="search">
-          <input type="hidden" name="tab" value={tab} />
-          <label htmlFor="education-search">جست‌وجوی {tabs[tab]}</label>
-          <div>
-            <input
-              id="education-search"
-              name="q"
-              defaultValue={q.q}
-              placeholder="نام یا کد موردنظر"
-            />
-            <button>جست‌وجو</button>
-          </div>
-        </form>
-        <div className="education-toolbar-actions">
-          {manage &&
-            (tab === "years" ? (
-              <YearAction center={center} />
-            ) : (
-              <CatalogAction center={center} kind={tab as Kind} />
-            ))}
-        </div>
-      </div>
-      {years && years.items.length > 0 && (
-        <div className="education-year-grid">
-          {years.items.map((y) => (
-            <article className="education-year-card" key={y.id}>
-              <div className="education-card-head">
-                <span
-                  className={
-                    "education-status " + (!y.active ? "inactive" : "")
-                  }
-                >
-                  {y.active ? "فعال" : "غیرفعال"}
-                </span>
-                <small>{y.periods.length.toLocaleString("fa")} دوره</small>
-              </div>
-              <h3>{y.title}</h3>
-              <p>
-                {date(y.startsOn)} تا {date(y.endsOn)}
-              </p>
-              <div className="education-period-tags">
-                {y.periods.map((p) => (
-                  <span key={p.id}>{p.title}</span>
-                ))}
-              </div>
-              <div className="education-year-unit">
-                هر ساعت آموزشی{" "}
-                <strong>{y.unitMinutes.toLocaleString("fa")} دقیقه</strong>
-              </div>
-              {manage && (
-                <footer>
-                  <YearAction center={center} initial={y} />
-                  <div className="education-period-delete-list">
-                    {y.periods.map((p) => (
-                      <div key={p.id}>
-                        <span>{p.title}</span>
-                        <DeleteButton
-                          center={center}
-                          resource="periods"
-                          recordKey={p.id}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </footer>
-              )}
-            </article>
-          ))}
-        </div>
+            </>
+          }
+          count={data?.total}
+        />
       )}
-      {catalog && catalog.items.length > 0 && (
-        <div className="education-table">
-          <table>
-            <thead>
-              <tr>
-                <th>عنوان و کد</th>
-                {tab === "track" && <th>شاخهٔ تحصیلی</th>}
-                {tab === "course" && (
-                  <>
-                    <th>نوع درس</th>
-                    <th>پودمان‌ها</th>
-                  </>
-                )}
-                <th>وضعیت</th>
-                {manage && <th>عملیات</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {catalog.items.map((v) => (
-                <tr key={v.id}>
-                  <td>
-                    <strong>{v.title}</strong>
-                    <small>{v.code}</small>
-                  </td>
-                  {tab === "track" && (
-                    <td>
-                      {v.branch === "technical"
-                        ? "فنی و حرفه‌ای"
-                        : "عمومی / نظری"}
-                    </td>
-                  )}
+      <ListPanel>
+        <ListToolbar
+          actions={
+            <>
+              <div className="education-toolbar-actions">
+                {manage &&
+                  (tab === "years" ? (
+                    <YearAction center={center} />
+                  ) : (
+                    <CatalogAction center={center} kind={tab as Kind} />
+                  ))}
+              </div>
+            </>
+          }
+        >
+          <form role="search">
+            <input type="hidden" name="tab" value={tab} />
+            <label htmlFor="education-search">
+              جست‌وجوی {tabs[tab]}
+              {tab === "years" && data
+                ? ` · ${data.total.toLocaleString("fa")} سال تحصیلی`
+                : ""}
+            </label>
+            <div>
+              <input
+                id="education-search"
+                name="q"
+                defaultValue={q.q}
+                placeholder="نام یا کد موردنظر"
+              />
+              <button>جست‌وجو</button>
+            </div>
+          </form>
+        </ListToolbar>
+        {years && years.items.length > 0 && (
+          <YearList years={years.items} center={center} manage={manage} />
+        )}
+        {catalog && catalog.items.length > 0 && (
+          <div className="education-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>عنوان و کد</th>
+                  {tab === "track" && <th>شاخهٔ تحصیلی</th>}
                   {tab === "course" && (
                     <>
-                      <td>
-                        {v.courseType === "modular" ? "پودمانی" : "سالی‌واحدی"}
-                      </td>
-                      <td>
-                        {v.modules.length ? (
-                          <details>
-                            <summary>۵ پودمان</summary>
-                            <ol>
-                              {v.modules.map((m, i) => (
-                                <li key={i}>{m}</li>
-                              ))}
-                            </ol>
-                          </details>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
+                      <th>نوع درس</th>
+                      <th>پودمان‌ها</th>
                     </>
                   )}
-                  <td>
-                    <span
-                      className={
-                        "education-status " + (!v.active ? "inactive" : "")
-                      }
-                    >
-                      {v.active ? "فعال" : "غیرفعال"}
-                    </span>
-                  </td>
-                  {manage && (
-                    <td>
-                      <CatalogAction
-                        center={center}
-                        kind={tab as Kind}
-                        initial={v}
-                      />
-                    </td>
-                  )}
+                  <th>وضعیت</th>
+                  {manage && <th>عملیات</th>}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {data?.total === 0 && (
-        <div className="education-empty">
-          <span aria-hidden>◇</span>
-          <h3>
-            {q.q ? "نتیجه‌ای پیدا نشد" : "هنوز تعریفی در این بخش ثبت نشده"}
-          </h3>
-          <p>
-            {q.q
-              ? "عبارت دیگری را جست‌وجو کنید."
-              : "از دکمهٔ تعریف جدید برای شروع استفاده کنید."}
-          </p>
-        </div>
-      )}
-      {data && (
-        <nav
-          className="members-pagination"
-          aria-label="صفحه‌بندی ساختار آموزشی"
-        >
-          {data.page > 1 ? (
-            <Link href={href(data.page - 1)}>قبلی</Link>
-          ) : (
-            <span>قبلی</span>
-          )}
-          <span>
-            صفحهٔ {data.page.toLocaleString("fa")} از{" "}
-            {pages.toLocaleString("fa")}
-          </span>
-          {data.page < pages ? (
-            <Link href={href(data.page + 1)}>بعدی</Link>
-          ) : (
-            <span>بعدی</span>
-          )}
-        </nav>
-      )}
+              </thead>
+              <tbody>
+                {catalog.items.map((v) => (
+                  <tr key={v.id}>
+                    <td>
+                      <strong>{v.title}</strong>
+                      <small>{v.code}</small>
+                    </td>
+                    {tab === "track" && (
+                      <td>
+                        {v.branch === "technical"
+                          ? "فنی و حرفه‌ای"
+                          : "عمومی / نظری"}
+                      </td>
+                    )}
+                    {tab === "course" && (
+                      <>
+                        <td>
+                          {v.courseType === "modular"
+                            ? "پودمانی"
+                            : "سالی‌واحدی"}
+                        </td>
+                        <td>
+                          {v.modules.length ? (
+                            <details>
+                              <summary>۵ پودمان</summary>
+                              <ol>
+                                {v.modules.map((m, i) => (
+                                  <li key={i}>{m}</li>
+                                ))}
+                              </ol>
+                            </details>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                      </>
+                    )}
+                    <td>
+                      <span
+                        className={
+                          "education-status " + (!v.active ? "inactive" : "")
+                        }
+                      >
+                        {v.active ? "فعال" : "غیرفعال"}
+                      </span>
+                    </td>
+                    {manage && (
+                      <td>
+                        <CatalogAction
+                          center={center}
+                          kind={tab as Kind}
+                          initial={v}
+                        />
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {data?.total === 0 && (
+          <div className="education-empty">
+            <span aria-hidden>◇</span>
+            <h3>
+              {q.q ? "نتیجه‌ای پیدا نشد" : "هنوز تعریفی در این بخش ثبت نشده"}
+            </h3>
+            <p>
+              {q.q
+                ? "عبارت دیگری را جست‌وجو کنید."
+                : "از دکمهٔ تعریف جدید برای شروع استفاده کنید."}
+            </p>
+          </div>
+        )}
+        {data && (
+          <PageLinks
+            page={data?.page || 1}
+            total={data?.total || 0}
+            size={20}
+            label="صفحه‌بندی ساختار آموزشی"
+            href={(page) => href(page)}
+          />
+        )}
+      </ListPanel>
     </section>
   );
 }

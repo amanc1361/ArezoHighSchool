@@ -1,4 +1,6 @@
 "use client";
+import { Pagination } from "../../components/navigation/Pagination";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { PersianDateField } from "../../components/forms/PersianDateField";
 import { addDays } from "../../lib/persian-date";
@@ -104,25 +106,14 @@ export function Agenda({ center }: { center: string }) {
               در این بازه جلسهٔ منتشرشده‌ای برای حساب شما وجود ندارد.
             </div>
           )}
-          <nav className="weekly-pagination" aria-label="صفحه‌بندی برنامهٔ من">
-            <button
-              type="button"
-              className="secondary"
-              disabled={busy || data.page <= 1}
-              onClick={() => void load(start, end, data.page - 1)}
-            >
-              قبلی
-            </button>
-            <span>صفحهٔ {data.page.toLocaleString("fa")}</span>
-            <button
-              type="button"
-              className="secondary"
-              disabled={busy || data.page * data.pageSize >= data.total}
-              onClick={() => void load(start, end, data.page + 1)}
-            >
-              بعدی
-            </button>
-          </nav>
+          <Pagination
+            page={data.page}
+            total={data.total}
+            size={data.pageSize}
+            onChange={(page) => void load(start, end, page)}
+            disabled={busy}
+            label="صفحه‌بندی برنامهٔ من"
+          />
         </>
       )}
     </section>

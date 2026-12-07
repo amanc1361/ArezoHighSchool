@@ -1,3 +1,7 @@
+import { ListToolbar } from "../../../../../../features/workspace/ListToolbar";
+import { ListPanel } from "../../../../../../features/workspace/ListPanel";
+import { SectionHeader } from "../../../../../../features/workspace/SectionHeader";
+import { PageLinks } from "../../../../../../components/navigation/PageLinks";
 import Link from "next/link";
 import { currentWorkspace } from "../../../../../../features/identity/server";
 import { PageHeader } from "../../../../../../features/workspace/PageHeader";
@@ -60,136 +64,138 @@ export default async function Weekly({
         title="جدول هفتگی مدرسه"
         description="چیدمان گرافیکی درس، دبیر و فضای برگزاری بر اساس زنگ‌های مدرسه"
       />
-      <div className="weekly-page-heading">
-        <div>
-          <span className="weekly-eyebrow">
-            آموزش و برنامه‌ریزی · {w.center.title}
-          </span>
-          <h2>{year?.title || "انتخاب سال تحصیلی"}</h2>
-          <p>
+      <SectionHeader
+        title="سال تحصیلی"
+        description={
+          <>
             برای هر طرح، ساعت‌بندی و کلاس‌ها را انتخاب کنید و درس‌ها را در
             خانه‌های جدول قرار دهید.
-          </p>
-        </div>
-        <YearSwitcher
-          center={center}
-          current={year}
-          basePath="/calendar/weekly"
-          endpoint={
-            "/api/centers/" + encodeURIComponent(center) + "/weekly-plans/years"
-          }
-        />
-      </div>
+          </>
+        }
+        actions={
+          <YearSwitcher
+            center={center}
+            current={year}
+            basePath="/calendar/weekly"
+            endpoint={
+              "/api/centers/" +
+              encodeURIComponent(center) +
+              "/weekly-plans/years"
+            }
+          />
+        }
+      />
       {year ? (
         <>
-          <div className="weekly-list-toolbar">
-            <form role="search">
-              <input type="hidden" name="year" value={year.id} />
-              <label>
-                جست‌وجوی طرح
-                <input
-                  name="q"
-                  defaultValue={q.q || ""}
-                  placeholder="عنوان برنامهٔ هفتگی"
-                />
-              </label>
-              <button>جست‌وجو</button>
-              {q.q && <Link href={root + "?year=" + year.id}>پاک‌کردن</Link>}
-            </form>
-            {manage && year.active && (
-              <Link className="button" href={root + "/new?year=" + year.id}>
-                + طرح هفتگی جدید
-              </Link>
-            )}
-          </div>
-          <div className="weekly-list-summary">
-            <strong>{(data?.total || 0).toLocaleString("fa")} طرح</strong>
-            <span>
-              هر طرح مستقل است؛ طرح‌های جایگزین با هم ادغام یا منتشر نمی‌شوند.
-            </span>
-          </div>
-          {data?.items.length ? (
-            <div className="weekly-plan-cards">
-              {data.items.map((v) => (
-                <article key={v.id} className="weekly-plan-card">
-                  <header>
-                    <span className="weekly-badge">
-                      پیش‌نویس {v.active ? "فعال" : "غیرفعال"}
-                    </span>
-                    <small>نسخهٔ {v.revision.toLocaleString("fa")}</small>
-                  </header>
-                  <h3>
-                    <Link href={root + "/" + v.id}>{v.title}</Link>
-                  </h3>
-                  <p>
-                    {v.pattern.title} · نسخهٔ{" "}
-                    {v.pattern.revision.toLocaleString("fa")}
-                  </p>
-                  <p>
-                    {date(v.pattern.startsOn)} تا {date(v.pattern.endsOn)}
-                  </p>
-                  <div className="weekly-card-counts">
-                    <span>{v.classIds.length.toLocaleString("fa")} کلاس</span>
-                    <span>
-                      {v.entries.length.toLocaleString("fa")} جلسهٔ هفتگی
-                    </span>
-                  </div>
-                  <footer>
-                    <Link className="button secondary" href={root + "/" + v.id}>
-                      {manage ? "بازکردن میزکار" : "مشاهدهٔ جدول"}
+          <ListPanel>
+            <ListToolbar
+              actions={
+                <>
+                  {manage && year.active && (
+                    <Link
+                      className="button"
+                      href={root + "/new?year=" + year.id}
+                    >
+                      + طرح هفتگی جدید
                     </Link>
-                    <RecordActions>
-                      <DeleteButton
-                        center={center}
-                        resource="weekly-plans"
-                        recordKey={v.id}
-                      />
-                    </RecordActions>
-                  </footer>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="weekly-empty">
-              <h2>
-                {q.q
-                  ? "طرحی با این عنوان پیدا نشد."
-                  : "هنوز طرح هفتگی ثبت نشده است."}
-              </h2>
-              <p>
-                برای شروع، ساعت‌بندی مدرسه را تعریف کنید و سپس یک طرح هفتگی
-                بسازید.
-              </p>
-              <Link
-                href={
-                  "/workspace/" + center + "/calendar/bells?year=" + year.id
-                }
-              >
-                رفتن به روزها و زنگ‌های مدرسه
-              </Link>
-            </div>
-          )}
-          {data && (
-            <nav className="weekly-pagination" aria-label="صفحه‌بندی طرح‌ها">
-              {data.page > 1 ? (
-                <Link href={href(data.page - 1)}>قبلی</Link>
-              ) : (
-                <span>قبلی</span>
-              )}
+                  )}
+                </>
+              }
+            >
+              <form role="search">
+                <input type="hidden" name="year" value={year.id} />
+                <label>
+                  جست‌وجوی طرح
+                  <input
+                    name="q"
+                    defaultValue={q.q || ""}
+                    placeholder="عنوان برنامهٔ هفتگی"
+                  />
+                </label>
+                <button>جست‌وجو</button>
+                {q.q && <Link href={root + "?year=" + year.id}>پاک‌کردن</Link>}
+              </form>
+            </ListToolbar>
+            <div className="weekly-list-summary">
+              <strong>{(data?.total || 0).toLocaleString("fa")} طرح</strong>
               <span>
-                صفحهٔ {data.page.toLocaleString("fa")} از{" "}
-                {Math.max(
-                  1,
-                  Math.ceil(data.total / data.pageSize),
-                ).toLocaleString("fa")}
+                هر طرح مستقل است؛ طرح‌های جایگزین با هم ادغام یا منتشر نمی‌شوند.
               </span>
-              {data.page * data.pageSize < data.total ? (
-                <Link href={href(data.page + 1)}>بعدی</Link>
-              ) : (
-                <span>بعدی</span>
-              )}
-            </nav>
-          )}
+            </div>
+            {data?.items.length ? (
+              <div className="weekly-plan-cards">
+                {data.items.map((v) => (
+                  <article key={v.id} className="weekly-plan-card">
+                    <header>
+                      <span className="weekly-badge">
+                        پیش‌نویس {v.active ? "فعال" : "غیرفعال"}
+                      </span>
+                      <small>نسخهٔ {v.revision.toLocaleString("fa")}</small>
+                    </header>
+                    <h3>
+                      <Link href={root + "/" + v.id}>{v.title}</Link>
+                    </h3>
+                    <p>
+                      {v.pattern.title} · نسخهٔ{" "}
+                      {v.pattern.revision.toLocaleString("fa")}
+                    </p>
+                    <p>
+                      {date(v.pattern.startsOn)} تا {date(v.pattern.endsOn)}
+                    </p>
+                    <div className="weekly-card-counts">
+                      <span>{v.classIds.length.toLocaleString("fa")} کلاس</span>
+                      <span>
+                        {v.entries.length.toLocaleString("fa")} جلسهٔ هفتگی
+                      </span>
+                    </div>
+                    <footer>
+                      <Link
+                        className="button secondary"
+                        href={root + "/" + v.id}
+                      >
+                        {manage ? "بازکردن میزکار" : "مشاهدهٔ جدول"}
+                      </Link>
+                      <RecordActions>
+                        <DeleteButton
+                          center={center}
+                          resource="weekly-plans"
+                          recordKey={v.id}
+                        />
+                      </RecordActions>
+                    </footer>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="weekly-empty">
+                <h2>
+                  {q.q
+                    ? "طرحی با این عنوان پیدا نشد."
+                    : "هنوز طرح هفتگی ثبت نشده است."}
+                </h2>
+                <p>
+                  برای شروع، ساعت‌بندی مدرسه را تعریف کنید و سپس یک طرح هفتگی
+                  بسازید.
+                </p>
+                <Link
+                  href={
+                    "/workspace/" + center + "/calendar/bells?year=" + year.id
+                  }
+                >
+                  رفتن به روزها و زنگ‌های مدرسه
+                </Link>
+              </div>
+            )}
+            {data && (
+              <PageLinks
+                page={data?.page || 1}
+                total={data?.total || 0}
+                size={data?.pageSize || 20}
+                label="صفحه‌بندی طرح‌ها"
+                href={(page) => href(page)}
+              />
+            )}
+          </ListPanel>
         </>
       ) : (
         <div className="weekly-empty">ابتدا سال و دورهٔ تحصیلی تعریف کنید.</div>

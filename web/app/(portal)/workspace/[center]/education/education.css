@@ -92,37 +92,7 @@
 .education-dialog button {
   border-radius: 10px;
 }
-.education-year-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
-  gap: 18px;
-}
-.education-year-card {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.education-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.education-card-head small {
-  color: var(--secondary);
-}
-.education-year-card h3 {
-  margin: 4px 0;
-  font-size: 1.25rem;
-}
-.education-year-card p {
-  font-size: 0.85rem;
-  color: var(--secondary);
-  margin: 0;
-}
+
 .education-status {
   display: inline-block;
   padding: 4px 12px;
@@ -136,31 +106,7 @@
   background: var(--canvas);
   color: var(--secondary);
 }
-.education-period-tags {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.education-period-tags span {
-  padding: 4px 10px;
-  background: var(--info);
-  border-radius: 8px;
-  font-size: 0.75rem;
-}
-.education-year-unit {
-  display: flex;
-  justify-content: space-between;
-  border-top: 1px solid var(--border);
-  padding-top: 16px;
-  font-size: 0.8rem;
-  margin-top: auto;
-}
-.education-year-card footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 10px;
-}
+
 .education-program-link {
   font-size: 0.85rem;
   color: var(--action);
@@ -482,9 +428,7 @@
   .education-table th {
     padding: 14px;
   }
-  .education-year-card {
-    padding: 20px;
-  }
+
   .education-copy-preview {
     padding: 14px;
     overflow: auto;
@@ -555,9 +499,7 @@
   min-height: 48px;
   white-space: nowrap;
 }
-.education-year-grid {
-  margin: 0;
-}
+
 @media (max-width: 700px) {
   .workspace-body .education-page {
     gap: 20px;
@@ -640,4 +582,3 @@ body > .education-dialog > form > footer {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.education-period-delete-list{display:grid;gap:.5rem;width:100%;margin-top:.75rem}.education-period-delete-list>div{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.6rem .75rem;background:var(--canvas);border-radius:var(--radius)}

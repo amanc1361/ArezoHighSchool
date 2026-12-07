@@ -1,3 +1,4 @@
+import { PageLinks } from "../../../../../../../components/navigation/PageLinks";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { currentWorkspace } from "../../../../../../../features/identity/server";
@@ -89,37 +90,13 @@ export default async function PublishedPage({
             : undefined
         }
       />
-      <nav className="weekly-pagination" aria-label="صفحه‌بندی جلسات منتشرشده">
-        {data.sessions.page > 1 ? (
-          <Link
-            href={
-              root + "publications/" + id + "?page=" + (data.sessions.page - 1)
-            }
-          >
-            قبلی
-          </Link>
-        ) : (
-          <span>قبلی</span>
-        )}
-        <span>
-          صفحهٔ {data.sessions.page.toLocaleString("fa")} از{" "}
-          {Math.max(
-            1,
-            Math.ceil(data.sessions.total / data.sessions.pageSize),
-          ).toLocaleString("fa")}
-        </span>
-        {data.sessions.page * data.sessions.pageSize < data.sessions.total ? (
-          <Link
-            href={
-              root + "publications/" + id + "?page=" + (data.sessions.page + 1)
-            }
-          >
-            بعدی
-          </Link>
-        ) : (
-          <span>بعدی</span>
-        )}
-      </nav>
+      <PageLinks
+        page={data.sessions?.page || 1}
+        total={data.sessions?.total || 0}
+        size={data.sessions?.pageSize || 20}
+        label="صفحه‌بندی جلسات منتشرشده"
+        href={(page) => root + "publications/" + id + "?page=" + page}
+      />
       {v.status === "published" &&
         w.grants.includes("calendar.publications.withdraw") && (
           <Withdraw

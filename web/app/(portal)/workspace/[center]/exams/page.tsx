@@ -1,3 +1,4 @@
+import { PageLinks } from "../../../../../components/navigation/PageLinks";
 import { RecordActions } from "../../../../../features/deletion/RecordActions";
 import { DeleteButton } from "../../../../../features/deletion/DeleteButton";
 import Link from "next/link";
@@ -90,21 +91,13 @@ export default async function Exams({
           </div>
         )}
       </div>
-      <nav className="members-pagination" aria-label="صفحه‌بندی آزمون‌ها">
-        {data.page > 1 ? (
-          <Link href={href(data.page - 1)}>قبلی</Link>
-        ) : (
-          <span>قبلی</span>
-        )}
-        <span>
-          صفحهٔ {data.page.toLocaleString("fa")} از {pages.toLocaleString("fa")}
-        </span>
-        {data.page < pages ? (
-          <Link href={href(data.page + 1)}>بعدی</Link>
-        ) : (
-          <span>بعدی</span>
-        )}
-      </nav>
+      <PageLinks
+        page={data?.page || 1}
+        total={data?.total || 0}
+        size={data?.pageSize || 20}
+        label="صفحه‌بندی آزمون‌ها"
+        href={(page) => href(page)}
+      />
     </section>
   );
 }

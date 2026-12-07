@@ -11,6 +11,7 @@ import {
 import { Logout } from "../../../../features/identity/Logout";
 import "./workspace.css";
 import "../../../../features/workspace/sidebar.css";
+import "../../../../features/workspace/workspace-ui.css";
 export default async function WorkspaceLayout({
   children,
   params,

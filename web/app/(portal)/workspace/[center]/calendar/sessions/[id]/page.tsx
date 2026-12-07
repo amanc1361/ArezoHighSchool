@@ -1,3 +1,4 @@
+import { PageLinks } from "../../../../../../../components/navigation/PageLinks";
 import Link from "next/link";
 import { currentWorkspace } from "../../../../../../../features/identity/server";
 import { PageHeader } from "../../../../../../../features/workspace/PageHeader";
@@ -113,26 +114,13 @@ export default async function SessionDetail({
           ))}
         </ol>
         {events && events.total > 20 && (
-          <nav
-            className="instructor-pagination"
-            aria-label="صفحه‌بندی تاریخچهٔ جلسه"
-          >
-            <span>
-              {events.page > 1 && (
-                <Link href={root + "/" + id + "?page=" + (events.page - 1)}>
-                  قبلی
-                </Link>
-              )}
-            </span>
-            <span>{events.page.toLocaleString("fa")}</span>
-            <span>
-              {events.page * 20 < events.total && (
-                <Link href={root + "/" + id + "?page=" + (events.page + 1)}>
-                  بعدی
-                </Link>
-              )}
-            </span>
-          </nav>
+          <PageLinks
+            page={events?.page || 1}
+            total={events?.total || 0}
+            size={20}
+            label="صفحه‌بندی تاریخچهٔ جلسه"
+            href={(page) => root + "/" + id + "?page=" + page}
+          />
         )}
       </section>
     </section>

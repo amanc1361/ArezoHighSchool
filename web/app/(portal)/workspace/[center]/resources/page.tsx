@@ -1,3 +1,7 @@
+import { ListToolbar } from "../../../../../features/workspace/ListToolbar";
+import { ListPanel } from "../../../../../features/workspace/ListPanel";
+import { SectionHeader } from "../../../../../features/workspace/SectionHeader";
+import { PageLinks } from "../../../../../components/navigation/PageLinks";
 import { RecordActions } from "../../../../../features/deletion/RecordActions";
 import { DeleteButton } from "../../../../../features/deletion/DeleteButton";
 import Link from "next/link";
@@ -70,168 +74,162 @@ export default async function Resources({
           </Link>
         ))}
       </nav>
-      <div className="planning-overview">
-        <div>
-          <span className="planning-eyebrow">منابع · {w.center.title}</span>
-          <h2>{tabs[tab]}</h2>
-          <p>
+      <SectionHeader
+        title={<>{tabs[tab]}</>}
+        description={
+          <>
             {tab === "spaces"
               ? "برای هر کلاس، کارگاه یا سالن، نوع فضا، ظرفیت و تجهیزات موجود را ثبت کنید."
               : tab === "equipment"
                 ? "تجهیزات را یک‌بار تعریف کنید و تعداد موجود در هر فضا را جدا تعیین کنید."
                 : "نوع‌های فضا مبنای مقایسهٔ نیاز درس با محل برگزاری هستند."}
-          </p>
-        </div>
-        <span className="planning-counter">
-          <strong>{(data?.total || 0).toLocaleString("fa")}</strong>تعریف در
-          فهرست
-        </span>
-      </div>
-      <div className="planning-toolbar">
-        <form role="search">
-          <input type="hidden" name="tab" value={tab} />
-          <label htmlFor="resource-search">جست‌وجوی {tabs[tab]}</label>
-          <div>
-            <input
-              id="resource-search"
-              name="q"
-              defaultValue={q.q}
-              placeholder="نام یا کد موردنظر"
-            />
-            <button>جست‌وجو</button>
+          </>
+        }
+        count={data?.total}
+      />
+      <ListPanel>
+        <ListToolbar
+          actions={
+            <>
+              {manage &&
+                (tab === "spaces" ? (
+                  <Link className="button" href={root + "/new"}>
+                    + تعریف فضا
+                  </Link>
+                ) : (
+                  <DefinitionAction center={center} kind={tab} />
+                ))}
+            </>
+          }
+        >
+          <form role="search">
+            <input type="hidden" name="tab" value={tab} />
+            <label htmlFor="resource-search">جست‌وجوی {tabs[tab]}</label>
+            <div>
+              <input
+                id="resource-search"
+                name="q"
+                defaultValue={q.q}
+                placeholder="نام یا کد موردنظر"
+              />
+              <button>جست‌وجو</button>
+            </div>
+          </form>
+        </ListToolbar>
+        {data?.items.length ? (
+          <div className="planning-table">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">نام و کد</th>
+                  {spaces ? (
+                    <>
+                      <th scope="col">نوع و محل</th>
+                      <th scope="col">ظرفیت</th>
+                      <th scope="col">تجهیزات</th>
+                    </>
+                  ) : null}
+                  <th scope="col">وضعیت</th>
+                  <th scope="col">عملیات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {spaces
+                  ? spaces.items.map((v) => (
+                      <tr key={v.id}>
+                        <PlanningCell label="فضا">
+                          <strong>{v.title}</strong>
+                          <small>{v.code}</small>
+                        </PlanningCell>
+                        <PlanningCell label="نوع و محل">
+                          {v.kindTitle}
+                          <small>{v.location || "محل ثبت نشده"}</small>
+                        </PlanningCell>
+                        <PlanningCell label="ظرفیت">
+                          {v.capacity.toLocaleString("fa")} نفر
+                        </PlanningCell>
+                        <PlanningCell label="تجهیزات">
+                          {v.equipment.length.toLocaleString("fa")} نوع
+                          <small>
+                            {v.equipment
+                              .map(
+                                (i) =>
+                                  i.title +
+                                  " × " +
+                                  i.quantity.toLocaleString("fa"),
+                              )
+                              .join("، ") || "تجهیزی ثبت نشده"}
+                          </small>
+                        </PlanningCell>
+                        <PlanningCell label="وضعیت">
+                          <span className="planning-status">
+                            {v.active ? "فعال" : "غیرفعال"}
+                          </span>
+                        </PlanningCell>
+                        <PlanningCell label="عملیات">
+                          <RecordActions>
+                            <Link href={root + "/" + v.id}>
+                              {manage ? "مشاهده و ویرایش" : "مشاهده"} ←
+                            </Link>
+                            <DeleteButton
+                              center={center}
+                              resource="spaces"
+                              recordKey={v.id}
+                            />
+                          </RecordActions>
+                        </PlanningCell>
+                      </tr>
+                    ))
+                  : defs?.items.map((v) => (
+                      <tr key={v.id}>
+                        <PlanningCell label="تعریف">
+                          <strong>{v.title}</strong>
+                          <small>{v.code}</small>
+                        </PlanningCell>
+                        <PlanningCell label="وضعیت">
+                          <span className="planning-status">
+                            {v.active ? "فعال" : "غیرفعال"}
+                          </span>
+                        </PlanningCell>
+                        <PlanningCell label="عملیات">
+                          {manage ? (
+                            <DefinitionAction
+                              center={center}
+                              kind={v.kind}
+                              initial={v}
+                            />
+                          ) : (
+                            "فقط مشاهده"
+                          )}
+                        </PlanningCell>
+                      </tr>
+                    ))}
+              </tbody>
+            </table>
           </div>
-        </form>
-        {manage &&
-          (tab === "spaces" ? (
-            <Link className="button" href={root + "/new"}>
-              + تعریف فضا
-            </Link>
-          ) : (
-            <DefinitionAction center={center} kind={tab} />
-          ))}
-      </div>
-      {data?.items.length ? (
-        <div className="planning-table">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">نام و کد</th>
-                {spaces ? (
-                  <>
-                    <th scope="col">نوع و محل</th>
-                    <th scope="col">ظرفیت</th>
-                    <th scope="col">تجهیزات</th>
-                  </>
-                ) : null}
-                <th scope="col">وضعیت</th>
-                <th scope="col">عملیات</th>
-              </tr>
-            </thead>
-            <tbody>
-              {spaces
-                ? spaces.items.map((v) => (
-                    <tr key={v.id}>
-                      <PlanningCell label="فضا">
-                        <strong>{v.title}</strong>
-                        <small>{v.code}</small>
-                      </PlanningCell>
-                      <PlanningCell label="نوع و محل">
-                        {v.kindTitle}
-                        <small>{v.location || "محل ثبت نشده"}</small>
-                      </PlanningCell>
-                      <PlanningCell label="ظرفیت">
-                        {v.capacity.toLocaleString("fa")} نفر
-                      </PlanningCell>
-                      <PlanningCell label="تجهیزات">
-                        {v.equipment.length.toLocaleString("fa")} نوع
-                        <small>
-                          {v.equipment
-                            .map(
-                              (i) =>
-                                i.title +
-                                " × " +
-                                i.quantity.toLocaleString("fa"),
-                            )
-                            .join("، ") || "تجهیزی ثبت نشده"}
-                        </small>
-                      </PlanningCell>
-                      <PlanningCell label="وضعیت">
-                        <span className="planning-status">
-                          {v.active ? "فعال" : "غیرفعال"}
-                        </span>
-                      </PlanningCell>
-                      <PlanningCell label="عملیات">
-                        <RecordActions>
-                          <Link href={root + "/" + v.id}>
-                            {manage ? "مشاهده و ویرایش" : "مشاهده"} ←
-                          </Link>
-                          <DeleteButton
-                            center={center}
-                            resource="spaces"
-                            recordKey={v.id}
-                          />
-                        </RecordActions>
-                      </PlanningCell>
-                    </tr>
-                  ))
-                : defs?.items.map((v) => (
-                    <tr key={v.id}>
-                      <PlanningCell label="تعریف">
-                        <strong>{v.title}</strong>
-                        <small>{v.code}</small>
-                      </PlanningCell>
-                      <PlanningCell label="وضعیت">
-                        <span className="planning-status">
-                          {v.active ? "فعال" : "غیرفعال"}
-                        </span>
-                      </PlanningCell>
-                      <PlanningCell label="عملیات">
-                        {manage ? (
-                          <DefinitionAction
-                            center={center}
-                            kind={v.kind}
-                            initial={v}
-                          />
-                        ) : (
-                          "فقط مشاهده"
-                        )}
-                      </PlanningCell>
-                    </tr>
-                  ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="planning-empty">
-          <span aria-hidden>◇</span>
-          <h3>
-            {q.q ? "نتیجه‌ای پیدا نشد" : "هنوز تعریفی در این بخش وجود ندارد"}
-          </h3>
-          <p>
-            {tab === "spaces"
-              ? "ابتدا نوع فضا و تجهیزات را تعریف کنید، سپس اولین فضای آموزشی را اضافه کنید."
-              : "از دکمهٔ تعریف جدید برای شروع استفاده کنید."}
-          </p>
-        </div>
-      )}
-      {data && (
-        <nav className="planning-pagination" aria-label="صفحه‌بندی منابع">
-          {data.page > 1 ? (
-            <Link href={href(data.page - 1)}>قبلی</Link>
-          ) : (
-            <span>قبلی</span>
-          )}
-          <span>
-            صفحهٔ {data.page.toLocaleString("fa")} از{" "}
-            {pages.toLocaleString("fa")}
-          </span>
-          {data.page < pages ? (
-            <Link href={href(data.page + 1)}>بعدی</Link>
-          ) : (
-            <span>بعدی</span>
-          )}
-        </nav>
-      )}
+        ) : (
+          <div className="planning-empty">
+            <span aria-hidden>◇</span>
+            <h3>
+              {q.q ? "نتیجه‌ای پیدا نشد" : "هنوز تعریفی در این بخش وجود ندارد"}
+            </h3>
+            <p>
+              {tab === "spaces"
+                ? "ابتدا نوع فضا و تجهیزات را تعریف کنید، سپس اولین فضای آموزشی را اضافه کنید."
+                : "از دکمهٔ تعریف جدید برای شروع استفاده کنید."}
+            </p>
+          </div>
+        )}
+        {data && (
+          <PageLinks
+            page={data?.page || 1}
+            total={data?.total || 0}
+            size={20}
+            label="صفحه‌بندی منابع"
+            href={(page) => href(page)}
+          />
+        )}
+      </ListPanel>
     </section>
   );
 }

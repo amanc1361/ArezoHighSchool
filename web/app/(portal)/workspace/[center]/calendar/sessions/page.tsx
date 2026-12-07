@@ -1,3 +1,7 @@
+import { ListPanel } from "../../../../../../features/workspace/ListPanel";
+import { ListToolbar } from "../../../../../../features/workspace/ListToolbar";
+import { SectionHeader } from "../../../../../../features/workspace/SectionHeader";
+import { PageLinks } from "../../../../../../components/navigation/PageLinks";
 import Link from "next/link";
 import { currentWorkspace } from "../../../../../../features/identity/server";
 import { PageHeader } from "../../../../../../features/workspace/PageHeader";
@@ -62,135 +66,142 @@ export default async function Sessions({
         title="جلسات و برنامه‌ریزی"
         description="پیش‌نویس جلسات و بررسی موانع پیش از رزرو و انتشار"
       />
-      <div className="session-list-heading">
-        <div>
-          <span className="session-eyebrow">تقویم · {w.center.title}</span>
-          <h2>{year?.title || "انتخاب سال تحصیلی"}</h2>
-          <p>
+      <SectionHeader
+        title="سال تحصیلی"
+        description={
+          <>
             جلسه را به ارائهٔ درس متصل کنید و زمان، دبیران و فضا را بررسی کنید.
             این پیش‌نویس‌ها هنوز رزرو یا منتشر نشده‌اند.
-          </p>
-        </div>
-        <YearSwitcher
-          center={center}
-          current={year}
-          basePath="/calendar/sessions"
-          endpoint={
-            "/api/centers/" +
-            encodeURIComponent(center) +
-            "/session-drafts/options?kind=years"
-          }
-        />
-      </div>
+          </>
+        }
+        actions={
+          <YearSwitcher
+            center={center}
+            current={year}
+            basePath="/calendar/sessions"
+            endpoint={
+              "/api/centers/" +
+              encodeURIComponent(center) +
+              "/session-drafts/options?kind=years"
+            }
+          />
+        }
+      />
       {year ? (
         <>
-          <div className="session-toolbar">
-            <form role="search">
-              <input type="hidden" name="year" value={year.id} />
-              <label>
-                جست‌وجوی جلسه
-                <input
-                  name="q"
-                  defaultValue={q.q || ""}
-                  placeholder="نام ارائه، کلاس، فضا یا یادداشت"
-                />
-              </label>
-              <button>جست‌وجو</button>
-              {q.q && (
-                <Link href={root + "?year=" + year.id}>پاک‌کردن جست‌وجو</Link>
-              )}
-            </form>
-            {manage && year.active && (
-              <Link className="button" href={root + "/new?year=" + year.id}>
-                + پیش‌نویس جلسه
-              </Link>
-            )}
-          </div>
-          <div className="session-list-count">
-            <strong>{data?.total.toLocaleString("fa")} پیش‌نویس</strong>
-            <span>
-              بازبینی در تاریخ جلسه و بر اساس آخرین وضعیت تعاریف انجام می‌شود.
-            </span>
-          </div>
-          {data?.items.length ? (
-            <div className="session-draft-list">
-              {data.items.map((draft) => (
-                <article className="session-draft-card" key={draft.id}>
-                  <div className="session-draft-card-header">
-                    <span className="session-draft-state">
-                      پیش‌نویس منتشرنشده
-                    </span>
-                    <small>
-                      {draft.enabled
-                        ? "در بررسی طرح لحاظ می‌شود"
-                        : "از بررسی سایر پیش‌نویس‌ها کنار گذاشته شده"}
-                    </small>
-                  </div>
-                  <h3>{draft.offeringTitle}</h3>
-                  <p>
-                    {draft.classTitle} · {draft.spaceTitle}
-                  </p>
-                  <div className="session-draft-time">
-                    <strong>{date(draft.date)}</strong>
-                    <bdi>
-                      {clock(draft.startMinute)} – {clock(draft.endMinute)}
-                    </bdi>
-                    <span>
-                      {draft.lessonKind === "theory" ? "نظری" : "عملی"} ·{" "}
-                      {(draft.endMinute - draft.startMinute).toLocaleString(
-                        "fa",
-                      )}{" "}
-                      دقیقه
-                    </span>
-                  </div>
-                  <div className="session-draft-teachers">
-                    {draft.instructors.map((teacher) => (
-                      <span key={teacher.id}>{teacher.title}</span>
-                    ))}
-                  </div>
-                  <RecordActions>
+          <ListPanel>
+            <ListToolbar
+              actions={
+                <>
+                  {manage && year.active && (
                     <Link
-                      className="education-edit"
-                      href={root + "/" + draft.id}
+                      className="button"
+                      href={root + "/new?year=" + year.id}
                     >
-                      بازبینی و ویرایش
+                      + پیش‌نویس جلسه
                     </Link>
-                    <DeleteButton
-                      center={center}
-                      resource="session-drafts"
-                      recordKey={draft.id}
-                    />
-                  </RecordActions>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="planning-empty">
-              <h2>
-                {q.q
-                  ? "جلسه‌ای با این جست‌وجو پیدا نشد"
-                  : "هنوز پیش‌نویس جلسه‌ای ثبت نشده است"}
-              </h2>
-              <p>
-                {q.q
-                  ? "عبارت جست‌وجو را تغییر دهید."
-                  : "ابتدا ارائهٔ درس و دبیران مجاز آن را تکمیل و سپس پیش‌نویس اولین جلسه را ایجاد کنید."}
-              </p>
-            </div>
-          )}
-          {data && data.total > 20 && (
-            <nav className="instructor-pagination" aria-label="صفحه‌بندی جلسات">
-              <span>
-                {data.page > 1 && <Link href={href(data.page - 1)}>قبلی</Link>}
-              </span>
-              <span>صفحهٔ {data.page.toLocaleString("fa")}</span>
-              <span>
-                {data.page * 20 < data.total && (
-                  <Link href={href(data.page + 1)}>بعدی</Link>
+                  )}
+                </>
+              }
+            >
+              <form role="search">
+                <input type="hidden" name="year" value={year.id} />
+                <label>
+                  جست‌وجوی جلسه
+                  <input
+                    name="q"
+                    defaultValue={q.q || ""}
+                    placeholder="نام ارائه، کلاس، فضا یا یادداشت"
+                  />
+                </label>
+                <button>جست‌وجو</button>
+                {q.q && (
+                  <Link href={root + "?year=" + year.id}>پاک‌کردن جست‌وجو</Link>
                 )}
+              </form>
+            </ListToolbar>
+            <div className="session-list-count">
+              <strong>{data?.total.toLocaleString("fa")} پیش‌نویس</strong>
+              <span>
+                بازبینی در تاریخ جلسه و بر اساس آخرین وضعیت تعاریف انجام می‌شود.
               </span>
-            </nav>
-          )}
+            </div>
+            {data?.items.length ? (
+              <div className="session-draft-list">
+                {data.items.map((draft) => (
+                  <article className="session-draft-card" key={draft.id}>
+                    <div className="session-draft-card-header">
+                      <span className="session-draft-state">
+                        پیش‌نویس منتشرنشده
+                      </span>
+                      <small>
+                        {draft.enabled
+                          ? "در بررسی طرح لحاظ می‌شود"
+                          : "از بررسی سایر پیش‌نویس‌ها کنار گذاشته شده"}
+                      </small>
+                    </div>
+                    <h3>{draft.offeringTitle}</h3>
+                    <p>
+                      {draft.classTitle} · {draft.spaceTitle}
+                    </p>
+                    <div className="session-draft-time">
+                      <strong>{date(draft.date)}</strong>
+                      <bdi>
+                        {clock(draft.startMinute)} – {clock(draft.endMinute)}
+                      </bdi>
+                      <span>
+                        {draft.lessonKind === "theory" ? "نظری" : "عملی"} ·{" "}
+                        {(draft.endMinute - draft.startMinute).toLocaleString(
+                          "fa",
+                        )}{" "}
+                        دقیقه
+                      </span>
+                    </div>
+                    <div className="session-draft-teachers">
+                      {draft.instructors.map((teacher) => (
+                        <span key={teacher.id}>{teacher.title}</span>
+                      ))}
+                    </div>
+                    <RecordActions>
+                      <Link
+                        className="education-edit"
+                        href={root + "/" + draft.id}
+                      >
+                        بازبینی و ویرایش
+                      </Link>
+                      <DeleteButton
+                        center={center}
+                        resource="session-drafts"
+                        recordKey={draft.id}
+                      />
+                    </RecordActions>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="planning-empty">
+                <h2>
+                  {q.q
+                    ? "جلسه‌ای با این جست‌وجو پیدا نشد"
+                    : "هنوز پیش‌نویس جلسه‌ای ثبت نشده است"}
+                </h2>
+                <p>
+                  {q.q
+                    ? "عبارت جست‌وجو را تغییر دهید."
+                    : "ابتدا ارائهٔ درس و دبیران مجاز آن را تکمیل و سپس پیش‌نویس اولین جلسه را ایجاد کنید."}
+                </p>
+              </div>
+            )}
+            {data && data.total > 20 && (
+              <PageLinks
+                page={data?.page || 1}
+                total={data?.total || 0}
+                size={20}
+                label="صفحه‌بندی جلسات"
+                href={(page) => href(page)}
+              />
+            )}
+          </ListPanel>
         </>
       ) : (
         <div className="planning-empty">

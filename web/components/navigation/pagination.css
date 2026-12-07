@@ -1,0 +1,56 @@
+.ui-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--border);
+  margin-top: 0.75rem;
+  min-width: 0;
+}
+.ui-pagination-action {
+  display: flex;
+  align-items: center;
+}
+.ui-pagination .ui-pagination-action :is(a, button, span[aria-disabled]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--control);
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.82rem;
+  text-decoration: none;
+  line-height: 1.6;
+}
+.ui-pagination .ui-pagination-action :is(a, button):hover:not(:disabled) {
+  border-color: var(--action);
+  background: var(--selected);
+  color: var(--action);
+}
+.ui-pagination .ui-pagination-action :is(:disabled, [aria-disabled]) {
+  opacity: 0.45;
+  cursor: default;
+}
+.ui-pagination-position {
+  font-size: 0.8rem;
+  color: var(--secondary);
+  text-align: center;
+}
+.ui-pagination-position strong {
+  color: var(--text);
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .ui-pagination {
+    gap: 0.5rem;
+  }
+  .ui-pagination .ui-pagination-action :is(a, button, span[aria-disabled]) {
+    min-height: 44px;
+    padding: 0.45rem 0.65rem;
+  }
+}

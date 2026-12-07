@@ -1,4 +1,6 @@
 "use client";
+import { Pagination } from "../../components/navigation/Pagination";
+
 import { DialogPortal } from "../../components/overlays/DialogPortal";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -143,22 +145,15 @@ export function CopyYear({ center, target }: { center: string; target: Year }) {
                   ))}
               </select>
             </label>
-            {years && years.total > years.pageSize && (
-              <div className="education-inline">
-                <button
-                  disabled={busy || page === 1}
-                  onClick={() => load(page - 1)}
-                >
-                  سال‌های قبلی
-                </button>
-                <span>صفحهٔ {page.toLocaleString("fa")}</span>
-                <button
-                  disabled={busy || page * years.pageSize >= years.total}
-                  onClick={() => load(page + 1)}
-                >
-                  سال‌های بعدی
-                </button>
-              </div>
+            {years && (
+              <Pagination
+                page={page}
+                total={years.total}
+                size={years.pageSize}
+                onChange={(page) => load(page)}
+                disabled={busy}
+                label="صفحه‌بندی"
+              />
             )}
             <button type="button" disabled={!source || busy} onClick={check}>
               بررسی و پیش‌نمایش کپی

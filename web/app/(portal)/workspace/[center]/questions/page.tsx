@@ -1,3 +1,6 @@
+import { ListToolbar } from "../../../../../features/workspace/ListToolbar";
+import { ListPanel } from "../../../../../features/workspace/ListPanel";
+import { PageLinks } from "../../../../../components/navigation/PageLinks";
 import { RecordActions } from "../../../../../features/deletion/RecordActions";
 import { DeleteButton } from "../../../../../features/deletion/DeleteButton";
 import Link from "next/link";
@@ -32,101 +35,100 @@ export default async function Questions({
         title="بانک سؤال"
         description={data.total.toLocaleString("fa") + " سؤال در مرکز"}
       />
-      <div className="question-list-toolbar">
-        <form role="search">
-          <label htmlFor="question-search">جست‌وجوی سؤال</label>
-          <div>
-            <input
-              id="question-search"
-              name="q"
-              defaultValue={query.q}
-              placeholder="صورت سؤال یا درس"
-            />
-            <button>جست‌وجو</button>
-            {query.q && <Link href={root}>پاک کردن</Link>}
-          </div>
-        </form>
-        {w?.grants.includes("questions.design") && (
-          <Link className="button" href={root + "/new"}>
-            + تألیف سؤال
-          </Link>
-        )}
-      </div>
-      <div className="question-list">
-        <table>
-          <thead>
-            <tr>
-              <th>صورت سؤال</th>
-              <th>درس و مؤلف</th>
-              <th>نسخه</th>
-              <th>مشاهده</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.items.map((item) => (
-              <tr key={item.id}>
-                <td>
-                  <strong>
-                    {item.prompt.length > 130
-                      ? item.prompt.slice(0, 130) + "…"
-                      : item.prompt}
-                  </strong>
-                  {item.hasImage && <small>دارای تصویر مرجع</small>}
-                  {item.needsMapping && (
-                    <small>نیازمند انتخاب درس و مبحث از تعاریف آموزشی</small>
-                  )}
-                </td>
-                <td>
-                  {item.subject}
-                  <small>{item.author}</small>
-                </td>
-                <td>
-                  <span className="question-version">
-                    نسخهٔ {item.version.toLocaleString("fa")}
-                  </span>
-                </td>
-                <td>
-                  <RecordActions>
-                    <Link href={root + "/" + item.id}>باز کردن سؤال</Link>
-                    <DeleteButton
-                      center={center}
-                      resource="questions"
-                      recordKey={item.id}
-                    />
-                  </RecordActions>
-                </td>
+      <ListPanel>
+        <ListToolbar
+          actions={
+            <>
+              {w?.grants.includes("questions.design") && (
+                <Link className="button" href={root + "/new"}>
+                  + تألیف سؤال
+                </Link>
+              )}
+            </>
+          }
+        >
+          <form role="search">
+            <label htmlFor="question-search">جست‌وجوی سؤال</label>
+            <div>
+              <input
+                id="question-search"
+                name="q"
+                defaultValue={query.q}
+                placeholder="صورت سؤال یا درس"
+              />
+              <button>جست‌وجو</button>
+              {query.q && <Link href={root}>پاک کردن</Link>}
+            </div>
+          </form>
+        </ListToolbar>
+        <div className="question-list">
+          <table>
+            <thead>
+              <tr>
+                <th>صورت سؤال</th>
+                <th>درس و مؤلف</th>
+                <th>نسخه</th>
+                <th>مشاهده</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {!data.items.length && (
-          <div className="question-empty">
-            <h2>
-              {query.q ? "سؤالی پیدا نشد" : "بانک سؤال آمادهٔ اولین اثر شماست"}
-            </h2>
-            <p>
-              {query.q
-                ? "عبارت دیگری جست‌وجو کنید."
-                : "یک سؤال تصویری بسازید و پیش‌نمایش آن را در موبایل ببینید."}
-            </p>
-          </div>
-        )}
-      </div>
-      <nav className="members-pagination" aria-label="صفحه‌بندی سؤال‌ها">
-        {data.page > 1 ? (
-          <Link href={pageLink(data.page - 1)}>صفحهٔ قبل</Link>
-        ) : (
-          <span>صفحهٔ قبل</span>
-        )}
-        <span>
-          صفحهٔ {data.page.toLocaleString("fa")} از {pages.toLocaleString("fa")}
-        </span>
-        {data.page < pages ? (
-          <Link href={pageLink(data.page + 1)}>صفحهٔ بعد</Link>
-        ) : (
-          <span>صفحهٔ بعد</span>
-        )}
-      </nav>
+            </thead>
+            <tbody>
+              {data.items.map((item) => (
+                <tr key={item.id}>
+                  <td>
+                    <strong>
+                      {item.prompt.length > 130
+                        ? item.prompt.slice(0, 130) + "…"
+                        : item.prompt}
+                    </strong>
+                    {item.hasImage && <small>دارای تصویر مرجع</small>}
+                    {item.needsMapping && (
+                      <small>نیازمند انتخاب درس و مبحث از تعاریف آموزشی</small>
+                    )}
+                  </td>
+                  <td>
+                    {item.subject}
+                    <small>{item.author}</small>
+                  </td>
+                  <td>
+                    <span className="question-version">
+                      نسخهٔ {item.version.toLocaleString("fa")}
+                    </span>
+                  </td>
+                  <td>
+                    <RecordActions>
+                      <Link href={root + "/" + item.id}>باز کردن سؤال</Link>
+                      <DeleteButton
+                        center={center}
+                        resource="questions"
+                        recordKey={item.id}
+                      />
+                    </RecordActions>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!data.items.length && (
+            <div className="question-empty">
+              <h2>
+                {query.q ? "سؤالی پیدا نشد" : "بانک سؤال آمادهٔ اولین اثر شماست"}
+              </h2>
+              <p>
+                {query.q
+                  ? "عبارت دیگری جست‌وجو کنید."
+                  : "یک سؤال تصویری بسازید و پیش‌نمایش آن را در موبایل ببینید."}
+              </p>
+            </div>
+          )}
+        </div>
+        <PageLinks
+          page={data?.page || 1}
+          total={data?.total || 0}
+          size={data?.pageSize || 20}
+          label="صفحه‌بندی سؤال‌ها"
+          href={(page) => pageLink(page)}
+        />
+      </ListPanel>
     </section>
   );
 }

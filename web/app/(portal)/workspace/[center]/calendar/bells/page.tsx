@@ -1,3 +1,7 @@
+import { ListPanel } from "../../../../../../features/workspace/ListPanel";
+import { ListToolbar } from "../../../../../../features/workspace/ListToolbar";
+import { SectionHeader } from "../../../../../../features/workspace/SectionHeader";
+import { PageLinks } from "../../../../../../components/navigation/PageLinks";
 import Link from "next/link";
 import { currentWorkspace } from "../../../../../../features/identity/server";
 import { PageHeader } from "../../../../../../features/workspace/PageHeader";
@@ -60,134 +64,133 @@ export default async function Bells({
         title="روزها و زنگ‌های مدرسه"
         description="تعریف شیفت، روزهای کاری، زنگ تدریس و استراحت برای برنامهٔ هفتگی"
       />
-      <div className="bell-page-heading">
-        <div>
-          <span className="bell-eyebrow">تقویم · {w.center.title}</span>
-          <h2>{year?.title || "انتخاب سال تحصیلی"}</h2>
-          <p>
+      <SectionHeader
+        title="سال تحصیلی"
+        description={
+          <>
             ساعت‌بندی هر دوره را یک‌بار تعریف کنید؛ جدول برنامهٔ کلاس‌ها از همین
             الگو استفاده خواهد کرد.
-          </p>
-        </div>
-        <YearSwitcher
-          center={center}
-          current={year}
-          basePath="/calendar/bells"
-          endpoint={
-            "/api/centers/" +
-            encodeURIComponent(center) +
-            "/bell-patterns/years"
-          }
-        />
-      </div>
+          </>
+        }
+        actions={
+          <YearSwitcher
+            center={center}
+            current={year}
+            basePath="/calendar/bells"
+            endpoint={
+              "/api/centers/" +
+              encodeURIComponent(center) +
+              "/bell-patterns/years"
+            }
+          />
+        }
+      />
       {year ? (
         <>
-          <div className="bell-toolbar">
-            <form role="search">
-              <input type="hidden" name="year" value={year.id} />
-              <label>
-                جست‌وجوی ساعت‌بندی
-                <input
-                  name="q"
-                  defaultValue={q.q || ""}
-                  placeholder="عنوان الگو"
-                />
-              </label>
-              <button>جست‌وجو</button>
-              {q.q && <Link href={root + "?year=" + year.id}>پاک‌کردن</Link>}
-            </form>
-            {manage && year.active && (
-              <Link className="button" href={root + "/new?year=" + year.id}>
-                + تعریف ساعت‌بندی
-              </Link>
-            )}
-          </div>
-          <div className="bell-list-summary">
-            <strong>{(data?.total || 0).toLocaleString("fa")} الگو</strong>
-            <span>الگوهای مستقل برای دوره‌ها یا شیفت‌بندی‌های متفاوت</span>
-          </div>
-          {data?.items.length ? (
-            <div className="bell-cards">
-              {data.items.map((v) => (
-                <article key={v.id} className="bell-card">
-                  <header>
-                    <span className="bell-status">
-                      {v.active ? "فعال" : "غیرفعال"}
-                    </span>
-                    <small>نسخهٔ {v.revision.toLocaleString("fa")}</small>
-                  </header>
-                  <h3>
-                    <Link href={root + "/" + v.id}>{v.title}</Link>
-                  </h3>
-                  <p>
-                    {date(v.startsOn)} تا {date(v.endsOn)}
-                  </p>
-                  <div className="bell-card-counts">
-                    <span>{v.shifts.length.toLocaleString("fa")} شیفت</span>
-                    <span>
-                      {new Set(
-                        v.slots.map((s) => s.weekday),
-                      ).size.toLocaleString("fa")}{" "}
-                      روز
-                    </span>
-                    <span>
-                      {v.slots
-                        .filter((s) => s.kind === "teaching")
-                        .length.toLocaleString("fa")}{" "}
-                      زنگ هفتگی
-                    </span>
-                  </div>
-                  <footer>
-                    <Link className="secondary button" href={root + "/" + v.id}>
-                      {manage ? "مشاهده و ویرایش" : "مشاهدهٔ ساعت‌بندی"}
+          <ListPanel>
+            <ListToolbar
+              actions={
+                <>
+                  {manage && year.active && (
+                    <Link
+                      className="button"
+                      href={root + "/new?year=" + year.id}
+                    >
+                      + تعریف ساعت‌بندی
                     </Link>
-                    <RecordActions>
-                      <DeleteButton
-                        center={center}
-                        resource="bell-patterns"
-                        recordKey={v.id}
-                      />
-                    </RecordActions>
-                  </footer>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="bell-empty">
-              <strong>
-                {q.q
-                  ? "الگویی با این عنوان پیدا نشد."
-                  : "ساعت‌بندی این سال هنوز تعریف نشده است."}
-              </strong>
-              <p>
-                ابتدا الگو را ایجاد و روزها، شیفت‌ها و زنگ‌ها را تنظیم کنید.
-              </p>
-            </div>
-          )}
-          {data && (
-            <nav
-              className="bell-pagination"
-              aria-label="صفحه‌بندی ساعت‌بندی‌ها"
+                  )}
+                </>
+              }
             >
-              {data.page > 1 ? (
-                <Link href={href(data.page - 1)}>قبلی</Link>
-              ) : (
-                <span>قبلی</span>
-              )}
-              <span>
-                صفحهٔ {data.page.toLocaleString("fa")} از{" "}
-                {Math.max(
-                  1,
-                  Math.ceil(data.total / data.pageSize),
-                ).toLocaleString("fa")}
-              </span>
-              {data.page * data.pageSize < data.total ? (
-                <Link href={href(data.page + 1)}>بعدی</Link>
-              ) : (
-                <span>بعدی</span>
-              )}
-            </nav>
-          )}
+              <form role="search">
+                <input type="hidden" name="year" value={year.id} />
+                <label>
+                  جست‌وجوی ساعت‌بندی
+                  <input
+                    name="q"
+                    defaultValue={q.q || ""}
+                    placeholder="عنوان الگو"
+                  />
+                </label>
+                <button>جست‌وجو</button>
+                {q.q && <Link href={root + "?year=" + year.id}>پاک‌کردن</Link>}
+              </form>
+            </ListToolbar>
+            <div className="bell-list-summary">
+              <strong>{(data?.total || 0).toLocaleString("fa")} الگو</strong>
+              <span>الگوهای مستقل برای دوره‌ها یا شیفت‌بندی‌های متفاوت</span>
+            </div>
+            {data?.items.length ? (
+              <div className="bell-cards">
+                {data.items.map((v) => (
+                  <article key={v.id} className="bell-card">
+                    <header>
+                      <span className="bell-status">
+                        {v.active ? "فعال" : "غیرفعال"}
+                      </span>
+                      <small>نسخهٔ {v.revision.toLocaleString("fa")}</small>
+                    </header>
+                    <h3>
+                      <Link href={root + "/" + v.id}>{v.title}</Link>
+                    </h3>
+                    <p>
+                      {date(v.startsOn)} تا {date(v.endsOn)}
+                    </p>
+                    <div className="bell-card-counts">
+                      <span>{v.shifts.length.toLocaleString("fa")} شیفت</span>
+                      <span>
+                        {new Set(
+                          v.slots.map((s) => s.weekday),
+                        ).size.toLocaleString("fa")}{" "}
+                        روز
+                      </span>
+                      <span>
+                        {v.slots
+                          .filter((s) => s.kind === "teaching")
+                          .length.toLocaleString("fa")}{" "}
+                        زنگ هفتگی
+                      </span>
+                    </div>
+                    <footer>
+                      <Link
+                        className="secondary button"
+                        href={root + "/" + v.id}
+                      >
+                        {manage ? "مشاهده و ویرایش" : "مشاهدهٔ ساعت‌بندی"}
+                      </Link>
+                      <RecordActions>
+                        <DeleteButton
+                          center={center}
+                          resource="bell-patterns"
+                          recordKey={v.id}
+                        />
+                      </RecordActions>
+                    </footer>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="bell-empty">
+                <strong>
+                  {q.q
+                    ? "الگویی با این عنوان پیدا نشد."
+                    : "ساعت‌بندی این سال هنوز تعریف نشده است."}
+                </strong>
+                <p>
+                  ابتدا الگو را ایجاد و روزها، شیفت‌ها و زنگ‌ها را تنظیم کنید.
+                </p>
+              </div>
+            )}
+            {data && (
+              <PageLinks
+                page={data?.page || 1}
+                total={data?.total || 0}
+                size={data?.pageSize || 20}
+                label="صفحه‌بندی ساعت‌بندی‌ها"
+                href={(page) => href(page)}
+              />
+            )}
+          </ListPanel>
         </>
       ) : (
         <div className="bell-empty">

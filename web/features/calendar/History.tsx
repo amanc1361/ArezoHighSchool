@@ -1,4 +1,6 @@
 "use client";
+import { Pagination } from "../../components/navigation/Pagination";
+
 import { useState } from "react";
 import { type Event, type Page, date, duration, scopes } from "./types";
 export function History({
@@ -105,24 +107,15 @@ export function History({
               </li>
             ))}
           </ol>
-          {data && data.total > 20 && (
-            <nav aria-label="صفحه‌بندی تاریخچه">
-              <button
-                type="button"
-                disabled={busy || data.page === 1}
-                onClick={() => load(data.page - 1)}
-              >
-                قبلی
-              </button>
-              <span>{data.page.toLocaleString("fa")}</span>
-              <button
-                type="button"
-                disabled={busy || data.page * 20 >= data.total}
-                onClick={() => load(data.page + 1)}
-              >
-                بعدی
-              </button>
-            </nav>
+          {data && (
+            <Pagination
+              page={data.page}
+              total={data.total}
+              size={20}
+              onChange={(page) => load(page)}
+              disabled={busy}
+              label="صفحه‌بندی تاریخچه"
+            />
           )}
         </div>
       )}

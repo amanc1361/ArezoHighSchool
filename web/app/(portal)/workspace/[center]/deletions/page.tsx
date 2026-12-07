@@ -1,3 +1,4 @@
+import { PageLinks } from "../../../../../components/navigation/PageLinks";
 import type { components } from "../../../../../features/identity/schema";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -177,26 +178,13 @@ export default async function Records({
           </div>
         )}
       </div>
-      <nav className="records-pagination" aria-label="صفحه‌بندی">
-        <span>
-          {data.page > 1 && (
-            <Link href={href(deleted ? "deleted" : "live", data.page - 1)}>
-              قبلی
-            </Link>
-          )}
-        </span>
-        <span>
-          {data.total.toLocaleString("fa")} رکورد · صفحهٔ{" "}
-          {data.page.toLocaleString("fa")} از {pages.toLocaleString("fa")}
-        </span>
-        <span>
-          {data.page < pages && (
-            <Link href={href(deleted ? "deleted" : "live", data.page + 1)}>
-              بعدی
-            </Link>
-          )}
-        </span>
-      </nav>
+      <PageLinks
+        page={data?.page || 1}
+        total={data?.total || 0}
+        size={data?.pageSize || 20}
+        label="صفحه‌بندی"
+        href={(page) => href(deleted ? "deleted" : "live", page)}
+      />
     </section>
   );
 }

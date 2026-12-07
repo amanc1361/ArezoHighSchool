@@ -1,3 +1,4 @@
+import { PageLinks } from "../../../../../../components/navigation/PageLinks";
 import Link from "next/link";
 import { currentWorkspace } from "../../../../../../features/identity/server";
 import { PageHeader } from "../../../../../../features/workspace/PageHeader";
@@ -155,19 +156,13 @@ export default async function GuardianDetail({
           </li>
         ))}
       </ol>
-      <nav className="instructor-pagination" aria-label="صفحه‌بندی تاریخچهٔ ولی">
-        <span>
-          {history && history.page > 1 && (
-            <Link href={href(history.page - 1)}>قبلی</Link>
-          )}
-        </span>
-        <span>{history?.page.toLocaleString("fa") || "۱"}</span>
-        <span>
-          {history && history.page * 20 < history.total && (
-            <Link href={href(history.page + 1)}>بعدی</Link>
-          )}
-        </span>
-      </nav>
+      <PageLinks
+        page={history?.page || 1}
+        total={history?.total || 0}
+        size={20}
+        label="صفحه‌بندی تاریخچهٔ ولی"
+        href={(page) => href(page)}
+      />
     </section>
   );
 }

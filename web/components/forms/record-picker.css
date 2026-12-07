@@ -25,14 +25,15 @@
   justify-content: space-between !important;
   gap: 12px !important;
   width: 100% !important;
-  min-height: 46px !important;
-  padding: 10px 13px !important;
+  min-height: var(--control) !important;
+  padding: 8px 12px !important;
   border: 1px solid var(--border) !important;
   border-radius: var(--control-radius) !important;
   background: var(--surface) !important;
   color: var(--text) !important;
   font: inherit !important;
   font-size: 0.86rem !important;
+  line-height: 1.5 !important;
   text-align: start !important;
 }
 .record-picker[data-ui] > .record-picker-trigger:hover,

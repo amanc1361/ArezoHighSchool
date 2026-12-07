@@ -1,0 +1,305 @@
+/* Shared list composition: section context, search/actions, then content. */
+.ui-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 0 0.9rem;
+  min-width: 0;
+}
+.ui-section-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1;
+}
+.workspace-shell .workspace-body .ui-section-main h2 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.75;
+  font-weight: 650;
+}
+.ui-section-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--secondary);
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--pill);
+  background: var(--selected);
+  white-space: nowrap;
+}
+.ui-section-count strong {
+  font-weight: 600;
+  color: var(--action);
+}
+.ui-section-help {
+  font-size: 0.77rem;
+  color: var(--secondary);
+}
+.ui-section-help summary {
+  cursor: pointer;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ui-section-help summary::before {
+  content: "?";
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  margin-inline-end: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 0.7rem;
+}
+.ui-section-help[open] {
+  flex-basis: 100%;
+  order: 3;
+}
+.workspace-shell .workspace-body .ui-section-help p {
+  margin: 0.4rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-inline-start: 2px solid var(--border);
+  font-size: 0.8rem;
+  line-height: 1.9;
+  max-width: 80ch;
+}
+.ui-section-actions {
+  flex: 0 1 19rem;
+  min-width: 0;
+}
+.ui-section-actions .workspace-year-picker {
+  width: 100%;
+  max-width: none;
+}
+.ui-list-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-width: 0;
+  overflow: clip;
+}
+.ui-list-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.ui-list-search {
+  flex: 1 1 18rem;
+  max-width: 36rem;
+  min-width: 0;
+}
+.ui-list-search form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+}
+.ui-list-search form > div {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+.ui-list-search form > label {
+  font-size: 0.8rem;
+  color: var(--secondary);
+}
+.ui-list-search form > label:not(:has(input, select)) {
+  flex-basis: 100%;
+}
+.ui-list-search form > label:has(input) {
+  display: grid;
+  gap: 7px;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.ui-list-search form > label:has(select) {
+  display: grid;
+  gap: 7px;
+  flex: 0 1 10rem;
+  min-width: 0;
+}
+.ui-list-search form input:not([type="hidden"]) {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+}
+.ui-list-search form button {
+  flex-shrink: 0;
+}
+.ui-list-search form > a {
+  font-size: 0.76rem;
+  color: var(--secondary);
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+}
+.ui-list-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ui-list-actions:empty {
+  display: none;
+}
+.workspace-shell .workspace-body .ui-list-actions :is(a, button) {
+  min-height: var(--control);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+.workspace-shell
+  .workspace-body
+  .ui-list-panel
+  > :is(
+    .planning-table,
+    .instructor-directory,
+    .members-table,
+    .question-table,
+    .records-table,
+    .question-list
+  ) {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  background: transparent;
+}
+.workspace-shell .workspace-body .ui-list-panel > .members-table.card {
+  padding: 0;
+}
+.workspace-shell .workspace-body .ui-list-panel table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.workspace-shell .workspace-body .ui-list-panel table th {
+  background: var(--canvas);
+  font-weight: 600;
+  color: var(--secondary);
+  font-size: 0.78rem;
+}
+.workspace-shell .workspace-body .ui-list-panel table td {
+  background: var(--surface);
+}
+.workspace-shell .workspace-body .ui-list-panel table tbody tr:hover td {
+  background: var(--identity-white);
+}
+.workspace-shell
+  .workspace-body
+  .ui-list-panel
+  > :is(.planning-empty, .instructor-empty) {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 36px 20px;
+}
+.workspace-shell .workspace-body .ui-list-panel .question-empty {
+  padding: 36px 20px;
+}
+.workspace-shell .workspace-body .ui-list-panel > .ui-pagination {
+  margin: 0;
+  padding: 12px 16px;
+}
+.workspace-shell
+  .workspace-body
+  .ui-list-panel
+  > :is(.enrollment-list-heading, .bell-list-summary, .weekly-list-summary) {
+  margin: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+.workspace-shell .workspace-body .ui-list-panel > .guardian-filter {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 0;
+}
+.workspace-shell .workspace-body :is(.instructor-next, .planning-next) {
+  padding: 0;
+  margin-top: 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.8rem;
+  color: var(--secondary);
+}
+.workspace-shell
+  .workspace-body
+  .ui-list-panel:has(> .bell-cards, > .weekly-plan-cards) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.workspace-shell
+  .workspace-body
+  .ui-list-panel:has(> .bell-cards, > .weekly-plan-cards)
+  > .ui-list-toolbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.workspace-shell
+  .workspace-body
+  .ui-list-panel
+  > :is(.bell-cards, .weekly-plan-cards) {
+  margin-top: 16px;
+}
+.workspace-shell .workspace-body :is(.bell-card, .weekly-plan-card) > header {
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  min-height: 0;
+}
+@media (max-width: 750px) {
+  .ui-section-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .ui-section-actions {
+    flex: auto;
+    width: 100%;
+    max-width: none;
+  }
+  .ui-list-toolbar {
+    padding: 14px;
+    align-items: stretch;
+  }
+  .ui-list-search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .ui-list-actions {
+    justify-content: flex-start;
+  }
+  .workspace-shell .workspace-body .ui-list-panel > .ui-pagination {
+    padding: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .ui-list-search form > label:has(input, select) {
+    flex-basis: 100%;
+  }
+  .ui-list-search form > button {
+    flex: 1;
+  }
+}
