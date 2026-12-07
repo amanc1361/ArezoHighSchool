@@ -130,13 +130,13 @@ export function ReportPrintScreen({
     };
   }, [data]);
   const title =
-    request.kind === "attendance-overview"
-      ? "نمای تجمیعی حضور"
-      : request.kind === "learning-overview"
-        ? "نمای تکالیف و نتایج"
-        : request.section === "attendance"
-          ? "گزارش حضور هنرجو"
-          : "گزارش فعالیت‌ها و نتایج هنرجو";
+    request.kind === "individual"
+      ? request.section === "attendance"
+        ? "گزارش حضور هنرجو"
+        : "گزارش فعالیت‌ها و نتایج هنرجو"
+      : request.kind === "attendance-overview"
+        ? "نمای تجمیعی حضور"
+        : "نمای تکالیف و نتایج";
   const report = data?.report;
   const zone = data
     ? data.kind === "individual"
