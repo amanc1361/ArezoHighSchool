@@ -22,63 +22,85 @@ export function WeeklyProgress({
     <section className="weekly-progress">
       <h2>ساعات هفتگی کلاس</h2>
       <p>
-        هدف این هفته را به دقیقه تعیین کنید. ساعت مصوب کل دوره، هدف هفتگی نیست.
+        هدف هر درس را به دقیقه وارد کنید. ساعت مصوب کل دوره با هدف هفتگی متفاوت
+        است.
       </p>
       {items.length ? (
-        items.map((o) => {
-          const assigned = value.entries
-              .filter((e) => e.offeringId === o.id)
-              .reduce((n, e) => n + slotWindow(e, pattern).minutes, 0),
-            goal = value.goals.find((g) => g.offeringId === o.id)?.minutes || 0;
-          return (
-            <article key={o.id}>
-              <div>
-                <strong>{o.title}</strong>
-                <small>
-                  مصوب کل دوره:{" "}
-                  {(o.theoryMinutes + o.practicalMinutes).toLocaleString("fa")}{" "}
-                  دقیقه
-                </small>
-              </div>
-              <div className="weekly-progress-numbers">
-                <span>تخصیص: {assigned.toLocaleString("fa")} دقیقه</span>
-                <strong>
-                  {goal
-                    ? (assigned > goal
-                        ? "بیش از هدف: " +
-                          (assigned - goal).toLocaleString("fa")
-                        : "مانده: " + (goal - assigned).toLocaleString("fa")) +
-                      " دقیقه"
-                    : "هدف تعیین نشده"}
-                </strong>
-              </div>
-              <label>
-                هدف هفتگی، دقیقه
-                <input
-                  aria-label={"هدف هفتگی " + o.title}
-                  inputMode="numeric"
-                  disabled={!editable}
-                  value={goal || ""}
-                  onChange={(e) => {
-                    const text = normalizeDigits(e.target.value);
-                    if (!/^\d*$/.test(text)) return;
-                    const minutes = Number(text);
-                    if (minutes > 10080) return;
-                    onChange([
-                      ...value.goals.filter((g) => g.offeringId !== o.id),
-                      ...(minutes ? [{ offeringId: o.id, minutes }] : []),
-                    ]);
-                  }}
-                />
-              </label>
-              <progress
-                aria-label={"پوشش هدف " + o.title}
-                value={goal ? Math.min(assigned, goal) : 0}
-                max={goal || 1}
-              />
-            </article>
-          );
-        })
+        <div
+          className="weekly-goals-wrap"
+          tabIndex={0}
+          role="region"
+          aria-label="هدف ساعت هفتگی درس‌ها"
+        >
+          <table className="weekly-goals-table">
+            <thead>
+              <tr>
+                <th scope="col">درس</th>
+                <th scope="col">تخصیص هفتگی</th>
+                <th scope="col">هدف، دقیقه</th>
+                <th scope="col">وضعیت پوشش</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((o) => {
+                const assigned = value.entries
+                  .filter((e) => e.offeringId === o.id)
+                  .reduce((n, e) => n + slotWindow(e, pattern).minutes, 0);
+                const goal =
+                  value.goals.find((g) => g.offeringId === o.id)?.minutes || 0;
+                return (
+                  <tr key={o.id}>
+                    <th scope="row">
+                      <strong>{o.title}</strong>
+                      <small>
+                        مصوب دوره:{" "}
+                        {(o.theoryMinutes + o.practicalMinutes).toLocaleString(
+                          "fa",
+                        )}{" "}
+                        دقیقه
+                      </small>
+                    </th>
+                    <td>{assigned.toLocaleString("fa")} دقیقه</td>
+                    <td>
+                      <input
+                        aria-label={"هدف هفتگی " + o.title}
+                        inputMode="numeric"
+                        disabled={!editable}
+                        value={goal || ""}
+                        onChange={(event) => {
+                          const text = normalizeDigits(event.target.value);
+                          if (!/^\d*$/.test(text)) return;
+                          const minutes = Number(text);
+                          if (minutes > 10080) return;
+                          onChange([
+                            ...value.goals.filter((g) => g.offeringId !== o.id),
+                            ...(minutes ? [{ offeringId: o.id, minutes }] : []),
+                          ]);
+                        }}
+                      />
+                    </td>
+                    <td>
+                      <span>
+                        {!goal
+                          ? "هدف تعیین نشده"
+                          : assigned === goal
+                            ? "تکمیل"
+                            : assigned > goal
+                              ? `${(assigned - goal).toLocaleString("fa")} دقیقه بیش از هدف`
+                              : `${(goal - assigned).toLocaleString("fa")} دقیقه مانده`}
+                      </span>
+                      <progress
+                        aria-label={"پوشش هدف " + o.title}
+                        value={goal ? Math.min(assigned, goal) : 0}
+                        max={goal || 1}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <p>برای این کلاس در دورهٔ ساعت‌بندی، ارائهٔ فعالی تعریف نشده است.</p>
       )}

@@ -1,12 +1,11 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Pagination } from "./Pagination";
 import {
   api,
   read,
   date,
   clock,
-  statuses,
   statusTitle,
   outcomeTitle,
   type Detail,
@@ -14,7 +13,10 @@ import {
   type Command,
   type Mark,
 } from "./types";
+import { StudentRow } from "./StudentRow";
+import styles from "./register.module.css";
 export function Register({ center, id }: { center: string; id: string }) {
+  const marksForm = useId();
   const root = api(center) + "/" + encodeURIComponent(id);
   const [data, D] = useState<Detail | null>(null),
     [rows, R] = useState<Student[]>([]),
@@ -169,13 +171,16 @@ export function Register({ center, id }: { center: string; id: string }) {
     canEdit = !!data?.session.canRecord && !locked;
   if (!data)
     return (
-      <div className="attendance-page">
+      <div className={`attendance-page ${styles.register}`}>
         {error ? (
           <p className="attendance-error" role="alert">
             {error}
           </p>
         ) : (
-          <p role="status">در حال دریافت دفتر جلسه…</p>
+          <div role="status" className={styles.loading}>
+            <progress aria-label="دریافت دفتر جلسه" />
+            در حال دریافت دفتر جلسه…
+          </div>
         )}
         <button
           type="button"
@@ -188,7 +193,7 @@ export function Register({ center, id }: { center: string; id: string }) {
     );
   const s = data.session;
   return (
-    <div className="attendance-page">
+    <div className={`attendance-page ${styles.register}`}>
       <section className="attendance-overview">
         <div>
           <span className="attendance-eyebrow">دفتر اجرای جلسه</span>
@@ -245,7 +250,7 @@ export function Register({ center, id }: { center: string; id: string }) {
           </button>
         </section>
       )}
-      <section className="attendance-roster">
+      <section className="attendance-roster" aria-label="فهرست حضور و غیاب">
         <div className="attendance-roster-heading">
           <div>
             <h2>حضور و غیاب هنرجویان</h2>
@@ -256,19 +261,27 @@ export function Register({ center, id }: { center: string; id: string }) {
           </div>
           <span>{data.students.total.toLocaleString("fa")} نتیجه</span>
         </div>
-        <form className="attendance-search" onSubmit={submitSearch}>
-          <label>
-            جست‌وجوی هنرجو
-            <input
-              value={query}
-              maxLength={100}
-              disabled={locked || dirty}
-              onChange={(e) => Q(e.target.value)}
-              placeholder="نام یا نام کاربری"
-            />
-          </label>
-          <button disabled={locked || dirty}>جست‌وجو</button>
-        </form>
+        <search>
+          <form
+            className="attendance-search"
+            onSubmit={submitSearch}
+            aria-label="جست‌وجوی هنرجو"
+          >
+            <label>
+              جست‌وجوی هنرجو
+              <input
+                type="search"
+                name="q"
+                value={query}
+                maxLength={100}
+                disabled={locked || dirty}
+                onChange={(e) => Q(e.target.value)}
+                placeholder="نام یا نام کاربری"
+              />
+            </label>
+            <button disabled={locked || dirty}>جست‌وجو</button>
+          </form>
+        </search>
         <div className="attendance-roster-tools">
           <span>
             نمایش {rows.length.toLocaleString("fa")} هنرجو در این صفحه
@@ -288,76 +301,30 @@ export function Register({ center, id }: { center: string; id: string }) {
             </button>
           )}
         </div>
-        <div className="attendance-student-list">
-          {rows.map((r, index) => (
-            <article
-              key={r.accountId}
-              className={"attendance-student status-" + r.status}
-            >
-              <div className="attendance-student-name">
-                <span aria-hidden>
-                  {(
-                    (data.students.page - 1) * data.students.pageSize +
-                    index +
-                    1
-                  ).toLocaleString("fa")}
-                </span>
-                <strong>{r.name}</strong>
-              </div>
-              <label>
-                وضعیت {r.name}
-                <select
-                  aria-label={"وضعیت " + r.name}
-                  value={r.status}
-                  disabled={!canEdit}
-                  onChange={(e) =>
-                    edit(r.accountId, {
-                      status: e.target.value as Mark["status"],
-                      lateMinutes: e.target.value === "late" ? 1 : 0,
-                    })
-                  }
-                >
-                  {statuses.map((v) => (
-                    <option key={v.value} value={v.value}>
-                      {v.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {r.status === "late" && (
-                <label>
-                  تأخیر، دقیقه
-                  <input
-                    aria-label={"دقایق تأخیر " + r.name}
-                    type="number"
-                    min={1}
-                    max={s.endMinute - s.startMinute}
-                    value={r.lateMinutes}
-                    disabled={!canEdit}
-                    onChange={(e) =>
-                      edit(r.accountId, { lateMinutes: Number(e.target.value) })
-                    }
-                  />
-                </label>
-              )}
-              <details className="attendance-note">
-                <summary>یادداشت {r.note ? "ثبت‌شده" : "اختیاری"}</summary>
-                <label>
-                  یادداشت {r.name}
-                  <textarea
-                    aria-label={"یادداشت " + r.name}
-                    value={r.note}
-                    maxLength={500}
-                    disabled={!canEdit}
-                    onChange={(e) =>
-                      edit(r.accountId, { note: e.target.value })
-                    }
-                  />
-                </label>
-              </details>
-            </article>
-          ))}
-        </div>
+        <form
+          id={marksForm}
+          aria-label="ثبت وضعیت هنرجویان"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (canEdit && dirty) save();
+          }}
+        >
+          <ul className={styles.students} aria-label="هنرجویان جلسه">
+            {rows.map((r, index) => (
+              <StudentRow
+                key={r.accountId}
+                student={r}
+                number={
+                  (data.students.page - 1) * data.students.pageSize + index + 1
+                }
+                editable={canEdit}
+                readOnly={!s.canRecord}
+                duration={s.endMinute - s.startMinute}
+                onChange={(patch) => edit(r.accountId, patch)}
+              />
+            ))}
+          </ul>
+        </form>
         {!rows.length && (
           <p className="attendance-empty">
             هنرجویی برای این جست‌وجو یا جلسه وجود ندارد.
@@ -385,9 +352,9 @@ export function Register({ center, id }: { center: string; id: string }) {
             </div>
             <button
               className="attendance-primary"
-              type="button"
+              type="submit"
+              form={marksForm}
               disabled={!dirty || locked}
-              onClick={save}
             >
               ذخیرهٔ حضور و غیاب
             </button>
@@ -465,6 +432,11 @@ export function Register({ center, id }: { center: string; id: string }) {
             }}
           >
             <fieldset disabled={locked}>
+              <legend className={styles.legend}>
+                {action === "reopen"
+                  ? "تأیید بازگشایی دفتر"
+                  : "تأیید نهایی‌سازی دفتر"}
+              </legend>
               {action === "finalize" && (
                 <label>
                   نتیجهٔ اجرای جلسه
@@ -489,7 +461,7 @@ export function Register({ center, id }: { center: string; id: string }) {
                 </p>
               )}
               <label>
-                دلیل و توضیح عملیات
+                دلیل و توضیح عملیات (الزامی)
                 <textarea
                   required
                   value={reason}
@@ -527,8 +499,11 @@ export function Register({ center, id }: { center: string; id: string }) {
           </form>
         )}
       </section>
-      <section className="attendance-history">
-        <h2>سابقهٔ دفتر</h2>
+      <details className={`attendance-history ${styles.history}`}>
+        <summary>
+          سابقهٔ دفتر{" "}
+          <span>{data.events.total.toLocaleString("fa")} رویداد</span>
+        </summary>
         {!data.events.items.length && <p>هنوز تغییری ثبت نشده است.</p>}
         {data.events.items.map((event) => (
           <article key={event.id}>
@@ -592,7 +567,7 @@ export function Register({ center, id }: { center: string; id: string }) {
           label="صفحه‌بندی سابقه"
           onChange={(p) => void load(applied, data.students.page, p)}
         />
-      </section>
+      </details>
     </div>
   );
 }

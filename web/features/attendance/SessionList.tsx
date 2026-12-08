@@ -13,6 +13,7 @@ import {
   type SessionPage,
 } from "./types";
 import { Pagination } from "./Pagination";
+import styles from "./session-list.module.css";
 export function SessionList({ center }: { center: string }) {
   const [start, S] = useState(""),
     [end, E] = useState(""),
@@ -21,11 +22,18 @@ export function SessionList({ center }: { center: string }) {
     [busy, B] = useState(false),
     [error, X] = useState("");
   const generation = useRef(0);
+  const request = useRef<AbortController | null>(null);
+  const [contextReady, setContextReady] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const root = api(center);
   async function load(a: string, b: string, query: string, p = 1) {
     const n = ++generation.current;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
     B(true);
     X("");
+    D(null);
     try {
       const d = await read<SessionPage>(
         root +
@@ -36,10 +44,11 @@ export function SessionList({ center }: { center: string }) {
             q: query,
             page: String(p),
           }),
+        controller.signal,
       );
       if (n === generation.current) D(d);
     } catch (e) {
-      if (n === generation.current)
+      if (n === generation.current && !controller.signal.aborted)
         X(e instanceof Error ? e.message : "خطا در دریافت جلسات");
     } finally {
       if (n === generation.current) B(false);
@@ -47,22 +56,30 @@ export function SessionList({ center }: { center: string }) {
   }
   useEffect(() => {
     const abort = new AbortController();
+    setContextReady(false);
+    B(true);
+    X("");
     read<Context>(root + "/context", abort.signal)
       .then((c) => {
         const a = addDays(c.today, -7),
           b = addDays(c.today, 7);
         S(a);
         E(b);
+        setContextReady(true);
         void load(a, b, "");
       })
       .catch((e) => {
-        if (!abort.signal.aborted) X(e.message);
+        if (!abort.signal.aborted) {
+          X(e.message);
+          B(false);
+        }
       });
     return () => {
       abort.abort();
+      request.current?.abort();
       generation.current++;
     };
-  }, [root]);
+  }, [root, attempt]);
   function submit(e: FormEvent) {
     e.preventDefault();
     void load(start, end, q);
@@ -70,10 +87,12 @@ export function SessionList({ center }: { center: string }) {
   function clear() {
     D(null);
     generation.current++;
+    request.current?.abort();
     B(false);
+    X("");
   }
   return (
-    <div className="attendance-page">
+    <div className={`attendance-page ${styles.directory}`}>
       <form
         className="attendance-filters"
         onSubmit={submit}
@@ -90,6 +109,7 @@ export function SessionList({ center }: { center: string }) {
         <PersianDateField
           label="تا تاریخ جلسه"
           value={end}
+          min={start || undefined}
           onChange={(v) => {
             E(v);
             clear();
@@ -109,27 +129,50 @@ export function SessionList({ center }: { center: string }) {
         </label>
         <button
           className="attendance-primary"
-          disabled={busy || !start || !end}
+          disabled={busy || !contextReady || !start || !end || end < start}
         >
           نمایش جلسات
         </button>
       </form>
-      <p className="attendance-hint">
+      <p className={styles.hint}>
         فقط جلسات قطعی در این دفتر نمایش داده می‌شوند. ثبت پس از شروع و
         نهایی‌سازی پس از پایان جلسه ممکن است.
       </p>
       {error && (
-        <p role="alert" className="attendance-error">
+        <div role="alert" className="attendance-error">
           {error}
+          <button
+            type="button"
+            onClick={() =>
+              contextReady ? void load(start, end, q) : setAttempt((v) => v + 1)
+            }
+          >
+            تلاش دوباره
+          </button>
+        </div>
+      )}
+      {busy && (
+        <div role="status" className={styles.loading}>
+          <progress aria-label="دریافت جلسات" />
+          در حال دریافت جلسات…
+        </div>
+      )}
+      {!data && !busy && !error && contextReady && (
+        <p className={styles.hint}>
+          برای مشاهدهٔ نتیجهٔ فیلترها، «نمایش جلسات» را بزنید.
         </p>
       )}
-      {busy && <p role="status">در حال دریافت جلسات…</p>}
       {data && (
         <>
-          <p>{data.total.toLocaleString("fa")} جلسه در محدودهٔ دسترسی شما</p>
-          <div className="attendance-session-list">
+          <div className={styles.resultHeading}>
+            <h2>جلسات شما</h2>
+            <span>
+              {data.total.toLocaleString("fa")} جلسه در محدودهٔ دسترسی شما
+            </span>
+          </div>
+          <ul className={styles.sessions} aria-label="جلسات حضور و غیاب">
             {data.items.map((s) => (
-              <article key={s.id}>
+              <li key={s.id} className={styles.row}>
                 <div className="attendance-session-date">
                   <strong>{date(s.date)}</strong>
                   <bdi>
@@ -151,13 +194,14 @@ export function SessionList({ center }: { center: string }) {
                 </div>
                 <Link
                   className="attendance-link"
+                  aria-label={`دفتر جلسهٔ ${s.title}، ${s.classTitle}، ${date(s.date)}، ${clock(s.startMinute)}`}
                   href={`/workspace/${encodeURIComponent(center)}/attendance/${s.id}`}
                 >
                   دفتر جلسه ←
                 </Link>
-              </article>
+              </li>
             ))}
-          </div>
+          </ul>
           {!data.items.length && (
             <div className="attendance-empty">
               <h2>جلسه‌ای در این بازه پیدا نشد</h2>

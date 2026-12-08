@@ -1,0 +1,249 @@
+.workspace {
+  container: publication-workspace / inline-size;
+  min-inline-size: 0;
+}
+.workspace [hidden] {
+  display: none !important;
+}
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-block-end: 14px;
+}
+.workspace .modes button {
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  padding: 8px 14px;
+  min-block-size: 40px;
+  background: var(--surface);
+  color: var(--secondary);
+  font-size: 0.78rem;
+}
+.workspace .modes button[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--action);
+  border-color: var(--action);
+}
+.modes > span {
+  margin-inline-start: auto;
+  font-size: 0.72rem;
+  color: var(--secondary);
+}
+.panel.panel {
+  margin-block-start: 0;
+  padding: 20px;
+}
+.panel.panel :global(.weekly-section-heading) {
+  margin-block-end: 12px;
+}
+.panel.panel :global(.weekly-section-heading h2) {
+  margin-block: 4px;
+  font-size: 1rem;
+}
+.panel.panel > p {
+  font-size: 0.78rem;
+  margin-block: 8px 16px;
+}
+.panel.panel fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content;
+  align-items: end;
+  gap: 14px;
+  margin: 16px 0;
+}
+.panel.panel fieldset > div {
+  min-inline-size: 0;
+  inline-size: auto;
+}
+.panel.panel :global(.occurrence-summary) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 14px 0;
+  margin: 0;
+  border-block: 1px solid var(--border);
+}
+.panel.panel :global(.occurrence-summary > div) {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.panel.panel :global(.occurrence-summary strong) {
+  font-size: 1.15rem;
+  color: var(--action);
+}
+.panel.panel :global(.occurrence-summary span) {
+  font-size: 0.73rem;
+}
+.panel.panel :global(.occurrence-card header) {
+  gap: 10px;
+}
+.panel.panel :global(.occurrence-card h3) {
+  margin-block: 8px;
+  font-size: 0.85rem;
+}
+.panel.panel :global(.occurrence-meta) {
+  gap: 8px 16px;
+  font-size: 0.73rem;
+}
+.panel.panel :global(.publication-preparation) {
+  padding: 16px;
+  gap: 14px;
+}
+.panel.panel :global(.publication-counts) {
+  gap: 12px 24px;
+  font-size: 0.8rem;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--border);
+}
+.confirmation {
+  display: grid;
+  gap: 16px;
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 16px;
+}
+.confirmation label {
+  font-size: 0.8rem;
+}
+.confirmation textarea {
+  min-block-size: 72px;
+}
+.confirmation button {
+  justify-self: start;
+}
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.feedback p {
+  margin: 0;
+  font-size: 0.78rem;
+}
+.status {
+  padding: 12px 14px;
+  background: var(--info);
+  border-inline-start: 3px solid var(--focus);
+  border-radius: var(--control-radius);
+  font-size: 0.78rem;
+}
+.issueHeading {
+  margin: 0;
+  font-size: 0.9rem;
+}
+@container publication-workspace (inline-size < 680px) {
+  .modes button {
+    flex: 1;
+    min-block-size: 44px;
+  }
+  .modes > span {
+    flex-basis: 100%;
+    margin: 4px 0 0;
+  }
+  .panel.panel {
+    padding: 14px;
+  }
+  .panel.panel fieldset {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .panel.panel fieldset > button {
+    inline-size: 100%;
+  }
+  .panel.panel :global(.weekly-section-heading) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .panel.panel :global(.occurrence-card header) {
+    align-items: start;
+  }
+  .confirmation button {
+    inline-size: 100%;
+  }
+}
+.panel.panel :global(.occurrence-card) {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 8px 18px;
+}
+.panel.panel :global(.occurrence-card > header) {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 8px;
+}
+.panel.panel :global(.occurrence-card > h3) {
+  grid-column: 2;
+  margin: 0;
+}
+.panel.panel :global(.occurrence-card > .occurrence-meta) {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+}
+.panel.panel :global(.occurrence-card > p),
+.panel.panel :global(.occurrence-card > details),
+.panel.panel :global(.occurrence-card > ul) {
+  grid-column: 2;
+  margin-block: 4px 0;
+  font-size: 0.75rem;
+}
+@container publication-workspace (inline-size < 680px) {
+  .panel.panel :global(.occurrence-card) {
+    display: block;
+  }
+  .panel.panel :global(.occurrence-card > header) {
+    flex-direction: row;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .panel.panel :global(.occurrence-card > h3) {
+    margin-block: 10px 6px;
+  }
+}
+
+.panel.panel :global(.occurrence-list) {
+  list-style: none;
+  padding: 0;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+}
+.panel.panel :global(.occurrence-card) {
+  padding: 14px 16px;
+  border: 0;
+  border-block-end: 1px solid var(--border);
+  border-radius: 0;
+}
+.panel.panel :global(.occurrence-card:last-child) {
+  border-block-end: 0;
+}
+.panel.panel :global(.occurrence-card > header > div) {
+  display: grid;
+  gap: 2px;
+  white-space: nowrap;
+}
+.panel.panel :global(.occurrence-card > header bdi) {
+  white-space: nowrap;
+  font-size: 0.73rem;
+}
+.panel.panel :global(.occurrence-blocked) {
+  border-inline-start: 3px solid var(--action);
+}
+@container publication-workspace (inline-size < 680px) {
+  .panel.panel :global(.occurrence-card > header > div) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

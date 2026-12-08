@@ -1,0 +1,146 @@
+.directory.directory {
+  gap: 16px;
+  container-type: inline-size;
+}
+.directory :global(.attendance-filters) {
+  padding: 16px;
+  gap: 12px;
+  grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) minmax(
+      180px,
+      1.5fr
+    ) auto;
+}
+.directory .hint {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 0.82rem;
+}
+.resultHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.resultHeading span {
+  color: var(--secondary);
+  font-size: 0.8rem;
+}
+.directory .sessions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.sessions:empty {
+  display: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) minmax(130px, auto) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 16px;
+}
+.row + .row {
+  border-block-start: 1px solid var(--border);
+}
+.directory .row h2 {
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+.directory .row p {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+}
+.row :global(.attendance-session-date) {
+  min-width: 0;
+  font-size: 0.82rem;
+}
+.row :global(.attendance-session-date) bdi {
+  color: var(--secondary);
+  font-size: 0.78rem;
+}
+.row :global(.attendance-badge) {
+  justify-self: start;
+  padding: 4px 10px;
+}
+.row :global(.attendance-session-summary) small {
+  font-size: 0.75rem;
+}
+.directory .row a {
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+.loading {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+  color: var(--secondary);
+  font-size: 0.85rem;
+}
+.loading progress {
+  inline-size: 100%;
+  block-size: 4px;
+  accent-color: var(--action);
+}
+.directory :global(.attendance-error) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+@container (width < 800px) {
+  .directory :global(.attendance-filters) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .row {
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .row :global(.attendance-session-summary) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .row a {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+@container (width < 480px) {
+  .directory :global(.attendance-filters) {
+    padding: 12px;
+  }
+  .directory :global(.attendance-filters) > label {
+    grid-column: 1 / -1;
+  }
+  .directory :global(.attendance-filters) > button {
+    grid-column: 1 / -1;
+  }
+  .resultHeading {
+    align-items: start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 12px;
+  }
+  .row :global(.attendance-session-date) {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+  }
+  .row :global(.attendance-session-title) {
+    grid-column: 1 / -1;
+  }
+  .row :global(.attendance-session-summary) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .row a {
+    grid-column: 2;
+    grid-row: 3;
+  }
+}

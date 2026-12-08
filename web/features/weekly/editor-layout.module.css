@@ -1,68 +1,85 @@
-.editor.editor :global(.weekly-setup) {
-  padding: 0;
-  overflow: visible;
+/* Planner-specific composition. Shared identity colours and controls stay intact. */
+.detailPage.detailPage {
+  min-inline-size: 0;
+  display: block;
 }
-.setupSummary {
+.detailPage.detailPage :global(.weekly-back) {
+  margin-block-end: 8px;
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+.detailPage.detailPage :global(.workspace-page-heading) {
+  margin-block-end: 14px;
+}
+.editor {
+  min-inline-size: 0;
+  container: planner / inline-size;
+}
+.editor.editor [hidden] {
+  display: none !important;
+}
+.navigation {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 18px;
-  cursor: pointer;
-  list-style: none;
-}
-.setupSummary::-webkit-details-marker {
-  display: none;
-}
-.setupSummary > span:first-child {
-  display: grid;
+  flex-wrap: wrap;
   gap: 4px;
-  min-width: 0;
+  padding-block-end: 12px;
+  margin-block-end: 14px;
+  border-block-end: 1px solid var(--border);
 }
-.setupSummary strong {
-  font-size: 0.9rem;
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-.setupSummary small {
-  font-size: 0.73rem;
+.editor.editor .navigation button {
+  background: transparent;
   color: var(--secondary);
+  border: 1px solid transparent;
+  padding: 9px 14px;
+  font-size: 0.8rem;
+  min-block-size: 40px;
+  font-weight: 500;
 }
-.settingsLabel {
-  display: inline-flex;
-  gap: 10px;
-  align-items: center;
-  padding: 7px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
+.editor.editor .navigation button[aria-pressed="true"] {
+  background: var(--selected);
   color: var(--action);
-  font-size: 0.75rem;
-  white-space: nowrap;
+  font-weight: 650;
+}
+.editor.editor .navigation button:hover {
+  color: var(--action);
+  background: var(--canvas);
+}
+.planState {
+  margin-inline-start: auto;
+  font-size: 0.7rem;
+  color: var(--secondary);
+  padding-inline: 8px;
 }
 .setupBody {
-  padding: 18px;
-  border-top: 1px solid var(--border);
+  padding: 20px;
+}
+.editor.editor :global(.weekly-setup) {
+  padding: 0;
 }
 .editor.editor :global(.weekly-section-heading) {
-  margin-bottom: 12px;
+  margin-block-end: 12px;
 }
 .editor.editor :global(.weekly-section-heading h2) {
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 .editor.editor :global(.weekly-form-grid) {
   gap: 16px;
 }
 .editor.editor :global(.weekly-class-picker) {
-  margin-top: 16px;
+  margin-block-start: 16px;
 }
 .editor.editor :global(.weekly-board) {
-  margin-top: 14px;
-  padding: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
 }
 .editor.editor :global(.weekly-board-toolbar) {
-  padding: 0 0 12px;
+  padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--border);
   background: transparent;
   border-radius: 0;
   align-items: end;
@@ -70,42 +87,373 @@
 }
 .editor.editor :global(.weekly-view-switch) {
   margin-inline-end: auto;
+  padding: 3px;
+  background: var(--surface);
+}
+.editor.editor :global(.weekly-view-switch button) {
+  font-size: 0.75rem;
+  padding: 7px 12px;
+  min-block-size: 36px;
 }
 .editor.editor :global(.weekly-board-toolbar label) {
   gap: 5px;
   font-size: 0.73rem;
-  min-width: 130px;
+  min-inline-size: 130px;
 }
 .editor.editor :global(.weekly-grid-help) {
-  margin: 10px 0;
-  font-size: 0.7rem;
+  margin: 12px 0;
+  font-size: 0.72rem;
 }
-@media (max-width: 640px) {
-  .setupSummary {
-    align-items: start;
-    padding: 12px;
-    gap: 10px;
+.editor.editor :global(.weekly-detail-layout) {
+  display: block;
+  margin-block-start: 12px;
+}
+.editor.editor :global(.weekly-analysis) {
+  display: block;
+}
+.reviewPanel {
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+.reviewPanel > summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  font-size: 0.76rem;
+}
+.reviewPanel > summary > span {
+  margin-inline-start: 12px;
+  color: var(--secondary);
+  font-size: 0.72rem;
+}
+.editor.editor .reviewPanel :global(.weekly-report) {
+  border: 0;
+  padding: 16px;
+}
+.editor.editor .reviewPanel :global(.weekly-report h2) {
+  font-size: 0.9rem;
+}
+.editor.editor :global(.weekly-save) {
+  margin-block-start: 12px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, auto);
+  align-items: end;
+  gap: 8px 20px;
+}
+.editor.editor :global(.weekly-save > label) {
+  font-size: 0.75rem;
+  gap: 6px;
+}
+.editor.editor :global(.weekly-save textarea) {
+  min-block-size: 40px;
+  block-size: 40px;
+  max-block-size: 120px;
+  padding-block: 8px;
+}
+.editor.editor :global(.weekly-save > div) {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 6px;
+}
+.editor.editor :global(.weekly-save > div > span) {
+  font-size: 0.68rem;
+}
+.editor.editor :global(.weekly-save > p) {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  font-size: 0.68rem;
+}
+.goalClass {
+  max-inline-size: 240px;
+  margin-block: 16px;
+}
+.editor.editor :global(.weekly-progress) {
+  padding: 20px;
+  margin-block-start: 14px;
+}
+.editor.editor :global(.weekly-goals-wrap) {
+  overflow-x: auto;
+}
+.editor.editor :global(.weekly-goals-table) {
+  inline-size: 100%;
+  min-inline-size: 560px;
+  border-collapse: collapse;
+  text-align: start;
+  font-size: 0.78rem;
+}
+.editor.editor :global(.weekly-goals-table th),
+.editor.editor :global(.weekly-goals-table td) {
+  padding: 12px;
+  border-block-end: 1px solid var(--border);
+}
+.editor.editor :global(.weekly-goals-table thead th) {
+  background: var(--canvas);
+  color: var(--secondary);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+.editor.editor :global(.weekly-goals-table tbody th) {
+  text-align: start;
+  inline-size: 40%;
+  font-weight: 500;
+}
+.editor.editor :global(.weekly-goals-table small) {
+  display: block;
+  font-size: 0.68rem;
+  margin-block-start: 4px;
+}
+.editor.editor :global(.weekly-goals-table input) {
+  max-inline-size: 96px;
+}
+.editor.editor :global(.weekly-goals-table progress) {
+  display: block;
+  inline-size: 100%;
+  block-size: 5px;
+  margin-block-start: 7px;
+  accent-color: var(--action);
+}
+.editor.editor :global(.weekly-goals-table progress::-webkit-progress-bar) {
+  background: var(--selected);
+  border-radius: var(--pill);
+}
+.editor.editor :global(.weekly-goals-table progress::-webkit-progress-value) {
+  background: var(--action);
+  border-radius: var(--pill);
+}
+.publicationArea {
+  display: grid;
+  gap: 14px;
+}
+.editor.editor .publicationArea :global(.weekly-occurrences),
+.editor.editor .publicationArea :global(.publication-form) {
+  margin-block-start: 0;
+}
+.empty {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  text-align: center;
+}
+.archive {
+  margin-block-start: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+.archive > summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  font-size: 0.78rem;
+  font-weight: 550;
+}
+.archive :global(.weekly-history),
+.archive :global(.publication-versions) {
+  margin: 0;
+  border: 0;
+}
+@container planner (inline-size < 650px) {
+  .navigation {
+    gap: 4px;
   }
-  .settingsLabel {
-    padding: 6px;
+  .editor.editor .navigation button {
+    flex: 1;
+    padding-inline: 6px;
+    font-size: 0.73rem;
+  }
+  .planState {
+    flex-basis: 100%;
+    padding-block-start: 6px;
+    margin: 0;
   }
   .setupBody {
     padding: 14px;
   }
-  .editor.editor :global(.weekly-board) {
-    padding: 10px;
+  .editor.editor :global(.weekly-board-toolbar) {
+    gap: 10px;
   }
   .editor.editor :global(.weekly-view-switch) {
-    width: 100%;
+    inline-size: 100%;
     margin: 0;
+  }
+  .editor.editor :global(.weekly-view-switch button) {
+    flex: 1 1 0;
+    padding-inline: 6px;
+    font-size: 0.68rem;
+    min-block-size: 44px;
   }
   .editor.editor :global(.weekly-board-toolbar label) {
     flex: 1 1 110px;
-    min-width: 0;
+    min-inline-size: 0;
+  }
+  .editor.editor :global(.weekly-save) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .editor.editor :global(.weekly-save > div) {
+    align-items: stretch;
+  }
+  .editor.editor :global(.weekly-save-actions) {
+    display: flex;
+  }
+  .editor.editor :global(.weekly-save-actions button) {
+    flex: 1;
+  }
+}
+@media (pointer: coarse) {
+  .editor.editor .navigation button {
+    min-block-size: 44px;
   }
 }
 @media print {
-  .editor.editor :global(.weekly-setup) {
+  .navigation,
+  .archive,
+  .editor.editor :global(.weekly-setup),
+  .editor.editor :global(.weekly-save),
+  .reviewPanel,
+  .editor.editor :global(.weekly-board-toolbar),
+  .editor.editor :global(.weekly-grid-help) {
     display: none;
   }
+}
+
+.editor.editor .mobileDay {
+  display: none;
+}
+@container planner (inline-size < 650px) {
+  .editor.editor .mobileDay {
+    display: flex;
+    align-items: center;
+    grid-column: 1 / -1;
+    gap: 12px;
+    flex: 1 1 100%;
+  }
+}
+
+/* Native, portalled session editor shares the planner's compact spacing. */
+.dialog.dialog {
+  inline-size: min(720px, calc(100% - 24px));
+  max-inline-size: calc(100% - 24px);
+}
+.dialog.dialog :global(.weekly-cell-panel > header) {
+  padding: 16px 20px;
+  align-items: start;
+}
+.dialog.dialog :global(.weekly-cell-panel > header h2) {
+  margin: 4px 0;
+  font-size: 1.05rem;
+}
+.dialog.dialog :global(.weekly-cell-panel > header h2:focus) {
+  outline: none;
+}
+.dialog.dialog :global(.weekly-cell-panel > header p) {
+  margin: 0;
+  font-size: 0.73rem;
+}
+.dialog.dialog :global(.weekly-cell-panel > header button) {
+  min-inline-size: 36px;
+}
+.dialog.dialog :global(.weekly-dialog-scroll fieldset) {
+  padding: 18px 20px;
+  gap: 16px;
+}
+.dialog.dialog :global(.weekly-panel-row) {
+  gap: 14px;
+}
+.dialog.dialog :global(.weekly-panel-section) {
+  padding-block: 12px;
+  border-block-end: 0;
+}
+.dialog.dialog :global(.weekly-panel-section h3) {
+  margin-block-end: 6px;
+  font-size: 0.85rem;
+}
+.dialog.dialog :global(.weekly-panel-section p) {
+  margin-block: 4px 8px;
+  font-size: 0.7rem;
+}
+.dialog.dialog :global(.weekly-slot-choices label) {
+  padding: 9px 12px;
+}
+.dialog.dialog :global(.weekly-slot-choices span) {
+  gap: 4px;
+}
+.dialog.dialog :global(.weekly-duration) {
+  margin-block-start: 10px;
+}
+.dialog.dialog :global(.weekly-teachers) {
+  margin-block-start: 10px;
+}
+.dialog.dialog :global(.weekly-teachers > div) {
+  padding: 8px 12px;
+}
+.dialog.dialog :global(.weekly-cell-panel > footer) {
+  padding: 12px 20px;
+  gap: 8px;
+}
+.dialog.dialog :global(.weekly-cell-panel > footer > p) {
+  font-size: 0.7rem;
+}
+@media (max-width: 640px) {
+  .dialog.dialog :global(.weekly-dialog-scroll fieldset),
+  .dialog.dialog :global(.weekly-cell-panel > header),
+  .dialog.dialog :global(.weekly-cell-panel > footer) {
+    padding: 14px;
+  }
+}
+
+.editor.editor .mobileDay label {
+  min-inline-size: 0;
+  white-space: nowrap;
+  font-size: 0.73rem;
+}
+.editor.editor .mobileDay select {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.editor.editor :global(.weekly-setup fieldset) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+.editor.editor :global(.weekly-setup .weekly-form-grid),
+.editor.editor :global(.weekly-setup .weekly-hint),
+.editor.editor :global(.weekly-setup .weekly-checkbox) {
+  grid-column: 1 / -1;
+}
+.editor.editor :global(.weekly-setup .weekly-hint) {
+  margin: 0;
+}
+.editor.editor :global(.weekly-setup .weekly-class-picker) {
+  margin: 0;
+  max-inline-size: none;
+}
+.editor.editor :global(.weekly-setup .weekly-class-chips) {
+  margin: 0;
+  align-self: end;
+}
+@container planner (inline-size < 650px) {
+  .editor.editor :global(.weekly-setup fieldset) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.setupNext {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 16px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--border);
+}
+.setupNext > span {
+  flex: 1 1 240px;
+  color: var(--secondary);
+  font-size: 0.75rem;
 }

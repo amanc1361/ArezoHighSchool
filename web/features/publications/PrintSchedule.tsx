@@ -20,6 +20,8 @@ export function PrintSchedule({ document }: { document: PrintDocument }) {
   }
   const options = mode === "class" ? classes : teachers;
   const valid =
+    !!start &&
+    !!end &&
     start <= end &&
     start >= document.publication.startsOn &&
     end <= document.publication.endsOn;
@@ -105,13 +107,34 @@ export function PrintSchedule({ document }: { document: PrintDocument }) {
             نمایش جلسات لغوشده
           </label>
         </div>
-        <button
-          type="button"
-          disabled={!items.length}
-          onClick={() => window.print()}
-        >
-          چاپ / ذخیرهٔ PDF
-        </button>
+        <div className="print-action-row">
+          <span role="status">
+            {items.length.toLocaleString("fa")} جلسه برای چاپ ·{" "}
+            {document.sessions.length.toLocaleString("fa")} جلسه در نسخه
+          </span>
+          <div>
+            <button
+              type="button"
+              className="print-reset"
+              onClick={() => {
+                setMode("school");
+                setResource("");
+                setStart(document.publication.startsOn);
+                setEnd(document.publication.endsOn);
+                setCancelled(false);
+              }}
+            >
+              بازنشانی فیلترها
+            </button>
+            <button
+              type="button"
+              disabled={!items.length}
+              onClick={() => window.print()}
+            >
+              چاپ / ذخیرهٔ PDF
+            </button>
+          </div>
+        </div>
       </div>
       <header className="print-heading">
         <span>برنامهٔ قطعی آموزشی</span>
@@ -120,7 +143,14 @@ export function PrintSchedule({ document }: { document: PrintDocument }) {
           {mode === "school"
             ? "کل مدرسه"
             : options.get(resource) || "منبع انتخاب نشده"}{" "}
-          · {date(start)} تا {date(end)}
+          ·{" "}
+          {valid ? (
+            <>
+              {date(start)} تا {date(end)}
+            </>
+          ) : (
+            "بازهٔ تاریخ کامل و معتبر نیست"
+          )}
         </p>
         <small>
           نسخهٔ طرح {document.publication.planRevision.toLocaleString("fa")} ·
@@ -136,8 +166,13 @@ export function PrintSchedule({ document }: { document: PrintDocument }) {
       </header>
       {!items.length && (
         <p className="print-empty">
-          برای این انتخاب جلسه‌ای وجود ندارد. کلاس یا دبیر را انتخاب کنید؛ جلسات
-          لغوشده با گزینهٔ بالا قابل نمایش‌اند.
+          {!valid
+            ? "بازهٔ تاریخ را کامل و در محدودهٔ این نسخه وارد کنید."
+            : mode !== "school" && !resource
+              ? mode === "class"
+                ? "برای نمایش برنامه، کلاس را انتخاب کنید."
+                : "برای نمایش برنامه، دبیر را انتخاب کنید."
+              : "در این انتخاب جلسه‌ای وجود ندارد. بازه یا فیلترها را تغییر دهید؛ جلسه‌های لغوشده با گزینهٔ بالا قابل نمایش‌اند."}
         </p>
       )}
       {days.map((day) => (
@@ -152,7 +187,7 @@ export function PrintSchedule({ document }: { document: PrintDocument }) {
           <table>
             <thead>
               <tr>
-                <th>ساعت</th>
+                <th scope="col">ساعت</th>
                 <th>کلاس</th>
                 <th>درس</th>
                 <th>دبیر</th>

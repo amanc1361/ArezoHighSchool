@@ -1,10 +1,10 @@
 "use client";
+import { useId, useState } from "react";
 import editorStyles from "./editor-layout.module.css";
 import { AsyncRecordPicker } from "../../components/forms/AsyncRecordPicker";
 import { DeleteButton } from "../deletion/DeleteButton";
 import { RecordActions } from "../deletion/RecordActions";
-import { PublishForm } from "../publications/PublishForm";
-import { Occurrences } from "./Occurrences";
+import { PlanPublication } from "../publications/PlanPublication";
 import { WeeklyGrid } from "./Grid";
 import { CellPanel } from "./CellPanel";
 import { WeeklyProgress, WeeklyReport } from "./Progress";
@@ -74,35 +74,74 @@ export function WeeklyEditor({
     check,
     save,
   } = useWeeklyEditor({ center, year, initial, canEdit });
+  const [view, setView] = useState<"schedule" | "settings" | "publish">(
+    initial ? "schedule" : "settings",
+  );
+  const viewId = useId();
   return (
     <div className={`weekly-editor ${editorStyles.editor}`}>
-      <form onSubmit={save} aria-label="طرح هفتگی مدرسه">
-        <details
+      <div
+        className={editorStyles.navigation}
+        role="group"
+        aria-label="بخش‌های برنامهٔ هفتگی"
+      >
+        {(
+          [
+            { key: "schedule", label: "برنامه‌ریزی" },
+            { key: "settings", label: "تنظیمات و ساعت‌ها" },
+            { key: "publish", label: "پیش‌نمایش و انتشار" },
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            aria-pressed={view === item.key}
+            aria-controls={viewId + "-" + item.key}
+            onClick={() => setView(item.key)}
+          >
+            {item.label}
+          </button>
+        ))}
+        <span className={editorStyles.planState}>
+          {dirty
+            ? "تغییرات ذخیره نشده"
+            : record
+              ? "نسخهٔ ذخیره‌شدهٔ طرح"
+              : "طرح جدید؛ ذخیره نشده"}
+        </span>
+      </div>
+      <form
+        onSubmit={save}
+        aria-label="طرح هفتگی مدرسه"
+        onInvalidCapture={(event) => {
+          const control = event.target;
+          if (
+            view !== "settings" &&
+            (control instanceof HTMLInputElement ||
+              control instanceof HTMLSelectElement ||
+              control instanceof HTMLTextAreaElement) &&
+            control.closest(".weekly-setup")
+          ) {
+            event.preventDefault();
+            setView("settings");
+            requestAnimationFrame(() => {
+              control.focus();
+              control.reportValidity();
+            });
+          }
+        }}
+      >
+        <section
           className="weekly-setup"
-          open={!record || undefined}
-          onInvalidCapture={(e) => {
-            e.currentTarget.open = true;
-          }}
+          hidden={view !== "settings"}
+          id={viewId + "-settings"}
         >
-          <summary className={editorStyles.setupSummary}>
-            <span>
-              <strong>{value.title || "طرح هفتگی جدید"}</strong>
-              <small>
-                {selectedClasses.length.toLocaleString("fa")} کلاس ·{" "}
-                {pattern?.title || "انتخاب ساعت‌بندی مدرسه"}
-              </small>
-            </span>
-            <span className={editorStyles.settingsLabel}>
-              تنظیمات طرح <span aria-hidden="true">⌄</span>
-            </span>
-          </summary>
           <div className={editorStyles.setupBody}>
             <div className="weekly-section-heading">
               <div>
-                <span className="weekly-eyebrow">میزکار برنامه‌ریزی</span>
-                <h2>{record ? "ویرایش طرح هفتگی" : "طرح هفتگی جدید"}</h2>
+                <h2>مشخصات طرح</h2>
               </div>
-              <span className="weekly-badge">منتشرنشده</span>
+              <span className="weekly-badge">تنظیمات پایه</span>
               {record && (
                 <RecordActions>
                   <DeleteButton
@@ -157,6 +196,19 @@ export function WeeklyEditor({
                   />
                 )}
               </div>
+              {view === "schedule" && !pattern && (
+                <p className={editorStyles.empty}>
+                  برای نمایش جدول، ابتدا ساعت‌بندی و کلاس‌ها را در{" "}
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setView("settings")}
+                  >
+                    تنظیمات و ساعت‌ها
+                  </button>{" "}
+                  انتخاب کنید.
+                </p>
+              )}
               {pattern && (
                 <p className="weekly-hint">
                   {date(pattern.startsOn)} تا {date(pattern.endsOn)} · این طرح
@@ -203,11 +255,46 @@ export function WeeklyEditor({
                 طرح فعال برای ادامهٔ برنامه‌ریزی
               </label>
             </fieldset>
+            {!record && (
+              <div className={editorStyles.setupNext}>
+                <span>
+                  عنوان طرح، ساعت‌بندی و حداقل یک کلاس را مشخص کنید؛ سپس درس‌ها
+                  را در جدول بچینید.
+                </span>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={
+                    !value.title.trim() || !pattern || !selectedClasses.length
+                  }
+                  onClick={() => setView("schedule")}
+                >
+                  ادامهٔ برنامه‌ریزی ←
+                </button>
+              </div>
+            )}
           </div>
-        </details>
+        </section>
+        {view === "schedule" && !pattern && (
+          <div className={editorStyles.empty}>
+            <h2>ابتدا ساعت‌بندی مدرسه را انتخاب کنید</h2>
+            <p>برای ساخت جدول، ساعت‌بندی و کلاس‌های طرح باید مشخص باشند.</p>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setView("settings")}
+            >
+              رفتن به تنظیمات و ساعت‌ها
+            </button>
+          </div>
+        )}
         {pattern && (
           <>
-            <section className="weekly-board">
+            <section
+              className="weekly-board"
+              hidden={view !== "schedule"}
+              id={viewId + "-schedule"}
+            >
               <div className="weekly-board-toolbar">
                 <div
                   className="weekly-view-switch"
@@ -296,6 +383,47 @@ export function WeeklyEditor({
                     همهٔ کلاس‌های طرح · همهٔ روزها، شیفت‌ها و زنگ‌ها
                   </p>
                 )}
+                {mode === "class" && (
+                  <div className={editorStyles.mobileDay}>
+                    <label htmlFor={viewId + "-mobile-day"}>روز برنامه</label>
+                    <select
+                      id={viewId + "-mobile-day"}
+                      value={
+                        pattern.slots.some(
+                          (slot) =>
+                            slot.shiftId === shift &&
+                            slot.weekday === day &&
+                            slot.kind === "teaching",
+                        )
+                          ? day
+                          : (weekdays.find((item) =>
+                              pattern.slots.some(
+                                (slot) =>
+                                  slot.shiftId === shift &&
+                                  slot.weekday === item.id &&
+                                  slot.kind === "teaching",
+                              ),
+                            )?.id ?? day)
+                      }
+                      onChange={(event) => D(Number(event.target.value))}
+                    >
+                      {weekdays
+                        .filter((item) =>
+                          pattern.slots.some(
+                            (slot) =>
+                              slot.shiftId === shift &&
+                              slot.weekday === item.id &&
+                              slot.kind === "teaching",
+                          ),
+                        )
+                        .map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.title}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                )}
               </div>
               <div className="weekly-grid-help">
                 برای انتخاب یا ویرایش درس، روی خانهٔ جدول کلیک کنید.
@@ -376,19 +504,55 @@ export function WeeklyEditor({
                 )}
               </div>
               <div className="weekly-analysis">
-                <WeeklyReport
-                  report={report}
-                  stale={!!report && reportKey !== fingerprint}
-                  onSelect={entryById}
-                />
-                <WeeklyProgress
-                  value={value}
-                  pattern={pattern}
-                  offerings={offerings}
-                  classId={classId}
-                  editable={editable}
-                  onChange={(goals) => edit({ goals })}
-                />
+                <div hidden={view !== "schedule"}>
+                  <details
+                    className={editorStyles.reviewPanel}
+                    open={
+                      report && report.blockers.length > 0 ? true : undefined
+                    }
+                  >
+                    <summary>
+                      بررسی تداخل‌ها و محدودیت‌ها{" "}
+                      <span>
+                        {report
+                          ? report.blockers.length
+                            ? `${report.blockers.length.toLocaleString("fa")} مانع`
+                            : reportKey !== fingerprint
+                              ? "نیازمند بررسی مجدد"
+                              : "بدون مانع در بررسی هفتگی"
+                          : "هنوز بررسی نشده"}
+                      </span>
+                    </summary>
+                    <WeeklyReport
+                      report={report}
+                      stale={!!report && reportKey !== fingerprint}
+                      onSelect={entryById}
+                    />
+                  </details>
+                </div>
+                <div hidden={view !== "settings"}>
+                  <label className={editorStyles.goalClass}>
+                    کلاسِ هدف‌گذاری
+                    <select
+                      value={classId}
+                      onChange={(event) => CL(event.target.value)}
+                    >
+                      {selectedClasses.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <WeeklyProgress
+                    value={value}
+                    pattern={pattern}
+                    offerings={offerings}
+                    classId={classId}
+                    editable={editable}
+                    onChange={(goals) => edit({ goals })}
+                  />
+                </div>
               </div>
             </div>
           </>
@@ -433,13 +597,14 @@ export function WeeklyEditor({
             بازخوانی نسخهٔ جدید
           </button>
         )}
-        <section className="weekly-save">
+        <section className="weekly-save" hidden={view === "publish"}>
           <label>
             دلیل ثبت یا تغییر طرح
             <textarea
               aria-label="دلیل ثبت یا تغییر طرح"
               required
               disabled={!editable}
+              rows={1}
               value={reason}
               maxLength={1500}
               onChange={(e) => {
@@ -454,7 +619,9 @@ export function WeeklyEditor({
             <span>
               {dirty
                 ? "تغییرات ذخیره نشده است."
-                : "طرح هنوز رزرو و منتشر نشده است."}
+                : record
+                  ? "تغییرات طرح ذخیره شده است."
+                  : "طرح جدید هنوز ذخیره نشده است."}
             </span>
             <div className="weekly-save-actions">
               <button
@@ -480,24 +647,27 @@ export function WeeklyEditor({
           </p>
         </section>
       </form>
-      {record && pattern && (
-        <Occurrences
-          center={center}
-          id={record.id}
-          revision={record.revision}
-          pattern={pattern}
-          dirty={dirty || !!cell}
-        />
-      )}
-      {record && pattern && canPublish && (
-        <PublishForm
-          center={center}
-          planId={record.id}
-          revision={record.revision}
-          pattern={pattern}
-          dirty={dirty || !!cell}
-        />
-      )}
+      <div
+        hidden={view !== "publish"}
+        id={viewId + "-publish"}
+        className={editorStyles.publicationArea}
+      >
+        {!record && (
+          <p className={editorStyles.empty}>
+            ابتدا طرح را ذخیره کنید تا پیش‌نمایش و انتشار فعال شود.
+          </p>
+        )}
+        {record && pattern && (
+          <PlanPublication
+            center={center}
+            planId={record.id}
+            revision={record.revision}
+            pattern={pattern}
+            dirty={dirty || !!cell}
+            canPublish={canPublish}
+          />
+        )}
+      </div>
     </div>
   );
 }

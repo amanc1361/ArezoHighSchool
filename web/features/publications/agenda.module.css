@@ -1,0 +1,120 @@
+.agenda.agenda {
+  container: personal-agenda / inline-size;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.filters {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.agenda.agenda fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content;
+  gap: 14px;
+  align-items: end;
+  margin: 0;
+}
+.agenda.agenda fieldset > div {
+  min-inline-size: 0;
+  inline-size: auto;
+}
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block-start: 12px;
+  margin-block-start: 14px;
+  border-block-start: 1px solid var(--border);
+}
+.agenda.agenda .shortcuts button {
+  padding: 6px 12px;
+  min-block-size: 36px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--secondary);
+  font-size: 0.75rem;
+}
+.agenda.agenda .shortcuts button[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--action);
+  border-color: var(--action);
+}
+.shortcuts > span {
+  margin-inline-start: auto;
+  font-size: 0.7rem;
+  color: var(--secondary);
+}
+.results {
+  margin-block-start: 16px;
+}
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-end: 12px;
+}
+.heading h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.heading span {
+  color: var(--secondary);
+  font-size: 0.72rem;
+}
+.message {
+  min-block-size: 120px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+.message p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--secondary);
+  max-inline-size: 60ch;
+}
+.message h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.message progress {
+  inline-size: 140px;
+  block-size: 6px;
+  accent-color: var(--action);
+}
+.hint {
+  padding: 16px;
+  border-inline-start: 3px solid var(--action);
+  background: var(--selected);
+  font-size: 0.78rem;
+}
+@container personal-agenda (inline-size < 650px) {
+  .agenda.agenda fieldset {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .filters {
+    padding: 14px;
+  }
+  .agenda.agenda .shortcuts button {
+    flex: 1;
+    min-block-size: 44px;
+  }
+  .shortcuts > span {
+    flex-basis: 100%;
+    margin: 4px 0 0;
+  }
+}

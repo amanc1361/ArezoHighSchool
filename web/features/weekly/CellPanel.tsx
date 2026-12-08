@@ -1,4 +1,5 @@
 "use client";
+import plannerStyles from "./editor-layout.module.css";
 import { useEffect, useRef, useState } from "react";
 import { AsyncRecordPicker } from "../../components/forms/AsyncRecordPicker";
 import {
@@ -147,7 +148,7 @@ export function CellPanel({
   return (
     <ModalSurface
       label="انتخاب درس و دبیر جلسه"
-      className="weekly-page weekly-cell-dialog"
+      className={`weekly-page weekly-cell-dialog ${plannerStyles.dialog}`}
       onRequestClose={requestClose}
     >
       <section className="weekly-cell-panel">

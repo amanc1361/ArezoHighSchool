@@ -1,0 +1,194 @@
+.directory.directory {
+  display: block;
+  min-inline-size: 0;
+  container: plan-directory / inline-size;
+}
+.plans {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plans > li + li {
+  border-block-start: 1px solid var(--border);
+}
+.row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(100px, 0.65fr)
+    max-content;
+  gap: 20px;
+  align-items: center;
+  padding: 20px;
+  background: var(--surface);
+}
+.identity {
+  min-inline-size: 0;
+}
+.identity h3 {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.identity h3 a {
+  text-decoration: none;
+  color: var(--text);
+}
+.identity h3 a:hover {
+  color: var(--action);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.state {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.7rem;
+  color: var(--secondary);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--selected);
+  color: var(--action);
+  border-radius: var(--pill);
+  padding: 3px 9px;
+  font-weight: 550;
+}
+.inactive {
+  background: var(--canvas);
+  color: var(--secondary);
+}
+.row dl {
+  margin: 0;
+  min-inline-size: 0;
+}
+.row dt {
+  font-size: 0.7rem;
+  color: var(--secondary);
+  margin-block-end: 6px;
+}
+.row dd {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.8;
+}
+.schedule strong {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 0.7rem;
+  color: var(--secondary);
+  margin-block-start: 4px;
+}
+.contents dd {
+  display: grid;
+  gap: 4px;
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.directory.directory .actions > a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 38px;
+  padding: 7px 10px;
+  white-space: nowrap;
+  text-decoration: none;
+  font-size: 0.75rem;
+}
+.actions > span {
+  justify-content: center;
+}
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 36px 20px;
+  text-align: center;
+}
+.empty h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.empty p {
+  margin: 0;
+  max-inline-size: 50ch;
+  font-size: 0.8rem;
+  color: var(--secondary);
+}
+.empty a {
+  font-size: 0.8rem;
+  color: var(--action);
+  text-underline-offset: 4px;
+}
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.notice {
+  margin-block: 0 14px;
+  padding: 10px 14px;
+  border-inline-start: 3px solid var(--action);
+  background: var(--selected);
+  color: var(--secondary);
+  font-size: 0.78rem;
+}
+@container plan-directory (inline-size < 850px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .identity {
+    grid-column: 1 / -1;
+  }
+  .actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--border);
+  }
+  .actions > span {
+    margin-inline-start: auto;
+  }
+}
+@container plan-directory (inline-size < 450px) {
+  .row {
+    padding: 16px;
+    gap: 14px;
+  }
+  .schedule {
+    grid-column: 1 / -1;
+  }
+  .contents {
+    grid-column: 1 / -1;
+  }
+  .contents dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  .directory.directory .actions > a {
+    min-block-size: 44px;
+  }
+}

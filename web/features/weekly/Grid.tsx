@@ -1,8 +1,8 @@
 "use client";
 import { SchoolWeek } from "./SchoolWeek";
-import { ClassWeek } from "./ClassWeek";
+import { ClassWeek, ClassWeekNote } from "./ClassWeek";
 import styles from "./schedule-matrix.module.css";
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, type CSSProperties, type KeyboardEvent } from "react";
 import {
   weekdays,
   clock,
@@ -51,6 +51,21 @@ export function WeeklyGrid({
     selectedClass = classes.find((c) => c.id === classId),
     classRows =
       mode !== "class" ? classes : selectedClass ? [selectedClass] : [];
+  const activeDay = pattern.slots.some(
+    (slot) =>
+      slot.shiftId === shiftId &&
+      slot.weekday === day &&
+      slot.kind === "teaching",
+  )
+    ? day
+    : (weekdays.find((item) =>
+        pattern.slots.some(
+          (slot) =>
+            slot.shiftId === shiftId &&
+            slot.weekday === item.id &&
+            slot.kind === "teaching",
+        ),
+      )?.id ?? day);
   const offering = (id: string) =>
       offerings.find((x) => x.id === id)?.title || "ارائهٔ انتخاب‌شده",
     teacher = (id: string) =>
@@ -71,12 +86,12 @@ export function WeeklyGrid({
         wrapper.current?.querySelectorAll<HTMLButtonElement>(
           "button[data-cell]",
         ) || [],
-      ),
+      ).filter((button) => button.getClientRects().length > 0),
       current = buttons.indexOf(e.currentTarget),
       row = e.currentTarget.closest("tr"),
       rowButtons = Array.from(
         row?.querySelectorAll<HTMLButtonElement>("button[data-cell]") || [],
-      );
+      ).filter((button) => button.getClientRects().length > 0);
     let target: HTMLButtonElement | undefined;
     if (e.key === "Home") target = rowButtons[0];
     else if (e.key === "End") target = rowButtons.at(-1);
@@ -87,10 +102,12 @@ export function WeeklyGrid({
           wrapper.current?.querySelectorAll("tbody tr") || [],
         ),
         index = rows.indexOf(row!) + (e.key === "ArrowDown" ? 1 : -1);
-      target =
-        rows[index]?.querySelectorAll<HTMLButtonElement>("button[data-cell]")[
-          rowButtons.indexOf(e.currentTarget)
-        ];
+      target = Array.from(
+        rows[index]?.querySelectorAll<HTMLButtonElement>("button[data-cell]") ||
+          [],
+      ).filter((button) => button.getClientRects().length > 0)[
+        rowButtons.indexOf(e.currentTarget)
+      ];
     }
     if (target) {
       e.preventDefault();
@@ -105,7 +122,11 @@ export function WeeklyGrid({
       issues = report?.blockers.filter((x) => x.entryId === entry?.id) || [],
       isSelected = selected?.classId === cl.id && selected?.slot.id === slot.id;
     return (
-      <td key={slot.id}>
+      <td
+        key={slot.id}
+        className="weekly-lesson-slot"
+        data-day-current={slot.weekday === activeDay}
+      >
         <button
           type="button"
           data-cell
@@ -131,6 +152,11 @@ export function WeeklyGrid({
           onKeyDown={keyboard}
           onClick={() => onSelect(cell)}
           aria-label={
+            (entry
+              ? editable
+                ? "ویرایش جلسه، "
+                : "مشاهدهٔ جلسه، "
+              : "انتخاب درس و دبیر، ") +
             cl.title +
             "، " +
             weekdays.find((d) => d.id === slot.weekday)?.title +
@@ -146,7 +172,7 @@ export function WeeklyGrid({
               {clock(slot.startMinute)}–{clock(slot.endMinute)}
             </bdi>
             <span className="weekly-cell-edit" aria-hidden="true">
-              {entry ? "ویرایش" : "افزودن"}
+              {entry ? (editable ? "ویرایش" : "مشاهده") : "افزودن"}
             </span>
           </span>
           {entry ? (
@@ -193,21 +219,22 @@ export function WeeklyGrid({
       <table
         style={
           mode === "class"
-            ? {
-                minWidth: Math.max(
-                  640,
-                  64 +
-                    190 *
-                      weekdays.filter((d) =>
-                        pattern.slots.some(
-                          (s) =>
-                            s.shiftId === shiftId &&
-                            s.weekday === d.id &&
-                            s.kind !== "break",
-                        ),
-                      ).length,
-                ),
-              }
+            ? ({
+                "--weekly-matrix-min":
+                  Math.max(
+                    640,
+                    64 +
+                      190 *
+                        weekdays.filter((d) =>
+                          pattern.slots.some(
+                            (s) =>
+                              s.shiftId === shiftId &&
+                              s.weekday === d.id &&
+                              s.kind !== "break",
+                          ),
+                        ).length,
+                  ) + "px",
+              } as CSSProperties)
             : undefined
         }
         className={
@@ -234,6 +261,7 @@ export function WeeklyGrid({
           <ClassWeek
             pattern={pattern}
             shiftId={shiftId}
+            selectedDay={activeDay}
             schoolClass={selectedClass}
             renderCell={cell}
           />
@@ -277,6 +305,21 @@ export function WeeklyGrid({
           </>
         )}
       </table>
+      {mode === "class" && (
+        <ClassWeekNote pattern={pattern} shiftId={shiftId} />
+      )}
+      {mode === "school" &&
+        !pattern.slots.some(
+          (slot) =>
+            slot.shiftId === shiftId &&
+            slot.weekday === day &&
+            slot.kind === "teaching",
+        ) && (
+          <div className="weekly-empty">
+            برای این روز و شیفت، زنگ آموزشی تعریف نشده است. روز یا شیفت دیگری
+            انتخاب کنید.
+          </div>
+        )}
       {!classRows.length && (
         <div className="weekly-empty">ابتدا کلاس‌های طرح را اضافه کنید.</div>
       )}

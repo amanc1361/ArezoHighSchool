@@ -1,3 +1,4 @@
+import styles from "../../../../../../../features/publications/published-detail.module.css";
 import { PageLinks } from "../../../../../../../components/navigation/PageLinks";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -42,7 +43,7 @@ export default async function PublishedPage({
   const v = data.publication,
     root = "/workspace/" + encodeURIComponent(center) + "/calendar/";
   return (
-    <section className="planning-page weekly-page">
+    <section className={`planning-page weekly-page ${styles.page}`}>
       <Link className="weekly-back" href={root + "weekly/" + v.planId}>
         ← بازگشت به طرح هفتگی
       </Link>
@@ -57,28 +58,41 @@ export default async function PublishedPage({
           date(v.endsOn)
         }
       />
-      <section className="publication-overview">
+      <section className={styles.overview} aria-label="خلاصهٔ نسخهٔ منتشرشده">
         <span className="weekly-badge">
           {v.status === "published" ? "منتشرشده" : "جلسات آینده لغو شده‌اند"}
         </span>
-        <p>
-          {v.sessions.toLocaleString("fa")} جلسه ·{" "}
-          {v.cancelled.toLocaleString("fa")} جلسه لغوشده
-        </p>
-        <p>
+        <dl className={styles.facts}>
+          <div>
+            <dt>کل جلسات نسخه</dt>
+            <dd>{v.sessions.toLocaleString("fa")}</dd>
+          </div>
+          <div>
+            <dt>جلسات لغوشده</dt>
+            <dd>{v.cancelled.toLocaleString("fa")}</dd>
+          </div>
+        </dl>
+        <Link
+          className={styles.printAction}
+          href={root + "publications/" + id + "/print"}
+        >
+          چاپ / ذخیرهٔ PDF <span aria-hidden="true">←</span>
+        </Link>
+        <p className={styles.note}>
           انتشار در{" "}
           {new Date(v.publishedAt).toLocaleString("fa-IR", {
             timeZone: v.timezone,
-          })}
-          . این نسخه از تغییرهای بعدی طرح جداست.
+          })}{" "}
+          · این نسخه از تغییرهای بعدی طرح جداست.
         </p>
       </section>
-      <Link
-        className="weekly-back"
-        href={root + "publications/" + id + "/print"}
-      >
-        چاپ برنامهٔ کلاس، دبیر یا مدرسه ←
-      </Link>
+      <div className={styles.sectionHeading}>
+        <h2>جلسات این نسخه</h2>
+        <span>
+          {data.sessions.items.length.toLocaleString("fa")} جلسه در این صفحه ·{" "}
+          {data.sessions.total.toLocaleString("fa")} جلسه در کل
+        </span>
+      </div>
       <SessionCards
         items={data.sessions.items}
         changesRoot={
@@ -99,30 +113,36 @@ export default async function PublishedPage({
       />
       {v.status === "published" &&
         w.grants.includes("calendar.publications.withdraw") && (
-          <Withdraw
-            key={v.revision}
-            center={center}
-            id={id}
-            revision={v.revision}
-          />
+          <details className={styles.disclosure}>
+            <summary>لغو جلسات آیندهٔ این نسخه</summary>
+            <Withdraw
+              key={v.revision}
+              center={center}
+              id={id}
+              revision={v.revision}
+            />
+          </details>
         )}
-      <section className="publication-history">
-        <h2>سابقهٔ انتشار و لغو</h2>
-        {data.events.map((event) => (
-          <article key={event.id}>
-            <strong>
-              {event.action === "publish" ? "انتشار قطعی" : "لغو جلسات آینده"} ·{" "}
-              {event.actor}
-            </strong>
-            <p>{event.reason}</p>
-            <time>
-              {new Date(event.createdAt).toLocaleString("fa-IR", {
-                timeZone: v.timezone,
-              })}
-            </time>
-          </article>
-        ))}
-      </section>
+      <details className={styles.disclosure}>
+        <summary>سابقهٔ انتشار و لغو</summary>
+        <section className="publication-history">
+          <h2>سابقهٔ انتشار و لغو</h2>
+          {data.events.map((event) => (
+            <article key={event.id}>
+              <strong>
+                {event.action === "publish" ? "انتشار قطعی" : "لغو جلسات آینده"}{" "}
+                · {event.actor}
+              </strong>
+              <p>{event.reason}</p>
+              <time>
+                {new Date(event.createdAt).toLocaleString("fa-IR", {
+                  timeZone: v.timezone,
+                })}
+              </time>
+            </article>
+          ))}
+        </section>
+      </details>
     </section>
   );
 }

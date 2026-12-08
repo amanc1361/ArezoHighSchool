@@ -1,5 +1,6 @@
 /* Local scope isolates the planner from generic workspace table/button rules. */
 .matrix.matrix {
+  container: schedule / inline-size;
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface);
@@ -20,7 +21,7 @@
 .matrix.matrix :global(.weekly-class-grid) {
   table-layout: fixed;
   width: 100%;
-  min-width: 640px;
+  min-width: var(--weekly-matrix-min, 640px);
 }
 .matrix.matrix :global(.weekly-class-grid .weekly-bell-column) {
   width: 64px;
@@ -71,7 +72,7 @@
   margin: 0;
   font-size: inherit;
 }
-.matrix.matrix :global(.weekly-grid td:has(.weekly-cell)) {
+.matrix.matrix :global(.weekly-lesson-slot) {
   padding: 7px;
   background: var(--surface);
 }
@@ -80,9 +81,9 @@
   align-items: stretch;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 6px;
+  gap: 4px;
   width: 100%;
-  min-height: 124px;
+  min-height: 108px;
   height: 100%;
   padding: 10px 12px;
   border: 1px solid transparent;
@@ -216,4 +217,62 @@
   color: var(--secondary);
   background: var(--canvas);
   border: 0;
+}
+
+.matrix.matrix :global(.weekly-class-grid caption) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  overflow: clip;
+}
+.matrix.matrix :global(.weekly-class-grid tbody th) {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+}
+
+/* On narrow screens retain a semantic two-column timetable for the chosen day. */
+@container schedule (inline-size < 650px) {
+  .matrix.matrix :global(.weekly-class-grid) {
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
+  .matrix.matrix :global(.weekly-class-grid colgroup) {
+    display: none;
+  }
+  .matrix.matrix :global(.weekly-class-grid [data-day-current="false"]) {
+    display: none;
+  }
+  .matrix.matrix :global(.weekly-class-grid tr > th:first-child) {
+    inline-size: 52px;
+  }
+  .matrix.matrix :global(.weekly-class-grid .weekly-cell) {
+    min-block-size: 108px;
+  }
+}
+
+@media print {
+  .matrix.matrix :global(.weekly-class-grid) {
+    min-inline-size: 0;
+  }
+  .matrix.matrix :global(.weekly-class-grid colgroup) {
+    display: table-column-group;
+  }
+  .matrix.matrix :global(.weekly-class-grid [data-day-current="false"]) {
+    display: table-cell;
+  }
+}
+
+.matrix.matrix :global(.weekly-schedule-note) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 10px 14px;
+  background: var(--canvas);
+  border-block-start: 1px solid var(--border);
+  color: var(--secondary);
+  font-size: 0.7rem;
 }

@@ -1,4 +1,5 @@
 "use client";
+import publicationStyles from "../publications/plan-publication.module.css";
 import { Pagination } from "../../components/navigation/Pagination";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -41,6 +42,7 @@ export function Occurrences({
     generation.current++;
     D(null);
     X("");
+    Stale(false);
     B(false);
     return () => abort.current?.abort();
   }, [id, revision, dirty]);
@@ -104,7 +106,7 @@ export function Occurrences({
     void preview();
   }
   return (
-    <section className="weekly-occurrences">
+    <section className={`weekly-occurrences ${publicationStyles.panel}`}>
       <div className="weekly-section-heading">
         <div>
           <span className="weekly-eyebrow">پیش از رزرو و انتشار</span>
@@ -142,7 +144,7 @@ export function Occurrences({
             label="تا تاریخ پیش‌نمایش"
             value={endsOn}
             onChange={(v) => dates(startsOn, v)}
-            min={pattern.startsOn}
+            min={startsOn || pattern.startsOn}
             max={pattern.endsOn}
           />
           <button disabled={dirty || busy || stale}>
@@ -206,9 +208,13 @@ export function Occurrences({
             </details>
           )}
           {data.items.length ? (
-            <div className="occurrence-list" aria-label="جلسات تاریخ‌دار">
+            <ul
+              className="occurrence-list"
+              role="list"
+              aria-label="جلسات تاریخ‌دار"
+            >
               {data.items.map((item) => (
-                <article
+                <li
                   key={item.date + ":" + item.entryId}
                   className={"occurrence-card occurrence-" + item.status}
                 >
@@ -267,9 +273,9 @@ export function Occurrences({
                       )}
                     </>
                   )}
-                </article>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : (
             <div className="weekly-empty">
               در این بازه جلسه‌ای مطابق روزهای برنامه وجود ندارد.

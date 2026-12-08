@@ -358,7 +358,7 @@ for (let week = 0; week < 4; week++)
         );
       }
       emit(
-        `INSERT INTO attendance_events(center,session_id,actor_id,action,reason,revision,changes,created_at) VALUES('school',${q(id)},${user(e.course.teacher[0])},${q(draft ? "save" : "finalize")},'دادهٔ نمایشی برای بازبینی دفتر حضور',${draft ? 1 : 2},${json({ demo: true, marks })},${q(ts(date, slot.endMinute + 10))})`,
+        `INSERT INTO attendance_events(center,session_id,actor_id,action,reason,revision,changes,created_at) VALUES('school',${q(id)},${user(e.course.teacher[0])},${q(draft ? "save" : "finalize")},'دادهٔ نمایشی برای بازبینی دفتر حضور',${draft ? 1 : 2},(SELECT coalesce(jsonb_agg(jsonb_build_object('name',m.student_name,'before',jsonb_build_object('accountId',m.account_id,'status','unmarked','lateMinutes',0,'note',''),'after',jsonb_build_object('accountId',m.account_id,'status',m.status,'lateMinutes',m.late_minutes,'note',m.note)) ORDER BY m.account_id),'[]'::jsonb) FROM attendance_marks m WHERE m.center='school' AND m.session_id=${q(id)}),${q(ts(date, slot.endMinute + 10))})`,
       );
     }
     sessions.push({ id, date, course: e.course.offering, state });

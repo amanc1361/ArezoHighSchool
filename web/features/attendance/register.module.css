@@ -1,0 +1,231 @@
+.register.register {
+  gap: 16px;
+  container-type: inline-size;
+}
+.register :global(.attendance-overview) {
+  padding: 16px 20px;
+  align-items: center;
+  gap: 16px;
+}
+.register :global(.attendance-eyebrow) {
+  margin-block-end: 4px;
+}
+.register :global(.attendance-overview) p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+}
+.register :global(.attendance-summary) {
+  gap: 4px;
+  min-width: 130px;
+}
+.register :global(.attendance-summary) > strong {
+  font-size: 1.15rem;
+}
+.register :global(.attendance-summary) small {
+  font-size: 0.75rem;
+}
+.register :global(.attendance-hint) {
+  padding: 10px 14px;
+  margin: 0;
+  font-size: 0.82rem;
+}
+.register :global(.attendance-roster),
+.register :global(.attendance-finalization),
+.register :global(.attendance-history) {
+  padding: 16px;
+}
+.register :global(.attendance-roster-heading) {
+  gap: 12px;
+}
+.register h2 {
+  font-size: 1rem;
+}
+.register :global(.attendance-roster-heading) p {
+  font-size: 0.78rem;
+  margin: 4px 0 0;
+}
+.register.register :global(.attendance-search) {
+  margin: 16px 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.register :global(.attendance-roster-tools) {
+  margin: 12px 0;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+.register .students {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-block-start: 1px solid var(--border);
+}
+.student {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) 150px minmax(130px, 0.7fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-block-end: 1px solid var(--border);
+}
+.name {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+.name > span {
+  min-inline-size: 24px;
+  color: var(--secondary);
+  font-size: 0.75rem;
+}
+.register .status {
+  gap: 0;
+}
+.status > span {
+  position: absolute;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.register .status select {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+.readonly {
+  font-size: 0.85rem;
+}
+.register .late {
+  grid-column: 3;
+  gap: 4px;
+  font-size: 0.75rem;
+}
+.note {
+  grid-column: 3;
+  font-size: 0.78rem;
+  color: var(--secondary);
+  min-width: 0;
+}
+.note summary {
+  cursor: pointer;
+  min-block-size: 40px;
+  align-content: center;
+  color: var(--action);
+}
+.note[open] {
+  grid-column: 1 / -1;
+}
+.register .note label {
+  gap: 6px;
+}
+.note p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.register :global(.attendance-savebar) {
+  padding: 12px;
+  margin-block-start: 16px;
+  gap: 10px;
+}
+.register :global(.attendance-savebar) strong {
+  font-size: 0.85rem;
+}
+.register :global(.attendance-savebar) small {
+  font-size: 0.75rem;
+}
+.register :global(.attendance-finalization) > div > p {
+  font-size: 0.82rem;
+  margin: 4px 0;
+}
+.history > summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-block-size: 40px;
+  align-content: center;
+}
+.history > summary span {
+  color: var(--secondary);
+  font-size: 0.78rem;
+  font-weight: 400;
+  margin-inline-start: 12px;
+}
+.register .history > article {
+  padding: 12px 0;
+  font-size: 0.82rem;
+}
+.legend {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-block-end: 12px;
+}
+.loading {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  color: var(--secondary);
+}
+.loading progress {
+  inline-size: 100%;
+  block-size: 4px;
+  accent-color: var(--action);
+}
+@container (width < 620px) {
+  .register :global(.attendance-overview) {
+    flex-direction: row;
+    align-items: start;
+    padding: 14px;
+    flex-wrap: wrap;
+  }
+  .register :global(.attendance-summary) {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+  }
+  .register :global(.attendance-roster-heading) {
+    align-items: start;
+    flex-direction: column;
+  }
+  .register :global(.attendance-roster-tools) {
+    flex-wrap: wrap;
+    align-items: start;
+  }
+  .register :global(.attendance-roster),
+  .register :global(.attendance-finalization),
+  .register :global(.attendance-history) {
+    padding: 12px;
+  }
+  .student {
+    grid-template-columns: minmax(0, 1fr) 125px;
+    gap: 8px;
+    padding-block: 12px;
+  }
+  .note {
+    grid-column: 1 / -1;
+  }
+  .register .late {
+    grid-column: 1 / -1;
+  }
+  .register .status select,
+  .register input,
+  .register textarea {
+    font-size: 1rem;
+    min-block-size: 48px;
+  }
+  .register button,
+  .note summary {
+    min-block-size: 48px;
+  }
+  .register :global(.attendance-savebar) > div {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  .register :global(.attendance-savebar) button {
+    inline-size: 100%;
+  }
+}

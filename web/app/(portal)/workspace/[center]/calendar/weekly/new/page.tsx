@@ -1,3 +1,5 @@
+import directoryStyles from "../../../../../../../features/weekly/plan-directory.module.css";
+import plannerStyles from "../../../../../../../features/weekly/editor-layout.module.css";
 import Link from "next/link";
 import { currentWorkspace } from "../../../../../../../features/identity/server";
 import { PageHeader } from "../../../../../../../features/workspace/PageHeader";
@@ -25,9 +27,33 @@ export default async function New({
         )
       )?.items[0]
     : null;
-  if (!year?.active) return <p>ابتدا یک سال فعال انتخاب کنید.</p>;
+  if (!year?.active)
+    return (
+      <section
+        className={`planning-page weekly-page ${plannerStyles.detailPage}`}
+      >
+        <PageHeader title="طرح هفتگی جدید" />
+        <div className={directoryStyles.empty}>
+          <h2>برای ساخت طرح، یک سال تحصیلی فعال انتخاب کنید</h2>
+          <p>
+            {year
+              ? "سال انتخاب‌شده غیرفعال است؛ طرح‌های قبلی آن از فهرست قابل مشاهده‌اند."
+              : "سال تحصیلی انتخاب نشده یا قابل دسترسی نیست. از فهرست طرح‌ها، سال موردنظر را انتخاب کنید."}
+          </p>
+          <Link
+            href={
+              "/workspace/" + encodeURIComponent(center) + "/calendar/weekly"
+            }
+          >
+            بازگشت به فهرست و انتخاب سال
+          </Link>
+        </div>
+      </section>
+    );
   return (
-    <section className="planning-page weekly-page">
+    <section
+      className={`planning-page weekly-page ${plannerStyles.detailPage}`}
+    >
       <Link
         className="weekly-back"
         href={"/workspace/" + center + "/calendar/weekly?year=" + year.id}

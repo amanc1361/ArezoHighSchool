@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { PersianDateField } from "../../components/forms/PersianDateField";
 import { addDays } from "../../lib/persian-date";
 import type { Pattern } from "../weekly/types";
 import { date, type Preparation, type Context } from "./types";
+import styles from "./plan-publication.module.css";
 export function PublishForm({
   center,
   planId,
@@ -18,13 +19,18 @@ export function PublishForm({
   pattern: Pattern;
   dirty: boolean;
 }) {
+  const id = useId();
+  const reasonControl = useRef<HTMLTextAreaElement>(null);
   const router = useRouter(),
     api = "/api/centers/" + encodeURIComponent(center),
     [context, C] = useState<Context | null>(null),
+    [contextAttempt, RetryContext] = useState(0),
+    [loadingContext, LoadingContext] = useState(true),
     [startsOn, S] = useState(""),
     [endsOn, E] = useState(""),
     [prepared, P] = useState<Preparation | null>(null),
     [busy, B] = useState(false),
+    [publishing, Publishing] = useState(false),
     [error, X] = useState(""),
     [reason, R] = useState(""),
     [confirmed, F] = useState(false),
@@ -32,6 +38,8 @@ export function PublishForm({
     generation = useRef(0);
   useEffect(() => {
     const abort = new AbortController();
+    LoadingContext(true);
+    X("");
     fetch(api + "/calendar-agenda/context", {
       cache: "no-store",
       signal: abort.signal,
@@ -43,10 +51,13 @@ export function PublishForm({
       })
       .then((d: Context) => {
         C(d);
+        const nextDay = addDays(d.today, 1);
         const start =
-          addDays(d.today, 1) < pattern.startsOn
+          nextDay < pattern.startsOn
             ? pattern.startsOn
-            : addDays(d.today, 1);
+            : nextDay > pattern.endsOn && d.today <= pattern.endsOn
+              ? pattern.endsOn
+              : nextDay;
         S(start);
         E(
           addDays(start, 6) > pattern.endsOn
@@ -56,9 +67,12 @@ export function PublishForm({
       })
       .catch((e) => {
         if (!abort.signal.aborted) X(e.message);
+      })
+      .finally(() => {
+        if (!abort.signal.aborted) LoadingContext(false);
       });
     return () => abort.abort();
-  }, [api, pattern.startsOn, pattern.endsOn]);
+  }, [api, pattern.startsOn, pattern.endsOn, contextAttempt]);
   useEffect(() => {
     P(null);
     F(false);
@@ -76,7 +90,20 @@ export function PublishForm({
   }
   async function prepare(e: FormEvent) {
     e.preventDefault();
-    if (dirty || busy) return;
+    if (dirty || busy || !context) return;
+    if (
+      !startsOn ||
+      !endsOn ||
+      startsOn > endsOn ||
+      startsOn < pattern.startsOn ||
+      endsOn > pattern.endsOn ||
+      startsOn < context.today
+    ) {
+      X(
+        "بازهٔ انتشار را در محدودهٔ فعال طرح و به ترتیب آغاز و پایان انتخاب کنید.",
+      );
+      return;
+    }
     B(true);
     X("");
     P(null);
@@ -109,9 +136,14 @@ export function PublishForm({
     }
   }
   async function publish() {
-    if (!prepared?.token || !confirmed || dirty || busy || !reason.trim())
+    if (!prepared?.token || dirty || busy) return;
+    if (!confirmed || !reason.trim()) {
+      X("دلیل انتشار و تأیید رزرو منابع الزامی است.");
+      reasonControl.current?.focus();
       return;
+    }
     B(true);
+    Publishing(true);
     X("");
     try {
       request.current ||= crypto.randomUUID();
@@ -145,10 +177,11 @@ export function PublishForm({
       );
     } finally {
       B(false);
+      Publishing(false);
     }
   }
   return (
-    <section className="publication-publish">
+    <section className={`publication-publish ${styles.panel}`}>
       <div className="weekly-section-heading">
         <div>
           <span className="weekly-eyebrow">رزرو قطعی منابع</span>
@@ -167,8 +200,21 @@ export function PublishForm({
           ابتدا تغییرات طرح را ذخیره و فرم جلسه را ببندید.
         </p>
       )}
+      {loadingContext && (
+        <p className={styles.status} role="status">
+          در حال دریافت تاریخ و محدودهٔ مجاز انتشار…
+        </p>
+      )}
+      {context && context.today > pattern.endsOn && (
+        <p className={styles.status}>
+          بازهٔ این طرح پایان یافته است. برای انتشار برنامهٔ جدید، طرحی با
+          ساعت‌بندی فعال انتخاب کنید.
+        </p>
+      )}
       <form onSubmit={prepare} aria-label="بررسی نهایی انتشار">
-        <fieldset disabled={busy || dirty || !context}>
+        <fieldset
+          disabled={busy || dirty || !context || context.today > pattern.endsOn}
+        >
           <PersianDateField
             label="آغاز بازهٔ انتشار"
             value={startsOn}
@@ -188,14 +234,23 @@ export function PublishForm({
             max={pattern.endsOn}
           />
           <button disabled={busy || dirty || !context}>
-            {busy ? "در حال بررسی…" : "بررسی نهایی همهٔ جلسات"}
+            {busy && !publishing ? "در حال بررسی…" : "بررسی نهایی همهٔ جلسات"}
           </button>
         </fieldset>
       </form>
       {error && (
-        <p role="alert" className="weekly-error">
-          {error}
-        </p>
+        <div className={`weekly-error ${styles.feedback}`}>
+          <p role="alert">{error}</p>
+          {!context && !loadingContext && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => RetryContext((attempt) => attempt + 1)}
+            >
+              تلاش دوباره برای دریافت تاریخ
+            </button>
+          )}
+        </div>
       )}
       {prepared && !dirty && (
         <div className="publication-preparation">
@@ -208,7 +263,7 @@ export function PublishForm({
           </div>
           {prepared.blockerCount > 0 ? (
             <>
-              <h3>
+              <h3 className={styles.issueHeading}>
                 {prepared.blockerCount.toLocaleString("fa")} مانع؛ انتشار انجام
                 نمی‌شود
               </h3>
@@ -237,35 +292,43 @@ export function PublishForm({
                   })}
                 . هنگام ثبت، اطلاعات دوباره کنترل می‌شوند.
               </p>
-              <label>
-                دلیل انتشار
+              <form
+                className={styles.confirmation}
+                aria-label="تأیید انتشار برنامه"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void publish();
+                }}
+              >
+                <label htmlFor={id + "-reason"}>دلیل انتشار</label>
                 <textarea
+                  id={id + "-reason"}
+                  ref={reasonControl}
+                  required
                   value={reason}
                   maxLength={1500}
                   disabled={busy}
                   onChange={(e) => {
                     R(e.target.value);
+                    X("");
                     request.current = "";
                   }}
                 />
-              </label>
-              <label className="weekly-checkbox">
-                <input
-                  type="checkbox"
-                  checked={confirmed}
-                  disabled={busy}
-                  onChange={(e) => F(e.target.checked)}
-                />
-                انتشار این بازه و رزرو منابع و نمایش آن برای دبیران و هنرجویان
-                را تأیید می‌کنم.
-              </label>
-              <button
-                type="button"
-                disabled={busy || !confirmed || !reason.trim()}
-                onClick={() => void publish()}
-              >
-                {busy ? "در حال ثبت…" : "رزرو و انتشار قطعی"}
-              </button>
+                <label className="weekly-checkbox">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={confirmed}
+                    disabled={busy}
+                    onChange={(e) => F(e.target.checked)}
+                  />
+                  انتشار این بازه و رزرو منابع و نمایش آن برای دبیران و هنرجویان
+                  را تأیید می‌کنم.
+                </label>
+                <button type="submit" disabled={busy || !prepared.token}>
+                  {publishing ? "در حال ثبت…" : "رزرو و انتشار قطعی"}
+                </button>
+              </form>
             </>
           )}
         </div>
