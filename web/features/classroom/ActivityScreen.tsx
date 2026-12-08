@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PersianDateTimeField } from "../../components/forms/PersianDateTimeField";
 import { LearnerResults } from "./Results";
 import { Pagination } from "../attendance/Pagination";
@@ -19,6 +19,7 @@ import {
   type Result,
   type Command,
 } from "./types";
+import styles from "./activity-screen.module.css";
 export function ActivityScreen({
   center,
   course,
@@ -41,6 +42,9 @@ export function ActivityScreen({
     [dirty, S] = useState(false),
     [formBusy, F] = useState(false),
     [extendedDue, Due] = useState("");
+  const generation = useRef(0);
+  const request = useRef<AbortController | null>(null);
+  const lastRequest = useRef({ query: "", p: 1, ep: 1 });
   const command = useCommand(),
     api = root(center) + "/activities/" + id,
     href = base(center) + "/" + course;
@@ -49,6 +53,11 @@ export function ActivityScreen({
     p = d?.learners.page || 1,
     ep = d?.events.page || 1,
   ) {
+    const n = ++generation.current;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    lastRequest.current = { query, p, ep };
     B(true);
     E("");
     try {
@@ -60,7 +69,9 @@ export function ActivityScreen({
             page: String(p),
             eventsPage: String(ep),
           }),
+        controller.signal,
       );
+      if (n !== generation.current) return;
       if (v.activity.offeringId !== course)
         throw Error("فعالیت متعلق به این درس نیست.");
       D(v);
@@ -70,15 +81,20 @@ export function ActivityScreen({
       C(false);
       R("");
     } catch (e) {
-      E(e instanceof Error ? e.message : "خطا در دریافت فعالیت");
+      if (n === generation.current && !controller.signal.aborted)
+        E(e instanceof Error ? e.message : "خطا در دریافت فعالیت");
     } finally {
-      B(false);
+      if (n === generation.current) B(false);
     }
   }
   useEffect(() => {
     D(null);
     void load("", 1, 1);
-  }, [api]);
+    return () => {
+      request.current?.abort();
+      generation.current++;
+    };
+  }, [api, course]);
   const formState = useCallback((dirty: boolean, busy: boolean) => {
     S(dirty);
     F(busy);
@@ -112,13 +128,16 @@ export function ActivityScreen({
   const locked = busy || command.busy || command.uncertain || dirty || formBusy;
   if (!d)
     return (
-      <div className="learning-page">
+      <div className={`learning-page ${styles.activity}`}>
         {error ? (
           <p role="alert" className="learning-error">
             {error}
           </p>
         ) : (
-          <p>در حال دریافت فعالیت…</p>
+          <div role="status" className={styles.loading}>
+            <progress aria-label="دریافت فعالیت" />
+            در حال دریافت فعالیت…
+          </div>
         )}
         <button disabled={busy} onClick={() => void load()}>
           دریافت دوباره
@@ -128,7 +147,7 @@ export function ActivityScreen({
   const a = d.activity,
     canEdit = a.kind === "assignment" ? d.course.canAssign : d.course.canGrade;
   return (
-    <div className="learning-page">
+    <div className={`learning-page ${styles.activity}`}>
       <section className="learning-course-heading">
         <div>
           <span className="learning-eyebrow">
@@ -143,9 +162,19 @@ export function ActivityScreen({
         <span className="learning-badge">{stateTitle(a.state)}</span>
       </section>
       {error && (
-        <p role="alert" className="learning-error">
+        <div role="alert" className="learning-error">
           {error}
-        </p>
+          <button
+            type="button"
+            disabled={locked}
+            onClick={() => {
+              const r = lastRequest.current;
+              void load(r.query, r.p, r.ep);
+            }}
+          >
+            تلاش دوباره
+          </button>
+        </div>
       )}
       <CommandStatus
         {...command}
@@ -209,8 +238,10 @@ export function ActivityScreen({
         </section>
       )}
       {d.course.staff && canEdit && (
-        <section className="learning-card">
-          <h2>وضعیت فعالیت</h2>
+        <details className={`learning-card ${styles.management}`}>
+          <summary>
+            مدیریت فعالیت <span>تمدید، انتشار و تغییر وضعیت</span>
+          </summary>
           <p>
             انتشار، فهرست هنرجویان و محتوای فعالیت را ثابت می‌کند. فعالیت
             منتشرشده با دلیل لغو می‌شود؛ پیش‌نویس حذف‌شده قابل بازیابی است.
@@ -264,6 +295,7 @@ export function ActivityScreen({
               }}
             >
               <fieldset disabled={locked}>
+                <legend>تأیید تغییر وضعیت فعالیت</legend>
                 {action === "extend" && (
                   <>
                     <PersianDateTimeField
@@ -278,7 +310,7 @@ export function ActivityScreen({
                   </>
                 )}
                 <label>
-                  دلیل عملیات
+                  دلیل عملیات (الزامی)
                   <textarea
                     required
                     aria-label="دلیل عملیات"
@@ -318,7 +350,7 @@ export function ActivityScreen({
               </fieldset>
             </form>
           )}
-        </section>
+        </details>
       )}
       {d.course.staff && a.state !== "draft" && a.state !== "deleted" && (
         <section className="learning-card">
@@ -328,40 +360,64 @@ export function ActivityScreen({
             {a.submitted.toLocaleString("fa")} تحویل ·{" "}
             {a.released.toLocaleString("fa")} نتیجهٔ منتشرشده
           </p>
-          <form
-            className="learning-search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void load(q, 1, 1);
-            }}
-          >
-            <label>
-              جست‌وجوی هنرجو
-              <input
-                value={q}
-                maxLength={100}
-                onChange={(e) => Q(e.target.value)}
+          <search>
+            <form
+              aria-label="جست‌وجوی تحویل‌ها"
+              className="learning-search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!locked) void load(q, 1, 1);
+              }}
+            >
+              <label>
+                جست‌وجوی هنرجو
+                <input
+                  type="search"
+                  name="q"
+                  disabled={locked}
+                  value={q}
+                  maxLength={100}
+                  onChange={(e) => Q(e.target.value)}
+                />
+              </label>
+              <button disabled={locked}>جست‌وجو</button>
+            </form>
+          </search>
+          {busy ? (
+            <div className={styles.loading} role="status">
+              <progress aria-label="دریافت تحویل‌ها" />
+              در حال دریافت تحویل‌ها…
+            </div>
+          ) : (
+            <>
+              <LearnerResults
+                items={d.learners.items}
+                workRoot={href + "/activities/" + id + "/work?account="}
               />
-            </label>
-            <button disabled={locked}>جست‌وجو</button>
-          </form>
-          <LearnerResults
-            items={d.learners.items}
-            workRoot={href + "/activities/" + id + "/work?account="}
-          />
-          <Pagination
-            page={d.learners.page}
-            total={d.learners.total}
-            size={d.learners.pageSize}
-            disabled={locked}
-            label="صفحه‌بندی هنرجویان فعالیت"
-            onChange={(p) => void load(applied, p)}
-          />
+              {!d.learners.items.length && (
+                <p className="learning-empty">
+                  هنرجویی برای این جست‌وجو پیدا نشد.
+                </p>
+              )}
+              <Pagination
+                page={d.learners.page}
+                total={d.learners.total}
+                size={d.learners.pageSize}
+                disabled={locked}
+                label="صفحه‌بندی هنرجویان فعالیت"
+                onChange={(p) => void load(applied, p)}
+              />
+            </>
+          )}
         </section>
       )}
       {d.course.staff && (
-        <section className="learning-card">
-          <h2>سابقهٔ فعالیت</h2>
+        <details className={`learning-card ${styles.history}`}>
+          <summary>
+            سابقهٔ فعالیت{" "}
+            <span>{d.events.total.toLocaleString("fa")} رویداد</span>
+          </summary>
+          {!d.events.items.length && <p>هنوز رویدادی ثبت نشده است.</p>}
           {d.events.items.map((e) => (
             <article className="learning-event" key={e.id}>
               <strong>
@@ -394,7 +450,7 @@ export function ActivityScreen({
             label="صفحه‌بندی سابقهٔ فعالیت"
             onChange={(p) => void load(applied, d.learners.page, p)}
           />
-        </section>
+        </details>
       )}
     </div>
   );

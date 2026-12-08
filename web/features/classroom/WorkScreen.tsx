@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pagination } from "../attendance/Pagination";
 import { useUnsavedChanges } from "./useUnsavedChanges";
 import { Files, FileLinks } from "./Files";
@@ -16,6 +16,7 @@ import {
   type SubmitCommand,
   type ReviewCommand,
 } from "./types";
+import styles from "./work-screen.module.css";
 export function WorkScreen({
   center,
   course,
@@ -40,10 +41,16 @@ export function WorkScreen({
     [notice, N] = useState(""),
     [uploadBusy, UB] = useState(false),
     [dirty, Dirty] = useState(false);
+  const generation = useRef(0);
+  const request = useRef<AbortController | null>(null);
   const cmd = useCommand(),
     api = root(center) + "/activities/" + id;
-  useUnsavedChanges(dirty, E);
+  useUnsavedChanges(dirty || !!reason.trim(), E);
   async function load(p = 1, rp = 1) {
+    const n = ++generation.current;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
     B(true);
     E("");
     try {
@@ -55,7 +62,9 @@ export function WorkScreen({
             page: String(p),
             reviewsPage: String(rp),
           }),
+        controller.signal,
       );
+      if (n !== generation.current) return;
       if (v.activity.offeringId !== course)
         throw Error("فعالیت متعلق به این درس نیست.");
       D(v);
@@ -70,15 +79,20 @@ export function WorkScreen({
       R("");
       C(false);
     } catch (e) {
-      E(e instanceof Error ? e.message : "خطا در دریافت تحویل");
+      if (n === generation.current && !controller.signal.aborted)
+        E(e instanceof Error ? e.message : "خطا در دریافت تحویل");
     } finally {
-      B(false);
+      if (n === generation.current) B(false);
     }
   }
   useEffect(() => {
     D(null);
     void load();
-  }, [api, account]);
+    return () => {
+      request.current?.abort();
+      generation.current++;
+    };
+  }, [api, account, course]);
   async function submitted() {
     if (!d || !confirm) return;
     const value: SubmitCommand = {
@@ -93,7 +107,7 @@ export function WorkScreen({
     }
   }
   async function review(action: "grade" | "release") {
-    if (!d || !confirm) return;
+    if (!d || !confirm || (action === "release" && dirty)) return;
     const current = d.learner.review;
     let value = number(grade);
     if (
@@ -139,13 +153,16 @@ export function WorkScreen({
   const locked = busy || cmd.busy || cmd.uncertain || uploadBusy;
   if (!d)
     return (
-      <div className="learning-page">
+      <div className={`learning-page ${styles.work}`}>
         {error ? (
           <p className="learning-error" role="alert">
             {error}
           </p>
         ) : (
-          <p>در حال دریافت تحویل و ارزیابی…</p>
+          <div role="status" className={styles.loading}>
+            <progress aria-label="دریافت تحویل و ارزیابی" />
+            در حال دریافت تحویل و ارزیابی…
+          </div>
         )}
         <button disabled={busy} onClick={() => void load()}>
           دریافت دوباره
@@ -159,7 +176,7 @@ export function WorkScreen({
       !current.releasedAt &&
       current.submissionVersion === d.learner.submissionVersion;
   return (
-    <div className="learning-page">
+    <div className={`learning-page ${styles.work}`}>
       <section className="learning-course-heading">
         <div>
           <span className="learning-eyebrow">
@@ -182,11 +199,10 @@ export function WorkScreen({
         className="learning-refresh"
         disabled={locked}
         onClick={() => {
-          Dirty(false);
           void load();
         }}
       >
-        صرف‌نظر و بازخوانی وضعیت
+        {dirty ? "صرف‌نظر از تغییرات و بازخوانی" : "بازخوانی وضعیت"}
       </button>
       {error && (
         <p className="learning-error" role="alert">
@@ -249,6 +265,7 @@ export function WorkScreen({
               }}
             >
               <fieldset disabled={locked}>
+                <legend>ثبت نسخهٔ تحویل</legend>
                 <label>
                   متن تحویل
                   <textarea
@@ -299,147 +316,166 @@ export function WorkScreen({
           )}
         </section>
       )}
-      <section className="learning-card">
-        <h2>نسخه‌های تحویل</h2>
-        {!d.submissions.items.length && <p>هنوز تحویلی ثبت نشده است.</p>}
-        {d.submissions.items.map((s) => (
-          <article className="learning-submission" key={s.version}>
-            <header>
-              <strong>نسخهٔ {s.version.toLocaleString("fa")}</strong>
-              <span className="learning-badge">
-                {s.late ? "تحویل دیرهنگام" : "تحویل در موعد"}
-              </span>
-            </header>
-            <time>
-              {new Date(s.submittedAt).toLocaleString("fa-IR", {
-                timeZone: d.activity.timezone,
-              })}
-            </time>
-            <p className="learning-body-text">{s.body}</p>
-            <FileLinks center={center} files={s.files} />
-          </article>
-        ))}
-        <Pagination
-          page={d.submissions.page}
-          total={d.submissions.total}
-          size={d.submissions.pageSize}
-          disabled={locked}
-          label="صفحه‌بندی تحویل‌ها"
-          onChange={(p) => void load(p, d.reviews.page)}
-        />
-      </section>
-      {d.course.staff && d.activity.state === "published" && (
+      <div className={d.course.staff ? styles.reviewLayout : undefined}>
         <section className="learning-card">
-          <h2>ارزیابی دبیر</h2>
-          <p>
-            پیش‌نویس ارزیابی خصوصی است. انتشار نتیجه به تأیید جدا نیاز دارد؛
-            نتیجهٔ منتشرشدهٔ قبلی تا انتشار اصلاحیه محفوظ می‌ماند.
-          </p>
-          {current &&
-            current.submissionVersion !== d.learner.submissionVersion && (
-              <p className="learning-hint">
-                آخرین پیش‌نویس مربوط به تحویل قبلی است؛ نسخهٔ جدید را بررسی و
-                ارزیابی تازه ثبت کنید.
-              </p>
-            )}
-          <form
-            className="learning-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void review("grade");
-            }}
-          >
-            <fieldset disabled={locked}>
-              {d.course.canGrade && (
-                <>
-                  <div className="learning-form-grid">
+          <h2>نسخه‌های تحویل</h2>
+          {!d.submissions.items.length && <p>هنوز تحویلی ثبت نشده است.</p>}
+          {d.submissions.items.map((s, index) => (
+            <details
+              className="learning-submission"
+              key={s.version}
+              open={index === 0}
+            >
+              <summary>
+                <strong>نسخهٔ {s.version.toLocaleString("fa")}</strong>
+                <span className="learning-badge">
+                  {s.late ? "تحویل دیرهنگام" : "تحویل در موعد"}
+                </span>
+              </summary>
+              <time>
+                {new Date(s.submittedAt).toLocaleString("fa-IR", {
+                  timeZone: d.activity.timezone,
+                })}
+              </time>
+              <p className="learning-body-text">{s.body}</p>
+              <FileLinks center={center} files={s.files} />
+            </details>
+          ))}
+          <Pagination
+            page={d.submissions.page}
+            total={d.submissions.total}
+            size={d.submissions.pageSize}
+            disabled={locked || dirty || !!reason.trim()}
+            label="صفحه‌بندی تحویل‌ها"
+            onChange={(p) => void load(p, d.reviews.page)}
+          />
+        </section>
+        {d.course.staff && d.activity.state === "published" && (
+          <section className="learning-card">
+            <h2>ارزیابی دبیر</h2>
+            <p>
+              پیش‌نویس ارزیابی خصوصی است. انتشار نتیجه به تأیید جدا نیاز دارد؛
+              نتیجهٔ منتشرشدهٔ قبلی تا انتشار اصلاحیه محفوظ می‌ماند.
+            </p>
+            {current &&
+              current.submissionVersion !== d.learner.submissionVersion && (
+                <p className="learning-hint">
+                  آخرین پیش‌نویس مربوط به تحویل قبلی است؛ نسخهٔ جدید را بررسی و
+                  ارزیابی تازه ثبت کنید.
+                </p>
+              )}
+            <form
+              className="learning-form"
+              aria-label="فرم ارزیابی دبیر"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void review("grade");
+              }}
+            >
+              <fieldset disabled={locked}>
+                <legend>ثبت و انتشار ارزیابی</legend>
+                {d.course.canGrade && (
+                  <>
+                    <div className="learning-form-grid">
+                      <label>
+                        وضعیت ارزیابی
+                        <select
+                          aria-label="وضعیت ارزیابی"
+                          value={status}
+                          onChange={(e) => {
+                            S(e.target.value as typeof status);
+                            Dirty(true);
+                            C(false);
+                          }}
+                        >
+                          <option value="scored">نمرهٔ مشخص</option>
+                          <option value="exempt">معاف از ارزیابی</option>
+                        </select>
+                      </label>
+                      <label>
+                        نمره از {score(d.activity.maxScore)}
+                        <input
+                          aria-label="نمرهٔ ارزیابی"
+                          inputMode="decimal"
+                          required={status === "scored"}
+                          disabled={status === "exempt"}
+                          value={grade}
+                          onChange={(e) => {
+                            G(e.target.value);
+                            Dirty(true);
+                            C(false);
+                          }}
+                        />
+                      </label>
+                    </div>
                     <label>
-                      وضعیت ارزیابی
-                      <select
-                        aria-label="وضعیت ارزیابی"
-                        value={status}
+                      بازخورد دبیر
+                      <textarea
+                        rows={4}
+                        maxLength={4000}
+                        aria-label="بازخورد دبیر"
+                        value={feedback}
                         onChange={(e) => {
-                          S(e.target.value as typeof status);
-                          Dirty(true);
-                          C(false);
-                        }}
-                      >
-                        <option value="scored">نمرهٔ مشخص</option>
-                        <option value="exempt">معاف از ارزیابی</option>
-                      </select>
-                    </label>
-                    <label>
-                      نمره از {score(d.activity.maxScore)}
-                      <input
-                        aria-label="نمرهٔ ارزیابی"
-                        inputMode="decimal"
-                        required={status === "scored"}
-                        disabled={status === "exempt"}
-                        value={grade}
-                        onChange={(e) => {
-                          G(e.target.value);
+                          Feedback(e.target.value);
                           Dirty(true);
                           C(false);
                         }}
                       />
                     </label>
-                  </div>
-                  <label>
-                    بازخورد دبیر
-                    <textarea
-                      rows={4}
-                      maxLength={4000}
-                      aria-label="بازخورد دبیر"
-                      value={feedback}
-                      onChange={(e) => {
-                        Feedback(e.target.value);
-                        Dirty(true);
-                        C(false);
-                      }}
-                    />
-                  </label>
-                </>
-              )}
-              <label>
-                دلیل ثبت، اصلاح یا انتشار
-                <textarea
-                  required={!!current}
-                  maxLength={1000}
-                  aria-label="دلیل ثبت، اصلاح یا انتشار"
-                  value={reason}
-                  onChange={(e) => R(e.target.value)}
-                />
-              </label>
-              <label className="learning-check">
-                <input
-                  type="checkbox"
-                  checked={confirm}
-                  onChange={(e) => C(e.target.checked)}
-                />
-                عملیات انتخاب‌شده برای همین هنرجو را تأیید می‌کنم.
-              </label>
-              <div className="learning-actions">
-                {d.course.canGrade && (
-                  <button className="learning-primary" disabled={!confirm}>
-                    ذخیرهٔ پیش‌نویس ارزیابی
-                  </button>
+                  </>
                 )}
-                {d.course.canRelease && (
-                  <button
-                    type="button"
-                    disabled={!confirm || !reason.trim() || !canRelease}
-                    onClick={() => void review("release")}
-                  >
-                    انتشار نمره و بازخورد
-                  </button>
+                <label>
+                  دلیل ثبت، اصلاح یا انتشار
+                  <textarea
+                    required={!!current}
+                    maxLength={1000}
+                    aria-label="دلیل ثبت، اصلاح یا انتشار"
+                    value={reason}
+                    onChange={(e) => R(e.target.value)}
+                  />
+                </label>
+                <label className="learning-check">
+                  <input
+                    type="checkbox"
+                    checked={confirm}
+                    onChange={(e) => C(e.target.checked)}
+                  />
+                  عملیات انتخاب‌شده برای همین هنرجو را تأیید می‌کنم.
+                </label>
+                {dirty && (
+                  <p className="learning-hint" role="status">
+                    تغییرات ذخیره نشده‌اند. برای انتشار نتیجه، ابتدا پیش‌نویس
+                    ارزیابی را ذخیره کنید.
+                  </p>
                 )}
-              </div>
-            </fieldset>
-          </form>
-        </section>
-      )}
-      <section className="learning-card">
-        <h2>{d.course.staff ? "سابقهٔ ارزیابی" : "نسخه‌های منتشرشدهٔ نتیجه"}</h2>
+                <div className="learning-actions">
+                  {d.course.canGrade && (
+                    <button className="learning-primary" disabled={!confirm}>
+                      ذخیرهٔ پیش‌نویس ارزیابی
+                    </button>
+                  )}
+                  {d.course.canRelease && (
+                    <button
+                      type="button"
+                      disabled={
+                        !confirm || !reason.trim() || !canRelease || dirty
+                      }
+                      onClick={() => void review("release")}
+                    >
+                      انتشار نمره و بازخورد
+                    </button>
+                  )}
+                </div>
+              </fieldset>
+            </form>
+          </section>
+        )}
+      </div>
+      <details className={`learning-card ${styles.history}`}>
+        <summary>
+          {d.course.staff ? "سابقهٔ ارزیابی" : "نسخه‌های منتشرشدهٔ نتیجه"}{" "}
+          <span>{d.reviews.total.toLocaleString("fa")} نسخه</span>
+        </summary>
         {d.reviews.items.map((r) => (
           <article className="learning-event" key={r.revision}>
             <strong>
@@ -463,11 +499,11 @@ export function WorkScreen({
           page={d.reviews.page}
           total={d.reviews.total}
           size={d.reviews.pageSize}
-          disabled={locked}
+          disabled={locked || dirty || !!reason.trim()}
           label="صفحه‌بندی ارزیابی‌ها"
           onChange={(p) => void load(d.submissions.page, p)}
         />
-      </section>
+      </details>
     </div>
   );
 }

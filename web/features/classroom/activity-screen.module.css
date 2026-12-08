@@ -1,0 +1,179 @@
+.activity.activity {
+  gap: 16px;
+  container-type: inline-size;
+}
+.activity :global(.learning-course-heading),
+.activity :global(.learning-card) {
+  padding: 16px 20px;
+}
+.activity h2 {
+  font-size: 1rem;
+}
+.activity :global(.learning-course-heading) p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+}
+.activity :global(.learning-eyebrow) {
+  margin-block-end: 4px;
+  font-size: 0.78rem;
+}
+.activity :global(.learning-badge) {
+  padding: 4px 10px;
+}
+.activity :global(.learning-body-text) {
+  margin: 0 0 16px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+.activity :global(.learning-metrics) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-block: 12px;
+  border-block: 1px solid var(--border);
+  margin: 0 0 16px;
+}
+.activity :global(.learning-metrics) > div {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.activity :global(.learning-metrics) dt {
+  font-size: 0.75rem;
+  color: var(--secondary);
+}
+.activity :global(.learning-metrics) dd {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+}
+.activity :global(.learning-files):empty {
+  display: none;
+}
+.activity :global(.learning-files) {
+  margin-block: 12px;
+}
+.activity .management > summary,
+.activity .history > summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-block-size: 40px;
+  align-content: center;
+}
+.management > summary span,
+.history > summary span {
+  color: var(--secondary);
+  font-size: 0.78rem;
+  font-weight: 400;
+  margin-inline-start: 12px;
+}
+.activity .management > p {
+  font-size: 0.82rem;
+  color: var(--secondary);
+}
+.activity :global(.learning-confirm) {
+  margin-block-start: 16px;
+}
+.activity :global(.learning-confirm) legend {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-block-end: 12px;
+}
+.activity.activity :global(.learning-search) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  margin-block: 16px;
+}
+.activity :global(.learning-results-table) {
+  margin-block-start: 12px;
+}
+.activity :global(.learning-result-cards) article {
+  padding: 12px;
+}
+.activity :global(.learning-result-cards) h3 {
+  font-size: 0.95rem;
+  margin: 0;
+}
+.activity :global(.learning-event) {
+  padding-block: 12px;
+  font-size: 0.82rem;
+}
+.activity :global(.learning-error) {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+}
+.loading {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  color: var(--secondary);
+  font-size: 0.85rem;
+}
+.loading progress {
+  inline-size: 100%;
+  block-size: 4px;
+  accent-color: var(--action);
+}
+@container (width < 600px) {
+  .activity :global(.learning-course-heading),
+  .activity :global(.learning-card) {
+    padding: 14px;
+  }
+  .activity :global(.learning-metrics) {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .activity :global(.learning-metrics) > div {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .activity :global(.learning-metrics) dd {
+    text-align: end;
+  }
+  .activity :global(.learning-search) > label {
+    min-width: 0;
+    max-width: none;
+    inline-size: 100%;
+  }
+  .activity button,
+  .activity :global(.learning-link),
+  .activity summary {
+    min-block-size: 48px;
+  }
+  .activity input:not([type="checkbox"]),
+  .activity select,
+  .activity textarea {
+    font-size: 1rem;
+  }
+  .activity :global(.learning-result-cards) article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .activity :global(.learning-result-cards) article > p {
+    margin: 0;
+    font-size: 0.75rem;
+  }
+  .activity :global(.learning-result-cards) dl {
+    grid-column: 1 / -1;
+    margin: 0;
+    gap: 10px;
+  }
+  .activity :global(.learning-result-cards) dd {
+    font-size: 0.9rem;
+    margin-block-start: 4px;
+  }
+  .activity :global(.learning-result-cards) article > a {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .management > summary span {
+    display: block;
+    margin: 4px 0 0;
+  }
+}

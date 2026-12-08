@@ -17,6 +17,7 @@ import {
   type Lesson,
   type BoardRow,
 } from "./types";
+import styles from "./workbench.module.css";
 export function Workbench({ center, id }: { center: string; id: string }) {
   const [c, C] = useState<Course | null>(null),
     [tab, T] = useState("activities"),
@@ -30,6 +31,15 @@ export function Workbench({ center, id }: { center: string; id: string }) {
     [busy, B] = useState(false),
     [error, E] = useState("");
   const generation = useRef(0);
+  const request = useRef<AbortController | null>(null);
+  const lastRequest = useRef({
+    kind: "activities",
+    p: 1,
+    query: "",
+    mod: 0,
+    archive: false,
+  });
+  const [attempt, retry] = useState(0);
   const api = root(center) + "/courses/" + id,
     href = base(center) + "/" + id;
   async function load(
@@ -39,7 +49,14 @@ export function Workbench({ center, id }: { center: string; id: string }) {
     mod = module,
     archive = archived,
   ) {
+    lastRequest.current = { kind, p, query, mod, archive };
     const n = ++generation.current;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    A(null);
+    L(null);
+    D(null);
     B(true);
     E("");
     try {
@@ -51,18 +68,18 @@ export function Workbench({ center, id }: { center: string; id: string }) {
       });
       const url = api + "/" + kind + "?" + params;
       if (kind === "activities") {
-        const d = await read<Page<Activity>>(url);
+        const d = await read<Page<Activity>>(url, controller.signal);
         if (n === generation.current) A(d);
       } else if (kind === "sessions") {
-        const d = await read<Page<Lesson>>(url);
+        const d = await read<Page<Lesson>>(url, controller.signal);
         if (n === generation.current) L(d);
       } else {
-        const d = await read<Page<BoardRow>>(url);
+        const d = await read<Page<BoardRow>>(url, controller.signal);
         if (n === generation.current) D(d);
       }
       if (n === generation.current) Applied(query);
     } catch (e) {
-      if (n === generation.current)
+      if (n === generation.current && !controller.signal.aborted)
         E(e instanceof Error ? e.message : "خطا در دریافت میزکار");
     } finally {
       if (n === generation.current) B(false);
@@ -70,6 +87,8 @@ export function Workbench({ center, id }: { center: string; id: string }) {
   }
   useEffect(() => {
     const abort = new AbortController();
+    B(true);
+    E("");
     C(null);
     A(null);
     L(null);
@@ -82,16 +101,20 @@ export function Workbench({ center, id }: { center: string; id: string }) {
     read<Course>(api, abort.signal)
       .then((d) => {
         C(d);
-        void load("activities", 1, "");
+        void load("activities", 1, "", 0, false);
       })
       .catch((e) => {
-        if (!abort.signal.aborted) E(e.message);
+        if (!abort.signal.aborted) {
+          E(e.message);
+          B(false);
+        }
       });
     return () => {
       abort.abort();
+      request.current?.abort();
       generation.current++;
     };
-  }, [api]);
+  }, [api, attempt]);
   function switchTab(v: string) {
     A(null);
     L(null);
@@ -102,14 +125,33 @@ export function Workbench({ center, id }: { center: string; id: string }) {
     void load(v, 1, "");
   }
   return (
-    <div className="learning-page">
+    <div className={`learning-page ${styles.workbench}`}>
       {error && (
-        <p className="learning-error" role="alert">
+        <div className="learning-error" role="alert">
           {error}
-        </p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              if (!c) {
+                retry((v) => v + 1);
+                return;
+              }
+              const r = lastRequest.current;
+              void load(r.kind, r.p, r.query, r.mod, r.archive);
+            }}
+          >
+            تلاش دوباره
+          </button>
+        </div>
       )}
       {!c ? (
-        <p>در حال دریافت میزکار…</p>
+        busy ? (
+          <div className={styles.loading} role="status">
+            <progress aria-label="دریافت میزکار" />
+            در حال دریافت میزکار…
+          </div>
+        ) : null
       ) : (
         <>
           <section className="learning-course-heading">
@@ -133,7 +175,7 @@ export function Workbench({ center, id }: { center: string; id: string }) {
               <button
                 type="button"
                 key={t.id}
-                aria-current={tab === t.id ? "page" : undefined}
+                aria-pressed={tab === t.id}
                 onClick={() => switchTab(t.id)}
               >
                 {t.title}
@@ -145,6 +187,7 @@ export function Workbench({ center, id }: { center: string; id: string }) {
               <div className="learning-toolbar">
                 <form
                   className="learning-search"
+                  aria-label="جست‌وجوی فعالیت"
                   onSubmit={(e) => {
                     e.preventDefault();
                     void load(tab, 1, q);
@@ -185,9 +228,9 @@ export function Workbench({ center, id }: { center: string; id: string }) {
               </div>
               {activities && (
                 <>
-                  <div className="learning-activity-list">
+                  <ul className={styles.rows} aria-label="فعالیت‌های درس">
                     {activities.items.map((a) => (
-                      <article key={a.id}>
+                      <li key={a.id}>
                         <div>
                           <span className="learning-eyebrow">
                             {a.kind === "assignment"
@@ -214,14 +257,15 @@ export function Workbench({ center, id }: { center: string; id: string }) {
                           )}
                           <Link
                             className="learning-link"
+                            aria-label={`بازکردن فعالیت ${a.title}`}
                             href={href + "/activities/" + a.id}
                           >
                             بازکردن فعالیت ←
                           </Link>
                         </div>
-                      </article>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                   {!activities.items.length && (
                     <p className="learning-empty">
                       فعالیتی در این بخش پیدا نشد.
@@ -248,9 +292,9 @@ export function Workbench({ center, id }: { center: string; id: string }) {
               </p>
               {lessons && (
                 <>
-                  <div className="learning-activity-list">
+                  <ul className={styles.rows} aria-label="جلسات درس">
                     {lessons.items.map((s) => (
-                      <article key={s.id}>
+                      <li key={s.id}>
                         <div>
                           <h2>
                             {date(s.date)}
@@ -274,6 +318,7 @@ export function Workbench({ center, id }: { center: string; id: string }) {
                           {s.canAttend && (
                             <Link
                               className="learning-link"
+                              aria-label={`دفتر حضور و غیاب ${date(s.date)}، ${clock(s.startMinute)}`}
                               href={`/workspace/${encodeURIComponent(center)}/attendance/${s.id}`}
                             >
                               دفتر حضور و غیاب ←
@@ -288,9 +333,9 @@ export function Workbench({ center, id }: { center: string; id: string }) {
                             </Link>
                           )}
                         </div>
-                      </article>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                   {!lessons.items.length && (
                     <p className="learning-empty">
                       جلسهٔ منتشرشده‌ای برای این درس وجود ندارد.
@@ -377,7 +422,12 @@ export function Workbench({ center, id }: { center: string; id: string }) {
               )}
             </>
           )}
-          {busy && <p role="status">در حال دریافت…</p>}
+          {busy && (
+            <div className={styles.loading} role="status">
+              <progress aria-label="دریافت بخش میزکار" />
+              در حال دریافت…
+            </div>
+          )}
         </>
       )}
     </div>

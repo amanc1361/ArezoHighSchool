@@ -1,0 +1,177 @@
+.workbench.workbench {
+  gap: 16px;
+  container-type: inline-size;
+}
+.workbench :global(.learning-course-heading) {
+  padding: 16px 20px;
+  gap: 12px;
+}
+.workbench :global(.learning-eyebrow) {
+  margin-block-end: 4px;
+  font-size: 0.75rem;
+}
+.workbench h2 {
+  font-size: 1rem;
+}
+.workbench :global(.learning-course-heading) p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+}
+.workbench :global(.learning-tabs) {
+  padding: 4px;
+  gap: 4px;
+}
+.workbench :global(.learning-tabs) button {
+  font-size: 0.85rem;
+}
+.workbench :global(.learning-tabs) button[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--action);
+  font-weight: 700;
+}
+.workbench.workbench :global(.learning-search) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  margin: 0;
+  flex: 1;
+}
+.workbench :global(.learning-toolbar) {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  gap: 12px;
+  align-items: end;
+}
+.workbench :global(.learning-check) {
+  font-size: 0.8rem;
+}
+.workbench .rows {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.rows:empty {
+  display: none;
+}
+.rows > li {
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.rows > li + li {
+  border-block-start: 1px solid var(--border);
+}
+.rows > li > div {
+  min-width: 0;
+}
+.rows h2 {
+  overflow-wrap: anywhere;
+}
+.workbench .rows p {
+  font-size: 0.78rem;
+  color: var(--secondary);
+  margin: 4px 0 0;
+}
+.workbench .rows :global(.learning-card-footer) {
+  margin: 0;
+  justify-content: end;
+  gap: 10px;
+  font-size: 0.78rem;
+}
+.workbench :global(.learning-badge) {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+}
+.workbench :global(.learning-hint) {
+  padding: 12px 16px;
+  margin: 0;
+  font-size: 0.82rem;
+}
+.workbench :global(.learning-error) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.loading {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  color: var(--secondary);
+  font-size: 0.85rem;
+}
+.loading progress {
+  inline-size: 100%;
+  block-size: 4px;
+  accent-color: var(--action);
+}
+@container (width < 800px) {
+  .rows > li {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .workbench .rows :global(.learning-card-footer) {
+    justify-content: start;
+  }
+  .workbench :global(.learning-toolbar) {
+    align-items: stretch;
+  }
+}
+@container (width < 480px) {
+  .workbench :global(.learning-course-heading) {
+    flex-direction: column;
+    align-items: start;
+    padding: 14px;
+  }
+  .workbench :global(.learning-tabs) {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+  .workbench :global(.learning-tabs) button {
+    padding: 8px;
+    min-width: 0;
+    font-size: 0.8rem;
+  }
+  .workbench :global(.learning-toolbar) {
+    padding: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workbench.workbench :global(.learning-search) {
+    flex: none;
+    inline-size: 100%;
+    min-inline-size: 0;
+    box-sizing: border-box;
+  }
+  .workbench :global(.learning-search) > label {
+    min-width: 0;
+    max-width: none;
+    inline-size: 100%;
+  }
+  .workbench .rows :global(.learning-card-footer) {
+    flex-direction: row;
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .workbench .rows :global(.learning-card-footer) small {
+    flex-basis: 100%;
+  }
+  .workbench :global(.learning-link),
+  .workbench button {
+    min-block-size: 48px;
+  }
+  .workbench input,
+  .workbench select {
+    font-size: 1rem;
+    min-block-size: 48px;
+  }
+}

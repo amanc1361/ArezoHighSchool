@@ -1,0 +1,143 @@
+.work.work {
+  gap: 16px;
+  container-type: inline-size;
+}
+.work :global(.learning-course-heading),
+.work :global(.learning-card) {
+  padding: 16px 20px;
+}
+.work h2 {
+  font-size: 1rem;
+}
+.work :global(.learning-eyebrow) {
+  margin-block-end: 4px;
+  font-size: 0.78rem;
+}
+.work :global(.learning-course-heading) p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+}
+.work :global(.learning-badge) {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+}
+.work :global(.learning-refresh) {
+  justify-self: end;
+  font-size: 0.8rem;
+}
+.work :global(.learning-card) > p {
+  font-size: 0.85rem;
+}
+.work :global(.learning-score) {
+  font-size: 1.35rem;
+}
+.work :global(.learning-body-text) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-block: 10px;
+}
+.reviewLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.work :global(.learning-form) {
+  margin-block-start: 16px;
+}
+.work :global(.learning-form) fieldset {
+  gap: 14px;
+}
+.work :global(.learning-form) legend {
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-block-end: 12px;
+}
+.work :global(.learning-form-grid) {
+  gap: 12px;
+}
+.work label {
+  gap: 6px;
+}
+.work :global(.learning-submission) {
+  padding-block: 12px;
+  margin-block: 8px;
+}
+.work :global(.learning-submission) > summary {
+  cursor: pointer;
+  min-block-size: 40px;
+  align-content: center;
+}
+.work :global(.learning-submission) > summary > strong {
+  margin-inline-end: 12px;
+  font-size: 0.88rem;
+}
+.work :global(.learning-submission) time {
+  display: block;
+  color: var(--secondary);
+  font-size: 0.75rem;
+  margin-block-start: 8px;
+}
+.work :global(.learning-files):empty {
+  display: none;
+}
+.work :global(.learning-files) a {
+  overflow-wrap: anywhere;
+}
+.history > summary {
+  font-weight: 700;
+  cursor: pointer;
+  min-block-size: 40px;
+  align-content: center;
+}
+.history > summary span {
+  color: var(--secondary);
+  font-weight: 400;
+  font-size: 0.78rem;
+  margin-inline-start: 12px;
+}
+.work :global(.learning-event) {
+  padding-block: 12px;
+  font-size: 0.82rem;
+}
+.loading {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  color: var(--secondary);
+}
+.loading progress {
+  inline-size: 100%;
+  block-size: 4px;
+  accent-color: var(--action);
+}
+@container (width < 850px) {
+  .reviewLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (width < 600px) {
+  .work :global(.learning-course-heading),
+  .work :global(.learning-card) {
+    padding: 14px;
+  }
+  .work button,
+  .work summary {
+    min-block-size: 48px;
+  }
+  .work input:not([type="checkbox"]),
+  .work select,
+  .work textarea {
+    font-size: 1rem;
+  }
+  .work :global(.learning-actions) {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .work :global(.learning-actions) button {
+    inline-size: 100%;
+  }
+  .work :global(.learning-form-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
