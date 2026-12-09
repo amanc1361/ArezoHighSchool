@@ -2,6 +2,7 @@ package main
 
 import (
 	"arezo/internal/mobile"
+	"arezo/internal/questionword"
 	"context"
 	"database/sql"
 	"log"
@@ -48,6 +49,9 @@ func main() {
 	for {
 		if _, err = db.ExecContext(ctx, "DELETE FROM sessions WHERE expires_at<=now()"); err != nil && ctx.Err() == nil {
 			log.Print(err)
+		}
+		if e := (questionword.Store{DB: db}).Cleanup(ctx); e != nil && ctx.Err() == nil {
+			log.Print("Word staging cleanup failed")
 		}
 		select {
 		case <-ctx.Done():

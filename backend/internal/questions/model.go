@@ -2,7 +2,9 @@
 package questions
 
 import (
+	"arezo/internal/questions/questiontype"
 	"context"
+	"encoding/json"
 	"errors"
 	"regexp"
 	"strings"
@@ -13,43 +15,50 @@ var Conflict = errors.New("question changed")
 var Missing = errors.New("question unavailable")
 
 type Content struct {
-	Prompt       string   `json:"prompt"`
-	Choices      []string `json:"choices"`
-	ImageID      string   `json:"imageId"`
-	Alt          string   `json:"alt"`
-	CourseID     string   `json:"courseId"`
-	TopicID      string   `json:"topicId"`
-	Subject      string   `json:"subject"`
-	Topic        string   `json:"topic"`
-	Skill        string   `json:"skill"`
-	Source       string   `json:"source"`
-	Difficulty   string   `json:"difficulty"`
-	Points100    int      `json:"points100"`
-	FixedOptions bool     `json:"fixedOptions"`
+	Reference     *SharedReference  `json:"reference,omitempty"`
+	Kind          questiontype.Kind `json:"kind,omitempty"`
+	FormatVersion int               `json:"formatVersion,omitempty"`
+	Body          json.RawMessage   `json:"body,omitempty"`
+	Prompt        string            `json:"prompt"`
+	Choices       []string          `json:"choices"`
+	ImageID       string            `json:"imageId"`
+	Alt           string            `json:"alt"`
+	CourseID      string            `json:"courseId"`
+	TopicID       string            `json:"topicId"`
+	Subject       string            `json:"subject"`
+	Topic         string            `json:"topic"`
+	Skill         string            `json:"skill"`
+	Source        string            `json:"source"`
+	Difficulty    string            `json:"difficulty"`
+	Points100     int               `json:"points100"`
+	FixedOptions  bool              `json:"fixedOptions"`
 }
 type Command struct {
-	RequestID       string  `json:"requestId"`
-	ExpectedVersion int     `json:"expectedVersion"`
-	Content         Content `json:"content"`
-	Key             int     `json:"key"`
+	StructuredKey   json.RawMessage `json:"structuredKey,omitempty"`
+	RequestID       string          `json:"requestId"`
+	ExpectedVersion int             `json:"expectedVersion"`
+	Content         Content         `json:"content"`
+	Key             int             `json:"key"`
 }
 type Version struct {
-	ID        string  `json:"id"`
-	Version   int     `json:"version"`
-	Content   Content `json:"content"`
-	Key       *int    `json:"key,omitempty"`
-	Author    string  `json:"author"`
-	CreatedAt string  `json:"createdAt"`
-	CanEdit   bool    `json:"canEdit"`
+	StructuredKey json.RawMessage `json:"structuredKey,omitempty"`
+	ID            string          `json:"id"`
+	Version       int             `json:"version"`
+	Content       Content         `json:"content"`
+	Key           *int            `json:"key,omitempty"`
+	Author        string          `json:"author"`
+	CreatedAt     string          `json:"createdAt"`
+	CanEdit       bool            `json:"canEdit"`
 }
 type Item struct {
-	NeedsMapping bool   `json:"needsMapping"`
-	ID           string `json:"id"`
-	Version      int    `json:"version"`
-	Prompt       string `json:"prompt"`
-	Subject      string `json:"subject"`
-	Author       string `json:"author"`
-	HasImage     bool   `json:"hasImage"`
+	Kind         questiontype.Kind `json:"kind"`
+	NeedsMapping bool              `json:"needsMapping"`
+	ID           string            `json:"id"`
+	Version      int               `json:"version"`
+	Prompt       string            `json:"prompt"`
+	Subject      string            `json:"subject"`
+	Author       string            `json:"author"`
+	HasImage     bool              `json:"hasImage"`
 }
 type Page struct {
 	Items    []Item `json:"items"`
@@ -58,10 +67,15 @@ type Page struct {
 	PageSize int    `json:"pageSize"`
 }
 type Query struct {
-	Search string
-	Page   int
+	ExamCompatible bool
+	Kind           questiontype.Kind
+	Search         string
+	Page           int
 }
 type Repository interface {
+	SaveReference(context.Context, []byte, string, string, ReferenceCommand) (ReferenceRecord, error)
+	ReadReference(context.Context, []byte, string, string, int) (ReferenceRecord, error)
+	ListReferences(context.Context, []byte, string, string, int) (ReferencePage, error)
 	Save(context.Context, []byte, string, string, Command) (Version, error)
 	Read(context.Context, []byte, string, string, int) (Version, error)
 	List(context.Context, []byte, string, Query) (Page, error)
@@ -72,7 +86,10 @@ var uuid = regexp.MustCompile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-
 
 func valid(c Command) bool {
 	p := c.Content
-	if !uuid.MatchString(c.RequestID) || c.ExpectedVersion < 0 || strings.TrimSpace(p.Prompt) == "" || len(p.Prompt) > 20000 || len(p.Choices) < 2 || len(p.Choices) > 8 || c.Key < 0 || c.Key >= len(p.Choices) || p.Points100 < 1 || p.Points100 > 100000 {
+	if p.Reference != nil && (!uuid.MatchString(p.Reference.ID) || p.Reference.Version < 1) {
+		return false
+	}
+	if !uuid.MatchString(c.RequestID) || c.ExpectedVersion < 0 || strings.TrimSpace(p.Prompt) == "" || len(p.Prompt) > 20000 || p.Points100 < 1 || p.Points100 > 100000 {
 		return false
 	}
 	if !uuid.MatchString(p.CourseID) {
@@ -83,10 +100,8 @@ func valid(c Command) bool {
 			return false
 		}
 	}
-	for _, v := range p.Choices {
-		if strings.TrimSpace(v) == "" || len(v) > 4000 {
-			return false
-		}
+	if _, _, e := formatContent(c); e != nil {
+		return false
 	}
 	if len(p.Source) > 2000 || len(p.Alt) > 2000 {
 		return false
@@ -116,5 +131,16 @@ func (s Service) List(ctx context.Context, hash []byte, center string, q Query) 
 		q.Page = 100000
 	}
 	q.Search = strings.NewReplacer("ي", "ی", "ك", "ک").Replace(strings.TrimSpace(q.Search))
+	if q.Kind != "" {
+		found := false
+		for _, kind := range questiontype.Kinds() {
+			if kind == q.Kind {
+				found = true
+			}
+		}
+		if !found {
+			return Page{}, Invalid
+		}
+	}
 	return s.Repository.List(ctx, hash, center, q)
 }

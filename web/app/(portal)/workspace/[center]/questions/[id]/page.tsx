@@ -5,6 +5,7 @@ import {
   type QuestionVersion,
 } from "../../../../../../features/questions/server";
 import { QuestionEditor } from "../../../../../../features/questions/Editor";
+import { FormatKey } from "../../../../../../features/questions/formats/Key";
 import { QuestionPreview } from "../../../../../../features/questions/Preview";
 import "../questions.css";
 export default async function Question({
@@ -30,7 +31,7 @@ export default async function Question({
   return (
     <section className="stack">
       <PageHeader
-        title="سؤال تصویری"
+        title="جزئیات سؤال"
         description={
           "نسخهٔ " +
           data.version.toLocaleString("fa") +
@@ -61,13 +62,12 @@ export default async function Question({
       ) : (
         <div className="question-read">
           <QuestionPreview content={data.content} center={center} />
+          <FormatKey value={data} />
           <section className="card stack">
             <h2>{data.content.subject}</h2>
-            <p>
-              مبحث {data.content.topic} · مهارت {data.content.skill}
-            </p>
+            <p>مهارت {data.content.skill}</p>
             <p>مؤلف {data.author}</p>
-            {data.key !== undefined && (
+            {!data.structuredKey && data.key !== undefined && (
               <p>گزینهٔ صحیح {(data.key + 1).toLocaleString("fa")}</p>
             )}
             {data.content.source && <p>منبع {data.content.source}</p>}

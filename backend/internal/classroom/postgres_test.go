@@ -342,6 +342,38 @@ func testPersonalReports(t *testing.T, db *sql.DB, c string, users []string, has
 	if _, e = r.Students(ctx, hashes[2], c, "", 1); !errors.Is(e, access.Denied) {
 		t.Fatal("student chooser", e)
 	}
+	oq := reports.OverviewQuery{StartsOn: today, EndsOn: today, OfferingID: off, Module: 3, Page: 1}
+	for _, h := range hashes[:2] {
+		v, err := r.LearningOverview(ctx, h, c, oq, false)
+		if err != nil || v.Students != 1 || v.Activities != 1 || v.Summary.Scored != 1 || v.ScoredStudents != 1 || v.Rows.Total != 1 || v.Labels.Offering == "" || v.Labels.Module == "" {
+			t.Fatal("learning overview", v, err)
+		}
+		for _, kind := range []string{"years", "classes", "courses"} {
+			options, err := r.LearningOverviewOptions(ctx, h, c, kind, oq)
+			if err != nil || options.Total != 1 {
+				t.Fatal("learning picker", kind, options, err)
+			}
+		}
+	}
+	if _, err := r.LearningOverview(ctx, hashes[2], c, oq, false); !errors.Is(err, access.Denied) {
+		t.Fatal("student accessed learning overview", err)
+	}
+	exported, err := r.LearningOverview(ctx, hashes[0], c, oq, true)
+	if err != nil || len(exported.Rows.Items) != exported.Rows.Total {
+		t.Fatal("complete learning overview export", exported, err)
+	}
+	missing := oq
+	missing.Focus = "missing"
+	vOverview, err := r.LearningOverview(ctx, hashes[0], c, missing, false)
+	if err != nil || vOverview.Rows.Total != 0 || vOverview.Summary.Scored != 1 {
+		t.Fatal("learning focus changed summary", vOverview, err)
+	}
+	wrongModule := oq
+	wrongModule.Module = 2
+	vOverview, err = r.LearningOverview(ctx, hashes[0], c, wrongModule, false)
+	if err != nil || vOverview.Rows.Total != 0 || vOverview.Labels.Offering != "" {
+		t.Fatal("empty scope leaked labels", vOverview, err)
+	}
 	g := guardians.Service{Repository: guardians.Postgres{DB: db}}
 	input := guardians.Input{Guardian: users[3], Student: users[2], Kind: "mother", StartsOn: today, EndsOn: end, Active: true, Scopes: guardians.Scopes{Enrollment: true}, Reason: "گزارش با اختیار صریح"}
 	link, e := g.Save(ctx, hashes[0], c, "", guardians.Command{RequestID: uid(), Value: input})

@@ -2620,6 +2620,21 @@
           "topicId": {
             "type": "string",
             "description": "Stable education reference. Empty only in historical versions predating education linkage."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/QuestionKind"
+          },
+          "formatVersion": {
+            "type": "integer",
+            "enum": [
+              1
+            ]
+          },
+          "body": {
+            "$ref": "#/components/schemas/QuestionFormatBody"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/QuestionReferenceSnapshot"
           }
         },
         "required": [
@@ -2653,14 +2668,17 @@
           },
           "key": {
             "type": "integer"
+          },
+          "structuredKey": {
+            "$ref": "#/components/schemas/QuestionStructuredKey"
           }
         },
         "required": [
           "requestId",
           "expectedVersion",
-          "content",
-          "key"
-        ]
+          "content"
+        ],
+        "description": "Legacy payloads omit kind/body/structuredKey and use key. Structured payloads require kind, formatVersion, body and structuredKey; server validates the selected format. Existing versions are not rewritten. Reference snapshots are resolved by center/id/version on the server; client-provided title/text/image/source are ignored."
       },
       "QuestionVersion": {
         "type": "object",
@@ -2686,6 +2704,9 @@
           },
           "key": {
             "type": "integer"
+          },
+          "structuredKey": {
+            "$ref": "#/components/schemas/QuestionStructuredKey"
           }
         },
         "required": [
@@ -2720,6 +2741,9 @@
           },
           "needsMapping": {
             "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/QuestionKind"
           }
         },
         "required": [
@@ -2729,7 +2753,8 @@
           "subject",
           "author",
           "hasImage",
-          "needsMapping"
+          "needsMapping",
+          "kind"
         ]
       },
       "QuestionPage": {
@@ -2901,6 +2926,9 @@
           },
           "needsMapping": {
             "type": "boolean"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/QuestionReferenceSnapshot"
           }
         },
         "required": [
@@ -10019,6 +10047,650 @@
             "type": "string"
           }
         }
+      },
+      "QuestionKind": {
+        "type": "string",
+        "enum": [
+          "single_choice",
+          "multiple_choice",
+          "true_false",
+          "true_false_set",
+          "fill_blanks",
+          "short_answer",
+          "essay",
+          "file",
+          "artwork",
+          "matching"
+        ]
+      },
+      "QuestionFormatOption": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      },
+      "QuestionChoiceBody": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionFormatOption"
+            }
+          },
+          "fixedOrder": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "options",
+          "fixedOrder"
+        ]
+      },
+      "QuestionTruthPart": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "points100": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "points100"
+        ]
+      },
+      "QuestionTruthBody": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionTruthPart"
+            }
+          }
+        },
+        "required": [
+          "parts"
+        ]
+      },
+      "QuestionTextPart": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "points100": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "points100"
+        ]
+      },
+      "QuestionTextBody": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionTextPart"
+            }
+          }
+        },
+        "required": [
+          "parts"
+        ]
+      },
+      "QuestionWrittenBody": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "maxCharacters": {
+            "type": "integer"
+          },
+          "maxFiles": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "maxCharacters",
+          "maxFiles"
+        ]
+      },
+      "QuestionMatchBody": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "left": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionTruthPart"
+            }
+          },
+          "right": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionFormatOption"
+            }
+          }
+        },
+        "required": [
+          "left",
+          "right"
+        ]
+      },
+      "QuestionFormatBody": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/QuestionChoiceBody"
+          },
+          {
+            "$ref": "#/components/schemas/QuestionTruthBody"
+          },
+          {
+            "$ref": "#/components/schemas/QuestionTextBody"
+          },
+          {
+            "$ref": "#/components/schemas/QuestionWrittenBody"
+          },
+          {
+            "$ref": "#/components/schemas/QuestionMatchBody"
+          }
+        ]
+      },
+      "QuestionCriterion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "points100": {
+            "type": "integer"
+          },
+          "guide": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "points100",
+          "guide"
+        ]
+      },
+      "QuestionChoiceKey": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "correct": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "correct"
+        ]
+      },
+      "QuestionTruthKey": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "correct": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          }
+        },
+        "required": [
+          "correct"
+        ]
+      },
+      "QuestionTextKey": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "accepted"
+        ]
+      },
+      "QuestionWrittenKey": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "modelResponse": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionCriterion"
+            }
+          }
+        },
+        "required": [
+          "modelResponse",
+          "criteria"
+        ]
+      },
+      "QuestionMatchKey": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pairs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "pairs"
+        ]
+      },
+      "QuestionStructuredKey": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/QuestionChoiceKey"
+          },
+          {
+            "$ref": "#/components/schemas/QuestionTruthKey"
+          },
+          {
+            "$ref": "#/components/schemas/QuestionTextKey"
+          },
+          {
+            "$ref": "#/components/schemas/QuestionWrittenKey"
+          },
+          {
+            "$ref": "#/components/schemas/QuestionMatchKey"
+          }
+        ]
+      },
+      "QuestionReferenceData": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "imageId": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text",
+          "imageId",
+          "alt",
+          "source"
+        ]
+      },
+      "QuestionReferenceSnapshot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "imageId": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "text",
+          "imageId",
+          "alt",
+          "source"
+        ]
+      },
+      "QuestionReferenceRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "imageId": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "text",
+          "imageId",
+          "alt",
+          "source",
+          "author",
+          "canEdit",
+          "createdAt",
+          "active",
+          "detail"
+        ]
+      },
+      "QuestionReferenceCommand": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedVersion": {
+            "type": "integer"
+          },
+          "value": {
+            "$ref": "#/components/schemas/QuestionReferenceData"
+          }
+        },
+        "required": [
+          "requestId",
+          "expectedVersion",
+          "value"
+        ]
+      },
+      "QuestionReferencePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionReferenceRecord"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "QuestionWordIssue": {
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "message"
+        ]
+      },
+      "QuestionWordRow": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer"
+          },
+          "command": {
+            "$ref": "#/components/schemas/QuestionCommand"
+          },
+          "image": {
+            "type": "string",
+            "format": "byte"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/QuestionReferenceData"
+          },
+          "referenceImage": {
+            "type": "string",
+            "format": "byte"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "number",
+          "command",
+          "issues"
+        ]
+      },
+      "QuestionWordPayload": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionWordRow"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionWordIssue"
+            }
+          },
+          "acknowledged": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rows",
+          "warnings",
+          "acknowledged"
+        ]
+      },
+      "QuestionWordBatch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "confirmed",
+              "cancelled"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/QuestionWordPayload"
+          },
+          "questionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "state",
+          "source",
+          "payload",
+          "questionIds"
+        ]
+      },
+      "QuestionWordEdit": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionCommand"
+            }
+          },
+          "acknowledged": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "rows",
+          "acknowledged"
+        ]
+      },
+      "QuestionWordSelection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ]
+      },
+      "QuestionWordExport": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "key",
+              "guide",
+              "author"
+            ]
+          },
+          "questions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/QuestionWordSelection"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "questions"
+        ]
       }
     },
     "responses": {
@@ -10648,6 +11320,24 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/QuestionKind"
+            }
+          },
+          {
+            "name": "examCompatible",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Only formats supported by the current exam builder; enforced again when saving an exam."
           }
         ],
         "responses": {
@@ -19265,6 +19955,488 @@
           },
           "422": {
             "description": "Invalid filter or export exceeds 5000 students"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/questions/references": {
+      "get": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionReferencePage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionReferenceCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionReferenceRecord"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/questions/references/{reference}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionReferenceRecord"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionReferenceCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionReferenceRecord"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/question-word/template": {
+      "get": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Word document",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "422": {
+            "description": "Invalid document or question"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/question-word/batches": {
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private Word batch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionWordBatch"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "422": {
+            "description": "Invalid document or question"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/question-word/batches/{batch}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "batch",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private Word batch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionWordBatch"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "422": {
+            "description": "Invalid document or question"
+          }
+        }
+      },
+      "put": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "batch",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private Word batch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionWordBatch"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "422": {
+            "description": "Invalid document or question"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionWordEdit"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "batch",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cancelled"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "422": {
+            "description": "Invalid document or question"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expectedRevision": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "expectedRevision"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/question-word/batches/{batch}/confirm": {
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "batch",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private Word batch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionWordBatch"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "422": {
+            "description": "Invalid document or question"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expectedRevision": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "expectedRevision"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/question-word/export": {
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Word document",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "422": {
+            "description": "Invalid document or question"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionWordExport"
+              }
+            }
           }
         }
       }

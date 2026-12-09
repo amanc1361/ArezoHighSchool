@@ -14,8 +14,8 @@ export default async function NewQuestion({
   return (
     <section className="stack">
       <PageHeader
-        title="تألیف سؤال تصویری"
-        description="صورت سؤال، گزینه‌ها و مشخصات آموزشی"
+        title="تألیف سؤال"
+        description="انتخاب نوع، صورت، کلید و مشخصات آموزشی"
         back={{
           href: "/workspace/" + center + "/questions",
           label: "بانک سؤال",

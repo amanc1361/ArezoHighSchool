@@ -58,6 +58,7 @@ const permission: Record<string, string> = {
   classes: "education.delete",
   offerings: "education.delete",
   questions: "questions.delete",
+  "question-references": "questions.delete",
   "question-images": "questions.delete",
   exams: "exams.delete",
   members: "members.delete",

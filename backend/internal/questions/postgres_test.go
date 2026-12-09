@@ -123,6 +123,8 @@ func TestVersionedAuthoring(t *testing.T) {
 	if e != nil || list.Total < 1 {
 		t.Fatal(e)
 	}
+	testStructuredFormats(t, db, s, authorHash, viewerHash, academyHash, courseID, original.ID)
+	testSharedReferences(t, db, s, authorHash, viewerHash, academyHash, courseID, id)
 	exec("UPDATE memberships SET grants='{}' WHERE center='school' AND account_id=(SELECT id FROM accounts WHERE username='question-author-test')")
 	if _, _, e = store.Load(ctx, authorHash, "school", id); !errors.Is(e, access.Denied) {
 		t.Fatal("revocation", e)

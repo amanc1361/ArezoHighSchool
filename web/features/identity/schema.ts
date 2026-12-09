@@ -659,6 +659,9 @@ export interface paths {
                 query?: {
                     q?: string;
                     page?: number;
+                    kind?: components["schemas"]["QuestionKind"];
+                    /** @description Only formats supported by the current exam builder; enforced again when saving an exam. */
+                    examCompatible?: "1";
                 };
                 header?: never;
                 path: {
@@ -6261,6 +6264,491 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/questions/references": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionReferencePage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["QuestionReferenceCommand"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionReferenceRecord"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/questions/references/{reference}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    version?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    reference: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionReferenceRecord"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    reference: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["QuestionReferenceCommand"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionReferenceRecord"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/question-word/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Word document */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": string;
+                    };
+                };
+                /** @description Permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid document or question */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/question-word/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        file: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Private Word batch */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionWordBatch"];
+                    };
+                };
+                /** @description Permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid document or question */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/question-word/batches/{batch}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    batch: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private Word batch */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionWordBatch"];
+                    };
+                };
+                /** @description Permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid document or question */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    batch: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["QuestionWordEdit"];
+                };
+            };
+            responses: {
+                /** @description Private Word batch */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionWordBatch"];
+                    };
+                };
+                /** @description Permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid document or question */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    batch: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        expectedRevision: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Cancelled */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid document or question */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/question-word/batches/{batch}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    batch: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        expectedRevision: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Private Word batch */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionWordBatch"];
+                    };
+                };
+                /** @description Permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid document or question */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/question-word/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["QuestionWordExport"];
+                };
+            };
+            responses: {
+                /** @description Word document */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": string;
+                    };
+                };
+                /** @description Permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid document or question */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6908,13 +7396,20 @@ export interface components {
             courseId: string;
             /** @description Stable education reference. Empty only in historical versions predating education linkage. */
             topicId: string;
+            kind?: components["schemas"]["QuestionKind"];
+            /** @enum {integer} */
+            formatVersion?: 1;
+            body?: components["schemas"]["QuestionFormatBody"];
+            reference?: components["schemas"]["QuestionReferenceSnapshot"];
         };
+        /** @description Legacy payloads omit kind/body/structuredKey and use key. Structured payloads require kind, formatVersion, body and structuredKey; server validates the selected format. Existing versions are not rewritten. Reference snapshots are resolved by center/id/version on the server; client-provided title/text/image/source are ignored. */
         QuestionCommand: {
             /** Format: uuid */
             requestId: string;
             expectedVersion: number;
             content: components["schemas"]["QuestionContent"];
-            key: number;
+            key?: number;
+            structuredKey?: components["schemas"]["QuestionStructuredKey"];
         };
         QuestionVersion: {
             id: string;
@@ -6925,6 +7420,7 @@ export interface components {
             createdAt: string;
             canEdit: boolean;
             key?: number;
+            structuredKey?: components["schemas"]["QuestionStructuredKey"];
         };
         QuestionItem: {
             id: string;
@@ -6934,6 +7430,7 @@ export interface components {
             author: string;
             hasImage: boolean;
             needsMapping: boolean;
+            kind: components["schemas"]["QuestionKind"];
         };
         QuestionPage: {
             items: components["schemas"]["QuestionItem"][];
@@ -6977,6 +7474,7 @@ export interface components {
             points100: number;
             fixedOptions: boolean;
             needsMapping: boolean;
+            reference?: components["schemas"]["QuestionReferenceSnapshot"];
         };
         ExamPreview: {
             id: string;
@@ -8726,6 +9224,157 @@ export interface components {
             class: string;
             offering: string;
             module: string;
+        };
+        /** @enum {string} */
+        QuestionKind: "single_choice" | "multiple_choice" | "true_false" | "true_false_set" | "fill_blanks" | "short_answer" | "essay" | "file" | "artwork" | "matching";
+        QuestionFormatOption: {
+            id: string;
+            text: string;
+        };
+        QuestionChoiceBody: {
+            options: components["schemas"]["QuestionFormatOption"][];
+            fixedOrder: boolean;
+        };
+        QuestionTruthPart: {
+            id: string;
+            text: string;
+            points100: number;
+        };
+        QuestionTruthBody: {
+            parts: components["schemas"]["QuestionTruthPart"][];
+        };
+        QuestionTextPart: {
+            id: string;
+            label: string;
+            points100: number;
+        };
+        QuestionTextBody: {
+            parts: components["schemas"]["QuestionTextPart"][];
+        };
+        QuestionWrittenBody: {
+            maxCharacters: number;
+            maxFiles: number;
+        };
+        QuestionMatchBody: {
+            left: components["schemas"]["QuestionTruthPart"][];
+            right: components["schemas"]["QuestionFormatOption"][];
+        };
+        QuestionFormatBody: components["schemas"]["QuestionChoiceBody"] | components["schemas"]["QuestionTruthBody"] | components["schemas"]["QuestionTextBody"] | components["schemas"]["QuestionWrittenBody"] | components["schemas"]["QuestionMatchBody"];
+        QuestionCriterion: {
+            id: string;
+            title: string;
+            points100: number;
+            guide: string;
+        };
+        QuestionChoiceKey: {
+            correct: string[];
+        };
+        QuestionTruthKey: {
+            correct: {
+                [key: string]: boolean;
+            };
+        };
+        QuestionTextKey: {
+            accepted: {
+                [key: string]: string[];
+            };
+        };
+        QuestionWrittenKey: {
+            modelResponse: string;
+            criteria: components["schemas"]["QuestionCriterion"][];
+        };
+        QuestionMatchKey: {
+            pairs: {
+                [key: string]: string;
+            };
+        };
+        QuestionStructuredKey: components["schemas"]["QuestionChoiceKey"] | components["schemas"]["QuestionTruthKey"] | components["schemas"]["QuestionTextKey"] | components["schemas"]["QuestionWrittenKey"] | components["schemas"]["QuestionMatchKey"];
+        QuestionReferenceData: {
+            title: string;
+            text: string;
+            imageId: string;
+            alt: string;
+            source: string;
+        };
+        QuestionReferenceSnapshot: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            title: string;
+            text: string;
+            imageId: string;
+            alt: string;
+            source: string;
+        };
+        QuestionReferenceRecord: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            title: string;
+            text: string;
+            imageId: string;
+            alt: string;
+            source: string;
+            author: string;
+            canEdit: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            active: boolean;
+            detail: string;
+        };
+        QuestionReferenceCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedVersion: number;
+            value: components["schemas"]["QuestionReferenceData"];
+        };
+        QuestionReferencePage: {
+            items: components["schemas"]["QuestionReferenceRecord"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        QuestionWordIssue: {
+            row: number;
+            message: string;
+        };
+        QuestionWordRow: {
+            number: number;
+            command: components["schemas"]["QuestionCommand"];
+            /** Format: byte */
+            image?: string;
+            reference?: components["schemas"]["QuestionReferenceData"];
+            /** Format: byte */
+            referenceImage?: string;
+            issues: string[];
+        };
+        QuestionWordPayload: {
+            rows: components["schemas"]["QuestionWordRow"][];
+            warnings: components["schemas"]["QuestionWordIssue"][];
+            acknowledged: boolean;
+        };
+        QuestionWordBatch: {
+            id: string;
+            revision: number;
+            /** @enum {string} */
+            state: "draft" | "confirmed" | "cancelled";
+            source: string;
+            payload: components["schemas"]["QuestionWordPayload"];
+            questionIds: string[];
+        };
+        QuestionWordEdit: {
+            expectedRevision: number;
+            rows: components["schemas"]["QuestionCommand"][];
+            acknowledged: boolean;
+        };
+        QuestionWordSelection: {
+            id: string;
+            version: number;
+        };
+        QuestionWordExport: {
+            /** @enum {string} */
+            mode: "candidate" | "key" | "guide" | "author";
+            questions: components["schemas"]["QuestionWordSelection"][];
         };
     };
     responses: {

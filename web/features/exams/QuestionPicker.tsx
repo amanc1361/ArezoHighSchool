@@ -27,7 +27,7 @@ export function QuestionPicker({
     fetch(
       "/api/centers/" +
         encodeURIComponent(center) +
-        "/questions?" +
+        "/questions?examCompatible=1&" +
         new URLSearchParams({ q: search, page: String(page) }),
       { signal: abort.signal, cache: "no-store" },
     )

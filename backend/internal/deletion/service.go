@@ -323,7 +323,7 @@ func inspect(ctx context.Context, tx *sql.Tx, sp Spec, c, key, action string, a 
 		case "question-images", "site-media":
 			var used bool
 			if sp.Code == "question-images" {
-				e = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM question_versions WHERE center=$1 AND content->>'imageId'=$2) OR EXISTS(SELECT FROM exam_questions WHERE center=$1 AND content->>'imageId'=$2)`, c, key).Scan(&used)
+				e = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM question_versions WHERE center=$1 AND content->>'imageId'=$2) OR EXISTS(SELECT FROM exam_questions WHERE center=$1 AND (content->>'imageId'=$2 OR content->'reference'->>'imageId'=$2)) OR EXISTS(SELECT FROM question_reference_versions WHERE center=$1 AND image_id::text=$2)`, c, key).Scan(&used)
 			} else {
 				e = tx.QueryRowContext(ctx, `SELECT $1::text='school' AND (EXISTS(SELECT FROM site_content WHERE strpos(draft::text,$2)>0 OR strpos(published::text,$2)>0) OR EXISTS(SELECT FROM site_content_history WHERE strpos(payload::text,$2)>0))`, c, key).Scan(&used)
 			}
@@ -333,6 +333,8 @@ func inspect(ctx context.Context, tx *sql.Tx, sp Spec, c, key, action string, a 
 			if used {
 				v.Blockers = append(v.Blockers, "این فایل در محتوا یا نسخه‌های تاریخی استفاده شده است و برای حفظ نمایش آن‌ها قابل حذف نیست.")
 			}
+		case "question-references":
+			v.Effects = append(v.Effects, "مرجع از انتخاب‌های جدید خارج می‌شود؛ نسخه‌ها و تصویر سؤال‌های قبلی حفظ می‌شوند.")
 		case "questions":
 			var drafts int
 			e = tx.QueryRowContext(ctx, "SELECT count(*) FROM exams WHERE center=$1 AND deleted_at IS NULL AND published_at IS NULL AND EXISTS(SELECT FROM jsonb_array_elements(content->'questions') q WHERE q->>'id'=$2)", c, key).Scan(&drafts)

@@ -454,7 +454,133 @@
     flex-wrap: wrap;
   }
 }
-.question-upload .question-file-picker{display:flex;align-items:center;justify-content:center;position:relative;min-height:44px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--action);cursor:pointer}
-.question-file-picker::before{content:"＋";font-size:1.2rem;margin-inline-end:8px}
-.question-upload .question-file-picker input[type=file]{position:absolute;inset:0;opacity:0;width:100%;margin:0;cursor:pointer}
-.question-file-picker:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+.question-upload .question-file-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--action);
+  cursor: pointer;
+}
+.question-file-picker::before {
+  content: "＋";
+  font-size: 1.2rem;
+  margin-inline-end: 8px;
+}
+.question-upload .question-file-picker input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.question-file-picker:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.question-edit .question-format-fields {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+}
+.question-format-fields > legend {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-block-end: 1rem;
+}
+.question-format-row {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+.question-format-fields .question-format-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: var(--control);
+}
+.question-format-check input[type="checkbox"],
+.question-format-check input[type="radio"] {
+  width: 1.2rem;
+  height: 1.2rem;
+  min-height: 0;
+  flex: 0 0 auto;
+  accent-color: var(--action);
+}
+.question-format-fields small {
+  font-size: 0.8rem;
+  line-height: 1.8;
+  color: var(--secondary);
+}
+.question-match-preview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.question-match-preview > div {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  padding: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.question-edit :is(input, textarea, select):user-invalid {
+  border-color: var(--error, var(--action));
+}
+.question-format-row button {
+  justify-self: start;
+}
+.question-shared-reference {
+  min-width: 0;
+  padding: 1rem;
+  margin-block: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.question-reference-text {
+  white-space: pre-wrap;
+  line-height: 1.9;
+}
+.question-reference-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-block: 1rem;
+}
+.question-reference-list {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.question-word { max-inline-size: 64rem; }
+.question-word-row { border: 1px solid var(--border, #ddd); border-radius: .75rem; padding: 1rem; margin-block: .75rem; overflow-wrap: anywhere; }
+.question-word-row > summary { cursor: pointer; font-weight: 600; }
+.question-word-row[open] > summary { margin-block-end: 1rem; }
+.question-word-image { display: block; max-inline-size: 100%; max-block-size: 24rem; object-fit: contain; }
+.question-word-text { white-space: pre-wrap; }
+.question-word-selection { list-style: none; padding: 0; }
+.question-word-selection li { padding-block: .6rem; border-block-end: 1px solid var(--border, #ddd); overflow-wrap: anywhere; }
+.question-word fieldset { min-inline-size: 0; }
+.question-word .question-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.question-word-row > .stack > label,
+.question-word > section > form > label { display: grid; gap: .4rem; }
+.question-word-row > .stack > label > :is(input,textarea,select) { inline-size: 100%; }
+.question-word-row textarea { min-block-size: 7rem; }

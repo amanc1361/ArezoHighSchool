@@ -145,6 +145,12 @@ export function ReportPrintScreen({
     : "UTC";
   return (
     <div className="education-report-print">
+      {/* Mount the page format with this document; named pages fragment tables
+          into separate pages in Chromium even when space remains above. */}
+      <style media="print">{`@page {
+        size: A4 ${request.kind === "individual" ? "portrait" : "landscape"};
+        margin: ${request.kind === "individual" ? "14mm 12mm" : "12mm"};
+      }`}</style>
       <div className="education-print-controls">
         <Link prefetch={false} href={printBack(center, request)}>
           بازگشت به گزارش‌ها

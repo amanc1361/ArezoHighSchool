@@ -14,6 +14,7 @@ import (
 	"arezo/internal/mobile"
 	"arezo/internal/postgres"
 	"arezo/internal/questions"
+	"arezo/internal/questionword"
 	"arezo/internal/reports"
 	"arezo/internal/sessions"
 	"arezo/internal/sitecontent"
@@ -51,6 +52,11 @@ func main() {
 	handler = httpapi.MobileRoutes(handler, sms)
 	handler = httpapi.SiteRoutes(handler, content)
 	handler = httpapi.QuestionRoutes(handler, questions.Service{Repository: questionStore}, questionStore)
+	wordStore := questionword.Store{DB: db}
+	if endpoint := os.Getenv("WORD_CONVERTER_URL"); endpoint != "" {
+		wordStore.Converter = questionword.HTTPConverter{URL: endpoint}
+	}
+	handler = httpapi.WordRoutes(handler, wordStore)
 	handler = httpapi.ExamRoutes(handler, exams.Service{Repository: exams.Postgres{DB: db}, Images: questionStore})
 	handler = httpapi.EducationRoutes(handler, education.Service{Repository: education.Postgres{DB: db}}, education.InstructorService{Repository: education.Postgres{DB: db}}, education.PlanningService{Repository: education.Postgres{DB: db}})
 	handler = httpapi.EnrollmentRoutes(handler, enrollment.Service{Repository: enrollment.Postgres{DB: db}})

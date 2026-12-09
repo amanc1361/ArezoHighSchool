@@ -85,12 +85,50 @@ func TestDraftAndPublication(t *testing.T) {
 		t.Fatal(e)
 	}
 	qcommand := questions.Command{RequestID: uuid(), Content: questions.Content{CourseID: courseID, TopicID: topicID, Prompt: "صورت اصلی", Choices: []string{"درست", "غلط"}, ImageID: imageID, Alt: "یک نقطه", Subject: "هنر", Topic: "رنگ", Skill: "تحلیل", Difficulty: "medium", Points100: 125, FixedOptions: true}, Key: 1}
+	referenceCommand := questions.ReferenceCommand{RequestID: uuid(), Value: questions.ReferenceData{Title: "متن مشترک آزمون", Text: "مرجع نسخه اول"}}
+	reference, e := bank.SaveReference(ctx, designer, center, "", referenceCommand)
+	if e != nil {
+		t.Fatal(e)
+	}
+	qcommand.Content.Reference = &reference.SharedReference
 	question, e := bank.Save(ctx, designer, center, "", qcommand)
 	if e != nil {
 		t.Fatal(e)
 	}
 	loc, _ := time.LoadLocation("Asia/Tehran")
 	command := Command{RequestID: uuid(), Content: Content{Title: "آزمون پذیرش", OpensLocal: time.Now().Add(time.Hour).In(loc).Format("2006-01-02T15:04"), ClosesLocal: time.Now().Add(2 * time.Hour).In(loc).Format("2006-01-02T15:04"), Minutes: 30, Groups: []string{group}, Users: []string{}, Questions: []Selection{{ID: question.ID, Version: 1}}}}
+
+	// The bank can store new types before this legacy exam builder supports them.
+	typed := questions.Command{RequestID: uuid(), Content: qcommand.Content, StructuredKey: json.RawMessage(`{"correct":["yes"]}`)}
+	typed.Content.Kind = "single_choice"
+	typed.Content.FormatVersion = 1
+	typed.Content.Body = json.RawMessage(`{"options":[{"id":"no","text":"غلط"},{"id":"yes","text":"درست"}],"fixedOrder":true}`)
+	typedQuestion, err := bank.Save(ctx, designer, center, "", typed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	selected, err := selectedQuestions(ctx, tx, center, Content{Questions: []Selection{{ID: typedQuestion.ID, Version: 1}}})
+	tx.Rollback()
+	if err != nil || len(selected) != 1 || selected[0].Choices[1] != "درست" {
+		t.Fatal("typed single-choice not compatible", selected, err)
+	}
+	typed.RequestID = uuid()
+	typed.Content.Kind = "multiple_choice"
+	typed.StructuredKey = json.RawMessage(`{"correct":["no","yes"]}`)
+	unsupported, err := bank.Save(ctx, designer, center, "", typed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	invalidExam := command
+	invalidExam.RequestID = uuid()
+	invalidExam.Content.Questions = []Selection{{ID: unsupported.ID, Version: 1}}
+	if _, err = s.Save(ctx, designer, center, "", invalidExam); !errors.Is(err, Invalid) {
+		t.Fatal("unsupported format accepted by current exam builder", err)
+	}
 	var results [2]Preview
 	var errs [2]error
 	var wg sync.WaitGroup
@@ -138,6 +176,16 @@ func TestDraftAndPublication(t *testing.T) {
 	if published.PublishedAt == "" || published.Revision != results[1].Revision {
 		t.Fatal("duplicate publication")
 	}
+	referenceCommand.RequestID = uuid()
+	referenceCommand.ExpectedVersion = 1
+	referenceCommand.Value.Text = "مرجع نسخه دوم"
+	if _, err := bank.SaveReference(ctx, designer, center, reference.ID, referenceCommand); err != nil {
+		t.Fatal(err)
+	}
+	frozen, err := s.Read(ctx, publisher, center, published.ID)
+	if err != nil || frozen.Questions[0].Reference == nil || frozen.Questions[0].Reference.Text != "مرجع نسخه اول" {
+		t.Fatal("shared reference changed published exam", frozen, err)
+	}
 	if _, _, e = s.Image(ctx, publisher, center, published.ID, imageID); e != nil {
 		t.Fatal(e)
 	}
@@ -178,7 +226,7 @@ func TestDraftAndPublication(t *testing.T) {
 	legacyID := uuid()
 	exec("INSERT INTO questions(center,id,author_id) SELECT $1,$2,id FROM accounts WHERE username='exam-author-test'", center, legacyID)
 	exec(`INSERT INTO question_versions(center,question_id,version,content,answer_key,actor_id,request_id,fingerprint)
- SELECT center,$2,1,content,answer_key,actor_id,$3,$4 FROM question_versions WHERE center=$1 AND question_id=$5 AND version=1`, center, legacyID, uuid(), []byte("legacy exam fixture"), question.ID)
+ SELECT center,$2,1,content-'reference',answer_key,actor_id,$3,$4 FROM question_versions WHERE center=$1 AND question_id=$5 AND version=1`, center, legacyID, uuid(), []byte("legacy exam fixture"), question.ID)
 	legacyCommand := command
 	legacyCommand.RequestID = uuid()
 	legacyCommand.ExpectedRevision = 0

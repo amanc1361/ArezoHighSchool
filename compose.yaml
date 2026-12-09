@@ -32,8 +32,22 @@ services:
       LISTEN_ADDR: ":8080"
       SESSION_TTL: ${SESSION_TTL:-8h}
       COOKIE_SECURE: "false"
+      WORD_CONVERTER_URL: http://doc-converter:8090/convert
     depends_on:
       migrate: {condition: service_completed_successfully}
+    networks: [default, word_conversion]
+  doc-converter:
+    profiles: [word]
+    build: {context: ".", dockerfile: dev/word/Dockerfile}
+    read_only: true
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 64
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=128m"]
+    networks: [word_conversion]
   worker:
     <<: *backend
     command: ["arezo-worker"]
@@ -48,3 +62,7 @@ services:
     depends_on: [api]
 volumes:
   records:
+
+networks:
+  word_conversion:
+    internal: true

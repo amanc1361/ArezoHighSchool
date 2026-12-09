@@ -79,7 +79,7 @@ func selectedQuestions(ctx context.Context, tx *sql.Tx, center string, p Content
 	for _, selected := range p.Questions {
 		var q Question
 		var raw []byte
-		e := tx.QueryRowContext(ctx, "SELECT v.question_id,v.version,v.content,v.course_id IS NULL FROM question_versions v JOIN questions q ON q.center=v.center AND q.id=v.question_id WHERE v.center=$1 AND v.question_id::text=$2 AND v.version=$3 AND q.deleted_at IS NULL FOR SHARE OF q", center, selected.ID, selected.Version).Scan(&q.ID, &q.Version, &raw, &q.NeedsMapping)
+		e := tx.QueryRowContext(ctx, "SELECT v.question_id,v.version,v.content,v.course_id IS NULL FROM question_versions v JOIN questions q ON q.center=v.center AND q.id=v.question_id WHERE v.center=$1 AND v.question_id::text=$2 AND v.version=$3 AND coalesce(v.content->>'kind','single_choice')='single_choice' AND q.deleted_at IS NULL FOR SHARE OF q", center, selected.ID, selected.Version).Scan(&q.ID, &q.Version, &raw, &q.NeedsMapping)
 		if errors.Is(e, sql.ErrNoRows) {
 			return nil, Invalid
 		}
@@ -171,6 +171,9 @@ func hydrate(ctx context.Context, tx *sql.Tx, a access.Actor, center string, p P
 			p.CanPublish = false
 		}
 		p.Points100 += q.Points100
+		if q.Reference != nil && q.Reference.ImageID != "" {
+			p.Images++
+		}
 		if q.ImageID != "" {
 			p.Images++
 		}

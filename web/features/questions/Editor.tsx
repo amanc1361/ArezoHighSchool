@@ -1,11 +1,22 @@
 "use client";
 
-import { normalizeDigits as latin } from "../../lib/locale";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { components } from "../identity/schema";
 import { CatalogPicker } from "../education/CatalogPicker";
+import { ReferencePicker } from "./ReferencePicker";
 import { QuestionPreview } from "./Preview";
+import { FormatFields } from "./formats/Fields";
+import {
+  kinds,
+  defaults,
+  fromVersion,
+  encode,
+  previewBody,
+  cents,
+  type Kind,
+  type Draft,
+} from "./formats";
 type Content = components["schemas"]["QuestionContent"];
 type Version = components["schemas"]["QuestionVersion"];
 const empty: Content = {
@@ -32,7 +43,11 @@ export function QuestionEditor({
 }) {
   const router = useRouter(),
     [content, setContent] = useState<Content>(initial?.content ?? empty),
-    [key, setAnswerKey] = useState(initial?.key ?? 0),
+    [format, setFormat] = useState<Draft>(() =>
+      initial
+        ? fromVersion(initial.content, initial.key, initial.structuredKey)
+        : defaults("single_choice"),
+    ),
     [points, setPoints] = useState(
       String((initial?.content.points100 ?? 100) / 100),
     ),
@@ -44,6 +59,31 @@ export function QuestionEditor({
     [version, setVersion] = useState(initial),
     [previewTab, setPreviewTab] = useState(false);
   const request = useRef<string | null>(null);
+  const drafts = useRef<Partial<Record<Kind, Draft>>>({});
+  const messageRef = useRef<HTMLParagraphElement>(null);
+  function fail(text: string) {
+    setMessage(text);
+    requestAnimationFrame(() => messageRef.current?.focus());
+  }
+  function editFormat(patch: Partial<Draft>) {
+    setFormat((d) => ({ ...d, ...patch }));
+    request.current = null;
+    setDirty(true);
+    setMessage("");
+  }
+  function selectKind(kind: Kind) {
+    drafts.current[format.kind] = format;
+    let total = 100;
+    try {
+      total = cents(points);
+    } catch {
+      /* Keep unfinished total unchanged. */
+    }
+    setFormat(drafts.current[kind] || defaults(kind, total));
+    request.current = null;
+    setDirty(true);
+    setMessage("");
+  }
   const root = "/api/centers/" + encodeURIComponent(center) + "/questions";
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
@@ -87,22 +127,29 @@ export function QuestionEditor({
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!content.courseId) {
-      setMessage("درس را از فهرست تعاریف آموزشی انتخاب کنید.");
+      fail("درس را از فهرست تعاریف آموزشی انتخاب کنید.");
       return;
     }
-    const n = Number(latin(points));
-    if (
-      !Number.isFinite(n) ||
-      n <= 0 ||
-      Math.abs(Math.round(n * 100) - n * 100) > 0.000001
-    ) {
-      setMessage("بارم را با حداکثر دو رقم اعشار وارد کنید.");
+    let total: number;
+    let payload: ReturnType<typeof encode>;
+    try {
+      total = cents(points);
+      payload = encode(format, total);
+    } catch (e) {
+      fail(e instanceof Error ? e.message : "ساختار سؤال را بررسی کنید.");
       return;
     }
     if (!request.current) request.current = crypto.randomUUID();
     const command: components["schemas"]["QuestionCommand"] = {
-      content: { ...content, points100: Math.round(n * 100) },
-      key,
+      content: {
+        ...content,
+        kind: format.kind,
+        formatVersion: 1,
+        body: payload.body,
+        choices: [],
+        points100: total,
+      },
+      structuredKey: payload.key,
       expectedVersion: version?.version ?? 0,
       requestId: request.current,
     };
@@ -114,13 +161,14 @@ export function QuestionEditor({
         body: JSON.stringify(command),
       });
       if (!r.ok) {
-        setMessage((await r.json()).message);
+        fail((await r.json()).message);
         setStale(r.status === 409);
         return;
       }
       const saved: Version = await r.json();
       setVersion(saved);
       setContent(saved.content);
+      setFormat(fromVersion(saved.content, saved.key, saved.structuredKey));
       setDirty(false);
       request.current = null;
       setMessage(
@@ -140,6 +188,12 @@ export function QuestionEditor({
     }
   }
   const readOnly = initial && !initial.canEdit;
+  let previewPoints = 0;
+  try {
+    previewPoints = cents(points);
+  } catch {
+    /* Incomplete input is not a grade. */
+  }
   return (
     <div className="question-studio">
       <div className="question-studio-toolbar">
@@ -172,17 +226,43 @@ export function QuestionEditor({
       <div className="question-studio-grid">
         <form
           onSubmit={save}
+          action={root}
+          method="post"
           className={
             "question-edit " + (previewTab ? "studio-hidden-mobile" : "")
           }
           aria-label="تألیف سؤال"
         >
           <fieldset disabled={busy || stale || !!readOnly}>
+            <legend className="ui-visually-hidden">
+              صورت، پاسخ و مشخصات سؤال
+            </legend>
             <section className="question-section">
               <div className="question-section-heading">
                 <h2>صورت سؤال</h2>
-                <span>تک‌گزینه‌ای</span>
+                <span>{kinds[format.kind].label}</span>
               </div>
+              <label>
+                نوع سؤال
+                <select
+                  aria-label="نوع سؤال"
+                  name="kind"
+                  value={format.kind}
+                  onChange={(e) => selectKind(e.target.value as Kind)}
+                >
+                  {Object.entries(kinds).map(([kind, entry]) => (
+                    <option key={kind} value={kind}>
+                      {entry.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {format.kind !== "single_choice" && (
+                <p className="question-help">
+                  این نوع در بانک سؤال ذخیره می‌شود؛ افزودن آن به آزمون پس از
+                  تکمیل آزمون‌ساز فعال خواهد شد.
+                </p>
+              )}
               <label>
                 متن سؤال
                 <textarea
@@ -238,80 +318,13 @@ export function QuestionEditor({
                 </label>
               )}
             </section>
+            <ReferencePicker
+              center={center}
+              value={content.reference}
+              onChange={(reference) => edit({ reference })}
+            />
             <section className="question-section">
-              <div className="question-section-heading">
-                <h2>گزینه‌ها و کلید</h2>
-                <span>{content.choices.length.toLocaleString("fa")} گزینه</span>
-              </div>
-              <p className="question-help">
-                دایرهٔ کنار پاسخ صحیح را انتخاب کنید.
-              </p>
-              {content.choices.map((choice, i) => (
-                <div
-                  className={"question-choice " + (key === i ? "correct" : "")}
-                  key={i}
-                >
-                  <label className="question-key" title="پاسخ صحیح">
-                    <input
-                      type="radio"
-                      name="key"
-                      checked={key === i}
-                      onChange={() => {
-                        setAnswerKey(i);
-                        request.current = null;
-                        setDirty(true);
-                      }}
-                      aria-label={"گزینهٔ صحیح " + (i + 1).toLocaleString("fa")}
-                    />
-                    <span>{(i + 1).toLocaleString("fa")}</span>
-                  </label>
-                  <input
-                    required
-                    aria-label={"متن گزینهٔ " + (i + 1).toLocaleString("fa")}
-                    value={choice}
-                    maxLength={4000}
-                    onChange={(e) =>
-                      edit({
-                        choices: content.choices.map((v, j) =>
-                          j === i ? e.target.value : v,
-                        ),
-                      })
-                    }
-                  />
-                  {content.choices.length > 2 && (
-                    <button
-                      type="button"
-                      aria-label={"حذف گزینهٔ " + (i + 1).toLocaleString("fa")}
-                      onClick={() => {
-                        edit({
-                          choices: content.choices.filter((_, j) => j !== i),
-                        });
-                        if (key === i) setAnswerKey(0);
-                        else if (key > i) setAnswerKey(key - 1);
-                      }}
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-              ))}
-              {content.choices.length < 8 && (
-                <button
-                  type="button"
-                  className="question-text-button"
-                  onClick={() => edit({ choices: [...content.choices, ""] })}
-                >
-                  + افزودن گزینه
-                </button>
-              )}
-              <label className="question-checkbox">
-                <input
-                  type="checkbox"
-                  checked={content.fixedOptions}
-                  onChange={(e) => edit({ fixedOptions: e.target.checked })}
-                />
-                ترتیب گزینه‌ها ثابت بماند
-              </label>
+              <FormatFields value={format} onChange={editFormat} />
             </section>
             <section className="question-section">
               <h2>مشخصات آموزشی</h2>
@@ -387,11 +400,11 @@ export function QuestionEditor({
             </section>
           </fieldset>
           <div className="question-save">
-            <p role="status">
+            <p role="status" ref={messageRef} tabIndex={-1}>
               {message || "ثبت هر ویرایش، نسخهٔ تازه‌ای از سؤال می‌سازد."}
             </p>
             {!readOnly && (
-              <button disabled={busy || stale}>
+              <button type="submit" disabled={busy || stale}>
                 {busy ? "در حال ذخیره…" : "ذخیرهٔ نسخه"}
               </button>
             )}
@@ -430,7 +443,9 @@ export function QuestionEditor({
           <QuestionPreview
             content={{
               ...content,
-              points100: Number(latin(points)) * 100 || 0,
+              points100: previewPoints,
+              kind: format.kind,
+              body: previewBody(format),
             }}
             center={center}
             mobile={mobile}

@@ -131,14 +131,6 @@
   overflow-wrap: anywhere;
   line-height: 1.9;
 }
-@page educational-report {
-  size: A4 portrait;
-  margin: 14mm 12mm;
-}
-@page educational-overview {
-  size: A4 landscape;
-  margin: 12mm;
-}
 @media screen and (max-width: 650px) {
   .education-print-scope {
     grid-template-columns: 1fr 1fr;
@@ -204,14 +196,10 @@
     display: block;
   }
   .education-report-paper {
-    page: educational-report;
     border: 0;
     border-radius: 0;
     padding: 0;
     font-size: 10pt;
-  }
-  .education-report-wide {
-    page: educational-overview;
   }
   .education-print-heading {
     break-after: avoid;

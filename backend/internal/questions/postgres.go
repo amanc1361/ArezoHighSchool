@@ -30,11 +30,12 @@ func read(ctx context.Context, tx *sql.Tx, a access.Actor, center, id string, ve
 	var v Version
 	var raw []byte
 	var owner int64
-	var key int
+	var key sql.NullInt64
+	var structured []byte
 	var at time.Time
-	e := tx.QueryRowContext(ctx, `SELECT q.id,v.version,v.content,v.answer_key,a.display_name,q.author_id,v.created_at FROM questions q
+	e := tx.QueryRowContext(ctx, `SELECT q.id,v.version,v.content,v.answer_key,v.structured_key,a.display_name,q.author_id,v.created_at FROM questions q
  JOIN question_versions v ON v.center=q.center AND v.question_id=q.id JOIN accounts a ON a.id=q.author_id
- WHERE q.deleted_at IS NULL AND q.center=$1 AND q.id::text=$2 AND v.version=CASE WHEN $3=0 THEN q.current_version ELSE $3 END`, center, id, version).Scan(&v.ID, &v.Version, &raw, &key, &v.Author, &owner, &at)
+ WHERE q.deleted_at IS NULL AND q.center=$1 AND q.id::text=$2 AND v.version=CASE WHEN $3=0 THEN q.current_version ELSE $3 END`, center, id, version).Scan(&v.ID, &v.Version, &raw, &key, &structured, &v.Author, &owner, &at)
 	if errors.Is(e, sql.ErrNoRows) {
 		return v, Missing
 	}
@@ -51,7 +52,11 @@ func read(ctx context.Context, tx *sql.Tx, a access.Actor, center, id string, ve
 		return v, e
 	}
 	if keys || v.CanEdit {
-		v.Key = &key
+		if key.Valid {
+			n := int(key.Int64)
+			v.Key = &n
+		}
+		v.StructuredKey = structured
 	}
 	v.CreatedAt = at.UTC().Format(time.RFC3339)
 	e = json.Unmarshal(raw, &v.Content)
@@ -75,6 +80,18 @@ func (s Postgres) Save(ctx context.Context, hash []byte, center, id string, c Co
 		return Version{}, e
 	}
 	defer tx.Rollback()
+	out, e := s.SaveInTransaction(ctx, tx, hash, center, id, c)
+	if e != nil {
+		return out, e
+	}
+	return out, tx.Commit()
+}
+
+// SaveInTransaction joins an authorized import transaction; it never commits it.
+func (s Postgres) SaveInTransaction(ctx context.Context, tx *sql.Tx, hash []byte, center, id string, c Command) (Version, error) {
+	if !valid(c) || (id != "" && !uuid.MatchString(id)) || (id == "" && c.ExpectedVersion != 0) || (id != "" && c.ExpectedVersion < 1) {
+		return Version{}, Invalid
+	}
 	a, e := access.Require(ctx, tx, hash, center, "questions.design")
 	if e != nil {
 		return Version{}, e
@@ -99,6 +116,15 @@ func (s Postgres) Save(ctx context.Context, hash []byte, center, id string, c Co
 		return read(ctx, tx, a, center, priorID, priorVersion)
 	}
 	if !errors.Is(e, sql.ErrNoRows) {
+		return Version{}, e
+	}
+	projected, legacyKey, e := formatContent(c)
+	if e != nil {
+		return Version{}, e
+	}
+	c.Content = projected
+	c.Content.Reference, e = resolveReference(ctx, tx, center, a, c.Content.Reference)
+	if e != nil {
 		return Version{}, e
 	}
 	// Educational labels are server snapshots of stable, center-scoped references.
@@ -146,8 +172,14 @@ func (s Postgres) Save(ctx context.Context, hash []byte, center, id string, c Co
 	if e != nil {
 		return Version{}, e
 	}
+	var referenceID any
+	var referenceVersion any
+	if c.Content.Reference != nil {
+		referenceID = c.Content.Reference.ID
+		referenceVersion = c.Content.Reference.Version
+	}
 	raw, _ := json.Marshal(c.Content)
-	_, e = tx.ExecContext(ctx, "INSERT INTO question_versions(center,question_id,version,content,answer_key,actor_id,request_id,fingerprint,course_id,topic_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,NULLIF($10,'')::uuid)", center, id, version, string(raw), c.Key, a.ID, c.RequestID, fingerprint[:], c.Content.CourseID, c.Content.TopicID)
+	_, e = tx.ExecContext(ctx, "INSERT INTO question_versions(center,question_id,version,content,answer_key,actor_id,request_id,fingerprint,course_id,topic_id,structured_key,reference_id,reference_version) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,NULLIF($10,'')::uuid,$11,$12,$13)", center, id, version, string(raw), legacyKey, a.ID, c.RequestID, fingerprint[:], c.Content.CourseID, c.Content.TopicID, nullableJSON(c.StructuredKey), referenceID, referenceVersion)
 	if e != nil {
 		return Version{}, e
 	}
@@ -155,7 +187,7 @@ func (s Postgres) Save(ctx context.Context, hash []byte, center, id string, c Co
 	if e != nil {
 		return Version{}, e
 	}
-	return result, tx.Commit()
+	return result, nil
 }
 func (s Postgres) List(ctx context.Context, hash []byte, center string, q Query) (Page, error) {
 	p := Page{Items: []Item{}, Page: q.Page, PageSize: 10}
@@ -168,21 +200,28 @@ func (s Postgres) List(ctx context.Context, hash []byte, center string, q Query)
 		return p, e
 	}
 	const filter = ` FROM questions q JOIN question_versions v ON v.center=q.center AND v.question_id=q.id AND v.version=q.current_version
- JOIN accounts a ON a.id=q.author_id WHERE q.deleted_at IS NULL AND q.center=$1 AND ($2='' OR strpos(translate((v.content->>'prompt')||' '||(v.content->>'subject'),'يك','یک'),$2)>0)`
-	if e = tx.QueryRowContext(ctx, "SELECT count(*)"+filter, center, q.Search).Scan(&p.Total); e != nil {
+ JOIN accounts a ON a.id=q.author_id WHERE q.deleted_at IS NULL AND q.center=$1 AND (NOT $3 OR coalesce(v.content->>'kind','single_choice')='single_choice') AND ($4='' OR coalesce(v.content->>'kind','single_choice')=$4) AND ($2='' OR strpos(translate((v.content->>'prompt')||' '||(v.content->>'subject'),'يك','یک'),$2)>0)`
+	if e = tx.QueryRowContext(ctx, "SELECT count(*)"+filter, center, q.Search, q.ExamCompatible, q.Kind).Scan(&p.Total); e != nil {
 		return p, e
 	}
-	rows, e := tx.QueryContext(ctx, "SELECT q.id,q.current_version,v.content->>'prompt',v.content->>'subject',a.display_name,coalesce(v.content->>'imageId','')<>'',v.course_id IS NULL"+filter+" ORDER BY q.created_at DESC,q.id LIMIT 10 OFFSET $3", center, q.Search, (q.Page-1)*10)
+	rows, e := tx.QueryContext(ctx, "SELECT q.id,q.current_version,v.content->>'prompt',v.content->>'subject',a.display_name,coalesce(v.content->>'imageId','')<>'',v.course_id IS NULL,coalesce(v.content->>'kind','single_choice')"+filter+" ORDER BY q.created_at DESC,q.id LIMIT 10 OFFSET $5", center, q.Search, q.ExamCompatible, q.Kind, (q.Page-1)*10)
 	if e != nil {
 		return p, e
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var item Item
-		if e = rows.Scan(&item.ID, &item.Version, &item.Prompt, &item.Subject, &item.Author, &item.HasImage, &item.NeedsMapping); e != nil {
+		if e = rows.Scan(&item.ID, &item.Version, &item.Prompt, &item.Subject, &item.Author, &item.HasImage, &item.NeedsMapping, &item.Kind); e != nil {
 			return p, e
 		}
 		p.Items = append(p.Items, item)
 	}
 	return p, rows.Err()
+}
+
+func nullableJSON(v json.RawMessage) any {
+	if len(v) == 0 {
+		return nil
+	}
+	return string(v)
 }

@@ -39,6 +39,7 @@ func Registry() []Spec {
 		edu("spaces", "فضای آموزشی", "education_spaces", true, true),
 		edu("classes", "کلاس", "education_classes", true, true),
 		edu("offerings", "ارائهٔ درس", "education_offerings", true, true),
+		{Code: "question-references", Label: "مرجع مشترک سؤال", Table: "question_references", Key: "r.id::text", Title: "(SELECT title FROM question_reference_versions v WHERE v.center=r.center AND v.reference_id=r.id AND v.version=r.current_version)", Permission: "questions.delete", Scope: "r.center=$1", Revision: true, Ignore: ignored("question_reference_versions")},
 		{Code: "questions", Label: "سؤال", Table: "questions", Key: "r.id::text", Title: "coalesce((SELECT v.content->>'prompt' FROM question_versions v WHERE v.center=r.center AND v.question_id=r.id AND v.version=r.current_version),'سؤال')", Permission: "questions.delete", Scope: "r.center=$1", Ignore: ignored("question_versions")},
 		{Code: "question-images", Label: "تصویر سؤال", Table: "question_images", Key: "r.id::text", Title: "'تصویر سؤال · '||left(r.id::text,8)", Permission: "questions.delete", Scope: "r.center=$1"},
 		{Code: "exams", Label: "آزمون", Table: "exams", Key: "r.id::text", Title: "r.content->>'title'", Permission: "exams.delete", Scope: "r.center=$1", Revision: true, Ignore: ignored("exam_commands", "exam_questions", "exam_audit")},

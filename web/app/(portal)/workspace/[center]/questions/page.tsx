@@ -1,3 +1,4 @@
+import { kinds } from "../../../../../features/questions/formats";
 import { ListToolbar } from "../../../../../features/workspace/ListToolbar";
 import { ListPanel } from "../../../../../features/workspace/ListPanel";
 import { PageLinks } from "../../../../../components/navigation/PageLinks";
@@ -16,10 +17,19 @@ export default async function Questions({
   searchParams,
 }: {
   params: Promise<{ center: string }>;
-  searchParams: Promise<{ q?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; page?: string; kind?: string }>;
 }) {
   const { center } = await params,
     query = await searchParams;
+  if (query.kind && !Object.hasOwn(kinds, query.kind))
+    return (
+      <p>
+        نوع سؤال انتخاب‌شده معتبر نیست.{" "}
+        <Link href={"/workspace/" + encodeURIComponent(center) + "/questions"}>
+          بازگشت به بانک سؤال
+        </Link>
+      </p>
+    );
   const [w, data] = await Promise.all([
     currentWorkspace(center),
     questionData<QuestionPage>(center, "?" + new URLSearchParams(query)),
@@ -28,7 +38,13 @@ export default async function Questions({
   const root = "/workspace/" + encodeURIComponent(center) + "/questions",
     pages = Math.max(1, Math.ceil(data.total / data.pageSize));
   const pageLink = (page: number) =>
-    root + "?" + new URLSearchParams({ q: query.q || "", page: String(page) });
+    root +
+    "?" +
+    new URLSearchParams({
+      q: query.q || "",
+      kind: query.kind || "",
+      page: String(page),
+    });
   return (
     <section className="stack">
       <PageHeader
@@ -39,6 +55,8 @@ export default async function Questions({
         <ListToolbar
           actions={
             <>
+              <Link href={root + "/word"}>ورود و خروج Word</Link>
+              <Link href={root + "/references"}>مرجع‌های مشترک</Link>
               {w?.grants.includes("questions.design") && (
                 <Link className="button" href={root + "/new"}>
                   + تألیف سؤال
@@ -47,7 +65,7 @@ export default async function Questions({
             </>
           }
         >
-          <form role="search">
+          <form role="search" action={root} method="get">
             <label htmlFor="question-search">جست‌وجوی سؤال</label>
             <div>
               <input
@@ -56,8 +74,23 @@ export default async function Questions({
                 defaultValue={query.q}
                 placeholder="صورت سؤال یا درس"
               />
+              <label>
+                نوع سؤال در بانک
+                <select
+                  aria-label="نوع سؤال در بانک"
+                  name="kind"
+                  defaultValue={query.kind || ""}
+                >
+                  <option value="">همهٔ انواع</option>
+                  {Object.entries(kinds).map(([kind, entry]) => (
+                    <option key={kind} value={kind}>
+                      {entry.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <button>جست‌وجو</button>
-              {query.q && <Link href={root}>پاک کردن</Link>}
+              {(query.q || query.kind) && <Link href={root}>پاک کردن</Link>}
             </div>
           </form>
         </ListToolbar>
@@ -80,9 +113,10 @@ export default async function Questions({
                         ? item.prompt.slice(0, 130) + "…"
                         : item.prompt}
                     </strong>
+                    <small>{kinds[item.kind || "single_choice"].label}</small>
                     {item.hasImage && <small>دارای تصویر مرجع</small>}
                     {item.needsMapping && (
-                      <small>نیازمند انتخاب درس و مبحث از تعاریف آموزشی</small>
+                      <small>نیازمند انتخاب درس از تعاریف آموزشی</small>
                     )}
                   </td>
                   <td>
@@ -116,7 +150,7 @@ export default async function Questions({
               <p>
                 {query.q
                   ? "عبارت دیگری جست‌وجو کنید."
-                  : "یک سؤال تصویری بسازید و پیش‌نمایش آن را در موبایل ببینید."}
+                  : "یک سؤال بسازید و پیش‌نمایش آن را در موبایل ببینید."}
               </p>
             </div>
           )}

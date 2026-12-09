@@ -1,0 +1,12 @@
+[
+ {"kind":"single_choice","body":{"options":[{"id":"a","text":"الف"},{"id":"b","text":"ب"}],"fixedOrder":true},"key":{"correct":["b"]}},
+ {"kind":"multiple_choice","body":{"options":[{"id":"a","text":"الف"},{"id":"b","text":"ب"}],"fixedOrder":false},"key":{"correct":["a","b"]}},
+ {"kind":"true_false","body":{"parts":[{"id":"p","text":"گزارهٔ مرجع","points100":100}]},"key":{"correct":{"p":false}}},
+ {"kind":"true_false_set","body":{"parts":[{"id":"a","text":"گزارهٔ اول","points100":50},{"id":"b","text":"گزارهٔ دوم","points100":50}]},"key":{"correct":{"a":true,"b":false}}},
+ {"kind":"fill_blanks","body":{"parts":[{"id":"a","label":"جزء اول","points100":50},{"id":"b","label":"جزء دوم","points100":50}]},"key":{"accepted":{"a":["پاسخ نمونه"],"b":["۱۲"]}}},
+ {"kind":"short_answer","body":{"parts":[{"id":"p","label":"پاسخ کوتاه","points100":100}]},"key":{"accepted":{"p":["پاسخ نمونه"]}}},
+ {"kind":"essay","body":{"maxCharacters":20000,"maxFiles":0},"key":{"modelResponse":"نمونهٔ پاسخ تشریحی","criteria":[{"id":"p","title":"روش","points100":100,"guide":"دقت و روش حل را بررسی کنید."}]}},
+ {"kind":"file","body":{"maxCharacters":1000,"maxFiles":3},"key":{"modelResponse":"نمونهٔ پاسخ تشریحی","criteria":[{"id":"p","title":"روش","points100":100,"guide":"دقت و روش حل را بررسی کنید."}]}},
+ {"kind":"artwork","body":{"maxCharacters":2000,"maxFiles":5},"key":{"modelResponse":"نمونهٔ پاسخ تشریحی","criteria":[{"id":"p","title":"خلاقیت","points100":100,"guide":"دقت و روش حل را بررسی کنید."}]}},
+ {"kind":"matching","body":{"left":[{"id":"a","text":"عبارت اول","points100":50},{"id":"b","text":"عبارت دوم","points100":50}],"right":[{"id":"x","text":"پاسخ اول"},{"id":"y","text":"پاسخ دوم"}]},"key":{"pairs":{"a":"y","b":"x"}}}
+]

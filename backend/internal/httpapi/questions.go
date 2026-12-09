@@ -3,6 +3,7 @@ package httpapi
 import (
 	"arezo/internal/access"
 	"arezo/internal/questions"
+	"arezo/internal/questions/questiontype"
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
@@ -34,9 +35,9 @@ func QuestionRoutes(base http.Handler, s questions.Service, images questions.Ima
 			case errors.Is(e, questions.Missing):
 				problem(w, 404, "سؤال یا تصویر پیدا نشد.")
 			case errors.Is(e, questions.Conflict):
-				problem(w, 409, "نسخهٔ سؤال تغییر کرده است. ابتدا نسخهٔ تازه را بازخوانی کنید.")
+				problem(w, 409, "نسخهٔ رکورد تغییر کرده است. ابتدا نسخهٔ تازه را بازخوانی کنید.")
 			case errors.Is(e, questions.Invalid):
-				problem(w, 422, "صورت سؤال، گزینه‌ها، کلید، بارم و مشخصات تصویر را بررسی کنید.")
+				problem(w, 422, "صورت سؤال یا مرجع، کلید، بارم اجزا و مشخصات تصویر را بررسی کنید.")
 			default:
 				internal(w, e)
 			}
@@ -45,12 +46,51 @@ func QuestionRoutes(base http.Handler, s questions.Service, images questions.Ima
 	root := "/api/centers/{center}/questions"
 	handle("GET "+root, func(w http.ResponseWriter, r *http.Request, hash []byte) error {
 		page, _ := strconv.Atoi(r.URL.Query().Get("page"))
-		p, e := s.List(r.Context(), hash, r.PathValue("center"), questions.Query{Search: r.URL.Query().Get("q"), Page: page})
+		p, e := s.List(r.Context(), hash, r.PathValue("center"), questions.Query{Search: r.URL.Query().Get("q"), Page: page, Kind: questiontype.Kind(r.URL.Query().Get("kind")), ExamCompatible: r.URL.Query().Get("examCompatible") == "1"})
 		if e == nil {
 			output(w, 200, p)
 		}
 		return e
 	})
+
+	handle("GET "+root+"/references", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+		out, e := s.ListReferences(r.Context(), h, r.PathValue("center"), r.URL.Query().Get("q"), page)
+		if e == nil {
+			output(w, 200, out)
+		}
+		return e
+	})
+	handle("GET "+root+"/references/{reference}", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		version, e := strconv.Atoi(r.URL.Query().Get("version"))
+		if r.URL.Query().Has("version") && e != nil {
+			return questions.Invalid
+		}
+		out, e := s.ReadReference(r.Context(), h, r.PathValue("center"), r.PathValue("reference"), version)
+		if e == nil {
+			output(w, 200, out)
+		}
+		return e
+	})
+	referenceSave := func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		typ, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
+		if typ != "application/json" {
+			return questions.Invalid
+		}
+		var in questions.ReferenceCommand
+		d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 131072))
+		d.DisallowUnknownFields()
+		if d.Decode(&in) != nil || d.Decode(&struct{}{}) != io.EOF {
+			return questions.Invalid
+		}
+		out, e := s.SaveReference(r.Context(), h, r.PathValue("center"), r.PathValue("reference"), in)
+		if e == nil {
+			output(w, 200, out)
+		}
+		return e
+	}
+	handle("POST "+root+"/references", referenceSave)
+	handle("PUT "+root+"/references/{reference}", referenceSave)
 	handle("GET "+root+"/{id}", func(w http.ResponseWriter, r *http.Request, hash []byte) error {
 		version, e := strconv.Atoi(r.URL.Query().Get("version"))
 		if r.URL.Query().Has("version") && e != nil {

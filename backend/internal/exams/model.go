@@ -2,6 +2,7 @@
 package exams
 
 import (
+	"arezo/internal/questions"
 	"context"
 	"errors"
 	"regexp"
@@ -36,16 +37,17 @@ type Command struct {
 	Content          Content `json:"content"`
 }
 type Question struct {
-	NeedsMapping bool     `json:"needsMapping"`
-	ID           string   `json:"id"`
-	Version      int      `json:"version"`
-	Prompt       string   `json:"prompt"`
-	Choices      []string `json:"choices"`
-	ImageID      string   `json:"imageId"`
-	Alt          string   `json:"alt"`
-	Subject      string   `json:"subject"`
-	Points100    int      `json:"points100"`
-	FixedOptions bool     `json:"fixedOptions"`
+	Reference    *questions.SharedReference `json:"reference,omitempty"`
+	NeedsMapping bool                       `json:"needsMapping"`
+	ID           string                     `json:"id"`
+	Version      int                        `json:"version"`
+	Prompt       string                     `json:"prompt"`
+	Choices      []string                   `json:"choices"`
+	ImageID      string                     `json:"imageId"`
+	Alt          string                     `json:"alt"`
+	Subject      string                     `json:"subject"`
+	Points100    int                        `json:"points100"`
+	FixedOptions bool                       `json:"fixedOptions"`
 }
 type Scoring struct {
 	Version  int    `json:"version"`
@@ -193,7 +195,7 @@ func (s Service) Image(ctx context.Context, h []byte, center, id, imageID string
 		return "", nil, e
 	}
 	for _, q := range p.Questions {
-		if q.ImageID == imageID {
+		if q.ImageID == imageID || (q.Reference != nil && q.Reference.ImageID == imageID) {
 			return s.Images.LoadReference(ctx, center, imageID, q.ID, q.Version)
 		}
 	}
