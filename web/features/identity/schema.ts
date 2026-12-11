@@ -8322,6 +8322,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/exam-analysis/{exam}/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Descriptive comparison using immutable group membership and labels captured inside new attempt starts; no reconstruction of unknown history */
+        get: {
+            parameters: {
+                query?: {
+                    keyVersion?: number;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    exam: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Snapshot coverage, overlapping membership, complete released same-key score aggregates, minimum sample 10 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GroupComparison"];
+                    };
+                };
+                /** @description Requires questions.analyze */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid key version or supported population/group/form limit exceeded */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -11456,6 +11512,32 @@ export interface components {
             notEvaluated: number;
             alpha: number | null;
             status: string;
+        };
+        ComparisonGroup: {
+            id: string;
+            title: string;
+            ungrouped: boolean;
+            participants: number;
+            released: number;
+            pending: number;
+            meanPercent: number | null;
+            stdDevPercent: number | null;
+            variant: number;
+        };
+        GroupComparison: {
+            id: string;
+            title: string;
+            keyVersion: number;
+            keyVersions: number[];
+            submitted: number;
+            snapshotted: number;
+            unknown: number;
+            overlapping: number;
+            minimum: number;
+            page: number;
+            pageSize: number;
+            total: number;
+            items: components["schemas"]["ComparisonGroup"][];
         };
     };
     responses: {

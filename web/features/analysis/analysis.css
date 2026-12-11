@@ -102,3 +102,5 @@
 .analysis-statistic-method p + p { margin-block-start: 12px; }
 .analysis-statistic-method ul { padding-inline-start: 24px; margin-block: 12px; }
 .analysis-reliability bdi, .analysis-discrimination bdi { font-variant-numeric: tabular-nums; }
+
+.analysis-related a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: 16px; border: 1px solid var(--border); border-radius: var(--control-radius); text-underline-offset: 4px; }

@@ -16,6 +16,22 @@ func attachAnalysisRoutes(handle func(string, func(http.ResponseWriter, *http.Re
 		}
 		return e
 	})
+	handle("GET "+root+"/{exam}/groups", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+		version := -1
+		if raw := r.URL.Query().Get("keyVersion"); raw != "" {
+			n, e := strconv.Atoi(raw)
+			if e != nil || n < 0 {
+				return marking.Invalid
+			}
+			version = n
+		}
+		v, e := s.GroupComparison(r.Context(), h, r.PathValue("center"), r.PathValue("exam"), version, page)
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
 	handle("GET "+root+"/{exam}", func(w http.ResponseWriter, r *http.Request, h []byte) error {
 		page, _ := strconv.Atoi(r.URL.Query().Get("page"))
 		version := -1

@@ -12790,6 +12790,116 @@
             "type": "string"
           }
         }
+      },
+      "ComparisonGroup": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "ungrouped",
+          "participants",
+          "released",
+          "pending",
+          "meanPercent",
+          "stdDevPercent",
+          "variant"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "ungrouped": {
+            "type": "boolean"
+          },
+          "participants": {
+            "type": "integer"
+          },
+          "released": {
+            "type": "integer"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "meanPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "stdDevPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "variant": {
+            "type": "integer"
+          }
+        }
+      },
+      "GroupComparison": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "keyVersion",
+          "keyVersions",
+          "submitted",
+          "snapshotted",
+          "unknown",
+          "overlapping",
+          "minimum",
+          "page",
+          "pageSize",
+          "total",
+          "items"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "keyVersion": {
+            "type": "integer"
+          },
+          "keyVersions": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "submitted": {
+            "type": "integer"
+          },
+          "snapshotted": {
+            "type": "integer"
+          },
+          "unknown": {
+            "type": "integer"
+          },
+          "overlapping": {
+            "type": "integer"
+          },
+          "minimum": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparisonGroup"
+            }
+          }
+        }
       }
     },
     "responses": {
@@ -24403,6 +24513,62 @@
           },
           "422": {
             "description": "Invalid version or cohort above 1000"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/exam-analysis/{exam}/groups": {
+      "get": {
+        "summary": "Descriptive comparison using immutable group membership and labels captured inside new attempt starts; no reconstruction of unknown history",
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exam",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "keyVersion",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Snapshot coverage, overlapping membership, complete released same-key score aggregates, minimum sample 10",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupComparison"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires questions.analyze"
+          },
+          "422": {
+            "description": "Invalid key version or supported population/group/form limit exceeded"
           }
         }
       }

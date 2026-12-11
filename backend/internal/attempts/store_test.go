@@ -112,6 +112,10 @@ func TestPersistentCandidateFlow(t *testing.T) {
 	exec("INSERT INTO questions(center,id,author_id,current_version) VALUES($1,$2,$3,1)", c, legacyID, account)
 	exec("INSERT INTO question_versions(center,question_id,version,content,answer_key,actor_id,request_id,fingerprint) VALUES($1,$2,1,$3,1,$4,gen_random_uuid(),'x')", c, legacyID, old, account)
 	exec("INSERT INTO exam_questions(center,exam_id,position,question_id,question_version,content,answer_key) VALUES($1,$2,10,$3,1,$4,1)", c, examID, legacyID, old)
+	originalGroup, otherGroup := uid(), uid()
+	exec("INSERT INTO center_policies(center) VALUES($1)", c)
+	exec("INSERT INTO candidate_groups(center,id,title) VALUES($1,$2,'گروه اولیه'),($1,$3,'گروه همراه')", c, originalGroup, otherGroup)
+	exec("INSERT INTO candidate_group_members VALUES($1,$2,$4),($1,$3,$4)", c, originalGroup, otherGroup, account)
 	lobby, e := s.Lobby(ctx, hashes[0], c, examID)
 	if e != nil || !lobby.CanStart {
 		t.Fatal(lobby, e)
@@ -129,6 +133,23 @@ func TestPersistentCandidateFlow(t *testing.T) {
 		t.Fatal("concurrent start", errs)
 	}
 	v := first[0]
+	var frozen string
+	if err := db.QueryRow("SELECT groups::text FROM exam_attempt_group_snapshots WHERE center=$1 AND attempt_id=$2", c, v.ID).Scan(&frozen); err != nil || !strings.Contains(frozen, "گروه اولیه") || !strings.Contains(frozen, "گروه همراه") {
+		t.Fatal("start group evidence", frozen, err)
+	}
+	exec("UPDATE candidate_groups SET title='گروه ویرایش‌شده' WHERE center=$1 AND id=$2", c, originalGroup)
+	exec("DELETE FROM candidate_group_members WHERE center=$1 AND group_id=$2 AND account_id=$3", c, otherGroup, account)
+	if _, err := s.Start(ctx, hashes[0], c, examID, request); err != nil {
+		t.Fatal(err)
+	}
+	var retried string
+	if err := db.QueryRow("SELECT groups::text FROM exam_attempt_group_snapshots WHERE center=$1 AND attempt_id=$2", c, v.ID).Scan(&retried); err != nil || retried != frozen {
+		t.Fatal("retry rewrote historical groups", err)
+	}
+	if _, err := db.Exec("DELETE FROM exam_attempt_group_snapshots WHERE center=$1 AND attempt_id=$2", c, v.ID); err == nil {
+		t.Fatal("group evidence deleted")
+	}
+
 	if _, e = s.Read(ctx, hashes[1], c, v.ID); !errors.Is(e, Missing) {
 		t.Fatal("other owner", e)
 	}
@@ -139,7 +160,7 @@ func TestPersistentCandidateFlow(t *testing.T) {
 		t.Fatal("staff attempt", e)
 	}
 	bytes, _ := json.Marshal(v)
-	for _, secret := range []string{"PRIVATE", "structuredKey", "correct", "answer_key", "criteria", "users"} {
+	for _, secret := range []string{"PRIVATE", "structuredKey", "correct", "answer_key", "criteria", "users", "گروه اولیه", "گروه همراه"} {
 		if strings.Contains(string(bytes), secret) {
 			t.Fatal("private data", secret)
 		}
@@ -218,6 +239,10 @@ func TestPersistentCandidateFlow(t *testing.T) {
 	if err != nil || other.DueAt.Sub(other.StartedAt) != time.Hour {
 		t.Fatal("individual duration", other.DueAt, err)
 	}
+	var noGroups string
+	if err := db.QueryRow("SELECT groups::text FROM exam_attempt_group_snapshots WHERE center=$1 AND attempt_id=$2", c, other.ID).Scan(&noGroups); err != nil || noGroups != "[]" {
+		t.Fatal("known empty group snapshot", noGroups, err)
+	}
 	next := 7
 	other, err = s.Save(ctx, hashes[1], c, other.ID, Command{RequestID: uid(), ExpectedRevision: other.Revision, QuestionID: other.Questions[0].ID, Answer: json.RawMessage("null"), NextPosition: &next})
 	if err != nil {
@@ -292,6 +317,10 @@ func TestPersistentCandidateFlow(t *testing.T) {
 	if e != nil || second.Number != 2 {
 		t.Fatal("second attempt", e)
 	}
+	var nextGroups string
+	if err := db.QueryRow("SELECT groups::text FROM exam_attempt_group_snapshots WHERE center=$1 AND attempt_id=$2", c, second.ID).Scan(&nextGroups); err != nil || !strings.Contains(nextGroups, "گروه ویرایش‌شده") || strings.Contains(nextGroups, "گروه همراه") {
+		t.Fatal("new attempt gets new membership", nextGroups, err)
+	}
 	exec("UPDATE exam_attempts SET due_at=clock_timestamp()-interval '1 second' WHERE center=$1 AND id=$2", c, second.ID)
 	if e = s.Expire(ctx); e != nil {
 		t.Fatal(e)
@@ -323,8 +352,12 @@ func TestPersistentCandidateFlow(t *testing.T) {
 		t.Fatal("historical receipt", err)
 	}
 	presentations(historical, 0)
+	var historicalGroups int
+	if err := db.QueryRow("SELECT count(*) FROM exam_attempt_group_snapshots WHERE center=$1 AND attempt_id=$2", c, historical).Scan(&historicalGroups); err != nil || historicalGroups != 0 {
+		t.Fatal("historical groups inferred", historicalGroups, err)
+	}
 	// The shared audience gate is rechecked on every request, including files and receipts.
-	exec("INSERT INTO center_policies(center) VALUES($1)", c)
+	exec("INSERT INTO center_policies(center) VALUES($1) ON CONFLICT DO NOTHING", c)
 	exec("INSERT INTO center_features(center,feature) VALUES($1,'exam.participate')", c)
 	exec("UPDATE centers SET candidate_groups_enabled=true WHERE slug=$1", c)
 	if _, err := s.Read(ctx, hashes[0], c, v.ID); !errors.Is(err, Missing) {

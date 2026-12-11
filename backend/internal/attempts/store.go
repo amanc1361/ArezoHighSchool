@@ -212,6 +212,14 @@ func (s Store) Start(ctx context.Context, h []byte, c, id, request string) (View
 	if e != nil {
 		return View{}, e
 	}
+	// One MVCC statement captures a coherent membership/label set. Existing
+	// attempts and retries never infer missing historical membership.
+	if _, e = tx.ExecContext(ctx, `INSERT INTO exam_attempt_group_snapshots(center,attempt_id,groups)
+      SELECT $1,$2,coalesce(jsonb_agg(jsonb_build_object('id',g.id,'title',g.title) ORDER BY g.id),'[]'::jsonb)
+      FROM candidate_group_members gm JOIN candidate_groups g ON g.center=gm.center AND g.id=gm.group_id
+      WHERE gm.center=$1 AND gm.account_id=$3 AND g.deleted_at IS NULL`, c, attemptID, a.ID); e != nil {
+		return View{}, e
+	}
 	v, e := presentedView(ctx, tx, c, attemptID, a, x)
 	if e != nil {
 		return v, e

@@ -37,6 +37,8 @@ func MarkingRoutes(base http.Handler, s marking.Store) http.Handler {
 				problem(w, 409, "ارزیابی در پنجرهٔ دیگری تغییر کرده است؛ پیش‌نویس خود را نگه دارید و وضعیت ثبت‌شده را بازخوانی کنید.")
 			case errors.Is(e, marking.Pending):
 				problem(w, 422, "ارزیابی، بازبینی یا اعتراض باز و زمان مجاز انتشار نتیجه را بررسی کنید.")
+			case errors.Is(e, marking.GroupComparisonLimit):
+				problem(w, 422, "مقایسهٔ این برش تا ۲۰۰ گروه تاریخی و ۲۰۰ سؤال پشتیبانی می‌شود.")
 			case errors.Is(e, marking.RubricLimit):
 				problem(w, 422, "تعریف‌های روبریک این نسخهٔ سؤال از سقف ۱۰ تعریف بیشتر است؛ گزارش نیاز به بررسی داده دارد.")
 			case errors.Is(e, marking.AnalysisLimit):

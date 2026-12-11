@@ -8,7 +8,7 @@ import { chromium, type Page, type APIResponse } from "playwright-core";
 import { educationReferences } from "./fixtures/education.mts";
 
 test("released rubric evidence remains private, historical and observation scoped",{timeout:180000},async()=>{
- assert.equal(process.env.AREZO_ANALYSIS_TEST_WRITES,"isolated");const db=new URL(process.env.DATABASE_URL!);assert.equal(db.hostname,"127.0.0.1");assert.equal(db.port,"15439");assert.match(db.pathname,/^\/arezo_analysis_phase4_(rubric|psych)_20261211$/);
+ assert.equal(process.env.AREZO_ANALYSIS_TEST_WRITES,"isolated");const db=new URL(process.env.DATABASE_URL!);assert.equal(db.hostname,"127.0.0.1");assert.equal(db.port,"15439");assert.match(db.pathname,/^\/arezo_analysis_phase4_(rubric|psych|groups)_20261211$/);
  const baseURL=process.env.AREZO_TEST_WEB_URL!;assert.equal(new URL(baseURL).port,"3117");
  const context=await chromium.launchPersistentContext(fileURLToPath(new URL("../../.taste-skill/chrome-rubric-acceptance",import.meta.url)),{executablePath:process.env.CHROME_BIN,headless:true,args:["--no-sandbox"],baseURL,viewport:{width:1440,height:1000}});
  const page=context.pages()[0],learner=await context.browser()!.newPage({baseURL});const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));
