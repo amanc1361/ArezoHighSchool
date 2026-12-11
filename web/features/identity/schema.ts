@@ -8438,6 +8438,122 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/participation/{exam}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current candidate result selected from published same-key attempts */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    exam: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Own selected result and published attempt totals */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttemptSelectionResult"];
+                    };
+                };
+                /** @description Not an active candidate */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not in live exam audience */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unsupported attempt count */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/exam-analysis/{exam}/ranking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shared competition ranks within latest-submitted same-key published cohort */
+        get: {
+            parameters: {
+                query?: {
+                    keyVersion?: number;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    exam: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Snapshot coverage, overlapping membership, complete released same-key score aggregates, minimum sample 10 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamRanking"];
+                    };
+                };
+                /** @description Requires questions.analyze */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid key version or supported population/group/form limit exceeded */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -11095,6 +11211,11 @@ export interface components {
             resultMode: "manual" | "scheduled" | "after_due";
             resultLocal: string;
             exceptions: components["schemas"]["ExamException"][];
+            /**
+             * @default latest
+             * @enum {string}
+             */
+            resultSelection: "latest" | "best";
         };
         ExamAssemblyFilter: {
             courseId: string;
@@ -11200,6 +11321,8 @@ export interface components {
             maxAttempts: number;
             canStart: boolean;
             attempts: components["schemas"]["AttemptSummary"][];
+            /** @enum {string} */
+            resultSelection: "latest" | "best";
         };
         AttemptCommand: {
             requestId: string;
@@ -11639,6 +11762,54 @@ export interface components {
             classOptions: components["schemas"]["InsightChoice"][];
             trackOptions: components["schemas"]["InsightChoice"][];
             studentOptions: components["schemas"]["InsightChoice"][];
+        };
+        AttemptResult: {
+            id: string;
+            number: number;
+            /** Format: date-time */
+            submittedAt: string;
+            available: boolean;
+            reportVersion: number;
+            score100: number | null;
+            points100: number;
+            percent: number | null;
+        };
+        AttemptSelectionResult: {
+            examId: string;
+            title: string;
+            /** @enum {string} */
+            policy: "latest" | "best";
+            keyVersion: number;
+            submitted: number;
+            published: number;
+            pending: number;
+            provisional: boolean;
+            /** @enum {string} */
+            status: "no_submissions" | "awaiting_publication" | "available";
+            selected: components["schemas"]["AttemptResult"] | null;
+            attempts: components["schemas"]["AttemptResult"][];
+        };
+        RankTier: {
+            rank: number;
+            count: number;
+            percent: number;
+        };
+        ExamRanking: {
+            keyVersion: number;
+            submitted: number;
+            eligible: number;
+            excluded: number;
+            minimum: number;
+            page: number;
+            pageSize: number;
+            total: number;
+            id: string;
+            title: string;
+            /** Format: date-time */
+            asOf: string;
+            keyVersions: number[];
+            provisional: boolean;
+            items: components["schemas"]["RankTier"][];
         };
     };
     responses: {

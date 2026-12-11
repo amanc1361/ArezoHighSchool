@@ -14,5 +14,6 @@ export default async function Participate({
     "/participation/" + encodeURIComponent(id),
   );
   if (!v) return <p>آزمون پیدا نشد یا اجازهٔ شرکت ندارید.</p>;
-  return <Lobby center={center} value={v} />;
+  const selection=await candidateData<components["schemas"]["AttemptSelectionResult"]>(center,"/participation/"+encodeURIComponent(id)+"/result");
+  return <Lobby center={center} value={v} selection={selection}/>;
 }

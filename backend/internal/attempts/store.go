@@ -84,6 +84,7 @@ func (s Store) Lobby(ctx context.Context, h []byte, c, id string) (Lobby, error)
 	}
 	opens, closes, minutes, max := limits(x, a.Username)
 	out.ExamID = id
+	out.ResultSelection = exams.EffectiveResultSelection(x.content)
 	out.Title = x.content.Title
 	out.Instructions = x.content.Instructions
 	out.Minutes = minutes

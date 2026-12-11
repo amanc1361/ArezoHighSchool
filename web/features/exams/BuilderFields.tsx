@@ -12,6 +12,7 @@ export const defaultRules = (): M["ExamRules"] => ({
   shuffleOptions: false,
   backtracking: true,
   resultMode: "manual",
+  resultSelection:"latest",
   resultLocal: "",
   exceptions: [],
 });
@@ -355,6 +356,11 @@ export function MarkingFields({
             />
           </label>
         ))}
+      <label htmlFor={id+"selection"}>مبنای نتیجه از بین تلاش‌ها</label>
+      <select id={id+"selection"} name="resultSelection" aria-describedby={id+"selection-help"} value={r.resultSelection??"latest"} onChange={e=>change({rules:{...r,resultSelection:e.target.value as "latest"|"best"}})}>
+       <option value="latest">آخرین تلاش تحویل‌شده</option><option value="best">بهترین نمرهٔ منتشرشده</option>
+      </select>
+      <p id={id+"selection-help"}>در «آخرین تلاش»، کارنامهٔ منتشرنشده با نمرهٔ قبلی جایگزین نمی‌شود. در «بهترین نمره»، فقط کارنامه‌های کامل و منتشرشدهٔ یک نسخهٔ کلید مقایسه می‌شوند؛ نتیجه با وجود تلاشِ در انتظار، موقت است. نمرهٔ مساوی با تحویل جدیدتر تعیین می‌شود.</p>
       <label htmlFor={id + "result"}>انتشار نتیجه</label>
       <select
         id={id + "result"}

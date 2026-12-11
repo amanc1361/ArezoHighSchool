@@ -41,3 +41,7 @@ cd ../web
 API_ORIGIN=http://127.0.0.1:18081 npm run build
 CHROME_BIN=/usr/bin/google-chrome AREZO_TEST_WEB_URL=http://localhost:3101 AREZO_BUILDER_TEST_WRITES=isolated node --test tests/exam-builder.test.mts tests/exams.test.mts
 ```
+
+## ادامهٔ فاز ۴ — انتخاب نتیجهٔ چند تلاش
+
+در مرحلهٔ «نمره و نتیجه»، `rules.resultSelection` برای آخرین تحویل یا بهترین کارنامهٔ منتشرشده انتخاب می‌شود و در پیش‌نمایش دیده می‌شود. نبود مقدار در دادهٔ قدیمی، آخرین تحویل است. سیاست با انتشار ثابت می‌ماند و نسخهٔ قبلی را عوض نمی‌کند. [تعریف دقیق، تساوی، انتظار و پذیرش](exam-result-selection.md).

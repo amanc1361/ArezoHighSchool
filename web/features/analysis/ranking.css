@@ -1,0 +1,38 @@
+/* Operate extension: original palette and semantic table remain intact. */
+.ranking { min-inline-size: 0; }
+.workspace-body > .ranking { gap: 24px; }
+.ranking :is(p,h2,dt,th) { overflow-wrap: anywhere; }
+.ranking-toolbar { display: grid; gap: 8px; justify-items: start; }
+.ranking-toolbar > div { display: flex; flex-wrap: wrap; gap: 12px; }
+.ranking-toolbar select { inline-size: auto; min-inline-size: 160px; }
+.ranking-toolbar p,.ranking-timestamp { color: var(--muted); font-size: .875rem; }
+.ranking-scope { background: var(--info); border-radius: var(--radius); padding: 24px; }
+.ranking-scope h2,.ranking-heading h2,.ranking-empty h2 { font-size: 1.125rem; margin-block-end: 8px; }
+.ranking-scope > p { max-inline-size: 75ch; }
+.ranking-scope dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; margin-block: 20px; }
+.ranking dt { color: var(--muted); font-size: .875rem; }
+.ranking dd { font-size: 1.5rem; font-weight: 700; margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+.ranking-pending { background: var(--attention); padding: 16px 20px; border-radius: var(--control-radius); }
+.ranking-empty { padding-block: 24px; border-block: 1px solid var(--border); }
+.ranking-empty p,.ranking-method > div { max-inline-size: 75ch; }
+.ranking-empty a { display: inline-flex; min-block-size: 44px; align-items: center; margin-block-start: 12px; }
+.ranking-heading p { color: var(--muted); }
+.ranking table { inline-size: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; margin-block: 16px; }
+.ranking caption { text-align: start; color: var(--muted); font-size: .875rem; padding-block-end: 12px; }
+.ranking :is(th,td) { text-align: start; padding: 16px; border-block-end: 1px solid var(--border); }
+.ranking thead { background: var(--paper); }
+.ranking thead th { font-size: .875rem; font-weight: 500; }
+.ranking tbody th { color: var(--action); }
+.ranking tbody th small { display: block; font-size: .8125rem; font-weight: 400; color: var(--muted); }
+.ranking-method { border-block: 1px solid var(--border); }
+.ranking-method summary { padding-block: 16px; min-block-size: 48px; cursor: pointer; }
+.ranking-method > div { padding-block-end: 24px; }
+.ranking-method p+p { margin-block-start: 12px; }
+@media(max-width:600px) {
+ .ranking-toolbar,.ranking-toolbar > div { inline-size: 100%; }
+ .ranking-toolbar select { flex: 1; min-inline-size: 0; }
+ .ranking-scope { padding: 20px 16px; }
+ .ranking-scope dl { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+ .ranking-scope dl > div:last-child { grid-column: 1/-1; }
+ .ranking :is(th,td) { padding: 12px 8px; }
+}

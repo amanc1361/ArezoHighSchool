@@ -1,0 +1,12 @@
+# Exam shared ranking
+Mode: Operate; extension of existing exam analysis. Original palette and Vazir pinned by user; no replacement world, raster or new dependencies. Apply UI/UX Pro Max to native controls and accessible tables, Design Taste to consistent edges and restrained typography, Impeccable to honest population/state and final rendered review. Existing DESIGN.md remains authoritative.
+
+## Direction contract
+**THESIS:** Staff can understand tied ranks without confusing missing reports with zero or the ranking population with all enrolled students.
+**OWN-WORLD:** Original purple action, paper/white surface, blue context and yellow pending notice. Ordinary indoor school management; incumbent reading surface retained.
+**STORY:** Analysis links to shared ranks for the same selected key. Staff sees population/eligibility and provisional status before an anonymous table of score tiers, then the disclosed method. No learner identities or private grades.
+**FIRST VIEWPORT:** Existing page header, native key selector, definition of latest submitted cohort and coverage; rank table follows with exact ties, counts and score percentages. No podium or competitive decoration. Three columns fit narrow screens; labelled native table and page links.
+**FORM:** Code-led Operate extension; no world roll or comp required. Seed none (unavailable). Color pin: «همون رنگها باشن رنگها نباید تغییر می کردن». Refine only local geometry.
+**FINISH:** Production-rendered table and empty/small/pending/historical/permission states at 1440/1024/768/390/320, detector once and fresh independent finish review. Preserve DESIGN.md; no shipping raster.
+
+Rank is 1 + number of eligible learners with a strictly higher exact score/points ratio (competition ranks 1,1,3). One latest submitted attempt per learner; active retries ignored and unpublished latest never falls back to earlier published. Last immutable release for selected key must match frozen questions/versions/weights/totals. At least10 eligible reports required for rank rows, with counts always visible; threshold is operational, not privacy or statistical certification. Unknown or invalid reports are excluded and named by coverage. Pending reports make ranks provisional. This is a live read-consistent population, not an archived rank release, official annual grade, or school/class-wide league table. Exam best/latest personal selection does not change this analytic cohort.

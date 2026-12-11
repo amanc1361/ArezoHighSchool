@@ -194,6 +194,7 @@ export function ExamPreview({
               }[value.content.rules.resultMode]
             }
           </p>
+          <p>مبنای نتیجه: {value.content.rules.resultSelection==="best"?"بهترین نمرهٔ منتشرشده":"آخرین تلاش تحویل‌شده"}</p>
           {value.content.rules.resultMode === "scheduled" && (
             <p>
               {persian(value.content.rules.resultLocal.slice(0, 10)) +

@@ -10,6 +10,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	_ "github.com/lib/pq"
 	"os"
 	"strings"
@@ -366,8 +367,20 @@ func TestVersionedMarkingAndBlindQueue(t *testing.T) {
 	}
 
 	// Automatic release follows the last exception or scheduled publication time.
+	backlogCounter := 0
 	for _, mode := range []string{"after_due", "scheduled"} {
 		for _, future := range []bool{true, false} {
+			// A real bounded queue: 26 manual sheets sort before the target. One pass
+			// cannot reach it; subsequent worker passes must still release due results.
+			for n := 0; n < 26; n++ {
+				backlogCounter++
+				backlog := p
+				backlog.Title = "صف دستی پذیرش"
+				backlog.Questions = p.Questions[:1]
+				_, _, sheet := makeSheet(backlog, qs[:1])
+				exec("UPDATE marking_sheets SET id=$3 WHERE center=$1 AND id=$2", c, sheet, fmt.Sprintf("00000000-0000-0000-0000-%012d", backlogCounter))
+			}
+
 			auto := p
 			auto.Title = "خودکار"
 			auto.Questions = p.Questions[:1]
@@ -382,8 +395,17 @@ func TestVersionedMarkingAndBlindQueue(t *testing.T) {
 				rules.ResultLocal = local(time.Hour)
 			}
 			auto.Rules = &rules
-			_, a, sheetID := makeSheet(auto, qs[:1])
+			_, a, originalSheetID := makeSheet(auto, qs[:1])
+			sheetID := fmt.Sprintf("ffffffff-ffff-ffff-ffff-%012d", backlogCounter)
+			exec("UPDATE marking_sheets SET id=$3 WHERE center=$1 AND id=$2", c, originalSheetID, sheetID)
 			if err := s.Tick(ctx); err != nil {
+				t.Fatal("first bounded pass", err)
+			}
+			var firstPass int
+			if err := db.QueryRow("SELECT count(*) FROM marking_releases WHERE center=$1 AND sheet_id=$2", c, sheetID).Scan(&firstPass); err != nil || firstPass != 0 {
+				t.Fatal("target skipped the 26-sheet backlog", firstPass, err)
+			}
+			if err := drainMarkingAcceptance(ctx, s, db); err != nil {
 				t.Fatal("worker", err)
 			}
 			var count int

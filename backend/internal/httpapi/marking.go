@@ -50,6 +50,13 @@ func MarkingRoutes(base http.Handler, s marking.Store) http.Handler {
 			}
 		})
 	}
+	handle("GET /api/centers/{center}/participation/{exam}/result", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		v, e := s.SelectedResult(r.Context(), h, r.PathValue("center"), r.PathValue("exam"))
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
 	root := "/api/centers/{center}/marking"
 	handle("GET "+root, func(w http.ResponseWriter, r *http.Request, h []byte) error {
 		page, _ := strconv.Atoi(r.URL.Query().Get("page"))

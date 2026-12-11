@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import {SelectedResult} from "./SelectedResult";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { components } from "../identity/schema";
@@ -13,9 +14,11 @@ export const date = (v: string) =>
 export function Lobby({
   center,
   value,
+  selection,
 }: {
   center: string;
   value: S["AttemptLobby"];
+  selection:S["AttemptSelectionResult"]|null;
 }) {
   const router = useRouter(),
     key = useRef<string | null>(null),
@@ -69,6 +72,8 @@ export function Lobby({
         زمان از لحظهٔ شروع محاسبه می‌شود و با بستن صفحه متوقف نمی‌شود. پایان
         پنجرهٔ دسترسی، مدت باقی‌مانده را محدود می‌کند.
       </p>
+      {!selection&&<p>مبنای نتیجهٔ شما: <strong>{value.resultSelection==="best"?"بهترین نمرهٔ منتشرشده":"آخرین تلاش تحویل‌شده"}</strong></p>}
+      <SelectedResult value={selection} center={center}/>
       <p role="alert">{error}</p>
       {value.attempts.map((a) => (
         <Link

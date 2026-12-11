@@ -22,6 +22,7 @@ type Exception struct {
 	ClosesLocal string `json:"closesLocal"`
 }
 type Rules struct {
+	ResultSelection  string      `json:"resultSelection,omitempty"`
 	Attempts         int         `json:"attempts"`
 	ShuffleQuestions bool        `json:"shuffleQuestions"`
 	ShuffleOptions   bool        `json:"shuffleOptions"`
@@ -75,7 +76,7 @@ func validBuilder(p Content) bool {
 	}
 	if p.Rules != nil {
 		r := p.Rules
-		if r.Attempts < 1 || r.Attempts > 10 || len(r.Exceptions) > 1000 || (r.ResultMode != "manual" && r.ResultMode != "scheduled" && r.ResultMode != "after_due") {
+		if (r.ResultSelection != "" && r.ResultSelection != "latest" && r.ResultSelection != "best") || r.Attempts < 1 || r.Attempts > 10 || len(r.Exceptions) > 1000 || (r.ResultMode != "manual" && r.ResultMode != "scheduled" && r.ResultMode != "after_due") {
 			return false
 		}
 		if r.ResultLocal != "" {
@@ -220,4 +221,12 @@ func orderSections(p Content) Content {
 		p.Questions = ordered
 	}
 	return p
+}
+
+// EffectiveResultSelection preserves the legacy latest-submission default.
+func EffectiveResultSelection(p Content) string {
+	if p.Rules != nil && p.Rules.ResultSelection == "best" {
+		return "best"
+	}
+	return "latest"
 }

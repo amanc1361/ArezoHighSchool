@@ -94,3 +94,21 @@ func TestPresentationRejectsSubstitutedSnapshots(t *testing.T) {
 		t.Fatal("frozen question order lost", out, err)
 	}
 }
+
+func TestResultSelectionPolicyDefaultsAndValidation(t *testing.T) {
+	if EffectiveResultSelection(Content{}) != "latest" {
+		t.Fatal("legacy default")
+	}
+	p := Content{Rules: &Rules{Attempts: 2, ResultMode: "manual"}}
+	if !validBuilder(p) || EffectiveResultSelection(p) != "latest" {
+		t.Fatal("legacy rules")
+	}
+	p.Rules.ResultSelection = "best"
+	if !validBuilder(p) || EffectiveResultSelection(p) != "best" {
+		t.Fatal("best policy")
+	}
+	p.Rules.ResultSelection = "invented"
+	if validBuilder(p) {
+		t.Fatal("accepted unknown result policy")
+	}
+}

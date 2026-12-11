@@ -52,16 +52,17 @@ type Summary struct {
 	Submitted bool   `json:"submitted"`
 }
 type Lobby struct {
-	ExamID       string    `json:"examId"`
-	Title        string    `json:"title"`
-	Instructions string    `json:"instructions"`
-	OpensAt      time.Time `json:"opensAt"`
-	ClosesAt     time.Time `json:"closesAt"`
-	ServerNow    time.Time `json:"serverNow"`
-	Minutes      int       `json:"minutes"`
-	MaxAttempts  int       `json:"maxAttempts"`
-	CanStart     bool      `json:"canStart"`
-	Attempts     []Summary `json:"attempts"`
+	ResultSelection string    `json:"resultSelection"`
+	ExamID          string    `json:"examId"`
+	Title           string    `json:"title"`
+	Instructions    string    `json:"instructions"`
+	OpensAt         time.Time `json:"opensAt"`
+	ClosesAt        time.Time `json:"closesAt"`
+	ServerNow       time.Time `json:"serverNow"`
+	Minutes         int       `json:"minutes"`
+	MaxAttempts     int       `json:"maxAttempts"`
+	CanStart        bool      `json:"canStart"`
+	Attempts        []Summary `json:"attempts"`
 }
 type Command struct {
 	RequestID        string          `json:"requestId"`

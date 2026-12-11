@@ -10803,6 +10803,14 @@
             "items": {
               "$ref": "#/components/schemas/ExamException"
             }
+          },
+          "resultSelection": {
+            "type": "string",
+            "enum": [
+              "latest",
+              "best"
+            ],
+            "default": "latest"
           }
         },
         "required": [
@@ -11217,6 +11225,13 @@
             "items": {
               "$ref": "#/components/schemas/AttemptSummary"
             }
+          },
+          "resultSelection": {
+            "type": "string",
+            "enum": [
+              "latest",
+              "best"
+            ]
           }
         },
         "required": [
@@ -11229,7 +11244,8 @@
           "minutes",
           "maxAttempts",
           "canStart",
-          "attempts"
+          "attempts",
+          "resultSelection"
         ]
       },
       "AttemptCommand": {
@@ -13087,6 +13103,213 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/InsightChoice"
+            }
+          }
+        }
+      },
+      "AttemptResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "submittedAt",
+          "available",
+          "reportVersion",
+          "score100",
+          "points100",
+          "percent"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "reportVersion": {
+            "type": "integer"
+          },
+          "score100": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "points100": {
+            "type": "integer"
+          },
+          "percent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "AttemptSelectionResult": {
+        "type": "object",
+        "required": [
+          "examId",
+          "title",
+          "policy",
+          "keyVersion",
+          "submitted",
+          "published",
+          "pending",
+          "provisional",
+          "status",
+          "selected",
+          "attempts"
+        ],
+        "properties": {
+          "examId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "policy": {
+            "type": "string",
+            "enum": [
+              "latest",
+              "best"
+            ]
+          },
+          "keyVersion": {
+            "type": "integer"
+          },
+          "submitted": {
+            "type": "integer"
+          },
+          "published": {
+            "type": "integer"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "provisional": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "no_submissions",
+              "awaiting_publication",
+              "available"
+            ]
+          },
+          "selected": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AttemptResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttemptResult"
+            }
+          }
+        }
+      },
+      "RankTier": {
+        "type": "object",
+        "required": [
+          "rank",
+          "count",
+          "percent"
+        ],
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "percent": {
+            "type": "number"
+          }
+        }
+      },
+      "ExamRanking": {
+        "type": "object",
+        "required": [
+          "keyVersion",
+          "submitted",
+          "eligible",
+          "excluded",
+          "minimum",
+          "page",
+          "pageSize",
+          "total",
+          "id",
+          "title",
+          "asOf",
+          "keyVersions",
+          "provisional",
+          "items"
+        ],
+        "properties": {
+          "keyVersion": {
+            "type": "integer"
+          },
+          "submitted": {
+            "type": "integer"
+          },
+          "eligible": {
+            "type": "integer"
+          },
+          "excluded": {
+            "type": "integer"
+          },
+          "minimum": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "keyVersions": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "provisional": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankTier"
             }
           }
         }
@@ -24841,6 +25064,106 @@
           },
           "422": {
             "description": "Invalid query or bounded dataset exceeded"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/participation/{exam}/result": {
+      "get": {
+        "summary": "Current candidate result selected from published same-key attempts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "exam",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Own selected result and published attempt totals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptSelectionResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an active candidate"
+          },
+          "404": {
+            "description": "Not in live exam audience"
+          },
+          "422": {
+            "description": "Unsupported attempt count"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/exam-analysis/{exam}/ranking": {
+      "get": {
+        "summary": "Shared competition ranks within latest-submitted same-key published cohort",
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exam",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "keyVersion",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Snapshot coverage, overlapping membership, complete released same-key score aggregates, minimum sample 10",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamRanking"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires questions.analyze"
+          },
+          "422": {
+            "description": "Invalid key version or supported population/group/form limit exceeded"
           }
         }
       }
