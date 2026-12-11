@@ -12900,6 +12900,196 @@
             }
           }
         }
+      },
+      "InsightQuery": {
+        "type": "object",
+        "required": [
+          "source",
+          "startsOn",
+          "endsOn",
+          "yearId",
+          "trackId",
+          "classId",
+          "student"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "startsOn": {
+            "type": "string"
+          },
+          "endsOn": {
+            "type": "string"
+          },
+          "yearId": {
+            "type": "string"
+          },
+          "trackId": {
+            "type": "string"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "student": {
+            "type": "string"
+          }
+        }
+      },
+      "InsightChoice": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "InsightPoint": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "date",
+          "total",
+          "count",
+          "value"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "Insights": {
+        "type": "object",
+        "required": [
+          "query",
+          "timezone",
+          "assignedOnly",
+          "minimum",
+          "total",
+          "scored",
+          "pending",
+          "students",
+          "unclassified",
+          "mean",
+          "trend",
+          "classes",
+          "tracks",
+          "bands",
+          "years",
+          "classOptions",
+          "trackOptions",
+          "studentOptions"
+        ],
+        "properties": {
+          "query": {
+            "$ref": "#/components/schemas/InsightQuery"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "assignedOnly": {
+            "type": "boolean"
+          },
+          "minimum": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "scored": {
+            "type": "integer"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "students": {
+            "type": "integer"
+          },
+          "unclassified": {
+            "type": "integer"
+          },
+          "mean": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightPoint"
+            }
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightPoint"
+            }
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightPoint"
+            }
+          },
+          "bands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightPoint"
+            }
+          },
+          "years": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightChoice"
+            }
+          },
+          "classOptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightChoice"
+            }
+          },
+          "trackOptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightChoice"
+            }
+          },
+          "studentOptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightChoice"
+            }
+          }
+        }
       }
     },
     "responses": {
@@ -24569,6 +24759,88 @@
           },
           "422": {
             "description": "Invalid key version or supported population/group/form limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/reports/insights": {
+      "get": {
+        "summary": "Published educational chart data with scoped filters",
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startsOn",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endsOn",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "yearId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trackId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "classId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "student",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized chart data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Insights"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Outside report or analysis permission"
+          },
+          "422": {
+            "description": "Invalid query or bounded dataset exceeded"
           }
         }
       }

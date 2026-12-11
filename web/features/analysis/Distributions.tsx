@@ -1,3 +1,4 @@
+import {Chart} from "../charts/Chart";
 import type { components } from "../identity/schema";
 const number = (n: number) => n.toLocaleString("fa", { maximumFractionDigits: 1 });
 type Row = { id: string; label: string; count: number; percent: number | null };
@@ -15,6 +16,7 @@ const bands: Record<string, string> = {
 export function ScoreDistribution({ data, minimum }: { data: components["schemas"]["ScoreDistribution"]; minimum: number }) {
  return <section className="analysis-score-distribution"><h2>توزیع نمرهٔ کل</h2><p>مبنای این بخش، آخرین کارنامهٔ کامل و منتشرشده با نسخهٔ کلید انتخابی برای هر هنرجو است؛ ثبت ارائهٔ تک‌تک سؤال‌ها شرط ورود به این توزیع نیست.</p>
  <dl className="analysis-score-summary"><div><dt>کارنامهٔ قابل محاسبه</dt><dd>{number(data.released)}</dd></div><div><dt>بدون کارنامهٔ کامل هم‌نسخه</dt><dd>{number(data.pending)}</dd></div><div><dt>میانگین نسبی نمره</dt><dd>{data.meanPercent === null ? "دادهٔ ناکافی" : number(data.meanPercent) + "٪"}</dd></div></dl>
+ <Chart title="نمودار توزیع تعداد کارنامه‌ها" description="هر ستون تعداد کارنامه‌های معتبر در یک بازهٔ نمرهٔ نسبی است؛ جدول زیر نمودار، مرز دقیق بازه‌ها را نشان می‌دهد." points={data.bands.map(b=>({id:b.id,label:bands[b.id]??b.id,value:b.count,count:b.count}))} unit="" kind="bar"/>
  <DistributionTable caption="بازه‌های نمرهٔ نسبی؛ نمرهٔ کل تقسیم بر بارم کل" label="بازهٔ نمره" rows={data.bands.map(b => ({ ...b, label: bands[b.id] ?? b.id }))} />
  <p className="analysis-hint">درصد هر بازه از {number(data.released)} کارنامهٔ قابل محاسبه است؛ موارد فاقد کارنامهٔ کامل خارج از مخرج‌اند. درصد و میانگین فقط با حداقل {number(minimum)} کارنامه نمایش داده می‌شوند.</p>
  </section>;

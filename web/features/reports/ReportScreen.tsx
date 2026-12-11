@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AsyncRecordPicker } from "../../components/forms/AsyncRecordPicker";
 import { PersianDateField } from "../../components/forms/PersianDateField";
@@ -309,6 +310,7 @@ export function ReportScreen({
             <div>
               <small>{family ? "گزارش فرزند" : "گزارش فردی"}</small>
               <h2>{authority.name}</h2>
+ {!family&&context?.canSearch&&<Link className="insight-person-link" href={`/workspace/${center}/reports/insights?source=learning&student=${encodeURIComponent(authority.student)}&startsOn=${filters.startsOn}&endsOn=${filters.endsOn}`}>نمودار پیشرفت این هنرجو</Link>}
               <bdi>{authority.student}</bdi>
             </div>
             <div>

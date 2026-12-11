@@ -529,3 +529,5 @@
     width: 100%;
   }
 }
+
+.report-person .insight-person-link{display:inline-flex;align-items:center;min-block-size:44px;margin-inline-start:12px}

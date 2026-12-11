@@ -29,6 +29,8 @@ func ReportRoutes(base http.Handler, s reports.Service) http.Handler {
 				problem(w, 403, "اختیار مشاهدهٔ این گزارش یا محدودهٔ انتخاب‌شده را ندارید؛ دسترسی دوباره بررسی می‌شود.")
 			case errors.Is(e, reports.Invalid):
 				problem(w, 422, "بازهٔ گزارش باید حداکثر ۳۶۶ روز باشد؛ تاریخ، سال، کلاس، درس و وضعیت را بررسی کنید.")
+			case errors.Is(e, reports.InsightsLimit):
+				problem(w, 422, "دادهٔ نمودار بیش از ۵۰۰۰ نتیجه یا ۲۰۰ نقطه است؛ بازه یا سال را محدودتر کنید.")
 			case errors.Is(e, reports.Limit):
 				problem(w, 422, "خروجی بیش از ۵۰۰۰ ردیف است؛ بازه یا درس را محدودتر کنید.")
 			default:
@@ -52,6 +54,14 @@ func ReportRoutes(base http.Handler, s reports.Service) http.Handler {
 		return reports.Query{YearID: q.Get("yearId"), ClassID: q.Get("classId"), Search: q.Get("q"), StartsOn: q.Get("startsOn"), EndsOn: q.Get("endsOn"), OfferingID: q.Get("offeringId"), Module: n(r, "module"), Status: q.Get("status"), Page: n(r, "page"), Section: q.Get("section")}
 	}
 	root := "/api/centers/{center}/reports"
+	handle("GET "+root+"/insights", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		q := r.URL.Query()
+		v, e := s.Insights(r.Context(), h, r.PathValue("center"), reports.InsightQuery{Source: q.Get("source"), StartsOn: q.Get("startsOn"), EndsOn: q.Get("endsOn"), YearID: q.Get("yearId"), TrackID: q.Get("trackId"), ClassID: q.Get("classId"), Student: q.Get("student")})
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
 	handle("GET "+root+"/context", func(w http.ResponseWriter, r *http.Request, h []byte) error {
 		v, e := s.Context(r.Context(), h, r.PathValue("center"))
 		if e == nil {

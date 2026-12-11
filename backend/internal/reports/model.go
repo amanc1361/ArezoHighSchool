@@ -153,6 +153,7 @@ type Export struct {
 	Learning   *LearningReport   `json:"learning"`
 }
 type Repository interface {
+	Insights(context.Context, []byte, string, InsightQuery) (Insights, error)
 	Overview(context.Context, []byte, string, OverviewQuery, bool) (Overview, error)
 	OverviewOptions(context.Context, []byte, string, string, OverviewQuery, bool) (Page[OverviewChoice], error)
 	LearningOverview(context.Context, []byte, string, OverviewQuery, bool) (LearningOverview, error)

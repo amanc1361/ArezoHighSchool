@@ -8378,6 +8378,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/reports/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published educational chart data with scoped filters */
+        get: {
+            parameters: {
+                query?: {
+                    source?: string;
+                    startsOn?: string;
+                    endsOn?: string;
+                    yearId?: string;
+                    trackId?: string;
+                    classId?: string;
+                    student?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized chart data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Insights"];
+                    };
+                };
+                /** @description Outside report or analysis permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid query or bounded dataset exceeded */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -11538,6 +11598,47 @@ export interface components {
             pageSize: number;
             total: number;
             items: components["schemas"]["ComparisonGroup"][];
+        };
+        InsightQuery: {
+            source: string;
+            startsOn: string;
+            endsOn: string;
+            yearId: string;
+            trackId: string;
+            classId: string;
+            student: string;
+        };
+        InsightChoice: {
+            id: string;
+            title: string;
+        };
+        InsightPoint: {
+            id: string;
+            label: string;
+            date: string;
+            total: number;
+            count: number;
+            value: number | null;
+        };
+        Insights: {
+            query: components["schemas"]["InsightQuery"];
+            timezone: string;
+            assignedOnly: boolean;
+            minimum: number;
+            total: number;
+            scored: number;
+            pending: number;
+            students: number;
+            unclassified: number;
+            mean: number | null;
+            trend: components["schemas"]["InsightPoint"][];
+            classes: components["schemas"]["InsightPoint"][];
+            tracks: components["schemas"]["InsightPoint"][];
+            bands: components["schemas"]["InsightPoint"][];
+            years: components["schemas"]["InsightChoice"][];
+            classOptions: components["schemas"]["InsightChoice"][];
+            trackOptions: components["schemas"]["InsightChoice"][];
+            studentOptions: components["schemas"]["InsightChoice"][];
         };
     };
     responses: {

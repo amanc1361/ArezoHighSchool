@@ -4,11 +4,12 @@ export function ReportNavigation({
   active,
 }: {
   center: string;
-  active: "individual" | "overview" | "learning";
+  active: "individual" | "overview" | "learning" | "insights";
 }) {
   const root = `/workspace/${encodeURIComponent(center)}/reports`;
   return (
     <nav className="report-navigation" aria-label="گزارش‌های آموزشی">
+<Link href={root+"/insights"} aria-current={active==="insights"?"page":undefined}>نمودارهای آموزشی</Link>
       <Link
         href={root}
         aria-current={active === "individual" ? "page" : undefined}

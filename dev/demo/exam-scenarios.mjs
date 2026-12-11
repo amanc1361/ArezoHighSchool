@@ -13,10 +13,11 @@ const manifestPath=dir+'/manifest.json';
 try { await fs.access(manifestPath);throw new Error('Scenario already exists; use manifest links instead of duplicating it'); } catch(e){if(e.code!=='ENOENT')throw e;}
 function sql(input){return execFileSync('docker',['exec','-i',container,'psql','-U',dbUser,'-d',db,'-v','ON_ERROR_STOP=1','-At'],{input,encoding:'utf8',stdio:['pipe','pipe','pipe']})}
 assert.equal(sql('SELECT current_database()').trim(),db);
-assert.equal(sql("SELECT count(*) FROM accounts WHERE username LIKE 'exam.demo.%'").trim(),'0');
-sql(`BEGIN; INSERT INTO accounts(username,display_name,password_hash) SELECT 'exam.demo.'||lpad(n::text,2,'0'),'هنرجوی ساختگی '||n,h FROM generate_series(1,40) n CROSS JOIN (SELECT crypt('Arezo-demo-1405',gen_salt('bf',10)) h) p;
-INSERT INTO memberships(account_id,center,role) SELECT id,'school','student' FROM accounts WHERE username LIKE 'exam.demo.%';
-COMMIT;`);
+const existing=Number(sql("SELECT count(*) FROM accounts WHERE username LIKE 'exam.demo.%'").trim());assert.ok(existing===0||existing===40,'Unexpected synthetic accounts');
+if(existing)assert.equal(sql("SELECT count(*) FROM accounts a JOIN memberships m ON m.account_id=a.id AND m.center='school' WHERE a.username ~ '^exam[.]demo[.][0-9]{2}$' AND a.display_name LIKE 'هنرجوی ساختگی %' AND m.role='student' AND m.active AND m.deleted_at IS NULL").trim(),'40');
+sql(`BEGIN; INSERT INTO accounts(username,display_name,password_hash) SELECT 'exam.demo.'||lpad(n::text,2,'0'),'هنرجوی ساختگی '||n,h FROM generate_series(1,40) n CROSS JOIN (SELECT crypt('Arezo-demo-1405',gen_salt('bf',10)) h) p ON CONFLICT DO NOTHING;
+INSERT INTO memberships(account_id,center,role) SELECT id,'school','student' FROM accounts WHERE username LIKE 'exam.demo.%' ON CONFLICT DO NOTHING;
+INSERT INTO center_policies(center) VALUES('school') ON CONFLICT DO NOTHING;COMMIT;`);
 if(!current)sql("INSERT INTO center_policies(center) VALUES('school') ON CONFLICT DO NOTHING;UPDATE centers SET candidate_groups_enabled=true WHERE slug='school';");
 const root='/api/centers/school';
 async function checked(res){if(!res.ok())throw Error(res.status()+' '+await res.text());return res.status()===204?null:res.json()}
@@ -55,9 +56,9 @@ function local(offset){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/T
 let seed=14051211;function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const abilities=users.map(()=>random());
 const configs=[['عملکرد بالا',.86,40],['عملکرد متوسط',.62,40],['آزمون دشوار',.34,40],['تفاوت گروه‌ها',.58,40],['نمونهٔ کم',.65,8]];
-const manifest={scenario:'five-synthetic-exams-v1',database:db,url:base,synthetic:true,students:40,groups:groups.map(g=>({id:g.id,title:g.title,members:g.members.length})),exams:[],seed:14051211};
+const manifest={scenario:'five-synthetic-exams-v1',database:db,url:base,synthetic:true,students:40,usernames:users,questionIds:questions.map(q=>q.id),groups:groups.map(g=>({id:g.id,title:g.title,members:g.members.length})),exams:[],seed:14051211};
 await fs.writeFile(manifestPath,JSON.stringify(manifest,null,2));
-const sessions=[];
+const sessions=[];let managerState;
 try{
  for(const user of users)sessions.push(await session(user));
  for(let e=0;e<configs.length;e++){
@@ -84,11 +85,11 @@ try{
   const entry={id:draft.id,title:`آزمایشی ${e+1} — ${label}`,participants:count,mean:scores.reduce((a,b)=>a+b,0)/count,min:Math.min(...scores),max:Math.max(...scores),scores,analysis:base+`/workspace/school/analysis/${draft.id}`,comparison:base+`/workspace/school/analysis/${draft.id}/groups`,reliability:analysis.reliability};
   manifest.exams.push(entry);await fs.writeFile(manifestPath,JSON.stringify(manifest,null,2));await fs.writeFile(dir+`/analysis-${e+1}.json`,JSON.stringify({analysis,comparison},null,2));console.log(JSON.stringify({exam:e+1,participants:count,mean:entry.mean,min:entry.min,max:entry.max}));
  }
- await manager.storageState({path:dir+'/manager-session.json'});
+ managerState=await manager.storageState();
 }finally{for(const s of sessions)await s.dispose();await manager.dispose()}
 // Validate that the resulting analysis is actually rendered, including mobile.
 const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
-try{const context=await browser.newContext({baseURL:base,storageState:dir+'/manager-session.json'}),page=await context.newPage();
+try{const context=await browser.newContext({baseURL:base,storageState:managerState}),page=await context.newPage();
  for(let i=0;i<manifest.exams.length;i++){const e=manifest.exams[i];await page.setViewportSize({width:1440,height:1000});await page.goto(e.analysis);await page.getByRole('heading',{name:e.title,exact:true}).waitFor();await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:dir+`/exam-${i+1}-analysis.png`,fullPage:true});await page.goto(e.comparison);await page.getByRole('heading',{name:'مقایسهٔ گروه‌ها',exact:true}).waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:dir+`/exam-${i+1}-groups.png`,fullPage:true})}
  await page.setViewportSize({width:390,height:844});await page.goto(manifest.exams[3].analysis);await page.screenshot({path:dir+'/analysis-mobile.png',fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.goto(manifest.exams[3].comparison);await page.screenshot({path:dir+'/groups-mobile.png',fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 }finally{await browser.close()}
