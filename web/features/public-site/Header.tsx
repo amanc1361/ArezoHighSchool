@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Icon } from "./Icon";
 import { useSiteContent } from "./ContentProvider";
@@ -13,28 +14,13 @@ export function Header() {
       <a className="skip" href="#main">
         {content.texts.copy1.value}
       </a>
-      <div className="top-purple-band" />
-      <section
-        className="wrap identity-row"
-        aria-label={content.texts.copy2.value}
-      >
-        <div className="identity-copy">
-          <p className="identity-slogan">{content.texts.copy3.value}</p>
-          <p className="identity-subtitle">{content.texts.copy4.value}</p>
-        </div>
-        <h1 className="identity-logo">
-          <a href="/">
-            <img
-              src={content.branding.identity}
-              alt={content.texts.copy5.value}
-              width="880"
-              height="432"
-            />
-          </a>
-        </h1>
-      </section>
       <header className="wrap nav">
+        <a className="brand" href="/" aria-label={content.texts.copy39.value}>
+          <Image src={content.branding.logo} alt="" width={52} height={52} sizes="52px" unoptimized={!content.branding.logo.startsWith("/assets/")} />
+          <span>{content.texts.copy39.value}<small>{content.texts.copy41.value}</small></span>
+        </a>
         <nav
+          onKeyDown={(event) => { if (event.key === "Escape") { setOpen(false); document.querySelector<HTMLButtonElement>(".menu")?.focus(); } }}
           id="public-nav"
           className={"navlinks " + (open ? "open" : "")}
           aria-label={content.texts.copy6.value}

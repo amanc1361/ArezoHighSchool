@@ -2859,6 +2859,24 @@
             "items": {
               "type": "string"
             }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSection"
+            }
+          },
+          "rules": {
+            "$ref": "#/components/schemas/ExamRules"
+          },
+          "marking": {
+            "$ref": "#/components/schemas/ExamScoring"
+          },
+          "selectionPlan": {
+            "$ref": "#/components/schemas/ExamSelectionPlan"
+          },
+          "assemblyDraft": {
+            "$ref": "#/components/schemas/ExamAssemblyRequest"
           }
         },
         "required": [
@@ -2929,6 +2947,15 @@
           },
           "reference": {
             "$ref": "#/components/schemas/QuestionReferenceSnapshot"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/QuestionKind"
+          },
+          "formatVersion": {
+            "type": "integer"
+          },
+          "body": {
+            "$ref": "#/components/schemas/QuestionFormatBody"
           }
         },
         "required": [
@@ -10691,6 +10718,2078 @@
           "mode",
           "questions"
         ]
+      },
+      "ExamSection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "instructions",
+          "questions"
+        ]
+      },
+      "ExamException": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "opensLocal": {
+            "type": "string"
+          },
+          "closesLocal": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "minutes",
+          "attempts",
+          "opensLocal",
+          "closesLocal"
+        ]
+      },
+      "ExamRules": {
+        "type": "object",
+        "properties": {
+          "attempts": {
+            "type": "integer"
+          },
+          "shuffleQuestions": {
+            "type": "boolean"
+          },
+          "shuffleOptions": {
+            "type": "boolean"
+          },
+          "backtracking": {
+            "type": "boolean"
+          },
+          "resultMode": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "scheduled",
+              "after_due"
+            ]
+          },
+          "resultLocal": {
+            "type": "string"
+          },
+          "exceptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamException"
+            }
+          }
+        },
+        "required": [
+          "attempts",
+          "shuffleQuestions",
+          "shuffleOptions",
+          "backtracking",
+          "resultMode",
+          "resultLocal",
+          "exceptions"
+        ]
+      },
+      "ExamAssemblyFilter": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "type": "string"
+          },
+          "topicId": {
+            "type": "string"
+          },
+          "skill": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "hasImage": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "courseId",
+          "topicId",
+          "skill",
+          "difficulty",
+          "kind"
+        ]
+      },
+      "ExamQuota": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/ExamAssemblyFilter"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "count",
+          "filter"
+        ]
+      },
+      "ExamAssemblyRequest": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "random",
+              "mixed"
+            ]
+          },
+          "fixed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSelection"
+            }
+          },
+          "quotas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamQuota"
+            }
+          },
+          "keepReferences": {
+            "type": "boolean"
+          },
+          "seed": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "fixed",
+          "quotas",
+          "keepReferences",
+          "seed"
+        ]
+      },
+      "ExamQuotaReport": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "needed": {
+            "type": "integer"
+          },
+          "available": {
+            "type": "integer"
+          },
+          "assigned": {
+            "type": "integer"
+          },
+          "missing": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "needed",
+          "available",
+          "assigned",
+          "missing"
+        ]
+      },
+      "ExamAssemblyResult": {
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSelection"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamQuotaReport"
+            }
+          },
+          "feasible": {
+            "type": "boolean"
+          },
+          "limited": {
+            "type": "boolean"
+          },
+          "seed": {
+            "type": "string"
+          },
+          "points100": {
+            "type": "integer"
+          },
+          "images": {
+            "type": "integer"
+          },
+          "fixedCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "questions",
+          "rows",
+          "feasible",
+          "limited",
+          "seed",
+          "points100",
+          "images",
+          "fixedCount"
+        ]
+      },
+      "ExamSelectionPlan": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/ExamAssemblyRequest"
+          }
+        },
+        "required": [
+          "request"
+        ]
+      },
+      "AttemptAnswer": {
+        "description": "Candidate answer only; shape validated against the frozen question kind. null clears an answer.",
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": true
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "AttemptFile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "questionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "questionId",
+          "name",
+          "mime",
+          "size"
+        ]
+      },
+      "AttemptReceipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "timeout"
+            ]
+          },
+          "digest": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "submittedAt",
+          "reason",
+          "digest"
+        ]
+      },
+      "AttemptView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "examId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "position": {
+            "type": "integer"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "serverNow": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "backtracking": {
+            "type": "boolean"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamQuestion"
+            }
+          },
+          "sections": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ExamSection"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answers": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AttemptAnswer"
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttemptFile"
+            }
+          },
+          "receipt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AttemptReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "examId",
+          "title",
+          "instructions",
+          "number",
+          "revision",
+          "position",
+          "startedAt",
+          "dueAt",
+          "serverNow",
+          "backtracking",
+          "questions",
+          "sections",
+          "answers",
+          "files",
+          "receipt"
+        ]
+      },
+      "AttemptSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer"
+          },
+          "submitted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "submitted"
+        ]
+      },
+      "AttemptLobby": {
+        "type": "object",
+        "properties": {
+          "examId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "serverNow": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "maxAttempts": {
+            "type": "integer"
+          },
+          "canStart": {
+            "type": "boolean"
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttemptSummary"
+            }
+          }
+        },
+        "required": [
+          "examId",
+          "title",
+          "instructions",
+          "opensAt",
+          "closesAt",
+          "serverNow",
+          "minutes",
+          "maxAttempts",
+          "canStart",
+          "attempts"
+        ]
+      },
+      "AttemptCommand": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer"
+          },
+          "questionId": {
+            "type": "string"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/AttemptAnswer"
+          },
+          "nextPosition": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "requestId",
+          "expectedRevision",
+          "questionId",
+          "answer"
+        ]
+      },
+      "AttemptStart": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId"
+        ]
+      },
+      "AttemptSubmit": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision"
+        ]
+      },
+      "MarkingMark": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/QuestionKind"
+          },
+          "points100": {
+            "type": "integer"
+          },
+          "score100": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "manual": {
+            "type": "boolean"
+          },
+          "feedback": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "questionId",
+          "prompt",
+          "kind",
+          "points100",
+          "score100",
+          "manual",
+          "feedback"
+        ]
+      },
+      "MarkingResultRow": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "points100": {
+            "type": "integer"
+          },
+          "score100": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feedback": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "questionId",
+          "prompt",
+          "points100",
+          "score100",
+          "feedback"
+        ]
+      },
+      "MarkingReport": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkingResultRow"
+            }
+          },
+          "score100": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "points100": {
+            "type": "integer"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "keyVersion": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "version",
+          "revision",
+          "publishedAt",
+          "rows",
+          "score100",
+          "points100",
+          "pending",
+          "keyVersion"
+        ]
+      },
+      "MarkingFile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "questionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mime",
+          "questionId"
+        ]
+      },
+      "MarkingRubricCriterion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "points100": {
+            "type": "integer"
+          },
+          "guide": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "points100",
+          "guide"
+        ]
+      },
+      "MarkingRubric": {
+        "type": "object",
+        "properties": {
+          "modelResponse": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkingRubricCriterion"
+            }
+          }
+        },
+        "required": [
+          "modelResponse",
+          "criteria"
+        ]
+      },
+      "MarkingTask": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "$ref": "#/components/schemas/ExamQuestion"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/AttemptAnswer"
+          },
+          "rubric": {
+            "$ref": "#/components/schemas/MarkingRubric"
+          }
+        },
+        "required": [
+          "question",
+          "answer",
+          "rubric"
+        ]
+      },
+      "MarkingSheet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkingMark"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkingTask"
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkingFile"
+            }
+          },
+          "preview": {
+            "$ref": "#/components/schemas/MarkingReport"
+          },
+          "canGrade": {
+            "type": "boolean"
+          },
+          "canPublish": {
+            "type": "boolean"
+          },
+          "publishedVersion": {
+            "type": "integer"
+          },
+          "publishedRevision": {
+            "type": "integer"
+          },
+          "resultMode": {
+            "type": "string"
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewSummary"
+            }
+          },
+          "reviewBlocked": {
+            "type": "boolean"
+          },
+          "publicationBlocked": {
+            "type": "boolean"
+          },
+          "keyVersion": {
+            "type": "integer"
+          },
+          "publicationHeld": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "title",
+          "marks",
+          "tasks",
+          "files",
+          "preview",
+          "canGrade",
+          "canPublish",
+          "publishedVersion",
+          "publishedRevision",
+          "resultMode",
+          "reviews",
+          "reviewBlocked",
+          "publicationBlocked",
+          "keyVersion",
+          "publicationHeld"
+        ]
+      },
+      "MarkingSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "examId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "initialized": {
+            "type": "boolean"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "publishedVersion": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "examId",
+          "title",
+          "initialized",
+          "pending",
+          "publishedVersion"
+        ]
+      },
+      "MarkingQueue": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkingSummary"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "MarkingAssessment": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer"
+          },
+          "scores": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "feedback": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "expectedRevision",
+          "scores",
+          "feedback",
+          "reason"
+        ]
+      },
+      "MarkingPublication": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "expectedRevision",
+          "reason"
+        ]
+      },
+      "CandidateResult": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "report": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MarkingReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "appeals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkingAppeal"
+            }
+          }
+        },
+        "required": [
+          "available",
+          "report",
+          "versions",
+          "appeals"
+        ]
+      },
+      "ReviewSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "questionId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "conflict",
+              "confirmed",
+              "resolved"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "questionId",
+          "state"
+        ]
+      },
+      "MarkingReview": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sheetId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "questionId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "task": {
+            "$ref": "#/components/schemas/MarkingTask"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkingFile"
+            }
+          },
+          "primary": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MarkingMark"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "secondary": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MarkingMark"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "final": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MarkingMark"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canReview": {
+            "type": "boolean"
+          },
+          "canResolve": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "sheetId",
+          "title",
+          "questionId",
+          "state",
+          "revision",
+          "task",
+          "files",
+          "primary",
+          "secondary",
+          "final",
+          "canReview",
+          "canResolve"
+        ]
+      },
+      "MarkingAppeal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "questionId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "reply": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "questionId",
+          "version",
+          "text",
+          "state",
+          "revision",
+          "reply",
+          "decision",
+          "createdAt",
+          "decidedAt"
+        ]
+      },
+      "AppealCommand": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "questionId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "version",
+          "questionId",
+          "text"
+        ]
+      },
+      "AppealDecision": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "type": "integer"
+          },
+          "expectedSheetRevision": {
+            "type": "integer"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "keep",
+              "revise"
+            ]
+          },
+          "scores": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "feedback": {
+            "type": "string"
+          },
+          "reply": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "expectedRevision",
+          "expectedSheetRevision",
+          "decision",
+          "scores",
+          "feedback",
+          "reply",
+          "reason"
+        ]
+      },
+      "AppealDetail": {
+        "type": "object",
+        "properties": {
+          "appeal": {
+            "$ref": "#/components/schemas/MarkingAppeal"
+          },
+          "sheetId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sheetRevision": {
+            "type": "integer"
+          },
+          "canDecide": {
+            "type": "boolean"
+          },
+          "task": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MarkingTask"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkingFile"
+            }
+          },
+          "mark": {
+            "$ref": "#/components/schemas/MarkingMark"
+          },
+          "published": {
+            "$ref": "#/components/schemas/MarkingResultRow"
+          }
+        },
+        "required": [
+          "appeal",
+          "sheetId",
+          "title",
+          "sheetRevision",
+          "canDecide",
+          "task",
+          "files",
+          "mark",
+          "published"
+        ]
+      },
+      "ReviewItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "review",
+              "appeal"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "prompt",
+          "state"
+        ]
+      },
+      "ReviewQueue": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewItem"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "RegradeKeyChange": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string"
+          },
+          "key": {
+            "$ref": "#/components/schemas/QuestionStructuredKey"
+          }
+        },
+        "required": [
+          "questionId",
+          "key"
+        ]
+      },
+      "RegradeKeyQuestion": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "$ref": "#/components/schemas/ExamQuestion"
+          },
+          "key": {
+            "$ref": "#/components/schemas/QuestionStructuredKey"
+          }
+        },
+        "required": [
+          "question",
+          "key"
+        ]
+      },
+      "RegradeExam": {
+        "type": "object",
+        "properties": {
+          "examId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "keyVersion": {
+            "type": "integer"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegradeKeyQuestion"
+            }
+          },
+          "submitted": {
+            "type": "integer"
+          },
+          "unsubmitted": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "examId",
+          "title",
+          "keyVersion",
+          "questions",
+          "submitted",
+          "unsubmitted",
+          "limit"
+        ]
+      },
+      "RegradeRequest": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedKeyVersion": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegradeKeyChange"
+            }
+          }
+        },
+        "required": [
+          "requestId",
+          "expectedKeyVersion",
+          "reason",
+          "changes"
+        ]
+      },
+      "RegradeRow": {
+        "type": "object",
+        "properties": {
+          "sheetId": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "keyVersion": {
+            "type": "integer"
+          },
+          "before100": {
+            "type": "integer",
+            "nullable": true
+          },
+          "after100": {
+            "type": "integer",
+            "nullable": true
+          },
+          "delta100": {
+            "type": "integer",
+            "nullable": true
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "changedQuestions": {
+            "type": "integer"
+          },
+          "publishedVersion": {
+            "type": "integer"
+          },
+          "blocked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sheetId",
+          "revision",
+          "keyVersion",
+          "before100",
+          "after100",
+          "delta100",
+          "pending",
+          "changedQuestions",
+          "publishedVersion",
+          "blocked"
+        ]
+      },
+      "RegradeBatch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "examId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "baseVersion": {
+            "type": "integer"
+          },
+          "targetVersion": {
+            "type": "integer",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegradeKeyChange"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegradeRow"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "changed": {
+            "type": "integer"
+          },
+          "blocked": {
+            "type": "integer"
+          },
+          "unsubmitted": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "appliedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "canApply": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "examId",
+          "title",
+          "baseVersion",
+          "targetVersion",
+          "reason",
+          "changes",
+          "rows",
+          "total",
+          "changed",
+          "blocked",
+          "unsubmitted",
+          "createdAt",
+          "expiresAt",
+          "appliedAt",
+          "canApply"
+        ]
+      },
+      "RegradeCatalogItem": {
+        "type": "object",
+        "properties": {
+          "examId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "keyVersion": {
+            "type": "integer"
+          },
+          "submitted": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "examId",
+          "title",
+          "keyVersion",
+          "submitted"
+        ]
+      },
+      "RegradeCatalog": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegradeCatalogItem"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "RegradeConfirmation": {
+        "type": "object",
+        "properties": {
+          "confirmed": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "confirmed"
+        ]
+      },
+      "AnalysisExam": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "AnalysisCatalog": {
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalysisExam"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          }
+        }
+      },
+      "QuestionAnalysis": {
+        "type": "object",
+        "required": [
+          "id",
+          "prompt",
+          "kind",
+          "version",
+          "points100",
+          "observed",
+          "excluded",
+          "answered",
+          "blank",
+          "correct",
+          "wrong",
+          "partial",
+          "pending",
+          "evaluated",
+          "correctPercent",
+          "meanPercent",
+          "options",
+          "discrimination"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "points100": {
+            "type": "integer"
+          },
+          "observed": {
+            "type": "integer"
+          },
+          "excluded": {
+            "type": "integer"
+          },
+          "answered": {
+            "type": "integer"
+          },
+          "blank": {
+            "type": "integer"
+          },
+          "correct": {
+            "type": "integer"
+          },
+          "wrong": {
+            "type": "integer"
+          },
+          "partial": {
+            "type": "integer"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "evaluated": {
+            "type": "integer"
+          },
+          "correctPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "meanPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionAnalysis"
+            }
+          },
+          "rubric": {
+            "$ref": "#/components/schemas/RubricAnalysis"
+          },
+          "discrimination": {
+            "$ref": "#/components/schemas/ItemDiscrimination"
+          }
+        }
+      },
+      "ExamAnalysis": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "keyVersion",
+          "minimum",
+          "started",
+          "submitted",
+          "attempts",
+          "active",
+          "awaitingExpiry",
+          "repeatSubmissions",
+          "total",
+          "page",
+          "pageSize",
+          "keyVersions",
+          "questions",
+          "scores",
+          "reliability"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "keyVersion": {
+            "type": "integer"
+          },
+          "minimum": {
+            "type": "integer"
+          },
+          "started": {
+            "type": "integer"
+          },
+          "submitted": {
+            "type": "integer"
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "active": {
+            "type": "integer"
+          },
+          "awaitingExpiry": {
+            "type": "integer"
+          },
+          "repeatSubmissions": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "keyVersions": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionAnalysis"
+            }
+          },
+          "scores": {
+            "$ref": "#/components/schemas/ScoreDistribution"
+          },
+          "reliability": {
+            "$ref": "#/components/schemas/ReliabilityAnalysis"
+          }
+        }
+      },
+      "OptionAnalysis": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "count",
+          "percent"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "percent": {
+            "type": "number",
+            "nullable": true
+          }
+        }
+      },
+      "ScoreBand": {
+        "type": "object",
+        "required": [
+          "id",
+          "count",
+          "percent"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "percent": {
+            "type": "number",
+            "nullable": true
+          }
+        }
+      },
+      "ScoreDistribution": {
+        "type": "object",
+        "required": [
+          "released",
+          "pending",
+          "meanPercent",
+          "bands"
+        ],
+        "properties": {
+          "released": {
+            "type": "integer"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "meanPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "bands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScoreBand"
+            }
+          }
+        }
+      },
+      "CriterionAnalysis": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "points100",
+          "zero",
+          "partial",
+          "full",
+          "meanScore100",
+          "meanPercent"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "points100": {
+            "type": "integer"
+          },
+          "zero": {
+            "type": "integer"
+          },
+          "partial": {
+            "type": "integer"
+          },
+          "full": {
+            "type": "integer"
+          },
+          "meanScore100": {
+            "type": "number",
+            "nullable": true
+          },
+          "meanPercent": {
+            "type": "number",
+            "nullable": true
+          }
+        }
+      },
+      "RubricGroup": {
+        "type": "object",
+        "required": [
+          "id",
+          "sample",
+          "criteria"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "integer"
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CriterionAnalysis"
+            }
+          }
+        }
+      },
+      "RubricAnalysis": {
+        "type": "object",
+        "required": [
+          "captured",
+          "unavailable",
+          "groups"
+        ],
+        "properties": {
+          "captured": {
+            "type": "integer"
+          },
+          "unavailable": {
+            "type": "integer"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RubricGroup"
+            }
+          }
+        }
+      },
+      "ItemDiscrimination": {
+        "type": "object",
+        "required": [
+          "sample",
+          "correlation",
+          "status"
+        ],
+        "properties": {
+          "sample": {
+            "type": "integer"
+          },
+          "correlation": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "ReliabilityAnalysis": {
+        "type": "object",
+        "required": [
+          "sample",
+          "excluded",
+          "minimum",
+          "questionCount",
+          "noReport",
+          "unobserved",
+          "incompatible",
+          "notEvaluated",
+          "alpha",
+          "status"
+        ],
+        "properties": {
+          "sample": {
+            "type": "integer"
+          },
+          "excluded": {
+            "type": "integer"
+          },
+          "minimum": {
+            "type": "integer"
+          },
+          "questionCount": {
+            "type": "integer"
+          },
+          "noReport": {
+            "type": "integer"
+          },
+          "unobserved": {
+            "type": "integer"
+          },
+          "incompatible": {
+            "type": "integer"
+          },
+          "notEvaluated": {
+            "type": "integer"
+          },
+          "alpha": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          }
+        }
       }
     },
     "responses": {
@@ -20437,6 +22536,1873 @@
                 "$ref": "#/components/schemas/QuestionWordExport"
               }
             }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/exams/assemble": {
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamAssemblyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Exam builder result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamAssemblyResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Denied"
+          },
+          "422": {
+            "description": "Invalid builder request"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/exams/{id}/copy": {
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string"
+                  },
+                  "revision": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "revision"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Exam builder result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPreview"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Denied"
+          },
+          "422": {
+            "description": "Invalid builder request"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/participation/{exam}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "exam",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptLobby"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/participation/{exam}/start": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "exam",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptView"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptStart"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/attempts/{id}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptView"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptView"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptCommand"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/attempts/{id}/submit": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptView"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptSubmit"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/attempts/{id}/files/{question}": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "question",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "requestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Arezo-Request",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "candidate"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptFile"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/attempts/{id}/files/{file}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private binary file",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/attempts/{id}/images/{image}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "image",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private binary file",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/marking": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exam",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkingQueue"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/marking/{id}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkingSheet"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/marking/{id}/assess/{question}": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "question",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkingSheet"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkingAssessment"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/marking/{id}/publish": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkingReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkingPublication"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/attempts/{id}/result": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/marking/{id}/files/{file}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private resource",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/marking/{id}/images/{image}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "image",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private resource",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/reviewing": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQueue"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/marking/{id}/review/{question}": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "question",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkingPublication"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/reviews/{id}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkingReview"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/reviews/{id}/assess": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkingReview"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkingAssessment"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/reviews/{id}/resolve": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkingReview"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkingAssessment"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/attempts/{id}/appeals": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkingAppeal"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealCommand"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/appeals/{id}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/appeals/{id}/decide": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealDecision"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/reviews/{id}/files/{resource}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resource",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private resource",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/reviews/{id}/images/{resource}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resource",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private resource",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/appeals/{id}/files/{resource}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resource",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private resource",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/appeals/{id}/images/{resource}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resource",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private resource",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/regrading": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegradeCatalog"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/regrading/{exam}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "exam",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegradeExam"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/regrading/{exam}/preview": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "exam",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegradeBatch"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegradeRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/regrading/batches/{id}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegradeBatch"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/regrading/batches/{id}/apply": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegradeBatch"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegradeConfirmation"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/regrading/{exam}/images/{image}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "exam",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "image",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private image from an objective question snapshot",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/exam-analysis": {
+      "get": {
+        "summary": "Latest submitted attempt per learner; same presented question version and immutable released key version; minimum sample 10",
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aggregate analysis without candidate identities or private keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisCatalog"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires questions.analyze"
+          },
+          "422": {
+            "description": "Invalid version or cohort above 1000"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/exam-analysis/{exam}": {
+      "get": {
+        "summary": "Latest submitted attempt per learner; same presented question version and immutable released key version; minimum sample 10",
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "exam",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "keyVersion",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aggregate analysis without candidate identities or private keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamAnalysis"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires questions.analyze"
+          },
+          "422": {
+            "description": "Invalid version or cohort above 1000"
           }
         }
       }

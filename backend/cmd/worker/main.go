@@ -1,6 +1,8 @@
 package main
 
 import (
+	"arezo/internal/attempts"
+	"arezo/internal/marking"
 	"arezo/internal/mobile"
 	"arezo/internal/questionword"
 	"context"
@@ -38,6 +40,12 @@ func main() {
 			case <-ctx.Done():
 				return
 			case <-poll.C:
+				if e := (attempts.Store{DB: db}).Expire(ctx); e != nil && ctx.Err() == nil {
+					log.Print("Attempt expiry failed")
+				}
+				if e := (marking.Store{DB: db}).Tick(ctx); e != nil && ctx.Err() == nil {
+					log.Print("Marking queue unavailable")
+				}
 				if e := sms.Dispatch(ctx); e != nil && ctx.Err() == nil {
 					log.Print("SMS queue unavailable")
 				}

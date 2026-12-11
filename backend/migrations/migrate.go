@@ -103,8 +103,32 @@ var questionFormats string
 //go:embed 031_question_references.sql
 var questionReferences string
 
+//go:embed 033_exam_builder.sql
+var examBuilder string
+
 //go:embed 032_question_word.sql
 var questionWord string
+
+//go:embed 034_exam_attempts.sql
+var examAttempts string
+
+//go:embed 035_attempt_history.sql
+var attemptHistory string
+
+//go:embed 036_exam_marking.sql
+var examMarking string
+
+//go:embed 037_marking_review_appeals.sql
+var markingReviewAppeals string
+
+//go:embed 038_marking_regrade.sql
+var markingRegrade string
+
+//go:embed 039_question_presentations.sql
+var questionPresentations string
+
+//go:embed 040_release_rubrics.sql
+var releaseRubrics string
 
 func Apply(ctx context.Context, db *sql.DB, seed bool) error {
 	tx, err := db.BeginTx(ctx, nil)
@@ -118,7 +142,7 @@ func Apply(ctx context.Context, db *sql.DB, seed bool) error {
 	if _, err = tx.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS schema_versions(version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"); err != nil {
 		return err
 	}
-	for i, script := range []string{identity, membershipHistory, memberAccess, groupAccess, mobile, invitations, permissions, customRoles, siteContent, questionAuthoring, examPublication, examScoring, educationFoundation, courseStructure, instructorAvailability, spacesAndTeaching, recordDeletion, studentEnrollment, guardianRelationships, examEducationAudience, calendarBlackouts, sessionDrafts, bellPatterns, weeklyPlans, schedulePublication, sessionAttendance, sessionChanges, classroomLearning, studentReports, questionFormats, questionReferences, questionWord} {
+	for i, script := range []string{identity, membershipHistory, memberAccess, groupAccess, mobile, invitations, permissions, customRoles, siteContent, questionAuthoring, examPublication, examScoring, educationFoundation, courseStructure, instructorAvailability, spacesAndTeaching, recordDeletion, studentEnrollment, guardianRelationships, examEducationAudience, calendarBlackouts, sessionDrafts, bellPatterns, weeklyPlans, schedulePublication, sessionAttendance, sessionChanges, classroomLearning, studentReports, questionFormats, questionReferences, questionWord, examBuilder, examAttempts, attemptHistory, examMarking, markingReviewAppeals, markingRegrade, questionPresentations, releaseRubrics} {
 		var present bool
 		if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM schema_versions WHERE version=$1)", i+1).Scan(&present); err != nil {
 			return err

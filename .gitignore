@@ -2,3 +2,7 @@
 web/node_modules/
 web/.next/
 *.tsbuildinfo
+.taste-skill/chrome*/
+.taste-skill/gate/
+.impeccable/review/
+.impeccable/questions/

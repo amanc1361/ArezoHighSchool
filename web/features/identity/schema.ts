@@ -6749,6 +6749,1579 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/exams/assemble": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExamAssemblyRequest"];
+                };
+            };
+            responses: {
+                /** @description Exam builder result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamAssemblyResult"];
+                    };
+                };
+                /** @description Denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid builder request */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/exams/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        requestId: string;
+                        revision: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Exam builder result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamPreview"];
+                    };
+                };
+                /** @description Denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid builder request */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/participation/{exam}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    exam: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttemptLobby"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/participation/{exam}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    exam: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AttemptStart"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttemptView"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/attempts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttemptView"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AttemptCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttemptView"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/attempts/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AttemptSubmit"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttemptView"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/attempts/{id}/files/{question}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query: {
+                    requestId: string;
+                };
+                header: {
+                    "X-Arezo-Request": "candidate";
+                };
+                path: {
+                    center: string;
+                    id: string;
+                    question: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        file: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttemptFile"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/attempts/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                    file: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private binary file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/attempts/{id}/images/{image}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                    image: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private binary file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/marking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    exam?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MarkingQueue"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/marking/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MarkingSheet"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/marking/{id}/assess/{question}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                    question: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MarkingAssessment"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MarkingSheet"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/marking/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MarkingPublication"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MarkingReport"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/attempts/{id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    version?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CandidateResult"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/marking/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                    file: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private resource */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/marking/{id}/images/{image}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                    image: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private resource */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reviewing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReviewQueue"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/marking/{id}/review/{question}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                    question: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MarkingPublication"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReviewSummary"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MarkingReview"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reviews/{id}/assess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MarkingAssessment"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MarkingReview"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reviews/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MarkingAssessment"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MarkingReview"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/attempts/{id}/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AppealCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MarkingAppeal"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/appeals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AppealDetail"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/appeals/{id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AppealDecision"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AppealDetail"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reviews/{id}/files/{resource}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                    resource: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private resource */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/reviews/{id}/images/{resource}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                    resource: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private resource */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/appeals/{id}/files/{resource}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                    resource: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private resource */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/appeals/{id}/images/{resource}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                    resource: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private resource */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/regrading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RegradeCatalog"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/regrading/{exam}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    exam: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RegradeExam"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/regrading/{exam}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    exam: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RegradeRequest"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RegradeBatch"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/regrading/batches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RegradeBatch"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/regrading/batches/{id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RegradeConfirmation"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RegradeBatch"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/regrading/{exam}/images/{image}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    exam: string;
+                    image: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private image from an objective question snapshot */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
+                        "image/jpeg": string;
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/exam-analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest submitted attempt per learner; same presented question version and immutable released key version; minimum sample 10 */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Aggregate analysis without candidate identities or private keys */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AnalysisCatalog"];
+                    };
+                };
+                /** @description Requires questions.analyze */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid version or cohort above 1000 */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/exam-analysis/{exam}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest submitted attempt per learner; same presented question version and immutable released key version; minimum sample 10 */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    keyVersion?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    exam: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Aggregate analysis without candidate identities or private keys */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamAnalysis"];
+                    };
+                };
+                /** @description Requires questions.analyze */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid version or cohort above 1000 */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7457,6 +9030,11 @@ export interface components {
             yearId?: string;
             classes?: string[];
             offerings?: string[];
+            sections?: components["schemas"]["ExamSection"][];
+            rules?: components["schemas"]["ExamRules"];
+            marking?: components["schemas"]["ExamScoring"];
+            selectionPlan?: components["schemas"]["ExamSelectionPlan"];
+            assemblyDraft?: components["schemas"]["ExamAssemblyRequest"];
         };
         ExamCommand: {
             requestId: string;
@@ -7475,6 +9053,9 @@ export interface components {
             fixedOptions: boolean;
             needsMapping: boolean;
             reference?: components["schemas"]["QuestionReferenceSnapshot"];
+            kind?: components["schemas"]["QuestionKind"];
+            formatVersion?: number;
+            body?: components["schemas"]["QuestionFormatBody"];
         };
         ExamPreview: {
             id: string;
@@ -9375,6 +10956,506 @@ export interface components {
             /** @enum {string} */
             mode: "candidate" | "key" | "guide" | "author";
             questions: components["schemas"]["QuestionWordSelection"][];
+        };
+        ExamSection: {
+            id: string;
+            title: string;
+            instructions: string;
+            questions: string[];
+        };
+        ExamException: {
+            username: string;
+            minutes: number;
+            attempts: number;
+            opensLocal: string;
+            closesLocal: string;
+        };
+        ExamRules: {
+            attempts: number;
+            shuffleQuestions: boolean;
+            shuffleOptions: boolean;
+            backtracking: boolean;
+            /** @enum {string} */
+            resultMode: "manual" | "scheduled" | "after_due";
+            resultLocal: string;
+            exceptions: components["schemas"]["ExamException"][];
+        };
+        ExamAssemblyFilter: {
+            courseId: string;
+            topicId: string;
+            skill: string;
+            difficulty: string;
+            kind: string;
+            hasImage?: boolean;
+        };
+        ExamQuota: {
+            id: string;
+            title: string;
+            count: number;
+            filter: components["schemas"]["ExamAssemblyFilter"];
+        };
+        ExamAssemblyRequest: {
+            /** @enum {string} */
+            mode: "manual" | "random" | "mixed";
+            fixed: components["schemas"]["ExamSelection"][];
+            quotas: components["schemas"]["ExamQuota"][];
+            keepReferences: boolean;
+            seed: string;
+        };
+        ExamQuotaReport: {
+            id: string;
+            title: string;
+            needed: number;
+            available: number;
+            assigned: number;
+            missing: number;
+        };
+        ExamAssemblyResult: {
+            questions: components["schemas"]["ExamSelection"][];
+            rows: components["schemas"]["ExamQuotaReport"][];
+            feasible: boolean;
+            limited: boolean;
+            seed: string;
+            points100: number;
+            images: number;
+            fixedCount: number;
+        };
+        ExamSelectionPlan: {
+            request: components["schemas"]["ExamAssemblyRequest"];
+        };
+        /** @description Candidate answer only; shape validated against the frozen question kind. null clears an answer. */
+        AttemptAnswer: {
+            [key: string]: unknown;
+        } | null;
+        AttemptFile: {
+            id: string;
+            questionId: string;
+            name: string;
+            mime: string;
+            size: number;
+        };
+        AttemptReceipt: {
+            id: string;
+            /** Format: date-time */
+            submittedAt: string;
+            /** @enum {string} */
+            reason: "manual" | "timeout";
+            digest: string;
+        };
+        AttemptView: {
+            id: string;
+            examId: string;
+            title: string;
+            instructions: string;
+            number: number;
+            revision: number;
+            position: number;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: date-time */
+            serverNow: string;
+            backtracking: boolean;
+            questions: components["schemas"]["ExamQuestion"][];
+            sections: components["schemas"]["ExamSection"][] | null;
+            answers: {
+                [key: string]: components["schemas"]["AttemptAnswer"];
+            };
+            files: components["schemas"]["AttemptFile"][];
+            receipt: components["schemas"]["AttemptReceipt"] | null;
+        };
+        AttemptSummary: {
+            id: string;
+            number: number;
+            submitted: boolean;
+        };
+        AttemptLobby: {
+            examId: string;
+            title: string;
+            instructions: string;
+            /** Format: date-time */
+            opensAt: string;
+            /** Format: date-time */
+            closesAt: string;
+            /** Format: date-time */
+            serverNow: string;
+            minutes: number;
+            maxAttempts: number;
+            canStart: boolean;
+            attempts: components["schemas"]["AttemptSummary"][];
+        };
+        AttemptCommand: {
+            requestId: string;
+            expectedRevision: number;
+            questionId: string;
+            answer: components["schemas"]["AttemptAnswer"];
+            nextPosition?: number;
+        };
+        AttemptStart: {
+            requestId: string;
+        };
+        AttemptSubmit: {
+            revision: number;
+        };
+        MarkingMark: {
+            questionId: string;
+            prompt: string;
+            kind: components["schemas"]["QuestionKind"];
+            points100: number;
+            score100: number | null;
+            manual: boolean;
+            feedback: string;
+            criteria?: {
+                [key: string]: number;
+            };
+        };
+        MarkingResultRow: {
+            questionId: string;
+            prompt: string;
+            points100: number;
+            score100: number | null;
+            feedback: string;
+        };
+        MarkingReport: {
+            title: string;
+            version: number;
+            revision: number;
+            /** Format: date-time */
+            publishedAt: string;
+            rows: components["schemas"]["MarkingResultRow"][];
+            score100: number | null;
+            points100: number;
+            pending: number;
+            keyVersion: number;
+        };
+        MarkingFile: {
+            id: string;
+            name: string;
+            mime: string;
+            questionId: string;
+        };
+        MarkingRubricCriterion: {
+            id: string;
+            title: string;
+            points100: number;
+            guide: string;
+        };
+        MarkingRubric: {
+            modelResponse: string;
+            criteria: components["schemas"]["MarkingRubricCriterion"][];
+        };
+        MarkingTask: {
+            question: components["schemas"]["ExamQuestion"];
+            answer: components["schemas"]["AttemptAnswer"];
+            rubric: components["schemas"]["MarkingRubric"];
+        };
+        MarkingSheet: {
+            id: string;
+            revision: number;
+            title: string;
+            marks: components["schemas"]["MarkingMark"][];
+            tasks: components["schemas"]["MarkingTask"][];
+            files: components["schemas"]["MarkingFile"][];
+            preview: components["schemas"]["MarkingReport"];
+            canGrade: boolean;
+            canPublish: boolean;
+            publishedVersion: number;
+            publishedRevision: number;
+            resultMode: string;
+            reviews: components["schemas"]["ReviewSummary"][];
+            reviewBlocked: boolean;
+            publicationBlocked: boolean;
+            keyVersion: number;
+            publicationHeld: boolean;
+        };
+        MarkingSummary: {
+            id: string;
+            examId: string;
+            title: string;
+            initialized: boolean;
+            pending: number;
+            publishedVersion: number;
+        };
+        MarkingQueue: {
+            items: components["schemas"]["MarkingSummary"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        MarkingAssessment: {
+            requestId: string;
+            expectedRevision: number;
+            scores: {
+                [key: string]: number;
+            };
+            feedback: string;
+            reason: string;
+        };
+        MarkingPublication: {
+            requestId: string;
+            expectedRevision: number;
+            reason: string;
+        };
+        CandidateResult: {
+            available: boolean;
+            report: components["schemas"]["MarkingReport"] | null;
+            versions: number[];
+            appeals: components["schemas"]["MarkingAppeal"][];
+        };
+        ReviewSummary: {
+            id: string;
+            questionId: string;
+            /** @enum {string} */
+            state: "requested" | "conflict" | "confirmed" | "resolved";
+        };
+        MarkingReview: {
+            id: string;
+            sheetId: string;
+            title: string;
+            questionId: string;
+            state: string;
+            revision: number;
+            task: components["schemas"]["MarkingTask"];
+            files: components["schemas"]["MarkingFile"][];
+            primary: components["schemas"]["MarkingMark"] | null;
+            secondary: components["schemas"]["MarkingMark"] | null;
+            final: components["schemas"]["MarkingMark"] | null;
+            canReview: boolean;
+            canResolve: boolean;
+        };
+        MarkingAppeal: {
+            id: string;
+            questionId: string;
+            version: number;
+            text: string;
+            state: string;
+            revision: number;
+            reply: string;
+            decision: string;
+            /** Format: date-time */
+            createdAt: string;
+            decidedAt: string | null;
+        };
+        AppealCommand: {
+            requestId: string;
+            version: number;
+            questionId: string;
+            text: string;
+        };
+        AppealDecision: {
+            requestId: string;
+            expectedRevision: number;
+            expectedSheetRevision: number;
+            /** @enum {string} */
+            decision: "keep" | "revise";
+            scores: {
+                [key: string]: number;
+            };
+            feedback: string;
+            reply: string;
+            reason: string;
+        };
+        AppealDetail: {
+            appeal: components["schemas"]["MarkingAppeal"];
+            sheetId: string;
+            title: string;
+            sheetRevision: number;
+            canDecide: boolean;
+            task: components["schemas"]["MarkingTask"] | null;
+            files: components["schemas"]["MarkingFile"][];
+            mark: components["schemas"]["MarkingMark"];
+            published: components["schemas"]["MarkingResultRow"];
+        };
+        ReviewItem: {
+            id: string;
+            /** @enum {string} */
+            kind: "review" | "appeal";
+            title: string;
+            prompt: string;
+            state: string;
+        };
+        ReviewQueue: {
+            items: components["schemas"]["ReviewItem"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        RegradeKeyChange: {
+            questionId: string;
+            key: components["schemas"]["QuestionStructuredKey"];
+        };
+        RegradeKeyQuestion: {
+            question: components["schemas"]["ExamQuestion"];
+            key: components["schemas"]["QuestionStructuredKey"];
+        };
+        RegradeExam: {
+            examId: string;
+            title: string;
+            keyVersion: number;
+            questions: components["schemas"]["RegradeKeyQuestion"][];
+            submitted: number;
+            unsubmitted: number;
+            limit: number;
+        };
+        RegradeRequest: {
+            /** Format: uuid */
+            requestId: string;
+            expectedKeyVersion: number;
+            reason: string;
+            changes: components["schemas"]["RegradeKeyChange"][];
+        };
+        RegradeRow: {
+            sheetId: string;
+            revision: number;
+            keyVersion: number;
+            before100: number | null;
+            after100: number | null;
+            delta100: number | null;
+            pending: number;
+            changedQuestions: number;
+            publishedVersion: number;
+            blocked: boolean;
+        };
+        RegradeBatch: {
+            id: string;
+            examId: string;
+            title: string;
+            baseVersion: number;
+            targetVersion: number | null;
+            reason: string;
+            changes: components["schemas"]["RegradeKeyChange"][];
+            rows: components["schemas"]["RegradeRow"][];
+            total: number;
+            changed: number;
+            blocked: number;
+            unsubmitted: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            appliedAt: string | null;
+            canApply: boolean;
+        };
+        RegradeCatalogItem: {
+            examId: string;
+            title: string;
+            keyVersion: number;
+            submitted: number;
+        };
+        RegradeCatalog: {
+            items: components["schemas"]["RegradeCatalogItem"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        RegradeConfirmation: {
+            /** @enum {boolean} */
+            confirmed: true;
+        };
+        AnalysisExam: {
+            id: string;
+            title: string;
+        };
+        AnalysisCatalog: {
+            items: components["schemas"]["AnalysisExam"][];
+            total: number;
+            page: number;
+        };
+        QuestionAnalysis: {
+            id: string;
+            prompt: string;
+            kind: string;
+            version: number;
+            points100: number;
+            observed: number;
+            excluded: number;
+            answered: number;
+            blank: number;
+            correct: number;
+            wrong: number;
+            partial: number;
+            pending: number;
+            evaluated: number;
+            correctPercent: number | null;
+            meanPercent: number | null;
+            options: components["schemas"]["OptionAnalysis"][];
+            rubric?: components["schemas"]["RubricAnalysis"];
+            discrimination: components["schemas"]["ItemDiscrimination"];
+        };
+        ExamAnalysis: {
+            id: string;
+            title: string;
+            keyVersion: number;
+            minimum: number;
+            started: number;
+            submitted: number;
+            attempts: number;
+            active: number;
+            awaitingExpiry: number;
+            repeatSubmissions: number;
+            total: number;
+            page: number;
+            pageSize: number;
+            keyVersions: number[];
+            questions: components["schemas"]["QuestionAnalysis"][];
+            scores: components["schemas"]["ScoreDistribution"];
+            reliability: components["schemas"]["ReliabilityAnalysis"];
+        };
+        OptionAnalysis: {
+            id: string;
+            text: string;
+            count: number;
+            percent: number | null;
+        };
+        ScoreBand: {
+            id: string;
+            count: number;
+            percent: number | null;
+        };
+        ScoreDistribution: {
+            released: number;
+            pending: number;
+            meanPercent: number | null;
+            bands: components["schemas"]["ScoreBand"][];
+        };
+        CriterionAnalysis: {
+            id: string;
+            title: string;
+            points100: number;
+            zero: number;
+            partial: number;
+            full: number;
+            meanScore100: number | null;
+            meanPercent: number | null;
+        };
+        RubricGroup: {
+            id: string;
+            sample: number;
+            criteria: components["schemas"]["CriterionAnalysis"][];
+        };
+        RubricAnalysis: {
+            captured: number;
+            unavailable: number;
+            groups: components["schemas"]["RubricGroup"][];
+        };
+        ItemDiscrimination: {
+            sample: number;
+            correlation: number | null;
+            status: string;
+        };
+        ReliabilityAnalysis: {
+            sample: number;
+            excluded: number;
+            minimum: number;
+            questionCount: number;
+            noReport: number;
+            unobserved: number;
+            incompatible: number;
+            notEvaluated: number;
+            alpha: number | null;
+            status: string;
         };
     };
     responses: {

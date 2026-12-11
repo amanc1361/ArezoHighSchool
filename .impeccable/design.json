@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T19:03:20.926426+00:00",
+  "title": "Design System: Arezo",
+  "extensions": {
+    "colorMeta": {
+      "navigation": {
+        "role": "navigation",
+        "displayName": "Navigation",
+        "canonical": "#261a33"
+      },
+      "action": {
+        "role": "action",
+        "displayName": "Action",
+        "canonical": "#712272"
+      },
+      "action-hover": {
+        "role": "action-hover",
+        "displayName": "Action Hover",
+        "canonical": "#90278e"
+      },
+      "highlight": {
+        "role": "highlight",
+        "displayName": "Highlight",
+        "canonical": "#fff100"
+      },
+      "selected": {
+        "role": "selected",
+        "displayName": "Selected",
+        "canonical": "#efe9fa"
+      },
+      "canvas": {
+        "role": "canvas",
+        "displayName": "Canvas",
+        "canonical": "#f8f6f0"
+      },
+      "surface": {
+        "role": "surface",
+        "displayName": "Surface",
+        "canonical": "#ffffff"
+      },
+      "text": {
+        "role": "text",
+        "displayName": "Text",
+        "canonical": "#241938"
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Secondary",
+        "canonical": "#655d70"
+      },
+      "border": {
+        "role": "border",
+        "displayName": "Border",
+        "canonical": "#e5dfeb"
+      },
+      "focus": {
+        "role": "focus",
+        "displayName": "Focus",
+        "canonical": "#155c98"
+      },
+      "info": {
+        "role": "info",
+        "displayName": "Info",
+        "canonical": "#e7f1fc"
+      },
+      "attention": {
+        "role": "attention",
+        "displayName": "Attention",
+        "canonical": "#fff9d5"
+      },
+      "control-border": {
+        "role": "control-border",
+        "displayName": "Control Border",
+        "canonical": "#d8cde1"
+      }
+    },
+    "typographyMeta": {
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default Persian reading text."
+      },
+      "portal-heading": {
+        "displayName": "Portal Heading",
+        "purpose": "Workspace page titles."
+      },
+      "public-display": {
+        "displayName": "Public Display",
+        "purpose": "Public hero title."
+      },
+      "navigation-label": {
+        "displayName": "Navigation Label",
+        "purpose": "Desktop navigation labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "stage",
+        "value": "0 20px 40px #29173521",
+        "purpose": "Existing public artwork base styles."
+      },
+      {
+        "name": "mobile-navigation",
+        "value": "0 16px 30px #261a3324",
+        "purpose": "Expanded public mobile navigation."
+      },
+      {
+        "name": "gallery",
+        "value": "0 12px 35px #0007",
+        "purpose": "Existing gallery interaction."
+      }
+    ],
+    "motion": [
+      {
+        "name": "motion-fast",
+        "value": "160ms",
+        "purpose": "Colors and borders."
+      },
+      {
+        "name": "motion-standard",
+        "value": "220ms",
+        "purpose": "Transforms."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Shared transform easing."
+      },
+      {
+        "name": "art-image",
+        "value": "500ms",
+        "purpose": "Public artwork scale."
+      },
+      {
+        "name": "hero-arrives",
+        "value": "650ms",
+        "purpose": "Public hero entrance."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow-public",
+        "value": "360px"
+      },
+      {
+        "name": "mobile-max",
+        "value": "750px"
+      },
+      {
+        "name": "desktop-min",
+        "value": "751px"
+      },
+      {
+        "name": "compact-workspace-max",
+        "value": "1100px"
+      },
+      {
+        "name": "compact-public-max",
+        "value": "1200px"
+      },
+      {
+        "name": "wide-workspace-min",
+        "value": "1600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Isolated preview of the implemented primary button.",
+      "html": "<button class=\"ds-button-primary\">ذخیره</button>",
+      "css": ".ds-button-primary{font-family:Vazir,Tahoma,sans-serif;direction:rtl;box-sizing:border-box;background:var(--action,#712272);color:#fff;border:0;border-radius:10px;min-height:44px;padding:.35rem 1rem;}.ds-button-primary:hover{background:var(--action-hover,#90278e);}.ds-button-primary:focus-visible{outline:3px solid var(--focus,#155c98);outline-offset:3px;}.ds-button-primary:active{transform:translateY(1px)}.ds-button-primary:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Welcome Button",
+      "kind": "button",
+      "refersTo": "button-welcome",
+      "description": "Isolated preview of the implemented welcome button.",
+      "html": "<button class=\"ds-button-welcome\">مشاهدهٔ فعالیت‌ها</button>",
+      "css": ".ds-button-welcome{font-family:Vazir,Tahoma,sans-serif;direction:rtl;box-sizing:border-box;background:var(--highlight,#fff100);color:var(--text,#241938);border:0;border-radius:10px;min-height:46px;padding:10px 18px;}.ds-button-welcome:hover{background:var(--attention,#fff9d5);transform:translateY(-2px);}.ds-button-welcome:focus-visible{outline:3px solid var(--focus,#155c98);outline-offset:3px;}.ds-button-welcome:active{transform:translateY(1px)}.ds-button-welcome:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Current Navigation",
+      "kind": "nav",
+      "refersTo": "navigation-current",
+      "description": "Isolated preview of the implemented current navigation.",
+      "html": "<a class=\"ds-navigation-current\" href=\"#\" aria-current=\"page\">پیشخوان</a>",
+      "css": ".ds-navigation-current{font-family:Vazir,Tahoma,sans-serif;direction:rtl;box-sizing:border-box;display:flex;align-items:center;background:var(--highlight,#fff100);color:var(--text,#241938);border-radius:10px;min-height:46px;padding:10px 12px;text-decoration:none;}.ds-navigation-current:hover{background:var(--highlight,#fff100);}.ds-navigation-current:focus-visible{outline:3px solid var(--focus,#155c98);outline-offset:3px;}.ds-navigation-current:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Isolated preview of the implemented text input.",
+      "html": "<input class=\"ds-input\" aria-label=\"نام\" placeholder=\"نام\">",
+      "css": ".ds-input{font-family:Vazir,Tahoma,sans-serif;direction:rtl;box-sizing:border-box;background:var(--surface,#fff);color:var(--text,#241938);border:1px solid var(--control-border,#d8cde1);border-radius:10px;min-height:44px;padding:9px 12px;}.ds-input:hover{}.ds-input:focus-visible{outline:3px solid var(--focus,#155c98);outline-offset:3px;}.ds-input:active{transform:translateY(1px)}.ds-input:focus-visible{outline-width:2px;outline-offset:2px;border-color:var(--focus,#155c98)}"
+    },
+    {
+      "name": "Task Group",
+      "kind": "card",
+      "refersTo": "dashboard-group",
+      "description": "Isolated preview of the implemented task group.",
+      "html": "<section class=\"ds-dashboard-group\">فعالیت‌های آموزشی</section>",
+      "css": ".ds-dashboard-group{font-family:Vazir,Tahoma,sans-serif;direction:rtl;box-sizing:border-box;background:var(--surface,#fff);color:var(--text,#241938);border:1px solid var(--border,#e5dfeb);border-radius:16px;padding:24px;}"
+    },
+    {
+      "name": "Artwork Label",
+      "kind": "chip",
+      "refersTo": "artwork-label",
+      "description": "Isolated preview of the implemented artwork label.",
+      "html": "<span class=\"ds-artwork-label\">اثر هنرجو</span>",
+      "css": ".ds-artwork-label{font-family:Vazir,Tahoma,sans-serif;direction:rtl;box-sizing:border-box;display:inline-block;background:var(--selected,#efe9fa);color:var(--action,#712272);border-radius:6px;padding:3px 10px;font-size:.8rem;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Contemporary school identity programme",
+    "overview": "A Persian art-school identity connects original artwork with a clear daily teaching workspace. Original dark plum navigation establishes location, purple marks actions, and bright yellow marks the current destination. Original paper and white surfaces and bordered surfaces keep dense educational tasks legible.\n\nThe operational portal uses a task directory and familiar controls; public pages give existing art more space. The system preserves the existing logo, self-hosted Vazir, role permissions, and dedicated print layouts.",
+    "keyCharacteristics": [
+      "Persian RTL typography with self-hosted Vazir.",
+      "Original dark plum navigation, purple actions and bright yellow current-location state.",
+      "Flat bordered workspace surfaces and original artwork.",
+      "Responsive task directories with familiar controls."
+    ],
+    "rules": [],
+    "dos": [
+      "Do use semantic colors from web/theme.css after the legacy token import.",
+      "Do keep Persian RTL flow and the self-hosted /assets/vazir.woff2 font.",
+      "Do retain 44px minimum common controls and visible keyboard focus.",
+      "Do keep screen composition inside its screen scope and preserve dedicated print dimensions.",
+      "Do use the existing logo and artwork with their existing provenance."
+    ],
+    "donts": [
+      "Preserve the original purple, yellow, blue and paper palette in design/tokens.css; never replace brand colors during layout work.",
+      "Don't invent metrics, testimonials, artwork, or permission-dependent links.",
+      "Don't apply the public hero scale to dense operational forms.",
+      "Don't replace existing exam and report print geometry with portal layout rules."
+    ]
+  }
+}

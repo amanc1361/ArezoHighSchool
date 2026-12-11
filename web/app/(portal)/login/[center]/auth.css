@@ -143,6 +143,13 @@
 .auth-art figcaption span {
   font-size: 0.85rem;
 }
+.auth-layout { border-radius: 16px; margin-block: 24px; }
+.auth-context span::before { display: none; }
+.auth-tabs, .auth-tabs a[aria-current] { border-radius: 10px; }
+.auth-tabs a { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.auth-art img { object-position: center; }
+.auth-content input { min-height: 48px; padding: 12px 14px; background: var(--surface); border-color: var(--control-border); }
+.auth-content button[type="submit"] { min-height: 48px; margin-top: 8px; }
 @media (max-width: 750px) {
   .auth-layout {
     max-width: 30rem;

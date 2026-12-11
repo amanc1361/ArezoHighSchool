@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"reflect"
 	"strconv"
 	"time"
 	_ "time/tzdata"
@@ -79,7 +80,7 @@ func selectedQuestions(ctx context.Context, tx *sql.Tx, center string, p Content
 	for _, selected := range p.Questions {
 		var q Question
 		var raw []byte
-		e := tx.QueryRowContext(ctx, "SELECT v.question_id,v.version,v.content,v.course_id IS NULL FROM question_versions v JOIN questions q ON q.center=v.center AND q.id=v.question_id WHERE v.center=$1 AND v.question_id::text=$2 AND v.version=$3 AND coalesce(v.content->>'kind','single_choice')='single_choice' AND q.deleted_at IS NULL FOR SHARE OF q", center, selected.ID, selected.Version).Scan(&q.ID, &q.Version, &raw, &q.NeedsMapping)
+		e := tx.QueryRowContext(ctx, "SELECT v.question_id,v.version,v.content,v.course_id IS NULL FROM question_versions v JOIN questions q ON q.center=v.center AND q.id=v.question_id WHERE v.center=$1 AND v.question_id::text=$2 AND v.version=$3 AND q.deleted_at IS NULL FOR SHARE OF q", center, selected.ID, selected.Version).Scan(&q.ID, &q.Version, &raw, &q.NeedsMapping)
 		if errors.Is(e, sql.ErrNoRows) {
 			return nil, Invalid
 		}
@@ -121,10 +122,13 @@ func hydrate(ctx context.Context, tx *sql.Tx, a access.Actor, center string, p P
 	if p.PublishedAt == "" {
 		p.Timezone, start, end, e = localWindow(ctx, tx, center, p.Content)
 		if e != nil {
-			return p, e
+			p.Warnings = append(p.Warnings, "بازهٔ آغاز و پایان هنوز کامل یا معتبر نیست.")
+			p.CanPublish = false
 		}
-		p.OpensAt = start.UTC().Format(time.RFC3339)
-		p.ClosesAt = end.UTC().Format(time.RFC3339)
+		if e == nil {
+			p.OpensAt = start.UTC().Format(time.RFC3339)
+			p.ClosesAt = end.UTC().Format(time.RFC3339)
+		}
 	} else {
 		start, _ = time.Parse(time.RFC3339, p.OpensAt)
 		end, _ = time.Parse(time.RFC3339, p.ClosesAt)
@@ -171,14 +175,25 @@ func hydrate(ctx context.Context, tx *sql.Tx, a access.Actor, center string, p P
 			p.CanPublish = false
 		}
 		p.Points100 += q.Points100
-		if q.Reference != nil && q.Reference.ImageID != "" {
-			p.Images++
-		}
-		if q.ImageID != "" {
+		if q.ImageID != "" || (q.Reference != nil && q.Reference.ImageID != "") {
 			p.Images++
 		}
 	}
+	if p.PublishedAt == "" {
+		if err := validateBuilderPublication(ctx, tx, center, p.Content); err != nil {
+			if !errors.Is(err, Invalid) {
+				return p, err
+			}
+			p.CanPublish = false
+			p.Warnings = append(p.Warnings, "بخش‌بندی، سهمیه‌ها و زمان انتشار نتیجه یا استثناها نیاز به بازبینی دارند.")
+		}
+	}
+	if !ready(p.Content) {
+		p.CanPublish = false
+		p.Warnings = append(p.Warnings, "عنوان، مدت، سؤال‌ها و مخاطبان را پیش از انتشار تکمیل کنید.")
+	}
 	if p.Audience == 0 {
+		p.CanPublish = false
 		p.Warnings = append(p.Warnings, "در حال حاضر هیچ داوطلب فعالی با این تنظیمات اجازهٔ شرکت ندارد.")
 	}
 	if end.Sub(start) < time.Duration(p.Content.Minutes)*time.Minute {
@@ -260,15 +275,30 @@ func (s Postgres) Save(ctx context.Context, h []byte, center, id string, c Comma
 			return p, Conflict
 		}
 	}
+	var priorExceptions, nextExceptions []Exception
+	if p.Content.Rules != nil {
+		priorExceptions = p.Content.Rules.Exceptions
+	}
+	if c.Content.Rules != nil {
+		nextExceptions = c.Content.Rules.Exceptions
+	}
+	if len(priorExceptions) > 0 || len(nextExceptions) > 0 {
+		if !reflect.DeepEqual(priorExceptions, nextExceptions) {
+			if _, err := access.Require(ctx, tx, h, center, "exams.accommodate"); err != nil {
+				return Preview{}, err
+			}
+		}
+	}
 	p.Content = c.Content
-	if id == "" {
+	if c.Content.Marking != nil {
+		p.Scoring = *c.Content.Marking
+	}
+	if id == "" && c.Content.Marking == nil {
 		p.Scoring = Scoring{Version: 1, Method: "full-credit"}
 	}
 	p.Questions = []Question{}
 	p.Warnings = []string{}
-	if _, e = audience(ctx, tx, center, c.Content); e != nil {
-		return p, e
-	}
+
 	// Validate references and the schedule before changing any stored draft.
 	p, e = hydrate(ctx, tx, a, center, p, owner)
 	if e != nil {
@@ -280,11 +310,12 @@ func (s Postgres) Save(ctx context.Context, h []byte, center, id string, c Comma
 		}
 	}
 	raw, _ := json.Marshal(c.Content)
+	policy, _ := json.Marshal(p.Scoring)
 	if id == "" {
-		e = tx.QueryRowContext(ctx, "INSERT INTO exams(center,author_id,content) VALUES($1,$2,$3) RETURNING id,revision", center, a.ID, string(raw)).Scan(&p.ID, &p.Revision)
+		e = tx.QueryRowContext(ctx, "INSERT INTO exams(center,author_id,content,scoring) VALUES($1,$2,$3,$4) RETURNING id,revision", center, a.ID, string(raw), string(policy)).Scan(&p.ID, &p.Revision)
 	} else {
 		p.Revision++
-		_, e = tx.ExecContext(ctx, "UPDATE exams SET content=$3,revision=$4 WHERE center=$1 AND id::text=$2", center, id, string(raw), p.Revision)
+		_, e = tx.ExecContext(ctx, "UPDATE exams SET content=$3,revision=$4,scoring=$5 WHERE center=$1 AND id::text=$2", center, id, string(raw), p.Revision, string(policy))
 	}
 	if e != nil {
 		return p, e
@@ -327,13 +358,22 @@ func (s Postgres) Publish(ctx context.Context, h []byte, center, id string, revi
 			return p, Unmapped
 		}
 	}
+	if !ready(p.Content) {
+		return p, Invalid
+	}
+	if _, _, _, err := localWindow(ctx, tx, center, p.Content); err != nil {
+		return p, err
+	}
+	if err := validateBuilderPublication(ctx, tx, center, p.Content); err != nil {
+		return p, err
+	}
 	end, e := time.Parse(time.RFC3339, p.ClosesAt)
 	if e != nil || !end.After(time.Now()) || p.Audience == 0 {
 		return p, Invalid
 	}
 	for position, q := range p.Content.Questions {
-		_, e = tx.ExecContext(ctx, `INSERT INTO exam_questions(center,exam_id,position,question_id,question_version,content,answer_key)
- SELECT $1,$2,$3,question_id,version,content,answer_key FROM question_versions WHERE center=$1 AND question_id::text=$4 AND version=$5`, center, id, position, q.ID, q.Version)
+		_, e = tx.ExecContext(ctx, `INSERT INTO exam_questions(center,exam_id,position,question_id,question_version,content,answer_key,structured_key)
+ SELECT $1,$2,$3,question_id,version,content,answer_key,structured_key FROM question_versions WHERE center=$1 AND question_id::text=$4 AND version=$5`, center, id, position, q.ID, q.Version)
 		if e != nil {
 			return p, e
 		}

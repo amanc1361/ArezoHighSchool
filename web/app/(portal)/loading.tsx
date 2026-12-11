@@ -1,3 +1,3 @@
 export default function Loading() {
-  return <p role="status">در حال دریافت اطلاعات…</p>;
+  return <div className="portal-loading" role="status"><span>در حال دریافت اطلاعات…</span><div aria-hidden="true" /><div aria-hidden="true" /><div aria-hidden="true" /></div>;
 }

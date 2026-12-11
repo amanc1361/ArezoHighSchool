@@ -86,7 +86,7 @@ test("ساخت و پیش‌نمایش و انتشار آزمون با تاریخ
       .getByLabel("جست‌وجوی هنرجویان مشخص", { exact: true })
       .fill("سارا");
     await page.getByRole("checkbox", { name: /سارا امینی/ }).check();
-    await page.getByRole("button", { name: /ادامه به انتخاب سؤال/ }).click();
+    await page.getByRole("button", { name: "۳. انتخاب سؤال" }).click();
     await page.getByLabel("جست‌وجوی سؤال", { exact: true }).fill(prompt);
     await page.getByRole("checkbox", { name: new RegExp(prompt) }).check();
     await page

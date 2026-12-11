@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { NavIcon } from "./NavIcon";
 export function navigationPath(path: string) {
-  return path.replace(
-    /\/calendar\/(?:publications|changes)\/.*$/,
-    "/calendar/weekly",
-  );
+  return path
+    .replace(/\/attempts\/[^/]+(?:\/result)?$/, "/exams")
+    .replace(/\/calendar\/(?:publications|changes)\/.*$/, "/calendar/weekly");
 }
 export type Entry = { href: string; title: string; group?: string };
 const groupIcons: Record<string, string> = {

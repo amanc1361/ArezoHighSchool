@@ -1,0 +1,1148 @@
+{
+ "start": "2026-12-10T18:29:58.025Z",
+ "round": 1,
+ "idle": 0,
+ "errors": 0,
+ "status": "fail",
+ "history": [
+  {
+   "at": "2026-12-10T19:27:27.429Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 29,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": null,
+  "url": "http://127.0.0.1:3107/",
+  "root": null,
+  "kind": "service",
+  "category": "هنرستان آرزو",
+  "primary": "ورود به سامانه",
+  "rounds": 3,
+  "start": "2026-12-10T18:29:58.025Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "f4b773aeadaf50c6:da39a3ee",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "f4b773aeadaf50c6",
+ "page": "http://127.0.0.1:3107/",
+ "found": {
+  "fails": [
+   {
+    "check": "nav",
+    "where": "header.wrap.nav > a.brand \"هنرستان آرزو هنرستان غیردولتی دخترانه\"",
+    "msg": "nav link wraps to a second line",
+    "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "nav"
+    ],
+    "wheres": [
+     "header.wrap.nav > a.brand \"هنرستان آرزو هنرستان غیردولتی دخترانه\""
+    ]
+   },
+   {
+    "check": "no-visual",
+    "where": "main#main > section.inner.section \"از کارگاه تا کلاس\"",
+    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "main#main > section.inner.section \"از کارگاه تا کلاس\""
+    ]
+   },
+   {
+    "check": "copy-fact",
+    "where": "h1#school-hero-title \"اینجا هنر آغاز می‌شود.\"",
+    "msg": "the first screen holds no number, price, date, place, platform or genre",
+    "fix": "put one hard fact from the brief on the first screen: a number, a price, a date, the place, the platforms it runs on or a game's genre; take it from the brief or remove the claim",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "copy-fact"
+    ],
+    "wheres": [
+     "h1#school-hero-title \"اینجا هنر آغاز می‌شود.\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "section.band > div.inner.split > div > p.muted \"معرفی هنرستان، نگارخانه و سامانهٔ آموزشی\"",
+    "msg": "body text in #526572 on #e7f2ef reads 5.3:1 (needs 7:1)",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "section.band > div.inner.split > div > p.muted \"معرفی هنرستان، نگارخانه و سامانهٔ آموزشی\""
+    ]
+   },
+   {
+    "check": "moment-none",
+    "where": "(the page)",
+    "msg": "a service page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+    "fix": "deal one (moments.mjs pick --page service --photo) and mount it in its own section",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "moment-none"
+    ],
+    "wheres": [
+     "(the page)"
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "footer.footer \"هنرستان آرزوهنرستان غیردولتی دخترانهراهن\"",
+    "msg": "the section is 148px tall (0.2 screens), 752px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "footer.footer \"هنرستان آرزوهنرستان غیردولتی دخترانهراهن\""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "main#main > section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمسیرهای نم\"",
+    "msg": "the section is 379px tall (0.4 screens), 521px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "main#main > section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمسیرهای نم\"",
+     "main#main > section.band \"با هنرستان آرزو آشنا شویدمعرفی هنرستان، \"",
+     "main#main > div.wrap \"اینجا هنر آغاز می‌شود.هنرستان آرزوهنرستا\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "main#main > section.inner.section > h2 \"از کارگاه تا کلاس\"",
+    "msg": "the screen at scroll 900px (stride 1) shows 379px of section 2 and the heading of section 2 whole and the content of 2 sections, over 24px each beside section 3: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+    "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "main#main > section.inner.section > h2 \"از کارگاه تا کلاس\"",
+     "main#main > section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمسیرهای نم\"",
+     "main#main > div.wrap \"اینجا هنر آغاز می‌شود.هنرستان آرزوهنرستا\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "footer.footer \"هنرستان آرزوهنرستان غیردولتی دخترانهراهن\"",
+    "msg": "the screen at scroll 1247px (the top of section 3) shows 148px of section 4 and the content of 2 sections, over 24px each beside section 3: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+    "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "footer.footer \"هنرستان آرزوهنرستان غیردولتی دخترانهراهن\""
+    ]
+   },
+   {
+    "check": "one-heading",
+    "where": "section.band > div.inner.split > div > h2 \"با هنرستان آرزو آشنا شوید\"",
+    "msg": "headings of two sections show whole on one screen at 7 of 25 scroll positions (28%; at scroll 650, 700, 750, 800px), here with \"از کارگاه تا کلاس\": at most 3% on a desktop (SR-5)",
+    "fix": "make the sections one screen tall so their headings sit a screen apart and two never share one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-heading"
+    ],
+    "wheres": [
+     "section.band > div.inner.split > div > h2 \"با هنرستان آرزو آشنا شوید\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "a.skip \"رفتن به محتوا\"",
+    "msg": "a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+    "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "a.skip \"رفتن به محتوا\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "footer.footer \"هنرستان آرزوهنرستان غیردولتی دخترانهراهن\"",
+    "msg": "a <footer> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+    "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "footer.footer \"هنرستان آرزوهنرستان غیردولتی دخترانهراهن\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "main#main > div.wrap \"اینجا هنر آغاز می‌شود.هنرستان آرزوهنرستا\"",
+    "msg": "the section needs exactly one in-flow child .wrap (it has 1 in-flow child, 0 .wrap) (and 3 more like it: \"از کارگاه تا کلاسرشته‌ها\", \"با هنرستان آرزو آشنا شوی\", \"هنرستان آرزوهنرستان غیرد\") (SR-6)",
+    "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "main#main > div.wrap \"اینجا هنر آغاز می‌شود.هنرستان آرزوهنرستا\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "div.wrap > section.school-hero > div.school-hero-copy > p.school-hero-school \"هنرستان آرزو\"",
+    "msg": "1 text block starts on a left line at x 1249, 1169px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "div.wrap > section.school-hero > div.school-hero-copy > p.school-hero-school \"هنرستان آرزو\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "main#main > section.inner.section > h2 \"از کارگاه تا کلاس\"",
+    "msg": "1 text block starts on a left line at x 1151, 1071px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "main#main > section.inner.section > h2 \"از کارگاه تا کلاس\""
+    ]
+   },
+   {
+    "check": "split-pair",
+    "where": "main#main > section.band > div.inner.split \"با هنرستان آرزو آشنا شویدمعرفی هنرستان، \"",
+    "msg": "the two columns of the split start 125px apart at the top (centred on each other): a split's columns are top-aligned, 8px either way (SR-8)",
+    "fix": "top-align both columns of the split (align-items: start)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "split-pair"
+    ],
+    "wheres": [
+     "main#main > section.band > div.inner.split \"با هنرستان آرزو آشنا شویدمعرفی هنرستان، \""
+    ]
+   },
+   {
+    "check": "split-pair",
+    "where": "main#main > div.wrap > section.school-hero \"اینجا هنر آغاز می‌شود.هنرستان آرزوهنرستا\"",
+    "msg": "the two columns of the split start 87px apart at the top (centred on each other): a split's columns are top-aligned, 8px either way (SR-8)",
+    "fix": "top-align both columns of the split (align-items: start)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "split-pair"
+    ],
+    "wheres": [
+     "main#main > div.wrap > section.school-hero \"اینجا هنر آغاز می‌شود.هنرستان آرزوهنرستا\""
+    ]
+   },
+   {
+    "check": "edge-left",
+    "where": "div.wrap h1 \"اینجا هنر آغاز می‌شود.\"",
+    "msg": "starts at x 978.2; the lines are 80 and the column starts",
+    "fix": "start it on the .wrap left line",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "edge-left"
+    ],
+    "wheres": [
+     "div.wrap h1 \"اینجا هنر آغاز می‌شود.\""
+    ]
+   },
+   {
+    "check": "edge-left",
+    "where": "div.wrap p.school-hero-school \"هنرستان آرزو\"",
+    "msg": "starts at x 812.8; the lines are 80 and the column starts",
+    "fix": "start it on the .wrap left line",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "edge-left"
+    ],
+    "wheres": [
+     "div.wrap p.school-hero-school \"هنرستان آرزو\""
+    ]
+   },
+   {
+    "check": "edge-left",
+    "where": "div.wrap p \"هنرستان فنی و حرفه ای دخترانه غی\"",
+    "msg": "starts at x 812.8; the lines are 80 and the column starts",
+    "fix": "start it on the .wrap left line",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "edge-left"
+    ],
+    "wheres": [
+     "div.wrap p \"هنرستان فنی و حرفه ای دخترانه غی\""
+    ]
+   },
+   {
+    "check": "edge-left",
+    "where": "section.inner.section a.card.card-link \"رشته‌های هنریمسیرهای نمونهٔ یادگ\"",
+    "msg": "starts at x 954.7; the lines are 80 and the column starts",
+    "fix": "start it on the .wrap left line",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "edge-left"
+    ],
+    "wheres": [
+     "section.inner.section a.card.card-link \"رشته‌های هنریمسیرهای نمونهٔ یادگ\""
+    ]
+   },
+   {
+    "check": "edge-left",
+    "where": "section.band h2 \"با هنرستان آرزو آشنا شوید\"",
+    "msg": "starts at x 760; the lines are 80 and the column starts",
+    "fix": "start it on the .wrap left line",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "edge-left"
+    ],
+    "wheres": [
+     "section.band h2 \"با هنرستان آرزو آشنا شوید\""
+    ]
+   },
+   {
+    "check": "edge-left",
+    "where": "section.band p.muted \"معرفی هنرستان، نگارخانه و سامانه\"",
+    "msg": "starts at x 982.3; the lines are 80 and the column starts",
+    "fix": "start it on the .wrap left line",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "edge-left"
+    ],
+    "wheres": [
+     "section.band p.muted \"معرفی هنرستان، نگارخانه و سامانه\""
+    ]
+   },
+   {
+    "check": "lines",
+    "where": "page",
+    "msg": "headings and leads start on 3 lines (x 978.2, 80, 760); the page has 80 and one split line",
+    "fix": "put the block on the .wrap lines or the grid columns",
+    "widths": [
+     1440
+    ],
+    "from": "layout",
+    "ids": [
+     "lines"
+    ],
+    "wheres": [
+     "page"
+    ]
+   },
+   {
+    "check": "screen-short",
+    "where": "section.inner.section section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمس\"",
+    "msg": "379px tall; one screen under the nav is 900px",
+    "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "screen-short"
+    ],
+    "wheres": [
+     "section.inner.section section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمس\""
+    ]
+   },
+   {
+    "check": "screen-short",
+    "where": "section.band section.band \"با هنرستان آرزو آشنا شویدمعرفی ه\"",
+    "msg": "640px tall; one screen under the nav is 900px",
+    "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "screen-short"
+    ],
+    "wheres": [
+     "section.band section.band \"با هنرستان آرزو آشنا شویدمعرفی ه\""
+    ]
+   },
+   {
+    "check": "screen-height",
+    "where": "section.band section.band \"با هنرستان آرزو آشنا شویدمعرفی ه\"",
+    "msg": "640px, 0.71 screens; a section is exactly one or two (--h)",
+    "fix": "make the section exactly one or two screens (--h: 1 or 2)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "screen-height"
+    ],
+    "wheres": [
+     "section.band section.band \"با هنرستان آرزو آشنا شویدمعرفی ه\""
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "section.band section.band \"با هنرستان آرزو آشنا شویدمعرفی ه\"",
+    "msg": "framed, 148px of the footer shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "section.band section.band \"با هنرستان آرزو آشنا شویدمعرفی ه\""
+    ]
+   },
+   {
+    "check": "hero-fold",
+    "where": "section.inner.section section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمس\"",
+    "msg": "starts at y 900, not under the nav",
+    "fix": "the hero fills the first screen alone, its button inside it",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "hero-fold"
+    ],
+    "wheres": [
+     "section.inner.section section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمس\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "copy-headline",
+    "where": "h1#school-hero-title \"اینجا هنر آغاز می‌شود.\"",
+    "msg": "\"اینجا هنر آغاز می‌شود.\": no category known to check it against (pass --category, or write the <title> as \"Name: what it is for whom\")",
+    "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "off-grid",
+    "where": "main#main > section.inner.section > h2 \"از کارگاه تا کلاس\"",
+    "msg": "the section's heading starts at 1151px, 1071px off the page margin (80px), and no other section starts there",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "div.school-hero-art > div.school-hero-pair > a:nth-of-type(1) > img \"painting-1.webp\"",
+    "msg": "4 photographs in more than one look: saturation from 0.38 to 0.77; the odd one out is painting-1.webp",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "one-screen",
+    "where": "main#main > section.band \"با هنرستان آرزو آشنا شوید\"",
+    "msg": "1 section is shorter than the screen, so the next one's heading or picture shows with it: \"با هنرستان آرزو آشنا شوید\" is 640px of the 900px under the nav, and \"هنرستان آرزو هنرستان غیردولتی \" shows below it",
+    "fix": "give each section the screen (min-height: 100svh less the nav, its content centred), or join two short ones into one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "skip-link",
+    "where": "a.skip \"رفتن به محتوا\"",
+    "msg": "the first Tab stop is \"رفتن به محتوا\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+    "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "share-meta",
+    "where": "head",
+    "msg": "the head lacks og:image, theme-color: a shared link shows no picture or title of its own",
+    "fix": "copy the head block of starter.html: og tags, twitter:card, the icon and theme-color (references/system.md, Head)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "header.wrap.nav > a.brand \"هنرستان آرزو\"",
+    "msg": "a 123x40px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fold-cut",
+    "where": "section.school-hero > div.school-hero-art > div.school-hero-pair > a:nth-of-type(1)",
+    "msg": "the hero's button \"\" is cut by the bottom of the first screen (33px of its 110px below the fold)",
+    "fix": "size the hero so the heading ends above the fold, or starts below it",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "button-styles",
+    "where": "header.wrap.nav > div.row > button.round.menu",
+    "msg": "the menu button is filled in #f3f6f7, a fill none of the page's buttons use (#12665f): one more button look",
+    "fix": "draw the menu button as the secondary button (an outline in the ink) or as a bare icon",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "stagger",
+    "where": "main#main > section.inner.section > div.grid \"رشته‌های هنری مسیرهای نمونهٔ یادگیری و ف\"",
+    "msg": "3 rows start at 2 different left offsets (+0, +80, +2px)",
+    "fix": "start every row of the list on one left edge",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "off-grid",
+    "where": "section.band > div.inner.split > div > p.muted \"معرفی هنرستان، نگارخانه و سامانهٔ آموزشی\"",
+    "msg": "left edge at 23px, 3px off the page margin at 20px (7 elements, like a.btn.primary)",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "off-grid",
+    "where": "section.band > div.inner.split > div > h2 \"با هنرستان آرزو آشنا شوید\"",
+    "msg": "the section's heading starts at 71px, 51px off the page margin (20px), and no other section starts there",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#main > section.band / footer.footer",
+    "msg": "128px between these sections, +29% against the median 99px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-weight",
+    "where": "section.school-hero > div.school-hero-art > a > img \"art.webp\"",
+    "msg": "a photograph is 3x or more wider than drawn on the phone, with no srcset: art.webp is 1320px (433 KB) for a 350px frame; on a phone it arrives late and its frame shows only its ground until then",
+    "fix": "give each photograph srcset and sizes (a 800px and a 1600px file), or a smaller file: the frame never shows empty",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 78,
+   "layout": 14
+  }
+ },
+ "open": [
+  {
+   "check": "nav",
+   "where": "header.wrap.nav > a.brand \"هنرستان آرزو هنرستان غیردولتی دخترانه\"",
+   "msg": "nav link wraps to a second line",
+   "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "nav"
+   ],
+   "wheres": [
+    "header.wrap.nav > a.brand \"هنرستان آرزو هنرستان غیردولتی دخترانه\""
+   ]
+  },
+  {
+   "check": "no-visual",
+   "where": "main#main > section.inner.section \"از کارگاه تا کلاس\"",
+   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "main#main > section.inner.section \"از کارگاه تا کلاس\""
+   ]
+  },
+  {
+   "check": "copy-fact",
+   "where": "h1#school-hero-title \"اینجا هنر آغاز می‌شود.\"",
+   "msg": "the first screen holds no number, price, date, place, platform or genre",
+   "fix": "put one hard fact from the brief on the first screen: a number, a price, a date, the place, the platforms it runs on or a game's genre; take it from the brief or remove the claim",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "copy-fact"
+   ],
+   "wheres": [
+    "h1#school-hero-title \"اینجا هنر آغاز می‌شود.\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "section.band > div.inner.split > div > p.muted \"معرفی هنرستان، نگارخانه و سامانهٔ آموزشی\"",
+   "msg": "body text in #526572 on #e7f2ef reads 5.3:1 (needs 7:1)",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "section.band > div.inner.split > div > p.muted \"معرفی هنرستان، نگارخانه و سامانهٔ آموزشی\""
+   ]
+  },
+  {
+   "check": "moment-none",
+   "where": "(the page)",
+   "msg": "a service page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+   "fix": "deal one (moments.mjs pick --page service --photo) and mount it in its own section",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "moment-none"
+   ],
+   "wheres": [
+    "(the page)"
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "footer.footer \"هنرستان آرزوهنرستان غیردولتی دخترانهراهن\"",
+   "msg": "the section is 148px tall (0.2 screens), 752px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "footer.footer \"هنرستان آرزوهنرستان غیردولتی دخترانهراهن\""
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "main#main > section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمسیرهای نم\"",
+   "msg": "the section is 379px tall (0.4 screens), 521px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "main#main > section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمسیرهای نم\"",
+    "main#main > section.band \"با هنرستان آرزو آشنا شویدمعرفی هنرستان، \"",
+    "main#main > div.wrap \"اینجا هنر آغاز می‌شود.هنرستان آرزوهنرستا\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "main#main > section.inner.section > h2 \"از کارگاه تا کلاس\"",
+   "msg": "the screen at scroll 900px (stride 1) shows 379px of section 2 and the heading of section 2 whole and the content of 2 sections, over 24px each beside section 3: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+   "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "main#main > section.inner.section > h2 \"از کارگاه تا کلاس\"",
+    "main#main > section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمسیرهای نم\"",
+    "main#main > div.wrap \"اینجا هنر آغاز می‌شود.هنرستان آرزوهنرستا\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "footer.footer \"هنرستان آرزوهنرستان غیردولتی دخترانهراهن\"",
+   "msg": "the screen at scroll 1247px (the top of section 3) shows 148px of section 4 and the content of 2 sections, over 24px each beside section 3: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+   "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "footer.footer \"هنرستان آرزوهنرستان غیردولتی دخترانهراهن\""
+   ]
+  },
+  {
+   "check": "one-heading",
+   "where": "section.band > div.inner.split > div > h2 \"با هنرستان آرزو آشنا شوید\"",
+   "msg": "headings of two sections show whole on one screen at 7 of 25 scroll positions (28%; at scroll 650, 700, 750, 800px), here with \"از کارگاه تا کلاس\": at most 3% on a desktop (SR-5)",
+   "fix": "make the sections one screen tall so their headings sit a screen apart and two never share one",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-heading"
+   ],
+   "wheres": [
+    "section.band > div.inner.split > div > h2 \"با هنرستان آرزو آشنا شوید\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "a.skip \"رفتن به محتوا\"",
+   "msg": "a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+   "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "a.skip \"رفتن به محتوا\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "footer.footer \"هنرستان آرزوهنرستان غیردولتی دخترانهراهن\"",
+   "msg": "a <footer> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+   "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "footer.footer \"هنرستان آرزوهنرستان غیردولتی دخترانهراهن\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "main#main > div.wrap \"اینجا هنر آغاز می‌شود.هنرستان آرزوهنرستا\"",
+   "msg": "the section needs exactly one in-flow child .wrap (it has 1 in-flow child, 0 .wrap) (and 3 more like it: \"از کارگاه تا کلاسرشته‌ها\", \"با هنرستان آرزو آشنا شوی\", \"هنرستان آرزوهنرستان غیرد\") (SR-6)",
+   "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "main#main > div.wrap \"اینجا هنر آغاز می‌شود.هنرستان آرزوهنرستا\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "div.wrap > section.school-hero > div.school-hero-copy > p.school-hero-school \"هنرستان آرزو\"",
+   "msg": "1 text block starts on a left line at x 1249, 1169px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (SR-6)",
+   "fix": "start the text on the container's left, or on the one split line every split shares",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "div.wrap > section.school-hero > div.school-hero-copy > p.school-hero-school \"هنرستان آرزو\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "main#main > section.inner.section > h2 \"از کارگاه تا کلاس\"",
+   "msg": "1 text block starts on a left line at x 1151, 1071px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (SR-6)",
+   "fix": "start the text on the container's left, or on the one split line every split shares",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "main#main > section.inner.section > h2 \"از کارگاه تا کلاس\""
+   ]
+  },
+  {
+   "check": "split-pair",
+   "where": "main#main > section.band > div.inner.split \"با هنرستان آرزو آشنا شویدمعرفی هنرستان، \"",
+   "msg": "the two columns of the split start 125px apart at the top (centred on each other): a split's columns are top-aligned, 8px either way (SR-8)",
+   "fix": "top-align both columns of the split (align-items: start)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "split-pair"
+   ],
+   "wheres": [
+    "main#main > section.band > div.inner.split \"با هنرستان آرزو آشنا شویدمعرفی هنرستان، \""
+   ]
+  },
+  {
+   "check": "split-pair",
+   "where": "main#main > div.wrap > section.school-hero \"اینجا هنر آغاز می‌شود.هنرستان آرزوهنرستا\"",
+   "msg": "the two columns of the split start 87px apart at the top (centred on each other): a split's columns are top-aligned, 8px either way (SR-8)",
+   "fix": "top-align both columns of the split (align-items: start)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "split-pair"
+   ],
+   "wheres": [
+    "main#main > div.wrap > section.school-hero \"اینجا هنر آغاز می‌شود.هنرستان آرزوهنرستا\""
+   ]
+  },
+  {
+   "check": "edge-left",
+   "where": "div.wrap h1 \"اینجا هنر آغاز می‌شود.\"",
+   "msg": "starts at x 978.2; the lines are 80 and the column starts",
+   "fix": "start it on the .wrap left line",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "edge-left"
+   ],
+   "wheres": [
+    "div.wrap h1 \"اینجا هنر آغاز می‌شود.\""
+   ]
+  },
+  {
+   "check": "edge-left",
+   "where": "div.wrap p.school-hero-school \"هنرستان آرزو\"",
+   "msg": "starts at x 812.8; the lines are 80 and the column starts",
+   "fix": "start it on the .wrap left line",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "edge-left"
+   ],
+   "wheres": [
+    "div.wrap p.school-hero-school \"هنرستان آرزو\""
+   ]
+  },
+  {
+   "check": "edge-left",
+   "where": "div.wrap p \"هنرستان فنی و حرفه ای دخترانه غی\"",
+   "msg": "starts at x 812.8; the lines are 80 and the column starts",
+   "fix": "start it on the .wrap left line",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "edge-left"
+   ],
+   "wheres": [
+    "div.wrap p \"هنرستان فنی و حرفه ای دخترانه غی\""
+   ]
+  },
+  {
+   "check": "edge-left",
+   "where": "section.inner.section a.card.card-link \"رشته‌های هنریمسیرهای نمونهٔ یادگ\"",
+   "msg": "starts at x 954.7; the lines are 80 and the column starts",
+   "fix": "start it on the .wrap left line",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "edge-left"
+   ],
+   "wheres": [
+    "section.inner.section a.card.card-link \"رشته‌های هنریمسیرهای نمونهٔ یادگ\""
+   ]
+  },
+  {
+   "check": "edge-left",
+   "where": "section.band h2 \"با هنرستان آرزو آشنا شوید\"",
+   "msg": "starts at x 760; the lines are 80 and the column starts",
+   "fix": "start it on the .wrap left line",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "edge-left"
+   ],
+   "wheres": [
+    "section.band h2 \"با هنرستان آرزو آشنا شوید\""
+   ]
+  },
+  {
+   "check": "edge-left",
+   "where": "section.band p.muted \"معرفی هنرستان، نگارخانه و سامانه\"",
+   "msg": "starts at x 982.3; the lines are 80 and the column starts",
+   "fix": "start it on the .wrap left line",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "edge-left"
+   ],
+   "wheres": [
+    "section.band p.muted \"معرفی هنرستان، نگارخانه و سامانه\""
+   ]
+  },
+  {
+   "check": "lines",
+   "where": "page",
+   "msg": "headings and leads start on 3 lines (x 978.2, 80, 760); the page has 80 and one split line",
+   "fix": "put the block on the .wrap lines or the grid columns",
+   "widths": [
+    1440
+   ],
+   "from": "layout",
+   "ids": [
+    "lines"
+   ],
+   "wheres": [
+    "page"
+   ]
+  },
+  {
+   "check": "screen-short",
+   "where": "section.inner.section section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمس\"",
+   "msg": "379px tall; one screen under the nav is 900px",
+   "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "screen-short"
+   ],
+   "wheres": [
+    "section.inner.section section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمس\""
+   ]
+  },
+  {
+   "check": "screen-short",
+   "where": "section.band section.band \"با هنرستان آرزو آشنا شویدمعرفی ه\"",
+   "msg": "640px tall; one screen under the nav is 900px",
+   "fix": "make the section one full screen (--h: 1, layout-v4.md section 2)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "screen-short"
+   ],
+   "wheres": [
+    "section.band section.band \"با هنرستان آرزو آشنا شویدمعرفی ه\""
+   ]
+  },
+  {
+   "check": "screen-height",
+   "where": "section.band section.band \"با هنرستان آرزو آشنا شویدمعرفی ه\"",
+   "msg": "640px, 0.71 screens; a section is exactly one or two (--h)",
+   "fix": "make the section exactly one or two screens (--h: 1 or 2)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "screen-height"
+   ],
+   "wheres": [
+    "section.band section.band \"با هنرستان آرزو آشنا شویدمعرفی ه\""
+   ]
+  },
+  {
+   "check": "neighbour",
+   "where": "section.band section.band \"با هنرستان آرزو آشنا شویدمعرفی ه\"",
+   "msg": "framed, 148px of the footer shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "section.band section.band \"با هنرستان آرزو آشنا شویدمعرفی ه\""
+   ]
+  },
+  {
+   "check": "hero-fold",
+   "where": "section.inner.section section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمس\"",
+   "msg": "starts at y 900, not under the nav",
+   "fix": "the hero fills the first screen alone, its button inside it",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "hero-fold"
+   ],
+   "wheres": [
+    "section.inner.section section.inner.section \"از کارگاه تا کلاسرشته‌های هنریمس\""
+   ]
+  }
+ ],
+ "waived": [],
+ "warnCount": 14,
+ "at": "2026-12-10T19:27:27.429Z"
+}

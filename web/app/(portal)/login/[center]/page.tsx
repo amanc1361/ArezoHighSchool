@@ -83,10 +83,6 @@ export default async function LoginPage({
           src="/assets/art.webp"
           alt="خانه‌های پلکانی و کوهستان بنفش در نور ماه"
         />
-        <figcaption>
-          <strong>روستای زیر ماه</strong>
-          <span>نقاشی · رنگ‌روغن دیجیتال</span>
-        </figcaption>
       </figure>
     </section>
   );

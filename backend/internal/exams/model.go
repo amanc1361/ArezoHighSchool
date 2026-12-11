@@ -2,8 +2,11 @@
 package exams
 
 import (
+	"arezo/internal/exams/assembly"
 	"arezo/internal/questions"
+	"arezo/internal/questions/questiontype"
 	"context"
+	"encoding/json"
 	"errors"
 	"regexp"
 	"strings"
@@ -19,17 +22,22 @@ type Selection struct {
 	Version int    `json:"version"`
 }
 type Content struct {
-	YearID       string      `json:"yearId"`
-	Classes      []string    `json:"classes"`
-	Offerings    []string    `json:"offerings"`
-	Title        string      `json:"title"`
-	Instructions string      `json:"instructions"`
-	OpensLocal   string      `json:"opensLocal"`
-	ClosesLocal  string      `json:"closesLocal"`
-	Minutes      int         `json:"minutes"`
-	Groups       []string    `json:"groups"`
-	Users        []string    `json:"users"`
-	Questions    []Selection `json:"questions"`
+	AssemblyDraft *assembly.Request `json:"assemblyDraft,omitempty"`
+	Sections      []Section         `json:"sections,omitempty"`
+	Rules         *Rules            `json:"rules,omitempty"`
+	Marking       *Scoring          `json:"marking,omitempty"`
+	SelectionPlan *SelectionPlan    `json:"selectionPlan,omitempty"`
+	YearID        string            `json:"yearId"`
+	Classes       []string          `json:"classes"`
+	Offerings     []string          `json:"offerings"`
+	Title         string            `json:"title"`
+	Instructions  string            `json:"instructions"`
+	OpensLocal    string            `json:"opensLocal"`
+	ClosesLocal   string            `json:"closesLocal"`
+	Minutes       int               `json:"minutes"`
+	Groups        []string          `json:"groups"`
+	Users         []string          `json:"users"`
+	Questions     []Selection       `json:"questions"`
 }
 type Command struct {
 	RequestID        string  `json:"requestId"`
@@ -37,17 +45,20 @@ type Command struct {
 	Content          Content `json:"content"`
 }
 type Question struct {
-	Reference    *questions.SharedReference `json:"reference,omitempty"`
-	NeedsMapping bool                       `json:"needsMapping"`
-	ID           string                     `json:"id"`
-	Version      int                        `json:"version"`
-	Prompt       string                     `json:"prompt"`
-	Choices      []string                   `json:"choices"`
-	ImageID      string                     `json:"imageId"`
-	Alt          string                     `json:"alt"`
-	Subject      string                     `json:"subject"`
-	Points100    int                        `json:"points100"`
-	FixedOptions bool                       `json:"fixedOptions"`
+	Kind          questiontype.Kind          `json:"kind,omitempty"`
+	FormatVersion int                        `json:"formatVersion,omitempty"`
+	Body          json.RawMessage            `json:"body,omitempty"`
+	Reference     *questions.SharedReference `json:"reference,omitempty"`
+	NeedsMapping  bool                       `json:"needsMapping"`
+	ID            string                     `json:"id"`
+	Version       int                        `json:"version"`
+	Prompt        string                     `json:"prompt"`
+	Choices       []string                   `json:"choices"`
+	ImageID       string                     `json:"imageId"`
+	Alt           string                     `json:"alt"`
+	Subject       string                     `json:"subject"`
+	Points100     int                        `json:"points100"`
+	FixedOptions  bool                       `json:"fixedOptions"`
 }
 type Scoring struct {
 	Version  int    `json:"version"`
@@ -117,7 +128,7 @@ var uuid = regexp.MustCompile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-
 
 func valid(c Command) bool {
 	p := c.Content
-	if !uuid.MatchString(c.RequestID) || c.ExpectedRevision < 0 || strings.TrimSpace(p.Title) == "" || len(p.Title) > 500 || len(p.Instructions) > 12000 || p.Minutes < 1 || p.Minutes > 1440 || len(p.Questions) < 1 || len(p.Questions) > 200 || p.Groups == nil || p.Users == nil || len(p.Groups)+len(p.Users)+len(p.Classes)+len(p.Offerings) == 0 || len(p.Groups) > 100 || len(p.Users) > 1000 {
+	if !uuid.MatchString(c.RequestID) || c.ExpectedRevision < 0 || len(p.Title) > 500 || len(p.Instructions) > 12000 || p.Minutes < 0 || p.Minutes > 1440 || len(p.Questions) < 0 || len(p.Questions) > 200 || p.Groups == nil || p.Users == nil || len(p.Groups) > 100 || len(p.Users) > 1000 {
 		return false
 	}
 	seen := map[string]bool{}
@@ -156,12 +167,13 @@ func valid(c Command) bool {
 	if len(p.Classes)+len(p.Offerings) > 0 && !uuid.MatchString(p.YearID) {
 		return false
 	}
-	return true
+	return validBuilder(p)
 }
 func (s Service) Save(ctx context.Context, h []byte, center, id string, c Command) (Preview, error) {
 	if !valid(c) || (id == "" && c.ExpectedRevision != 0) || (id != "" && (!uuid.MatchString(id) || c.ExpectedRevision < 1)) {
 		return Preview{}, Invalid
 	}
+	c.Content = orderSections(c.Content)
 	return s.Repository.Save(ctx, h, center, id, c)
 }
 func (s Service) Read(ctx context.Context, h []byte, center, id string) (Preview, error) {

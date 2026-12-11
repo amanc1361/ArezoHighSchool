@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { siteDocument } from "../../../features/public-site/server";
 import {
   Showcase,
@@ -158,10 +159,12 @@ export default async function PublicPage({
                   {content.texts.copy62.value}
                 </a>
               </div>
-              <img
+              <Image
                 className="cover"
                 src={works[2].image}
                 alt={works[2].title}
+                width={720} height={576} sizes="(max-width: 750px) calc(100vw - 40px), 50vw"
+                unoptimized={!works[2].image.startsWith("/assets/")}
               />
             </div>
           </section>
@@ -205,7 +208,7 @@ export default async function PublicPage({
                 href={"/program/" + i}
                 className="artcard card-link"
               >
-                <img src={works[p.art].image} alt={works[p.art].title} />
+                <img src={works[p.art].image} alt={works[p.art].title} width="640" height="560" loading="lazy" />
                 <div className="art-info">
                   <h3>{p.title}</h3>
                   <p>{p.description}</p>

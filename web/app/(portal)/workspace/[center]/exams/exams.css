@@ -606,3 +606,16 @@
     width: 100%;
   }
 }
+
+.exam-builder-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-block: .75rem; }
+.exam-builder-actions label { display: flex; gap: .5rem; align-items: center; }
+.exam-assembly fieldset, .exam-editor fieldset { min-inline-size: 0; }
+.exam-quota { border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; display: grid; gap: .9rem; }
+.exam-quota label, .exam-section.stack > label:not(:has(input[type="checkbox"])) { display: grid; gap: .4rem; }
+.exam-quota :is(input,select), .exam-section.stack :is(input:not([type="checkbox"]),textarea,select) { inline-size: 100%; font: inherit; }
+.exam-blueprint-scroll { overflow-x: auto; }
+.exam-blueprint-scroll table { inline-size: 100%; border-collapse: collapse; text-align: start; }
+.exam-blueprint-scroll :is(td,th) { padding: .65rem; border-block-end: 1px solid var(--border); }
+.exam-editor h2[tabindex="-1"]:focus { outline: none; }
+.exam-tabs { flex-wrap: wrap; }
+.exam-assembly > fieldset { display: grid; gap: 1rem; }

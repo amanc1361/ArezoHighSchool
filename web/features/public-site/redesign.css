@@ -1,0 +1,147 @@
+/* Public art-school surfaces share the portal palette and keep the art in focus. */
+.wrap, .inner { width: min(1280px, calc(100% - 96px)); }
+body { background: var(--paper); }
+h1, h2 { letter-spacing: normal; }
+.nav { min-height: 104px; gap: 32px; border-bottom: 1px solid var(--border); }
+.brand { gap: 12px; }
+.brand img { width: 52px; height: 52px; object-fit: contain; mix-blend-mode: normal; }
+.brand span { font-size: 1.15rem; }
+.brand small { font-size: .72rem; margin-top: 4px; }
+.navlinks { gap: 22px; font-size: .86rem; }
+.navlinks a { display: inline-flex; align-items: center; min-height: 44px; border: 0; position: relative; }
+.navlinks a.active { color: var(--action); border: 0; }
+.navlinks a::after { content: ""; position: absolute; inset-inline: 0; bottom: 4px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform var(--motion-standard); }
+.navlinks a:hover::after, .navlinks a.active::after { transform: scaleX(1); }
+.btn { border-radius: 10px; font-weight: 500; padding: 12px 20px; min-height: 48px; }
+.btn.primary { background: var(--action); }
+.btn.primary:hover { background: var(--action-hover); transform: translateY(-2px); }
+.btn.outline:hover { background: var(--selected); }
+.school-hero { display: grid; grid-template-columns: .9fr 1.1fr; gap: 64px; align-items: center; padding-block: 56px 64px; min-height: calc(100dvh - 104px); }
+.school-hero-copy { padding-block: 24px; }
+.school-hero h1 { font-size: clamp(2.75rem, 2rem + 2.4vw, 4.75rem); font-weight: 700; line-height: 1.65; max-width: 10ch; margin-bottom: 28px; }
+.school-hero p { color: var(--secondary); font-size: 1rem; line-height: 1.9; }
+.school-hero .school-hero-school { font-size: 1.35rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.school-hero .actions { margin-top: 32px; gap: 24px; }
+.school-hero .btn { gap: 28px; }
+.hero-text-link { display: inline-flex; align-items: center; gap: 16px; min-height: 48px; color: var(--action); }
+.hero-text-link:hover { text-decoration: underline; text-underline-offset: 6px; }
+.school-hero-art { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.school-hero-art a { display: block; overflow: hidden; background: var(--canvas); }
+.school-hero-art > a { height: clamp(280px, 29vw, 420px); border-radius: 4px; }
+.school-hero-art img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms var(--ease-out); }
+.school-hero-art a:hover img { transform: scale(1.025); }
+.school-hero-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.school-hero-pair a { height: 150px; border-radius: 4px; }
+.school-hero-copy { animation: hero-arrives 650ms var(--ease-out); }
+@keyframes hero-arrives { from { transform: translateY(12px); opacity: .5; } to { transform: none; opacity: 1; } }
+.section { padding-block: 80px; }
+.section > h2 { font-size: 2rem; margin-bottom: 32px; }
+.section .grid { gap: 32px; }
+.section .grid > .card-link { border: 0; border-radius: 0; border-top: 1px solid var(--border); padding: 28px 0 0; background: transparent; }
+.card { border-radius: 12px; padding: 28px; }
+.card-link:hover { transform: translateY(-2px); }
+.feature-icon { background: transparent; width: 28px; height: 28px; color: var(--action); border-radius: 0; margin-bottom: 20px; }
+.feature-icon .icon { width: 26px; height: 26px; }
+.card h3 { font-size: 1.2rem; margin-bottom: 12px; }
+.card p { font-size: .95rem; line-height: 1.9; }
+.band { background: var(--selected); padding-block: 80px; }
+.band .split { gap: 80px; }
+.band h2 { font-size: clamp(1.8rem, 1.4rem + 1vw, 2.6rem); line-height: 1.6; margin-bottom: 24px; }
+.band p { color: var(--text); line-height: 2; max-width: 42ch; margin-bottom: 28px; }
+.cover { height: auto; aspect-ratio: 1.25; border-radius: 4px; }
+.pagehead { padding-block: 64px 40px; max-width: 850px; }
+.pagehead h1 { font-size: clamp(2rem, 1.5rem + 2vw, 3.5rem); line-height: 1.6; }
+.pagehead p { font-size: 1rem; line-height: 1.9; }
+.artgrid { gap: 32px; padding-bottom: 32px; }
+.artcard, .artcard:nth-child(2n) { border: 0; border-radius: 0; background: transparent; }
+.artcard img { height: auto; aspect-ratio: 1.15; border-radius: 4px; }
+.artcard .art-info { padding: 18px 0; }
+.artcard h3 { margin: 10px 0 0; font-size: 1.15rem; }
+.artcard p { font-size: .95rem; margin-top: 12px; }
+.label { background: var(--selected); color: var(--action); font-size: .8rem; border-radius: 6px; padding: 3px 10px; }
+.filters { gap: 10px; margin-bottom: 32px; padding: 20px; border-radius: 12px; background: var(--canvas); }
+.pill { font-weight: 500; background: var(--surface); border-radius: 8px; }
+.filters input { min-height: 48px; }
+input, select, textarea { border-color: var(--control-border); }
+.dark-panel { background: var(--navigation); border-radius: 4px; padding: 24px; }
+.dark-panel::before { display: none; }
+.dark-panel img { border: 0; background: transparent; }
+.details { padding: 16px 0; }
+.details .actions { gap: 12px; }
+.details h2 { font-size: 1.5rem; }
+.footer { background: var(--navigation); color: var(--stage-label); margin-top: 80px; padding: 48px 0; border: 0; }
+.footer .brand img { background: var(--surface); padding: 3px; border-radius: 10px; }
+.footer .brand span { color: var(--on-dark); }
+.footer .brand small { color: var(--stage-label); }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer .row { gap: 24px; }
+.footer .row a:hover { color: var(--highlight); }
+dialog { border-radius: 16px; }
+dialog img { max-height: 75dvh; object-fit: contain; margin-top: 16px; }
+.skip:focus-visible { top: 12px; inset-inline-start: 16px; padding: 12px 20px; border-radius: 8px; }
+@media (max-width: 1200px) and (min-width: 751px) {
+  .wrap, .inner { width: calc(100% - 64px); }
+  .nav { flex-wrap: wrap; padding-block: 16px; gap: 16px; }
+  .navlinks { order: 3; flex-basis: 100%; justify-content: space-between; }
+  .school-hero { gap: 36px; }
+  .school-hero h1 { font-size: 3rem; }
+  .school-hero-pair a { height: 120px; }
+}
+@media (max-width: 750px) {
+  .wrap, .inner { width: calc(100% - 40px); }
+  .nav { min-height: 88px; gap: 12px; }
+  .nav .brand { gap: 8px; }
+  .nav .brand img { width: 40px; height: 40px; }
+  .nav .brand span { font-size: .9rem; }
+  .nav .row { gap: 8px; }
+  .nav .btn { padding-inline: 12px; min-height: 44px; font-size: .75rem; }
+  .nav .btn .icon { display: none; }
+  .nav .menu { background: var(--canvas); border-radius: 8px; width: 44px; min-height: 44px; }
+  .navlinks { top: 78px; z-index: 20; }
+  .navlinks.open { display: grid; grid-template-columns: 1fr; padding: 16px; border-radius: 12px; }
+  .navlinks a { padding: 10px 12px; min-height: 48px; }
+  .navlinks a::after { display: none; }
+  .school-hero { grid-template-columns: 1fr; gap: 32px; padding-block: 36px 40px; min-height: calc(100dvh - 88px); }
+  .school-hero-copy { padding: 0; }
+  .school-hero h1 { font-size: clamp(2.5rem, 2rem + 2vw, 3rem); max-width: 11ch; line-height: 1.5; margin-bottom: 20px; }
+  .school-hero .school-hero-school { font-size: 1.15rem; }
+  .school-hero p { font-size: .9rem; }
+  .school-hero .actions { margin-top: 24px; gap: 12px; }
+  .school-hero .btn { width: 100%; justify-content: space-between; }
+  .hero-text-link { width: 100%; justify-content: space-between; }
+  .school-hero-art { gap: 12px; }
+  .school-hero-art > a { height: 250px; }
+  .school-hero-pair { gap: 12px; }
+  .school-hero-pair a { height: 110px; }
+  .section { padding-block: 48px; }
+  .section > h2 { font-size: 1.65rem; margin-bottom: 24px; }
+  .section .grid { gap: 28px; }
+  .section .grid > .card-link { padding-top: 24px; }
+  .band { padding-block: 48px; }
+  .band .split { gap: 32px; }
+  .band h2 { font-size: 1.8rem; }
+  .band .btn { width: 100%; }
+  .pagehead { padding-block: 36px 24px; }
+  .pagehead h1 { font-size: 2.1rem; }
+  .artgrid { grid-template-columns: 1fr; gap: 24px; }
+  .artcard img { height: auto; aspect-ratio: 1.2; }
+  .artcard .art-info { padding: 16px 0; }
+  .filters { padding: 14px; }
+  .filters input { flex-basis: 100%; }
+  .footer { margin-top: 48px; padding-block: 32px; }
+  .footer .between { flex-direction: column; align-items: start; gap: 24px; }
+  .footer .row { gap: 12px 24px; }
+  .details .actions > .btn { width: 100%; }
+}
+@media (max-width: 360px) {
+  .wrap, .inner { width: calc(100% - 32px); }
+  .nav .brand img { width: 32px; height: 32px; }
+  .nav .brand span { font-size: .8rem; }
+  .nav .row { gap: 6px; }
+  .nav .btn { padding-inline: 9px; font-size: .7rem; }
+  .school-hero h1 { font-size: 2.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .school-hero-copy { animation: none; }
+  .school-hero-art img { transition: none; }
+}

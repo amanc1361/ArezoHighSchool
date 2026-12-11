@@ -1,11 +1,19 @@
 import { cookies } from "next/headers";
+import Image from "next/image";
 import "../../features/public-site/site.css";
+import "../../features/public-site/redesign.css";
 import { Header } from "../../features/public-site/Header";
 import { siteDocument } from "../../features/public-site/server";
 import { ContentProvider } from "../../features/public-site/ContentProvider";
 export async function generateMetadata() {
   const { content } = await siteDocument();
-  return { title: content.texts.copy39.value };
+  return {
+    title: content.texts.copy39.value,
+    description: content.texts.copy61.value,
+    icons: { icon: content.branding.logo },
+    openGraph: { title: content.texts.copy39.value, description: content.texts.copy61.value, locale: "fa_IR", type: "website" },
+    other: { "page-type": "service", "site-kind": "other" },
+  };
 }
 export default async function Layout({
   children,
@@ -14,7 +22,7 @@ export default async function Layout({
 }) {
   const { content } = await siteDocument();
   return (
-    <html dir="rtl" lang="fa">
+    <html dir="rtl" lang="fa" data-type="service">
       <body>
         {(await cookies()).get("arezo_preview")?.value==="1" && (
           <div className="preview-notice">
@@ -28,7 +36,7 @@ export default async function Layout({
           <footer className="footer">
             <div className="inner between">
               <a href="/" className="brand">
-                <img src={content.branding.logo} alt="" />
+                <Image src={content.branding.logo} alt="" width={52} height={52} sizes="52px" unoptimized={!content.branding.logo.startsWith("/assets/")} />
                 <span>
                   {content.texts.copy40.value}
                   <small>{content.texts.copy41.value}</small>

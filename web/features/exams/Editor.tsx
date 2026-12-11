@@ -6,9 +6,12 @@ import type { components } from "../identity/schema";
 import { PersianDateTimeField } from "../../components/forms/PersianDateTimeField";
 import { QuestionPicker } from "./QuestionPicker";
 import { AudiencePicker } from "./AudiencePicker";
+import { Assembly } from "./Assembly";
+import { Sections, RulesFields, MarkingFields } from "./BuilderFields";
 import { ExamPreview } from "./Preview";
 type M = components["schemas"];
-type Panel = "settings" | "questions" | "preview";
+type Panel =
+  "settings" | "sections" | "questions" | "rules" | "marking" | "preview";
 const empty: M["ExamContent"] = {
   yearId: "",
   classes: [],
@@ -40,6 +43,10 @@ export function ExamEditor({
     [stale, X] = useState(false),
     [dirty, D] = useState(false);
   const request = useRef<string | null>(null);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    stepHeading.current?.focus();
+  }, [tab]);
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (dirty) {
@@ -51,40 +58,25 @@ export function ExamEditor({
     return () => window.removeEventListener("beforeunload", handler);
   }, [dirty]);
   function edit(patch: Partial<M["ExamContent"]>) {
-    C((old) => ({ ...old, ...patch }));
+    C((old) => {
+      const next = { ...old, ...patch };
+      if (patch.questions) {
+        const ids = new Set(patch.questions.map((q) => q.id));
+        next.sections = next.sections?.map((s) => ({
+          ...s,
+          questions: s.questions.filter((id) => ids.has(id)),
+        }));
+        if (!Object.hasOwn(patch, "selectionPlan"))
+          next.selectionPlan = undefined;
+      }
+      return next;
+    });
     D(true);
     request.current = null;
     M("");
   }
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (
-      !content.title.trim() ||
-      !content.opensLocal ||
-      !content.closesLocal ||
-      content.closesLocal <= content.opensLocal ||
-      !Number.isInteger(content.minutes) ||
-      content.minutes < 1
-    ) {
-      T("settings");
-      M("عنوان، مدت و تاریخ‌های معتبر را وارد کنید.");
-      return;
-    }
-    if (
-      !content.users.length &&
-      !content.groups.length &&
-      !content.classes?.length &&
-      !content.offerings?.length
-    ) {
-      T("settings");
-      M("حداقل یک کلاس، ارائهٔ درس، هنرجو یا گروه انتخاب کنید.");
-      return;
-    }
-    if (!content.questions.length) {
-      T("questions");
-      M("حداقل یک سؤال از بانک انتخاب کنید.");
-      return;
-    }
     B(true);
     M("");
     if (!request.current) request.current = crypto.randomUUID();
@@ -147,14 +139,18 @@ export function ExamEditor({
         <div className="exam-tabs" role="group" aria-label="مراحل ساخت آزمون">
           {(
             [
-              ["settings", "مشخصات و مخاطبان"],
-              ["questions", "انتخاب سؤال"],
-              ["preview", "پیش‌نمایش انتشار"],
+              ["settings", "۱. مشخصات و مخاطبان"],
+              ["sections", "۲. بخش‌بندی"],
+              ["questions", "۳. انتخاب سؤال"],
+              ["rules", "۴. قوانین شرکت"],
+              ["marking", "۵. نمره و نتیجه"],
+              ["preview", "۶. پیش‌نمایش انتشار"],
             ] as const
           ).map(([key, title]) => (
             <button
               type="button"
               aria-pressed={tab === key}
+              aria-current={tab === key ? "step" : undefined}
               disabled={key === "preview" && (!saved || dirty)}
               onClick={() => T(key)}
               key={key}
@@ -167,8 +163,21 @@ export function ExamEditor({
       {tab === "preview" && saved && !dirty ? (
         <ExamPreview value={saved} center={center} onPublished={published} />
       ) : (
-        <form onSubmit={save} aria-label="ساخت آزمون">
+        <form onSubmit={save} noValidate aria-label="ساخت آزمون">
+          <h2 tabIndex={-1} ref={stepHeading}>
+            {
+              {
+                settings: "مشخصات آموزشی",
+                sections: "بخش‌بندی",
+                questions: "سؤال‌های آزمون",
+                rules: "قوانین شرکت",
+                marking: "نمره و نتیجه",
+                preview: "بازبینی",
+              }[tab]
+            }
+          </h2>
           <fieldset disabled={busy || stale}>
+            <legend className="visually-hidden">ویرایش پیش‌نویس آزمون</legend>
             {tab === "settings" && (
               <div className="exam-editor-settings">
                 <div>
@@ -235,6 +244,26 @@ export function ExamEditor({
                   disabled={busy || stale}
                 />
               </div>
+            )}
+            {tab === "sections" && <Sections content={content} change={edit} />}
+            {tab === "rules" && (
+              <RulesFields center={center} content={content} change={edit} />
+            )}
+            {tab === "marking" && (
+              <MarkingFields content={content} change={edit} />
+            )}
+            {tab === "questions" && (
+              <Assembly
+                center={center}
+                selected={content.questions}
+                plan={content.selectionPlan}
+                draft={content.assemblyDraft}
+                onDraft={(assemblyDraft) => edit({ assemblyDraft })}
+                disabled={busy || stale}
+                apply={(questions, selectionPlan) =>
+                  edit({ questions, selectionPlan })
+                }
+              />
             )}
             {tab === "questions" && (
               <div className="exam-question-stage">
@@ -308,13 +337,27 @@ export function ExamEditor({
                 "پیش از انتشار، پیش‌نویس را ذخیره و نتیجه را بررسی کنید."}
             </p>
             <div>
-              {tab === "settings" && (
+              {tab !== "preview" && (
                 <button
                   type="button"
                   className="exam-secondary"
-                  onClick={() => T("questions")}
+                  disabled={tab === "marking" && (!saved || dirty)}
+                  onClick={() =>
+                    T(
+                      (
+                        {
+                          settings: "sections",
+                          sections: "questions",
+                          questions: "rules",
+                          rules: "marking",
+                          marking: "preview",
+                          preview: "preview",
+                        } as const
+                      )[tab],
+                    )
+                  }
                 >
-                  ادامه به انتخاب سؤال ←
+                  مرحلهٔ بعد ←
                 </button>
               )}
               <button disabled={busy || stale}>

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../../../design/tokens.css";
+@import "../../theme.css";
 @font-face {
   font-family: Vazir;
   src: url("/assets/vazir.woff2") format("woff2");
@@ -127,3 +128,31 @@ a:not(.button) {
   border-radius: var(--radius);
   background: var(--surface);
 }
+
+/* Portal entry pages use the same controls as the authenticated workspace. */
+body > header { min-height: 88px; padding-inline: max(var(--pad), calc((100% - 1280px) / 2)); }
+body > header strong { font-size: .95rem; font-weight: 500; }
+body > main { max-width: 1280px; }
+body > main > .hero { min-height: calc(100dvh - 152px); gap: clamp(32px, 5vw, 80px); grid-template-columns: 1fr 1fr; padding-block: 40px; }
+.hero > .stack > h1 { font-size: clamp(1.8rem, 1.4rem + 1vw, 2.6rem); line-height: 1.7; margin-bottom: 12px; }
+.hero .center { border-radius: 12px; background: var(--selected); padding: 24px; }
+.hero .center:nth-of-type(even) { background: var(--info); }
+.hero .center h2 { font-size: 1.1rem; margin-bottom: 8px; }
+.hero .center p { font-size: .9rem; line-height: 1.9; }
+.hero .center .button { border-radius: 10px; padding: 10px 20px; font-size: .9rem; }
+.hero > figure { padding: 0; border: 0; border-radius: 4px; overflow: hidden; height: 620px; }
+.hero > figure img { width: 100%; height: 100%; max-height: none; object-fit: cover; }
+.button, button { border-radius: var(--control-radius); }
+button:hover:not(:disabled), .button:hover { background: var(--action-hover); }
+.button:hover { transform: translateY(-2px); }
+@media (max-width: 750px) {
+  body > header { min-height: 76px; }
+  body > header strong { font-size: .8rem; }
+  body > main > .hero { grid-template-columns: 1fr; padding-block: 20px; gap: 32px; }
+  .hero > figure { height: 240px; }
+  .hero .center .button { width: 100%; }
+}
+.portal-loading { display: grid; gap: 16px; padding-block: 32px; }
+.portal-loading span { color: var(--secondary); margin-bottom: 8px; }
+.portal-loading > div { height: 72px; background: var(--selected); border-radius: 12px; }
+.portal-loading > div:nth-child(2) { height: 160px; }

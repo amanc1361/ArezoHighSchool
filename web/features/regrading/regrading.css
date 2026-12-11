@@ -1,0 +1,18 @@
+.regrade-notice { padding: 20px 24px; border-radius: var(--radius); background: var(--info); }
+.regrade-notice p + p { margin-block-start: 12px; }
+.regrade-key-list { border: 0; padding: 0; min-inline-size: 0; }
+.regrade-question { padding-block: 20px; border-block-end: 1px solid var(--border); min-inline-size: 0; }
+.regrade-key-fields { display: grid; gap: 12px; border: 0; padding: 16px 0 0; min-inline-size: 0; }
+.regrade-key-fields legend { font-weight: 600; padding-block: 12px; }
+.regrade-check { display: flex; align-items: start; gap: 12px; padding-block: 10px; min-height: 48px; cursor: pointer; }
+.regrade-check input[type] { width: 20px; height: 20px; min-height: 20px; flex: none; margin-block-start: 4px; accent-color: var(--action); }
+.regrade-truth { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 0; border: 0; min-inline-size: 0; }
+.regrade-truth legend { padding: 0; }
+.regrade-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.regrade-image { display: block; max-inline-size: 100%; max-block-size: 360px; object-fit: contain; margin-block: 16px; }
+.regrade-reference { padding: 16px; background: var(--selected); border-radius: var(--control-radius); margin-block: 12px; }
+.regrade-editor :is(p, span, legend), .regrade-notice { overflow-wrap: anywhere; }
+@media (max-width: 750px) {
+ .regrade-notice { padding: 16px; }
+ .regrade-actions > button { width: 100%; }
+}

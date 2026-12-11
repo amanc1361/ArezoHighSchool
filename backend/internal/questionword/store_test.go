@@ -56,7 +56,7 @@ func TestAtomicWordImport(t *testing.T) {
 		t.Helper()
 		var n [3]int
 		for i, table := range []string{"questions", "question_references", "question_images"} {
-			if e := db.QueryRow("SELECT count(*) FROM " + table + " WHERE center='school'").Scan(&n[i]); e != nil {
+			if e := db.QueryRow("SELECT count(*) FROM " + table + " WHERE center='school' AND " + []string{"author_id", "author_id", "owner_id"}[i] + "=(SELECT id FROM accounts WHERE username='word-test-author')").Scan(&n[i]); e != nil {
 				t.Fatal(e)
 			}
 		}

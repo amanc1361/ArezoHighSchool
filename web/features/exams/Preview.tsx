@@ -1,5 +1,7 @@
 "use client";
 import { DialogPortal } from "../../components/overlays/DialogPortal";
+import { persian } from "../../lib/persian-date";
+import { useRouter } from "next/navigation";
 import { useState, useRef } from "react";
 import Link from "next/link";
 import type { components } from "../identity/schema";
@@ -15,6 +17,8 @@ export function ExamPreview({
   center: string;
   onPublished?: (value: Preview) => void;
 }) {
+  const router = useRouter();
+  const copyRequest = useRef<string | null>(null);
   const [selected, S] = useState(0),
     [busy, B] = useState(false),
     [message, M] = useState(""),
@@ -23,6 +27,28 @@ export function ExamPreview({
     q = value.questions[selected];
   const root =
     "/api/centers/" + encodeURIComponent(center) + "/exams/" + value.id;
+  async function copy() {
+    B(true);
+    M("");
+    copyRequest.current ??= crypto.randomUUID();
+    try {
+      const r = await fetch(root + "/copy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          revision: value.revision,
+          requestId: copyRequest.current,
+        }),
+      });
+      if (!r.ok) throw Error((await r.json()).message);
+      const p: Preview = await r.json();
+      router.push(`/workspace/${center}/exams/${p.id}`);
+    } catch (e) {
+      M((e as Error).message);
+    } finally {
+      B(false);
+    }
+  }
   async function publish() {
     B(true);
     M("");
@@ -47,13 +73,18 @@ export function ExamPreview({
     }
   }
   const format = (s: string) =>
-    new Date(s).toLocaleString("fa-IR", {
-      timeZone: value.timezone,
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
+    s
+      ? new Date(s).toLocaleString("fa-IR", {
+          timeZone: value.timezone,
+          dateStyle: "medium",
+          timeStyle: "short",
+        })
+      : "تکمیل‌نشده";
   return (
     <div className="exam-preview">
+      <button type="button" disabled={busy} onClick={copy}>
+        ساخت کپی در پیش‌نویس جدید
+      </button>
       <div className="exam-preview-header">
         <div>
           <span className="exam-status">
@@ -138,6 +169,47 @@ export function ExamPreview({
           <p>{value.content.instructions}</p>
         </section>
       )}
+      {value.content.rules && (
+        <section className="exam-policy">
+          <h3>قوانین ثبت‌شده</h3>
+          <p>
+            {value.content.rules.attempts.toLocaleString("fa")} تلاش ·{" "}
+            {value.content.rules.backtracking ? "بازگشت مجاز" : "بدون بازگشت"} ·{" "}
+            {value.content.rules.shuffleQuestions
+              ? "ترتیب سؤال تصادفی"
+              : "ترتیب سؤال ثابت"}{" "}
+            ·{" "}
+            {value.content.rules.shuffleOptions
+              ? "گزینه‌های مجاز تصادفی"
+              : "گزینه‌ها ثابت"}
+          </p>
+          <p>
+            {value.content.rules.exceptions.length.toLocaleString("fa")} استثنای
+            فردی · انتشار نتیجه:{" "}
+            {
+              {
+                manual: "با تأیید دبیر",
+                scheduled: "زمان مشخص",
+                after_due: "پس از پایان مهلت همه",
+              }[value.content.rules.resultMode]
+            }
+          </p>
+          {value.content.rules.resultMode === "scheduled" && (
+            <p>
+              {persian(value.content.rules.resultLocal.slice(0, 10)) +
+                " · " +
+                value.content.rules.resultLocal.slice(11)}
+            </p>
+          )}
+        </section>
+      )}
+      {value.content.sections?.map((section) => (
+        <section key={section.id} className="exam-policy">
+          <h3>{section.title}</h3>
+          <p>{section.instructions}</p>
+          <p>{section.questions.length.toLocaleString("fa")} سؤال</p>
+        </section>
+      ))}
       <div className="exam-review-grid">
         <nav aria-label="سؤال‌های انتخاب‌شده">
           {value.questions.map((question, i) => (

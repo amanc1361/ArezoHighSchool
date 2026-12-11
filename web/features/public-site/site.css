@@ -1,4 +1,5 @@
 @import "../../../design/tokens.css";
+@import "../../theme.css";
 @font-face {
   font-family: Vazir;
   src: url(/assets/vazir.woff2) format("woff2");

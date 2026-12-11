@@ -21,8 +21,15 @@ export function MobileNavigation({ items }: { items: Entry[] }) {
       {others.length > 0 && (
         <details
           className="workspace-mobile-sections"
+          name="workspace-mobile-menu"
           open={open}
           onToggle={(e) => setOpen(e.currentTarget.open)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              setOpen(false);
+              event.currentTarget.querySelector("summary")?.focus();
+            }
+          }}
         >
           <summary>بخش‌ها</summary>
           <div>

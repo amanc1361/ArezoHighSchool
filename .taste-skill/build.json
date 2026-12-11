@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://127.0.0.1:3107/",
+ "root": null,
+ "kind": "service",
+ "category": "هنرستان آرزو",
+ "primary": "ورود به سامانه",
+ "rounds": 3,
+ "start": "2026-12-10T18:29:58.025Z",
+ "by": "gate.mjs --start"
+}

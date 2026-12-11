@@ -1,78 +1,30 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useSiteContent } from "./ContentProvider";
 
 export function Showcase() {
   const content = useSiteContent();
   const { works } = content;
-  const wrap = (i: number) => (i + works.length) % works.length;
-  const [slide, select] = useState(0);
-  const start = useRef<number | null>(null);
+  const lead = works[0];
   return (
-    <section className="stage" aria-label={content.texts.copy9.value}>
-      <div className="stage-header">
-        <strong>{content.texts.copy10.value}</strong>
-        <a href="/gallery">{content.texts.copy11.value}</a>
+    <section className="school-hero" aria-labelledby="school-hero-title" data-enter>
+      <div className="school-hero-copy">
+        <h1 id="school-hero-title">{content.texts.copy3.value}</h1>
+        <p className="school-hero-school">{content.texts.copy39.value}</p>
+        <p>{content.texts.copy4.value}</p>
+        <div className="actions">
+          <a className="btn primary" href="/programs">{content.texts.copy54.value}<span aria-hidden>←</span></a>
+          <a className="hero-text-link" href="/admission">{content.texts.copy42.value}<span aria-hidden>←</span></a>
+        </div>
       </div>
-      <div
-        className="slides"
-        onTouchStart={(e) => {
-          start.current = e.touches[0].clientX;
-        }}
-        onTouchEnd={(e) => {
-          if (start.current === null) return;
-          const dx = e.changedTouches[0].clientX - start.current;
-          start.current = null;
-          if (Math.abs(dx) > 48) select(wrap(slide + (dx > 0 ? 1 : -1)));
-        }}
-      >
-        {(works.length >= 5 ? [-2, -1, 0, 1, 2] : works.map((_, i) => i)).map(
-          (offset) => {
-            const i = wrap(slide + offset),
-              w = works[i];
-            return (
-              <button
-                key={i}
-                className={"slide " + (offset === 0 ? "selected" : "")}
-                style={{ "--turn": offset * -7 + "deg" } as CSSProperties}
-                aria-label={w.title}
-                onClick={() =>
-                  offset === 0 ? location.assign("/art/" + i) : select(i)
-                }
-              >
-                <img src={w.image} alt={w.title} />
-                {offset === 0 && (
-                  <span className="caption">
-                    <b>{w.title}</b>
-                    <small>
-                      {w.category} {content.texts.copy12.value}
-                    </small>
-                  </span>
-                )}
-              </button>
-            );
-          },
-        )}
-      </div>
-      <div className="row stage-controls">
-        <button
-          className="round"
-          aria-label={content.texts.copy13.value}
-          onClick={() => select(wrap(slide - 1))}
-        >
-          ‹
-        </button>
-        <span className="stage-count" aria-live="polite">
-          {(slide + 1).toLocaleString("fa")} از{" "}
-          {works.length.toLocaleString("fa")}
-        </span>
-        <button
-          className="round"
-          aria-label={content.texts.copy15.value}
-          onClick={() => select(wrap(slide + 1))}
-        >
-          ›
-        </button>
+      <div className="school-hero-art">
+        {lead && <a href="/art/0" aria-label={lead.title}><Image src={lead.image} alt={lead.title} width={960} height={720} sizes="(max-width: 750px) calc(100vw - 40px), 50vw" loading="eager" fetchPriority="high" unoptimized={!lead.image.startsWith("/assets/")} /></a>}
+        <div className="school-hero-pair">
+          {[1, 3].filter((i) => works[i]).map((i) => <a key={works[i].image} href={"/art/" + i} aria-label={works[i].title}>
+            <Image src={works[i].image} alt={works[i].title} width={480} height={320} sizes="(max-width: 750px) calc(50vw - 26px), 25vw" unoptimized={!works[i].image.startsWith("/assets/")} />
+          </a>)}
+        </div>
       </div>
     </section>
   );
@@ -103,7 +55,6 @@ const normalize = (s: string) =>
 export function Gallery() {
   const content = useSiteContent();
   const { works } = content;
-  const wrap = (i: number) => (i + works.length) % works.length;
   const [filter, F] = useState(content.texts.copy20.value),
     [text, T] = useState(""),
     [saved, S] = useState(false);
@@ -152,7 +103,7 @@ export function Gallery() {
         <div className="artgrid">
           {results.map(({ w, i }) => (
             <a className="artcard card-link" key={i} href={"/art/" + i}>
-              <img src={w.image} alt={w.title} />
+              <img src={w.image} alt={w.title} width="640" height="560" loading="lazy" />
               <div className="art-info">
                 <span className="label">{w.category}</span>
                 <h3>{w.title}</h3>

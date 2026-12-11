@@ -1,6 +1,7 @@
 package main
 
 import (
+	"arezo/internal/attempts"
 	"arezo/internal/attendance"
 	"arezo/internal/calendar"
 	"arezo/internal/classroom"
@@ -11,6 +12,7 @@ import (
 	"arezo/internal/guardians"
 	"arezo/internal/httpapi"
 	"arezo/internal/identity"
+	"arezo/internal/marking"
 	"arezo/internal/mobile"
 	"arezo/internal/postgres"
 	"arezo/internal/questions"
@@ -57,6 +59,8 @@ func main() {
 		wordStore.Converter = questionword.HTTPConverter{URL: endpoint}
 	}
 	handler = httpapi.WordRoutes(handler, wordStore)
+	handler = httpapi.MarkingRoutes(handler, marking.Store{DB: db})
+	handler = httpapi.AttemptRoutes(handler, attempts.Store{DB: db})
 	handler = httpapi.ExamRoutes(handler, exams.Service{Repository: exams.Postgres{DB: db}, Images: questionStore})
 	handler = httpapi.EducationRoutes(handler, education.Service{Repository: education.Postgres{DB: db}}, education.InstructorService{Repository: education.Postgres{DB: db}}, education.PlanningService{Repository: education.Postgres{DB: db}})
 	handler = httpapi.EnrollmentRoutes(handler, enrollment.Service{Repository: enrollment.Postgres{DB: db}})

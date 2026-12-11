@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	neturl "net/url"
 	"os"
 	"strings"
 	"testing"
@@ -55,7 +56,7 @@ func TestMemberAdministration(t *testing.T) {
 	current := func(user string) identity.Member {
 		t.Helper()
 		var d identity.Directory
-		if err := json.Unmarshal(call("GET", path, "", admin, 200).Body.Bytes(), &d); err != nil {
+		if err := json.Unmarshal(call("GET", path+"?q="+neturl.QueryEscape(user), "", admin, 200).Body.Bytes(), &d); err != nil {
 			t.Fatal(err)
 		}
 		for _, m := range d.Members {
@@ -82,7 +83,7 @@ func TestMemberAdministration(t *testing.T) {
 	if e := json.Unmarshal(call("GET", path+"?page=2", "", admin, 200).Body.Bytes(), &results); e != nil {
 		t.Fatal(e)
 	}
-	if len(results.Members) != 0 || results.Total < 2 {
+	if len(results.Members) != min(10, max(0, results.Total-10)) || results.Total < 2 {
 		t.Fatalf("paging: %+v", results)
 	}
 	m := current("sara")

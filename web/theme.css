@@ -1,0 +1,62 @@
+/* Brand colors are inherited unchanged from design/tokens.css.
+   Keep this file limited to layout, controls, motion and accessibility. */
+:root {
+  color-scheme: light;
+  --control-border: var(--rule-soft);
+  --radius: 16px;
+  --control-radius: 10px;
+  --control: 44px;
+  --record-action-height: 44px;
+  --gap: 1.25rem;
+  --pad: clamp(1rem, 2.5vw, 2rem);
+  --motion-fast: 160ms;
+  --motion-standard: 220ms;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+::selection { background: var(--highlight); color: var(--text); }
+html { scroll-padding-block: 24px 100px; }
+body { text-rendering: optimizeLegibility; }
+input, textarea { caret-color: var(--action); }
+:where(button, a, input, select, textarea, summary) {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button, .button, .btn, summary) { touch-action: manipulation; }
+:where(button, .button, .btn, a, summary) {
+  transition: background-color var(--motion-fast), color var(--motion-fast),
+    border-color var(--motion-fast), transform var(--motion-standard) var(--ease-out);
+}
+:where(button, .button, .btn):active:not(:disabled) { transform: translateY(1px); }
+:where(button):disabled { opacity: .5; cursor: not-allowed; }
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+:where(h1, h2, h3) { text-wrap: balance; letter-spacing: normal; }
+:where(input, select, textarea, button) { font: inherit; }
+.skip-link {
+  position: fixed;
+  inset-block-start: 8px;
+  inset-inline-start: 16px;
+  z-index: 1000;
+  padding: 12px 20px;
+  background: var(--surface);
+  color: var(--action);
+  border-radius: var(--control-radius);
+  transform: translateY(-160%);
+}
+.skip-link:focus { transform: translateY(0); }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-fast: 0s; --motion-standard: 0s; }
+  html { scroll-behavior: auto; }
+}

@@ -98,7 +98,7 @@ func TestDraftAndPublication(t *testing.T) {
 	loc, _ := time.LoadLocation("Asia/Tehran")
 	command := Command{RequestID: uuid(), Content: Content{Title: "آزمون پذیرش", OpensLocal: time.Now().Add(time.Hour).In(loc).Format("2006-01-02T15:04"), ClosesLocal: time.Now().Add(2 * time.Hour).In(loc).Format("2006-01-02T15:04"), Minutes: 30, Groups: []string{group}, Users: []string{}, Questions: []Selection{{ID: question.ID, Version: 1}}}}
 
-	// The bank can store new types before this legacy exam builder supports them.
+	// Structured versions now participate in the builder and publication snapshots.
 	typed := questions.Command{RequestID: uuid(), Content: qcommand.Content, StructuredKey: json.RawMessage(`{"correct":["yes"]}`)}
 	typed.Content.Kind = "single_choice"
 	typed.Content.FormatVersion = 1
@@ -126,8 +126,8 @@ func TestDraftAndPublication(t *testing.T) {
 	invalidExam := command
 	invalidExam.RequestID = uuid()
 	invalidExam.Content.Questions = []Selection{{ID: unsupported.ID, Version: 1}}
-	if _, err = s.Save(ctx, designer, center, "", invalidExam); !errors.Is(err, Invalid) {
-		t.Fatal("unsupported format accepted by current exam builder", err)
+	if multi, err := s.Save(ctx, designer, center, "", invalidExam); err != nil || len(multi.Questions) != 1 || multi.Questions[0].Kind != "multiple_choice" {
+		t.Fatal("structured format not accepted", err)
 	}
 	var results [2]Preview
 	var errs [2]error
@@ -250,6 +250,7 @@ func TestDraftAndPublication(t *testing.T) {
 		t.Fatal("individual deny ignored", e)
 	}
 	exec("DELETE FROM individual_features WHERE center=$1", center)
+	testCompleteBuilder(t, db, s, bank, designer, publisher, student, center, courseID, group)
 }
 func TestRejectDuplicateQuestions(t *testing.T) {
 	if valid(Command{RequestID: "72ae0123-8755-43ef-b2cc-ab185b1c105a", Content: Content{Title: "x", Minutes: 30, Groups: []string{}, Users: []string{"x"}, Questions: []Selection{{ID: "72ae0123-8755-43ef-b2cc-ab185b1c105a", Version: 1}, {ID: "72ae0123-8755-43ef-b2cc-ab185b1c105a", Version: 2}}}}) {

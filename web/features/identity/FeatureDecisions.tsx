@@ -11,11 +11,11 @@ const reasons: Record<Decision["reason"], string> = {
 export function FeatureDecisions({ items }: { items: Decision[] }) {
   if (!items.length) return null;
   return (
-    <ul>
+    <ul className="feature-decisions" aria-label="وضعیت دسترسی امکانات آموزشی">
       {items.map((d) => (
         <li key={d.code}>
-          <strong>{d.title}</strong> — {reasons[d.reason]}{" "}
-          {d.reason === "group" && d.groups.join("، ")}
+          <strong>{d.title}</strong>
+          <span>{reasons[d.reason]} {d.reason === "group" && d.groups.join("، ")}</span>
         </li>
       ))}
     </ul>

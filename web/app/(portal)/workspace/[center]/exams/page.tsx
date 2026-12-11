@@ -76,7 +76,7 @@ export default async function Exams({
                 />
               </RecordActions>
             ) : (
-              <p>اطلاع از آزمون منتشرشده</p>
+              <Link href={root + "/" + item.id + "/participate"}>ورود به آزمون</Link>
             )}
           </article>
         ))}

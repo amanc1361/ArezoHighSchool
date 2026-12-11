@@ -3,6 +3,7 @@ package httpapi
 import (
 	"arezo/internal/access"
 	"arezo/internal/exams"
+	"arezo/internal/exams/assembly"
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
@@ -45,6 +46,31 @@ func ExamRoutes(base http.Handler, s exams.Service) http.Handler {
 			}
 		})
 	}
+	handle("POST "+root+"/assemble", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var in assembly.Request
+		if !decodeExam(w, r, &in) {
+			return exams.Invalid
+		}
+		out, e := s.Assemble(r.Context(), h, r.PathValue("center"), in)
+		if e == nil {
+			output(w, 200, out)
+		}
+		return e
+	})
+	handle("POST "+root+"/{id}/copy", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var in struct {
+			RequestID string `json:"requestId"`
+			Revision  int    `json:"revision"`
+		}
+		if !decodeExam(w, r, &in) {
+			return exams.Invalid
+		}
+		out, e := s.Copy(r.Context(), h, r.PathValue("center"), r.PathValue("id"), in.RequestID, in.Revision)
+		if e == nil {
+			output(w, 200, out)
+		}
+		return e
+	})
 	handle("GET "+root+"/{id}/images/{image}", func(w http.ResponseWriter, r *http.Request, h []byte) error {
 		typ, data, e := s.Image(r.Context(), h, r.PathValue("center"), r.PathValue("id"), r.PathValue("image"))
 		if e == nil {

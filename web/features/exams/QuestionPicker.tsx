@@ -27,7 +27,7 @@ export function QuestionPicker({
     fetch(
       "/api/centers/" +
         encodeURIComponent(center) +
-        "/questions?examCompatible=1&" +
+        "/questions?" +
         new URLSearchParams({ q: search, page: String(page) }),
       { signal: abort.signal, cache: "no-store" },
     )
@@ -62,6 +62,39 @@ export function QuestionPicker({
       </label>
       {loading && <p role="status">در حال دریافت سؤال‌ها…</p>}
       {error && <p role="alert">{error}</p>}
+      <div className="exam-builder-actions">
+        <button
+          type="button"
+          disabled={disabled || loading || !results}
+          onClick={() =>
+            change([
+              ...selected,
+              ...(results?.items ?? [])
+                .filter(
+                  (q) =>
+                    !q.needsMapping && !selected.some((s) => s.id === q.id),
+                )
+                .slice(0, 200 - selected.length)
+                .map((q) => ({ id: q.id, version: q.version })),
+            ])
+          }
+        >
+          انتخاب سؤال‌های مجاز این صفحه
+        </button>
+        <button
+          type="button"
+          disabled={disabled || !results}
+          onClick={() =>
+            change(
+              selected.filter(
+                (q) => !results?.items.some((v) => v.id === q.id),
+              ),
+            )
+          }
+        >
+          برداشتن انتخاب‌های این صفحه
+        </button>
+      </div>
       <div className="exam-bank">
         {results?.items.map((q) => {
           const current = selected.find((item) => item.id === q.id);
@@ -71,7 +104,11 @@ export function QuestionPicker({
               key={q.id}
             >
               <input
-                disabled={disabled || (q.needsMapping && !current)}
+                disabled={
+                  disabled ||
+                  (q.needsMapping && !current) ||
+                  (!current && selected.length >= 200)
+                }
                 type="checkbox"
                 checked={!!current}
                 onChange={() =>
