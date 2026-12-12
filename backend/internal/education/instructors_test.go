@@ -130,6 +130,33 @@ func TestInstructorPersistence(t *testing.T) {
 	if got[0].ID != got[1].ID || got[0].Revision != 1 || len(got[0].Courses) != 1 {
 		t.Fatal("duplicate save", got)
 	}
+
+	prefCmd := edu.Command[edu.InstructorPreferencesInput]{RequestID: uid(), Value: edu.InstructorPreferencesInput{YearID: year.ID, Ranges: []edu.WeeklyRange{{Day: 1, TimeRange: edu.TimeRange{Start: 480, End: 540}}}}}
+	if _, e = s.SavePreferences(ctx, viewer, c, "instructor-teacher-test", prefCmd); !errors.Is(e, access.Denied) {
+		t.Fatal("preference permission", e)
+	}
+	pref, e := s.SavePreferences(ctx, manager, c, "instructor-teacher-test", prefCmd)
+	if e != nil || pref.Revision != 1 {
+		t.Fatal("preference save", pref, e)
+	}
+	again, e := s.SavePreferences(ctx, manager, c, "instructor-teacher-test", prefCmd)
+	if e != nil || again.Revision != 1 {
+		t.Fatal("preference replay", again, e)
+	}
+	bad := prefCmd
+	bad.RequestID = uid()
+	if _, e = s.SavePreferences(ctx, manager, c, "instructor-teacher-test", bad); !errors.Is(e, edu.Conflict) {
+		t.Fatal("preference lost update", e)
+	}
+	if _, e = s.Preferences(ctx, manager, "school", "instructor-teacher-test", year.ID); !errors.Is(e, access.Denied) {
+		t.Fatal("preference cross center", e)
+	}
+	if _, e = s.Preferences(ctx, manager, c, "instructor-teacher-test", next.ID); !errors.Is(e, edu.Missing) {
+		t.Fatal("unconfigured profile preference", e)
+	}
+	if _, e = db.Exec("UPDATE education_instructor_preferences SET ranges='[{\"day\":0,\"start\":480,\"end\":540},{\"day\":0,\"start\":500,\"end\":600}]' WHERE center=$1", c); e == nil {
+		t.Fatal("DB accepted overlapping preference")
+	}
 	replay := cmd
 	replay.Value.DailyMinutes = 90
 	if _, e = s.Save(ctx, manager, c, "instructor-teacher-test", replay); !errors.Is(e, edu.Conflict) {
@@ -141,6 +168,22 @@ func TestInstructorPersistence(t *testing.T) {
 	updated, e := s.Save(ctx, manager, c, "instructor-teacher-test", cmd)
 	if e != nil || updated.Revision != 2 {
 		t.Fatal("update", e)
+	}
+
+	persisted, e := s.Preferences(ctx, viewer, c, "instructor-teacher-test", year.ID)
+	if e != nil || persisted.Revision != 1 || len(persisted.Ranges) != 1 || persisted.Ranges[0].Day != 1 {
+		t.Fatal("old profile save wiped preferences", persisted, e)
+	}
+	prefCmd.RequestID = uid()
+	prefCmd.ExpectedRevision = 1
+	prefCmd.Value.Ranges = nil
+	cleared, e := s.SavePreferences(ctx, manager, c, "instructor-teacher-test", prefCmd)
+	if e != nil || cleared.Revision != 2 || len(cleared.Ranges) != 0 {
+		t.Fatal("preference clear", cleared, e)
+	}
+	var audit int
+	if e = db.QueryRow("SELECT count(*) FROM education_audit WHERE center=$1 AND resource='education.InstructorPreferences'", c).Scan(&audit); e != nil || audit != 2 {
+		t.Fatal("preference audit", audit, e)
 	}
 	cmd.RequestID = uid()
 	if _, e = s.Save(ctx, manager, c, "instructor-teacher-test", cmd); !errors.Is(e, edu.Conflict) {

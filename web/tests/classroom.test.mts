@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium, type Page } from "playwright-core";
+import {classroomFamilyAcceptance,phaseSixCapture} from "./fixtures/classroom-family.mts";
 import { classroomFixture } from "./fixtures/classroom.mts";
 function persian(date: string) {
   const parts = new Intl.DateTimeFormat("en-u-ca-persian", {
@@ -31,6 +32,8 @@ test(
     assert.ok(!baseURL.includes(":3000"));
     const browser = await chromium.launch({
         executablePath: process.env.CHROME_BIN,
+        headless: true,
+        args: ["--no-sandbox"],
       }),
       page = await browser.newPage({
         baseURL,
@@ -86,6 +89,7 @@ test(
       await teacher
         .getByRole("button", { name: "ذخیرهٔ پیش‌نویس", exact: true })
         .click();
+      await teacher.locator("summary").filter({hasText:"مدیریت فعالیت"}).click();
       await teacher
         .getByRole("button", { name: "بررسی انتشار", exact: true })
         .waitFor();
@@ -94,6 +98,7 @@ test(
         path: "/tmp/arezo-classroom/activity-desktop.png",
         fullPage: true,
       });
+      await phaseSixCapture(teacher,"activity-draft");
       await teacher.setViewportSize({ width: 390, height: 844 });
       assert.ok(
         await teacher.evaluate(
@@ -133,7 +138,7 @@ test(
         .waitFor();
       await student.goto(courseRoot);
       await student
-        .getByRole("link", { name: "بازکردن فعالیت ←", exact: true })
+        .getByRole("link", { name: "بازکردن فعالیت تمرین طراحی میزکار", exact: true })
         .click();
       await student
         .getByRole("link", {
@@ -162,6 +167,7 @@ test(
         path: "/tmp/arezo-classroom/submission-mobile.png",
         fullPage: true,
       });
+      await phaseSixCapture(student,"student-submission");
       await teacher.reload();
       await teacher
         .getByRole("link", { name: "تحویل و بازخورد ←", exact: true })
@@ -194,7 +200,7 @@ test(
         .click();
       await student.getByText("تحویل نسخهٔ ۲", { exact: true }).waitFor();
       await teacher
-        .getByRole("button", { name: "صرف‌نظر و بازخوانی وضعیت", exact: true })
+        .getByRole("button", { name: /^(صرف‌نظر از تغییرات و بازخوانی|بازخوانی وضعیت)$/ })
         .click();
       await teacher
         .getByText(
@@ -230,7 +236,7 @@ test(
         .getByText("نمره و بازخورد برای هنرجو منتشر شد.", { exact: true })
         .waitFor();
       await student
-        .getByRole("button", { name: "صرف‌نظر و بازخوانی وضعیت", exact: true })
+        .getByRole("button", { name: /^(صرف‌نظر از تغییرات و بازخوانی|بازخوانی وضعیت)$/ })
         .click();
       await student
         .locator(".learning-score")
@@ -260,6 +266,9 @@ test(
         path: "/tmp/arezo-classroom/review-desktop.png",
         fullPage: true,
       });
+      await phaseSixCapture(teacher,"teacher-review");
+      await phaseSixCapture(student,"student-gradebook");
+      if(process.env.AREZO_PHASE6_ACCEPTANCE === "true") await classroomFamilyAcceptance(browser,page,student,f,activity);
       assert.deepEqual(errors, []);
       await student.close();
       await teacher.close();

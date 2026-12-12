@@ -5,16 +5,18 @@ import { TimeRanges } from "./TimeRanges";
 import { useState } from "react";
 export function WeeklyAvailability({
   value,
+  preference = false,
   onChange,
 }: {
   value: WeeklyRange[];
+  preference?: boolean;
   onChange: (v: WeeklyRange[]) => void;
 }) {
   const [day, setDay] = useState(value[0]?.day ?? 0),
     selected = value.filter((r) => r.day === day);
   return (
     <>
-      <div className="instructor-days" role="group" aria-label="روزهای هفته">
+      <div className="instructor-days" role="group" aria-label={preference ? "روزهای ترجیح زمانی" : "روزهای هفته"}>
         {days.map((name, i) => (
           <button
             type="button"
@@ -34,13 +36,13 @@ export function WeeklyAvailability({
       </div>
       <div className="instructor-day-editor">
         <div className="instructor-section-title">
-          <h3>زمان آزاد {days[day]}</h3>
+          <h3>{preference ? "ترجیح زمانی" : "زمان آزاد"} {days[day]}</h3>
           <span>{selected.length.toLocaleString("fa")} بازه</span>
         </div>
-        {!selected.length && <p>در این روز هنوز زمان آزادی ثبت نشده است.</p>}
+        {!selected.length && <p>{preference ? "در این روز ترجیحی ثبت نشده است." : "در این روز هنوز زمان آزادی ثبت نشده است."}</p>}
         <TimeRanges
           ranges={selected}
-          label={days[day]}
+          label={(preference ? "ترجیح " : "") + days[day]}
           onChange={(ranges) =>
             onChange([
               ...value.filter((r) => r.day !== day),
@@ -59,7 +61,7 @@ export function WeeklyAvailability({
                 .filter((r) => r.day === i)
                 .sort((a, b) => a.start - b.start)
                 .map((r) => clock(r.start) + " تا " + clock(r.end))
-                .join("، ") || "بدون زمان آزاد"}
+                .join("، ") || (preference ? "بدون ترجیح در این روز" : "بدون زمان آزاد")}
             </span>
           </div>
         ))}

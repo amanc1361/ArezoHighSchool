@@ -647,3 +647,6 @@
  .instructor-directory td:last-child::before{display:none}
  .instructor-directory .record-actions{width:100%;justify-content:space-between}
 }
+
+.instructor-save[hidden] { display: none; }
+.instructor-editor-tabs button { min-height: 44px; }

@@ -2,6 +2,7 @@ package weekly
 
 import (
 	"arezo/internal/access"
+	"arezo/internal/education"
 	"arezo/internal/timetable"
 	"arezo/migrations"
 	"context"
@@ -194,6 +195,23 @@ func TestAtomicPublication(t *testing.T) {
 	}
 	testClassroomSessionBridge(t, db, c, off, teacherHash, sh)
 	testAttendanceRegister(t, db, c, published.ID, h, teacherHash, sh, vh)
+
+	// Soft preferences remain editable even while future published resources are guarded.
+	exec("UPDATE memberships SET grants=array_append(grants,'education.manage') WHERE center=$1 AND account_id=(SELECT id FROM accounts WHERE username=$2)", c, users[0])
+	preferenceService := education.InstructorService{Repository: education.Postgres{DB: db}}
+	preference, e := preferenceService.SavePreferences(ctx, h, c, users[2], education.Command[education.InstructorPreferencesInput]{RequestID: uid(), Value: education.InstructorPreferencesInput{YearID: year, Ranges: []education.WeeklyRange{{Day: 1, TimeRange: education.TimeRange{Start: 480, End: 540}}}}})
+	if e != nil || preference.Revision != 1 {
+		t.Fatal("published teacher preference save", preference, e)
+	}
+	if _, e = db.Exec("UPDATE education_instructors SET daily_minutes=daily_minutes+1 WHERE center=$1 AND id=$2", c, instructor); e == nil {
+		t.Fatal("soft save weakened hard published teacher guard")
+	}
+	afterPreference, e := pub.Published(ctx, h, c, published.ID, 1)
+	beforeJSON, _ := json.Marshal(detail)
+	afterJSON, _ := json.Marshal(afterPreference)
+	if e != nil || string(beforeJSON) != string(afterJSON) {
+		t.Fatal("preference save changed publication", e)
+	}
 	// Source changes and deletion cannot invalidate a future roster/reservation.
 	if _, e = db.Exec("UPDATE education_spaces SET capacity=19 WHERE center=$1 AND id=$2", c, room); e == nil {
 		t.Fatal("published room mutated")

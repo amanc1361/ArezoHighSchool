@@ -53,6 +53,8 @@ type InstructorSummary struct {
 	AvailabilityMinutes int    `json:"availabilityMinutes"`
 }
 type InstructorRepository interface {
+	InstructorPreferences(context.Context, []byte, string, string, string) (InstructorPreferences, error)
+	SaveInstructorPreferences(context.Context, []byte, string, string, Command[InstructorPreferencesInput]) (InstructorPreferences, error)
 	Instructors(context.Context, []byte, string, Query) (Page[InstructorSummary], error)
 	Instructor(context.Context, []byte, string, string, string) (Instructor, error)
 	SaveInstructor(context.Context, []byte, string, string, Command[InstructorInput]) (Instructor, error)

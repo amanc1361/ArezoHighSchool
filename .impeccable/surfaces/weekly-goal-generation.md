@@ -1,0 +1,12 @@
+# Weekly goal generation
+Mode: Operate extension of the incumbent planner Proposals view. Preserve original palette, Vazir, source architecture and inspect/check/publication logic. UI/UX Pro Max for labelled native selections and actionable empty states; Design Taste for aligned restrained rows; Impeccable for honest coverage and final rendered review.
+
+## Direction contract
+**THESIS:** A planner can fill exact remaining weekly minutes without guessing teachers, resources or theory/practical splits, and can distinguish missing inputs from failed bounded search.
+**OWN-WORLD:** Original purple action, warm paper, white surface, blue context and yellow limits. Ordinary indoor management use, no decorative assets.
+**STORY:** Choose Fill weekly goals in Proposals; read target/current/remaining, explicitly choose one existing lesson template per offering, review fixed kind/resources, request complete additions, compare exact coverage and candidate sessions, then append explicitly to the browser draft. Current lessons stay pinned. Save/publish remain separate.
+**FIRST VIEWPORT:** Scope, goal coverage and template choice before two labelled weights. Missing goals/templates have direct actions. Flat candidate rows and native details reflow on phones; no dashboard ornament or cards.
+**FORM:** Code-led incumbent extension, no comp/world roll/raster. Seed none(unavailable). User palette pin «همون رنگها باشن رنگها نباید تغییر می کردن». Keep DESIGN.md.
+**FINISH:** Production Chrome at1440/1024/768/390/320 through no-goal/missing-template/selection/success/details/covered/unmatched/error/loading/stale/applied states; detector once and fresh finish reviewer. No shipping raster.
+
+Up to3 offering templates,6 new sessions,total40 entries,8 duration plans,8 windows/session,64 candidate checks; duration partition enumeration also bounded. Exact positive deficits only; no rounding/overshoot/partial proposal. Note is not copied. Every existing entry remains pinned. All proposed additions pass the existing weekly checker. Missing resources are not inferred; one chosen template fixes class,offering,space,instructors and lesson kind. A single longer lesson cannot eclipse a feasible split into shorter allowed durations. Bounded results do not prove infeasibility or optimality. Dated exceptions, holidays, shared students and final reservations remain with dated preview/publication. Teacher-specific soft preference persistence remains separate future work.

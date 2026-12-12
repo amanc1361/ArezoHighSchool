@@ -457,3 +457,15 @@
   color: var(--secondary);
   font-size: 0.75rem;
 }
+
+.dialog :global(.weekly-note-field) { display: grid; gap: 8px; }
+
+@container planner (inline-size < 650px) {
+ .editor.editor .navigation button { flex: 1 1 calc(50% - 4px); min-block-size: 44px; }
+ .navigation .planState { flex-basis: 100%; margin-inline-start: 0; }
+}
+
+.proposalModes { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 20px 8px; }
+.editor.editor .proposalModes button { min-block-size: 44px; }
+.editor.editor .proposalModes button[aria-pressed="true"] { background: var(--selected); color: var(--action); border-color: var(--action); }
+@container planner (inline-size < 650px) { .proposalModes button { flex: 1 1 100%; } }

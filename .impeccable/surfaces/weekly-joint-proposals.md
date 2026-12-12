@@ -1,0 +1,12 @@
+# Weekly joint proposals
+Mode: Operate extension of incumbent weekly planner, preserve original palette/Vazir/architecture and business rules. UI/UX Pro Max for labelled native checkboxes/numeric weights and feedback, Design Taste for aligned restrained comparison rows, Impeccable for honest bounded states and independent rendered finish review.
+
+## Direction contract
+**THESIS:** A planner explicitly unlocks existing lessons, compares complete feasible arrangements with transparent weighted tradeoffs and applies one only to the browser draft.
+**OWN-WORLD:** Original paper/white, purple actions, blue information/yellow limits, Vazir and RTL. Indoor administrative use. No new world, hero, imagery or font.
+**STORY:** Open Proposals alongside incumbent planner views; select up to6 movable lessons while all others stay pinned, set three0–10 weights, request proposals, compare moved minutes/unused teaching bells/day-load range and cost, inspect before/after times, then explicitly apply. Native save/publish remain independent existing actions.
+**FIRST VIEWPORT:** Scope and lesson selection before weighting, native form, coverage/status before flat comparable rows. Each candidate has semantic dl metrics, native details and an explicit apply button. Mobile structural reflow, no cards/podium or hidden controls.
+**FORM:** Code-led incumbent extension, seed none(unavailable), no comp or world roll. Palette pin «همون رنگها باشن رنگها نباید تغییر می کردن». Preserve DESIGN.md.
+**FINISH:** Production Chrome at1440/1024/768/390/320 across selection/weights/comparison/details/bounded/empty/error/loading/stale/applied, detector once and fresh independent finish reviewer. No shipping raster.
+
+Scope is existing-entry joint rescheduling, not filling weekly goals or whole-school optimality. Fixed resources/durations, ≤40-entry plans, ≤6 movable, ≤8 windows per movable, ≤64 candidate checks, up to3 complete visited proposals. Pinned baseline and every partial/complete arrangement use existing weekly inspect. Costs use explicit weighted moved teaching minutes, unassigned teaching bells between class lessons and per-class max-minus-min daily loads over pattern teaching days. Dated exceptions, shared learners and final reservations remain with dated preview/publication. Changed inputs, draft or tab cancel pending results; stale candidates cannot apply. No automatic save, reservation, migration or deployment.

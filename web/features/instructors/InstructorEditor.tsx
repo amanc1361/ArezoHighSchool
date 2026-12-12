@@ -10,7 +10,8 @@ import type { Instructor, InstructorInput, TimeRange } from "./types";
 import { hours } from "./types";
 import { WeeklyAvailability } from "./WeeklyAvailability";
 import { DateExceptions } from "./DateExceptions";
-const tabs = ["درس‌ها و سقف تدریس", "زمان آزاد هفتگی", "استثناهای تاریخ"];
+import { InstructorPreferencesEditor } from "./InstructorPreferences";
+const tabs = ["درس‌ها و سقف تدریس", "زمان آزاد هفتگی", "استثناهای تاریخ", "ترجیح زمانی"];
 function rangesIssue(ranges: TimeRange[]) {
   const sorted = [...ranges].sort((a, b) => a.start - b.start);
   return sorted.some(
@@ -45,6 +46,7 @@ export function InstructorEditor({
     }),
     [tab, setTab] = useState(0),
     [dirty, setDirty] = useState(false),
+    [preferencesDirty, setPreferencesDirty] = useState(false),
     [busy, setBusy] = useState(false),
     [stale, setStale] = useState(false),
     [message, setMessage] = useState(""),
@@ -57,14 +59,14 @@ export function InstructorEditor({
   );
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
-      if (dirty) {
+      if (dirty || preferencesDirty) {
         e.preventDefault();
         e.returnValue = "";
       }
     };
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
-  }, [dirty]);
+  }, [dirty, preferencesDirty]);
   function edit(patch: Partial<InstructorInput>) {
     setValue((v) => ({ ...v, ...patch }));
     setDirty(true);
@@ -117,6 +119,7 @@ export function InstructorEditor({
   }
   async function save(e: FormEvent) {
     e.preventDefault();
+    if (tab === 3) return;
     const invalid = issue();
     if (invalid) {
       setTab(invalid[0]);
@@ -176,7 +179,7 @@ export function InstructorEditor({
                 "instructor-status " + (record.revision ? "" : "pending")
               }
             >
-              {dirty
+              {(dirty || preferencesDirty)
                 ? "تغییرات ذخیره نشده"
                 : record.revision
                   ? "ثبت‌شده · نسخهٔ " + record.revision.toLocaleString("fa")
@@ -218,8 +221,9 @@ export function InstructorEditor({
           ))}
         </div>
         <fieldset
-          disabled={!editable || busy || stale}
+          disabled={!editable || busy || stale || tab === 3}
           className="instructor-editor-fields"
+          hidden={tab === 3}
         >
           <section hidden={tab !== 0}>
             <div className="instructor-section-title">
@@ -314,7 +318,8 @@ export function InstructorEditor({
             />
           </section>
         </fieldset>
-        <footer className="instructor-save">
+        <InstructorPreferencesEditor center={center} username={initial.username} yearId={year.id} profileId={record.id} active={tab === 3} editable={editable} onDirtyChange={setPreferencesDirty} onProfile={() => setTab(0)} />
+        <footer className="instructor-save" hidden={tab === 3}>
           <p role="status" aria-live="polite">
             {message ||
               (!year.active

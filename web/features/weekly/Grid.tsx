@@ -130,6 +130,7 @@ export function WeeklyGrid({
         <button
           type="button"
           data-cell
+          data-weekly-entry={entry?.id}
           aria-pressed={isSelected}
           className={
             "weekly-cell " +

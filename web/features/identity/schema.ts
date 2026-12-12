@@ -8554,6 +8554,200 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/weekly-plans/suggest-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read-only bounded time suggestions for one weekly entry with all other entries pinned */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["WeeklySuggestionQuery"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WeeklyTimeSuggestions"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/weekly-plans/replan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read-only bounded joint proposals for selected existing entries, ranked by explicit preferences */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["WeeklyReplanQuery"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WeeklyReplans"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/weekly-plans/fill-goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read-only exact weekly-goal additions from explicitly selected existing lesson templates */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["WeeklyGoalQuery"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WeeklyGoalSuggestions"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/education/instructors/{username}/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    yearId: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                    username: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InstructorPreferences"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    username: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InstructorPreferencesCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InstructorPreferences"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -11810,6 +12004,125 @@ export interface components {
             keyVersions: number[];
             provisional: boolean;
             items: components["schemas"]["RankTier"][];
+        };
+        WeeklySuggestionQuery: {
+            id: string;
+            value: components["schemas"]["WeeklyInput"];
+            entry: components["schemas"]["WeeklyEntry"];
+        };
+        WeeklyTimeSuggestion: {
+            weekday: number;
+            startMinute: number;
+            endMinute: number;
+            minutes: number;
+            shiftId: string;
+            slotIds: string[];
+        };
+        WeeklyTimeSuggestions: {
+            items: components["schemas"]["WeeklyTimeSuggestion"][];
+            checked: number;
+            total: number;
+            limited: boolean;
+            blockers: components["schemas"]["WeeklyIssue"][];
+            /** Format: date-time */
+            checkedAt: string;
+        };
+        WeeklyPreferenceWeights: {
+            keepTimes: number;
+            compactDays: number;
+            spreadDays: number;
+            /** @default 0 */
+            teacherPreferences: number;
+        };
+        WeeklyReplanQuery: {
+            id: string;
+            value: components["schemas"]["WeeklyInput"];
+            moveIds: string[];
+            weights: components["schemas"]["WeeklyPreferenceWeights"];
+        };
+        WeeklyPlanMetrics: {
+            moved: number;
+            movedMinutes: number;
+            gapMinutes: number;
+            imbalanceMinutes: number;
+            preferenceMinutes: number;
+        };
+        WeeklyPlanProposal: {
+            entries: components["schemas"]["WeeklyEntry"][];
+            metrics: components["schemas"]["WeeklyPlanMetrics"];
+            cost: number;
+        };
+        WeeklyReplans: {
+            items: components["schemas"]["WeeklyPlanProposal"][];
+            checked: number;
+            evaluated: number;
+            limited: boolean;
+            movable: number;
+            pinned: number;
+            blockers: components["schemas"]["WeeklyIssue"][];
+            /** Format: date-time */
+            checkedAt: string;
+            preferenceInstructors: number;
+        };
+        WeeklyGoalWeights: {
+            compactDays: number;
+            spreadDays: number;
+            /** @default 0 */
+            teacherPreferences: number;
+        };
+        WeeklyGoalQuery: {
+            id: string;
+            value: components["schemas"]["WeeklyInput"];
+            templateIds: string[];
+            weights: components["schemas"]["WeeklyGoalWeights"];
+            patternRevision: number;
+        };
+        WeeklyGoalCoverage: {
+            goalMinutes: number;
+            assignedMinutes: number;
+            remainingMinutes: number;
+            offeringId: string;
+            title: string;
+            /** @enum {string} */
+            status: "covered" | "over_goal" | "goal_missing" | "pending" | "duration_unmatched";
+        };
+        WeeklyGoalProposal: {
+            entries: components["schemas"]["WeeklyEntry"][];
+            addedMinutes: number;
+            gapMinutes: number;
+            imbalanceMinutes: number;
+            cost: number;
+            preferenceMinutes: number;
+        };
+        WeeklyGoalSuggestions: {
+            /** @enum {string} */
+            status: "no_complete_proposal" | "needs_input" | "no_additions" | "blocked" | "available";
+            coverage: components["schemas"]["WeeklyGoalCoverage"][];
+            items: components["schemas"]["WeeklyGoalProposal"][];
+            checked: number;
+            evaluated: number;
+            durationPlans: number;
+            limited: boolean;
+            blockers: components["schemas"]["WeeklyIssue"][];
+            /** Format: date-time */
+            checkedAt: string;
+            preferenceInstructors: number;
+        };
+        InstructorPreferencesInput: {
+            /** Format: uuid */
+            yearId: string;
+            ranges: components["schemas"]["InstructorWeeklyRange"][];
+        };
+        InstructorPreferences: components["schemas"]["InstructorPreferencesInput"] & {
+            /** Format: uuid */
+            id: string;
+            revision: number;
+        };
+        InstructorPreferencesCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["InstructorPreferencesInput"];
         };
     };
     responses: {

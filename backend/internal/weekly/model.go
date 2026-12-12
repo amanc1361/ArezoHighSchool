@@ -42,6 +42,7 @@ type Input struct {
 	Active    bool     `json:"active"`
 }
 type Record struct {
+	preferences instructorPreferences
 	Input
 	ID       string           `json:"id"`
 	Revision int              `json:"revision"`
@@ -114,6 +115,9 @@ type Event struct {
 	After     *Record `json:"after"`
 }
 type Repository interface {
+	GoalSuggestions(context.Context, []byte, string, GoalQuery) (GoalSuggestions, error)
+	Replan(context.Context, []byte, string, ReplanQuery) (Replans, error)
+	Suggest(context.Context, []byte, string, SuggestionQuery) (TimeSuggestions, error)
 	Preview(context.Context, []byte, string, string, PreviewQuery) (OccurrencePreview, error)
 	List(context.Context, []byte, string, Query) (Page[Record], error)
 	Read(context.Context, []byte, string, string) (Detail, error)

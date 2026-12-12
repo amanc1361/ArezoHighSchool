@@ -13313,6 +13313,520 @@
             }
           }
         }
+      },
+      "WeeklySuggestionQuery": {
+        "type": "object",
+        "required": [
+          "id",
+          "value",
+          "entry"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/WeeklyInput"
+          },
+          "entry": {
+            "$ref": "#/components/schemas/WeeklyEntry"
+          }
+        }
+      },
+      "WeeklyTimeSuggestion": {
+        "type": "object",
+        "required": [
+          "weekday",
+          "startMinute",
+          "endMinute",
+          "minutes",
+          "shiftId",
+          "slotIds"
+        ],
+        "properties": {
+          "weekday": {
+            "type": "integer"
+          },
+          "startMinute": {
+            "type": "integer"
+          },
+          "endMinute": {
+            "type": "integer"
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "shiftId": {
+            "type": "string"
+          },
+          "slotIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "WeeklyTimeSuggestions": {
+        "type": "object",
+        "required": [
+          "items",
+          "checked",
+          "total",
+          "limited",
+          "blockers",
+          "checkedAt"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyTimeSuggestion"
+            }
+          },
+          "checked": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "limited": {
+            "type": "boolean"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyIssue"
+            }
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WeeklyPreferenceWeights": {
+        "type": "object",
+        "required": [
+          "keepTimes",
+          "compactDays",
+          "spreadDays"
+        ],
+        "properties": {
+          "keepTimes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "compactDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "spreadDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "teacherPreferences": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "default": 0
+          }
+        }
+      },
+      "WeeklyReplanQuery": {
+        "type": "object",
+        "required": [
+          "id",
+          "value",
+          "moveIds",
+          "weights"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/WeeklyInput"
+          },
+          "moveIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "weights": {
+            "$ref": "#/components/schemas/WeeklyPreferenceWeights"
+          }
+        }
+      },
+      "WeeklyPlanMetrics": {
+        "type": "object",
+        "required": [
+          "moved",
+          "movedMinutes",
+          "gapMinutes",
+          "imbalanceMinutes",
+          "preferenceMinutes"
+        ],
+        "properties": {
+          "moved": {
+            "type": "integer"
+          },
+          "movedMinutes": {
+            "type": "integer"
+          },
+          "gapMinutes": {
+            "type": "integer"
+          },
+          "imbalanceMinutes": {
+            "type": "integer"
+          },
+          "preferenceMinutes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "WeeklyPlanProposal": {
+        "type": "object",
+        "required": [
+          "entries",
+          "metrics",
+          "cost"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyEntry"
+            }
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/WeeklyPlanMetrics"
+          },
+          "cost": {
+            "type": "integer"
+          }
+        }
+      },
+      "WeeklyReplans": {
+        "type": "object",
+        "required": [
+          "items",
+          "checked",
+          "evaluated",
+          "limited",
+          "movable",
+          "pinned",
+          "blockers",
+          "checkedAt",
+          "preferenceInstructors"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyPlanProposal"
+            }
+          },
+          "checked": {
+            "type": "integer"
+          },
+          "evaluated": {
+            "type": "integer"
+          },
+          "limited": {
+            "type": "boolean"
+          },
+          "movable": {
+            "type": "integer"
+          },
+          "pinned": {
+            "type": "integer"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyIssue"
+            }
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "preferenceInstructors": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "WeeklyGoalWeights": {
+        "type": "object",
+        "required": [
+          "compactDays",
+          "spreadDays"
+        ],
+        "properties": {
+          "compactDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "spreadDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "teacherPreferences": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "default": 0
+          }
+        }
+      },
+      "WeeklyGoalQuery": {
+        "type": "object",
+        "required": [
+          "id",
+          "value",
+          "templateIds",
+          "weights",
+          "patternRevision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/WeeklyInput"
+          },
+          "templateIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "weights": {
+            "$ref": "#/components/schemas/WeeklyGoalWeights"
+          },
+          "patternRevision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "WeeklyGoalCoverage": {
+        "type": "object",
+        "required": [
+          "goalMinutes",
+          "assignedMinutes",
+          "remainingMinutes",
+          "offeringId",
+          "title",
+          "status"
+        ],
+        "properties": {
+          "goalMinutes": {
+            "type": "integer"
+          },
+          "assignedMinutes": {
+            "type": "integer"
+          },
+          "remainingMinutes": {
+            "type": "integer"
+          },
+          "offeringId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "covered",
+              "over_goal",
+              "goal_missing",
+              "pending",
+              "duration_unmatched"
+            ]
+          }
+        }
+      },
+      "WeeklyGoalProposal": {
+        "type": "object",
+        "required": [
+          "entries",
+          "addedMinutes",
+          "gapMinutes",
+          "imbalanceMinutes",
+          "cost",
+          "preferenceMinutes"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyEntry"
+            }
+          },
+          "addedMinutes": {
+            "type": "integer"
+          },
+          "gapMinutes": {
+            "type": "integer"
+          },
+          "imbalanceMinutes": {
+            "type": "integer"
+          },
+          "cost": {
+            "type": "integer"
+          },
+          "preferenceMinutes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "WeeklyGoalSuggestions": {
+        "type": "object",
+        "required": [
+          "status",
+          "coverage",
+          "items",
+          "checked",
+          "evaluated",
+          "durationPlans",
+          "limited",
+          "blockers",
+          "checkedAt",
+          "preferenceInstructors"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "no_complete_proposal",
+              "needs_input",
+              "no_additions",
+              "blocked",
+              "available"
+            ]
+          },
+          "coverage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyGoalCoverage"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyGoalProposal"
+            }
+          },
+          "checked": {
+            "type": "integer"
+          },
+          "evaluated": {
+            "type": "integer"
+          },
+          "durationPlans": {
+            "type": "integer"
+          },
+          "limited": {
+            "type": "boolean"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyIssue"
+            }
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "preferenceInstructors": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "InstructorPreferencesInput": {
+        "type": "object",
+        "required": [
+          "yearId",
+          "ranges"
+        ],
+        "properties": {
+          "yearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ranges": {
+            "type": "array",
+            "maxItems": 70,
+            "items": {
+              "$ref": "#/components/schemas/InstructorWeeklyRange"
+            }
+          }
+        }
+      },
+      "InstructorPreferences": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/InstructorPreferencesInput"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "revision"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        ]
+      },
+      "InstructorPreferencesCommand": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedRevision": {
+            "type": "integer"
+          },
+          "value": {
+            "$ref": "#/components/schemas/InstructorPreferencesInput"
+          }
+        },
+        "required": [
+          "requestId",
+          "expectedRevision",
+          "value"
+        ],
+        "additionalProperties": false
       }
     },
     "responses": {
@@ -25164,6 +25678,217 @@
           },
           "422": {
             "description": "Invalid key version or supported population/group/form limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/weekly-plans/suggest-times": {
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyTimeSuggestions"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeeklySuggestionQuery"
+              }
+            }
+          }
+        },
+        "summary": "Read-only bounded time suggestions for one weekly entry with all other entries pinned"
+      }
+    },
+    "/api/centers/{center}/weekly-plans/replan": {
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyReplans"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeeklyReplanQuery"
+              }
+            }
+          }
+        },
+        "summary": "Read-only bounded joint proposals for selected existing entries, ranked by explicit preferences"
+      }
+    },
+    "/api/centers/{center}/weekly-plans/fill-goals": {
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyGoalSuggestions"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeeklyGoalQuery"
+              }
+            }
+          }
+        },
+        "summary": "Read-only exact weekly-goal additions from explicitly selected existing lesson templates"
+      }
+    },
+    "/api/centers/{center}/education/instructors/{username}/preferences": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "yearId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructorPreferences"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructorPreferences"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructorPreferencesCommand"
+              }
+            }
           }
         }
       }

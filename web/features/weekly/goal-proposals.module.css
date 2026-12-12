@@ -1,0 +1,18 @@
+.targets > p,.weights > p { color: var(--muted); font-size: .875rem; }
+.target { border-block-start: 1px solid var(--border); padding-block: 24px; margin-block-start: 12px; }
+.choice { display: grid; grid-template-columns: 24px minmax(0,1fr); gap: 12px; align-items: center; }
+.choice input { inline-size: 20px; block-size: 20px; padding: 0; accent-color: var(--action); }
+.choice label { min-block-size: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.choice input:disabled + label { color: var(--muted); cursor: not-allowed; }
+.target dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; margin-block: 16px; }
+.target dt { color: var(--muted); font-size: .875rem; }
+.target dd { margin: 8px 0 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.target small { color: var(--muted); font-size: .875rem; font-weight: 400; }
+.target button { margin-block-start: 12px; }
+.template { display: grid; gap: 8px; }
+.template select { inline-size: 100%; max-inline-size: 480px; }
+.template p { font-size: .875rem; }
+.weights.weights > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; margin-block-start: 16px; }
+.weights > div > div { display: grid; gap: 8px; }
+.weights input { max-inline-size: 112px; }
+@media(max-width:650px){.target dl { gap: 16px; grid-template-columns: repeat(2,minmax(0,1fr)); }.target dl > div:last-child { grid-column: 1/-1; }.weights.weights > div { grid-template-columns: 1fr; }}

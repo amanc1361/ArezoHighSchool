@@ -1,6 +1,8 @@
 "use client";
+import {TimeSuggestions} from "./TimeSuggestions";
+import type {Input} from "./types";
 import plannerStyles from "./editor-layout.module.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AsyncRecordPicker } from "../../components/forms/AsyncRecordPicker";
 import {
   clock,
@@ -15,6 +17,8 @@ import { ModalSurface } from "../../components/overlays/ModalSurface";
 import type { Cell } from "./Grid";
 export function CellPanel({
   cell,
+  plan,
+  planId,
   pattern,
   classes,
   offerings,
@@ -30,6 +34,8 @@ export function CellPanel({
   onTransfer,
 }: {
   cell: Cell;
+  plan: Input;
+  planId: string;
   pattern: Pattern;
   classes: Choice[];
   offerings: Choice[];
@@ -66,6 +72,7 @@ export function CellPanel({
     [error, X] = useState(""),
     [confirm, F] = useState<string | null>(null),
     [pending, P] = useState<Choice | null>(null);
+  const noteId = useId();
   const heading = useRef<HTMLHeadingElement>(null),
     api =
       "/api/centers/" + encodeURIComponent(center) + "/weekly-plans/options?",
@@ -339,15 +346,17 @@ export function CellPanel({
                 صلاحیت، زمان آزاد هفتگی و سقف تدریس با بررسی طرح کنترل می‌شوند.
               </p>
             </div>
-            <label>
-              یادداشت جلسه
+            <div className="weekly-note-field">
+              <label htmlFor={noteId}>یادداشت جلسه</label>
               <textarea
+                id={noteId}
                 value={entry.note}
                 maxLength={1000}
                 onChange={(e) => E({ ...entry, note: e.target.value })}
               />
-            </label>
+            </div>
           </fieldset>
+          <TimeSuggestions center={center} planId={planId} value={plan} entry={entry} pattern={pattern} disabled={!editable} onApply={suggested=>onApply(suggested,choices)}/>
           {issues.length > 0 && (
             <div className="weekly-panel-issues">
               <h3>موانع آخرین بررسی</h3>

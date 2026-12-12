@@ -10,6 +10,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"sync"
 	"testing"
@@ -110,6 +111,166 @@ func TestWeeklyPlanIntegrity(t *testing.T) {
 	if !first.Report.Feasible || len(first.Report.Progress) != 1 || first.Report.Progress[0].WeeklyMinutes != 60 {
 		t.Fatal(first.Report)
 	}
+
+	// Time suggestions are a read-only search over the same weekly checker.
+	original, _ := json.Marshal(v)
+	suggested, err := s.Suggest(ctx, h, c, SuggestionQuery{Value: v, Entry: v.Entries[0]})
+	if err != nil || len(suggested.Items) != 4 || suggested.Checked != 4 || suggested.Total != 4 || suggested.Limited {
+		t.Fatal(suggested, err)
+	}
+	for _, item := range suggested.Items {
+		trial := v
+		trial.Entries = append([]Entry{}, v.Entries...)
+		trial.Entries[0].SlotIDs = item.SlotIDs
+		if !check("", trial).Report.Feasible {
+			t.Fatal("invalid suggested window", item)
+		}
+	}
+	after, _ := json.Marshal(v)
+	if string(original) != string(after) {
+		t.Fatal("suggestion mutated input")
+	}
+	var plans int
+	if e = db.QueryRow("SELECT count(*) FROM calendar_weekly_plans WHERE center=$1", c).Scan(&plans); e != nil || plans != 0 {
+		t.Fatal("suggestion saved plan", plans, e)
+	}
+	freshEntry := v.Entries[0]
+	freshEntry.ID = uid()
+	pinned, err := s.Suggest(ctx, h, c, SuggestionQuery{Value: v, Entry: freshEntry})
+	if err != nil || len(pinned.Items) != 3 {
+		t.Fatal("pinned lesson not respected", pinned, err)
+	}
+	for _, item := range pinned.Items {
+		if item.Weekday == 6 && item.StartMinute == 480 {
+			t.Fatal("overlapping suggestion")
+		}
+	}
+	for _, denied := range [][]byte{vh, sh} {
+		if _, err = s.Suggest(ctx, denied, c, SuggestionQuery{Value: v, Entry: v.Entries[0]}); !errors.Is(err, access.Denied) {
+			t.Fatal("suggestion permission", err)
+		}
+	}
+	if _, err = s.Suggest(ctx, h, "school", SuggestionQuery{Value: v, Entry: v.Entries[0]}); !errors.Is(err, access.Denied) {
+		t.Fatal("suggestion center boundary", err)
+	}
+	// Fixed requested duration: the explicit break contributes no teaching minutes.
+	multiEntry := v.Entries[0]
+	multiEntry.SlotIDs = []string{sat, second}
+	pair, err := s.Suggest(ctx, h, c, SuggestionQuery{Value: v, Entry: multiEntry})
+	if err != nil || len(pair.Items) != 1 || pair.Items[0].Minutes != 120 || pair.Items[0].EndMinute != 615 {
+		t.Fatal(pair, err)
+	}
+	// More candidate windows than the bounded check budget, all rejected by the
+	// offering's duration rule. This is explicitly not an infeasibility proof.
+	tiny := []timetable.Slot{}
+	for n := 0; n < 40; n++ {
+		tiny = append(tiny, timetable.Slot{ID: uid(), ShiftID: shift, Weekday: 6, Title: fmt.Sprint("ریز ", n), Kind: "teaching", StartMinute: 480 + n*5, EndMinute: 485 + n*5})
+	}
+	tinyPattern, err := bells.Save(ctx, h, c, "", timetable.Command{RequestID: uid(), Reason: "پذیرش حد جستجو", Value: timetable.Input{YearID: year, PeriodID: period, Title: "جستجوی محدود", StartsOn: "2080-01-01", EndsOn: "2080-12-31", Active: true, Shifts: []timetable.Shift{{ID: shift, Title: "صبح"}}, Slots: tiny}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	boundedValue := v
+	boundedValue.PatternID = tinyPattern.ID
+	boundedValue.Entries = []Entry{}
+	tinyEntry := v.Entries[0]
+	tinyEntry.SlotIDs = []string{tiny[0].ID}
+	bounded, err := s.Suggest(ctx, h, c, SuggestionQuery{Value: boundedValue, Entry: tinyEntry})
+	if err != nil || bounded.Checked != SuggestionChecks || bounded.Total != 40 || !bounded.Limited || len(bounded.Items) != 0 || len(bounded.Blockers) == 0 {
+		t.Fatal(bounded, err)
+	}
+
+	// Joint search must return complete, feasible alternatives while respecting
+	// pinned entries and never saving a proposal.
+	joint := v
+	joint.Entries = append([]Entry{}, v.Entries...)
+	jointEntry := v.Entries[0]
+	jointEntry.ID = uid()
+	jointEntry.SlotIDs = []string{second}
+	joint.Entries = append(joint.Entries, jointEntry)
+	query := ReplanQuery{Value: joint, MoveIDs: []string{v.Entries[0].ID, jointEntry.ID}, Weights: PreferenceWeights{SpreadDays: 10}}
+	alternatives, err := s.Replan(ctx, h, c, query)
+	if err != nil || len(alternatives.Items) != 3 || alternatives.Items[0].Metrics.ImbalanceMinutes != 60 || alternatives.Items[0].Metrics.Moved == 0 {
+		t.Fatal(alternatives, err)
+	}
+	for _, proposal := range alternatives.Items {
+		if len(proposal.Entries) != 2 {
+			t.Fatal("incomplete joint proposal")
+		}
+		next := joint
+		next.Entries = proposal.Entries
+		if !check("", next).Report.Feasible {
+			t.Fatal("invalid joint proposal")
+		}
+	}
+	if e = db.QueryRow("SELECT count(*) FROM calendar_weekly_plans WHERE center=$1", c).Scan(&plans); e != nil || plans != 0 {
+		t.Fatal("joint search saved plan", plans, e)
+	}
+	for _, denied := range [][]byte{vh, sh} {
+		if _, err = s.Replan(ctx, denied, c, query); !errors.Is(err, access.Denied) {
+			t.Fatal("joint permission", err)
+		}
+	}
+	if _, err = s.Replan(ctx, h, "school", query); !errors.Is(err, access.Denied) {
+		t.Fatal("joint center", err)
+	}
+	invalidQuery := query
+	invalidQuery.MoveIDs = []string{uid()}
+	if _, err = s.Replan(ctx, h, c, invalidQuery); !errors.Is(err, Invalid) {
+		t.Fatal("unknown movable", err)
+	}
+	invalidQuery = query
+	invalidQuery.Weights = PreferenceWeights{}
+	if _, err = s.Replan(ctx, h, c, invalidQuery); !errors.Is(err, Invalid) {
+		t.Fatal("zero weights", err)
+	}
+
+	// Exact weekly-goal generation must explore the split into two 60-minute
+	// lessons when a single allowed 120-minute block overlaps the pinned lesson.
+	goalValue := v
+	goalValue.Goals = []Goal{{OfferingID: off, Minutes: 180}}
+	goalQuery := GoalQuery{PatternRevision: pattern.Revision, Value: goalValue, TemplateIDs: []string{v.Entries[0].ID}, Weights: GoalWeights{CompactDays: 1, SpreadDays: 1}}
+	generated, err := s.GoalSuggestions(ctx, h, c, goalQuery)
+	if err != nil || generated.Status != "available" || len(generated.Items) == 0 || generated.Coverage[0].RemainingMinutes != 120 {
+		t.Fatal(generated, err)
+	}
+	for _, proposal := range generated.Items {
+		if len(proposal.Entries) != 2 || proposal.AddedMinutes != 120 {
+			t.Fatal("duration alternatives not explored", proposal)
+		}
+		complete := goalValue
+		complete.Entries = append(append([]Entry{}, v.Entries...), proposal.Entries...)
+		if !check("", complete).Report.Feasible {
+			t.Fatal("invalid generated lesson")
+		}
+		for _, entry := range proposal.Entries {
+			if entry.ID == v.Entries[0].ID || entry.Note != "" || entry.ClassID != cl || entry.SpaceID != room || entry.LessonKind != "theory" {
+				t.Fatal("template or identity changed", entry)
+			}
+		}
+	}
+	if e = db.QueryRow("SELECT count(*) FROM calendar_weekly_plans WHERE center=$1", c).Scan(&plans); e != nil || plans != 0 {
+		t.Fatal("goal query saved plan", plans, e)
+	}
+	for _, denied := range [][]byte{vh, sh} {
+		if _, err = s.GoalSuggestions(ctx, denied, c, goalQuery); !errors.Is(err, access.Denied) {
+			t.Fatal("goal permission", err)
+		}
+	}
+	if _, err = s.GoalSuggestions(ctx, h, "school", goalQuery); !errors.Is(err, access.Denied) {
+		t.Fatal("goal center", err)
+	}
+	staleGoal := goalQuery
+	staleGoal.PatternRevision++
+	if _, err = s.GoalSuggestions(ctx, h, c, staleGoal); !errors.Is(err, Conflict) {
+		t.Fatal("stale bell snapshot", err)
+	}
+	badGoal := goalQuery
+	badGoal.TemplateIDs = []string{uid()}
+	if _, err = s.GoalSuggestions(ctx, h, c, badGoal); !errors.Is(err, Invalid) {
+		t.Fatal("missing template", err)
+	}
+
 	// Multi-bell teaching excludes the explicit break from teaching load.
 	multi := v
 	multi.Entries = append([]Entry(nil), v.Entries...)
@@ -123,12 +284,27 @@ func TestWeeklyPlanIntegrity(t *testing.T) {
 	if !check("", v).Report.Feasible {
 		t.Fatal("Saturday mapping")
 	}
+	saturdayOnly, err := s.Suggest(ctx, h, c, SuggestionQuery{Value: v, Entry: v.Entries[0]})
+	if err != nil || len(saturdayOnly.Items) != 2 {
+		t.Fatal("availability suggestion", saturdayOnly, err)
+	}
+	for _, item := range saturdayOnly.Items {
+		if item.Weekday != 6 {
+			t.Fatal("unavailable teacher suggested")
+		}
+	}
+
 	other := v
 	other.Entries = append([]Entry(nil), v.Entries...)
 	other.Entries[0].SlotIDs = []string{sun}
 	if !has(check("", other), "instructor.unavailable") {
 		t.Fatal("Sunday mapping")
 	}
+	notEnough, err := s.GoalSuggestions(ctx, h, c, goalQuery)
+	if err != nil || notEnough.Status != "no_complete_proposal" || len(notEnough.Items) != 0 {
+		t.Fatal("partial goal proposal", notEnough, err)
+	}
+
 	exec("UPDATE education_instructors SET availability=$3 WHERE center=$1 AND id=$2", c, instructor, string(raw))
 	overlap := v
 	overlap.Entries = append([]Entry(nil), v.Entries...)

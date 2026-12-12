@@ -1,0 +1,10 @@
+# Teacher time preferences
+Mode: Operate extension. Preserve Arezo's original purple/paper palette, self-hosted Vazir, current architecture and hard scheduling rules. Apply UI/UX Pro Max through native labelled time inputs and recoverable errors, Design Taste through aligned restrained rows, Impeccable through final rendered review.
+
+Direction: the manager edits annual soft preferences independently of hard availability and published resources. Existing instructor form gains a fourth, clearly named section. The weekly day/range editor is reused with accurate preference-specific copy; saving, clearing and conflict reload are explicit and scoped. An unconfigured annual profile has a direct setup action. Empty preferences mean a neutral teacher; once configured, all teaching outside preferred weekly intervals costs teacher-minutes. Co-teaching counts each teacher. Breaks are excluded. No preference bypasses availability, qualifications, overlap or publication checks.
+
+Comparison: a labelled 0–10 teacher preference weight joins both joint rescheduling and exact goal additions. Zero disables its effect, omitted API weight stays zero for compatibility. Candidate rows show outside-preference teacher-minutes and registered-teacher count, including fixed lesson costs. The bounded search has no optimality/infeasibility claim. Applying suggestions still only edits the browser draft.
+
+Visual contract: incumbent DESIGN.md unchanged, no comp, new world or raster. Warm paper, original purple action, blue context and yellow attention; native controls, readable Persian copy, flat comparison rows, two-column metric groups collapsing naturally at narrow sizes. Verify 1440/1024/768/390/320, range validation, save success, conflict retaining inputs and explicit reload, clear draft, network recovery and both ranked proposal modes. Detector once after self-check, then fresh finish reviewer.
+
+Isolation: migration042 applied only to isolated acceptance databases. No main services or data are changed or activated.

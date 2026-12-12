@@ -1,0 +1,58 @@
+.proposals { min-inline-size: 0; padding-block: 20px; }
+.proposals :is(p,h2,h3,label,dt) { overflow-wrap: anywhere; }
+.proposals.proposals > header { display: block; background: transparent; border: 0; padding: 0; margin: 0; }
+.proposals header > h2 { font-size: 1.375rem; margin-block-end: 8px; }
+.proposals p { max-inline-size: 75ch; }
+.proposals form { display: grid; gap: 24px; margin-block: 24px; }
+.proposals fieldset { border: 0; min-inline-size: 0; padding: 0; margin: 0; }
+.proposals legend { font-weight: 700; font-size: 1.125rem; margin-block-end: 8px; }
+.proposals fieldset > p,.hint { color: var(--muted); font-size: .875rem; }
+.proposals button { min-block-size: 44px; }
+.proposals form > button { justify-self: start; }
+.proposals summary { cursor: pointer; min-block-size: 48px; padding-block: 12px; }
+.selection > details { margin-block-start: 8px; }
+.selection ul { list-style: none; margin: 0; padding: 0; border-block-start: 1px solid var(--border); }
+.selection li { display: grid; grid-template-columns: 24px minmax(0,1fr); gap: 12px; align-items: center; border-block-end: 1px solid var(--border); }
+.selection input { inline-size: 20px; block-size: 20px; padding: 0; accent-color: var(--action); }
+.selection label { display: grid; gap: 4px; padding-block: 12px; min-block-size: 44px; cursor: pointer; }
+.selection label span,.selection small { color: var(--muted); font-size: .875rem; }
+.selection input:disabled + label { cursor: not-allowed; opacity: .65; }
+.preferences > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-block-start: 16px; }
+.preferences > div > div { display: grid; gap: 8px; align-content: start; }
+.preferences label { font-weight: 600; }
+.preferences p { color: var(--muted); font-size: .875rem; }
+.preferences input { max-inline-size: 112px; }
+.loading progress { display: block; inline-size: 100%; accent-color: var(--action); }
+.loading p { color: var(--muted); margin-block-start: 8px; }
+.limit,.coverage { padding: 16px 20px; border-radius: var(--control-radius); }
+.limit { background: var(--attention); margin-block: 16px; }
+.coverage { background: var(--info); margin-block: 24px 16px; }
+.coverage h3 { font-size: 1.125rem; margin-block-end: 8px; }
+.coverage p+p { margin-block-start: 8px; }
+.empty { padding-block: 24px; border-block: 1px solid var(--border); margin-block: 24px; }
+.empty h3 { font-size: 1.125rem; margin-block-end: 8px; }
+.empty button { margin-block-start: 16px; }
+.records { list-style: none; padding: 0; margin: 24px 0; border-block-start: 1px solid var(--border); }
+.records article { padding-block: 24px; border-block-end: 1px solid var(--border); }
+.proposals .records article > header { background: transparent; border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; align-items: baseline; }
+.records h3 { font-size: 1.25rem; }
+.records header strong { color: var(--action); font-variant-numeric: tabular-nums; }
+.records dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-block: 20px; }
+.records dt { color: var(--muted); font-size: .875rem; }
+.records dd { margin: 8px 0 0; font-weight: 700; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.records small { color: var(--muted); font-size: .875rem; font-weight: 400; }
+.records details { margin-block-end: 12px; }
+.records details ul { list-style: none; padding: 0; margin: 0; }
+.records details li { padding-block: 16px; border-block-start: 1px solid var(--border); }
+.records details p { color: var(--muted); margin-block-start: 4px; }
+.method { border-block: 1px solid var(--border); }
+.method > div,.method > ul { padding-block-end: 20px; }
+.method p+p { margin-block-start: 12px; }
+.error { margin-block: 16px; }
+@media(max-width:650px){
+ .preferences > div { grid-template-columns: 1fr; gap: 20px; }
+ .records dl { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 16px; }
+
+ .records article > button,.proposals form > button { inline-size: 100%; }
+ .limit,.coverage { padding: 16px; }
+}

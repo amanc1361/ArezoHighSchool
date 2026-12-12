@@ -247,8 +247,49 @@ export function useWeeklyEditor({
     const offering = items.find((i) => i.id === entry.offeringId);
     if (offering)
       O((v) => (v.some((o) => o.id === offering.id) ? v : [...v, offering]));
+    const appliedSlot = pattern.slots.find(s => entry.slotIds.includes(s.id));
+    if (appliedSlot) {
+      CL(entry.classId);
+      S(appliedSlot.shiftId);
+      D(appliedSlot.weekday);
+    }
     Cell(null);
+    requestAnimationFrame(() => {
+      const target = Array.from(document.querySelectorAll<HTMLButtonElement>("button[data-weekly-entry]"))
+        .find(button => button.dataset.weeklyEntry === entry.id && button.getClientRects().length > 0);
+      target?.focus({preventScroll: true});
+    });
     N("جلسه در جدول قرار گرفت؛ برای ثبت نهایی طرح را ذخیره کنید.");
+  }
+  function applyProposal(entries: Entry[]) {
+    if (!pattern || !editable || !entries.length) return "پیش‌نویس اکنون قابل تغییر نیست؛ وضعیت طرح را بررسی کنید.";
+    const changes = new Map(entries.map(entry => [entry.id, entry]));
+    if (changes.size !== entries.length || entries.some(entry => !value.entries.some(old => old.id === entry.id))) return "جلسه‌های پیشنهاد با پیش‌نویس فعلی سازگار نیستند؛ دوباره پیشنهاد بگیرید.";
+    const next = value.entries.map(entry => changes.has(entry.id) ? {...entry, slotIds: changes.get(entry.id)!.slotIds} : entry);
+    const first = next.find(entry => {
+      const before = value.entries.find(old => old.id === entry.id)!;
+      return changes.has(entry.id) && (entry.slotIds.length !== before.slotIds.length || entry.slotIds.some(id => !before.slotIds.includes(id)));
+    });
+    if (!first) return "این زمان‌ها در پیش‌نویس فعلی وجود دارند.";
+    edit({entries: next}); Cell(null); T(null);
+    if (first) {
+      const slot = pattern.slots.find(slot => first.slotIds.includes(slot.id));
+      if (slot) { CL(first.classId); S(slot.shiftId); D(slot.weekday); }
+      requestAnimationFrame(() => Array.from(document.querySelectorAll<HTMLButtonElement>("button[data-weekly-entry]"))
+        .find(button => button.dataset.weeklyEntry === first.id && button.getClientRects().length > 0)?.focus({preventScroll: true}));
+    }
+    N("پیشنهاد در پیش‌نویس طرح اعمال شد؛ برای ثبت نهایی، طرح را بررسی و ذخیره کنید.");
+  }
+  function addGoalEntries(entries: Entry[]) {
+    if (!pattern || !editable || !entries.length) return "پیش‌نویس اکنون قابل تغییر نیست.";
+    const ids=new Set(entries.map(entry=>entry.id));
+    if(ids.size!==entries.length||entries.some(entry=>value.entries.some(old=>old.id===entry.id))) return "شناسهٔ جلسه‌های تازه با پیش‌نویس سازگار نیست؛ دوباره پیشنهاد بگیرید.";
+    edit({entries:[...value.entries,...entries]});Cell(null);T(null);
+    const first=entries[0],slot=pattern.slots.find(slot=>first.slotIds.includes(slot.id));
+    if(slot){CL(first.classId);S(slot.shiftId);D(slot.weekday);}
+    requestAnimationFrame(()=>Array.from(document.querySelectorAll<HTMLButtonElement>("button[data-weekly-entry]"))
+      .find(button=>button.dataset.weeklyEntry===first.id&&button.getClientRects().length>0)?.focus({preventScroll:true}));
+    N("جلسه‌های پیشنهادی به پیش‌نویس افزوده شدند؛ طرح را بررسی و ذخیره کنید.");
   }
   function destination(source: Entry, target: Cell, kind: "copy" | "move") {
     if (!pattern || !editable || confirm) return;
@@ -434,6 +475,8 @@ export function useWeeklyEditor({
     addClass,
     removeClass,
     applyEntry,
+    applyProposal,
+    addGoalEntries,
     destination,
     select,
     entryById,

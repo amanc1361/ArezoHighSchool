@@ -5,6 +5,8 @@ import { AsyncRecordPicker } from "../../components/forms/AsyncRecordPicker";
 import { DeleteButton } from "../deletion/DeleteButton";
 import { RecordActions } from "../deletion/RecordActions";
 import { PlanPublication } from "../publications/PlanPublication";
+import { GoalProposals } from "./GoalProposals";
+import { JointProposals } from "./JointProposals";
 import { WeeklyGrid } from "./Grid";
 import { CellPanel } from "./CellPanel";
 import { WeeklyProgress, WeeklyReport } from "./Progress";
@@ -68,15 +70,18 @@ export function WeeklyEditor({
     addClass,
     removeClass,
     applyEntry,
+    applyProposal,
+    addGoalEntries,
     destination,
     select,
     entryById,
     check,
     save,
   } = useWeeklyEditor({ center, year, initial, canEdit });
-  const [view, setView] = useState<"schedule" | "settings" | "publish">(
+  const [view, setView] = useState<"schedule" | "suggest" | "settings" | "publish">(
     initial ? "schedule" : "settings",
   );
+  const [proposalMode,setProposalMode]=useState<"move"|"goals">("move");
   const viewId = useId();
   return (
     <div className={`weekly-editor ${editorStyles.editor}`}>
@@ -88,6 +93,7 @@ export function WeeklyEditor({
         {(
           [
             { key: "schedule", label: "برنامه‌ریزی" },
+            ...(canEdit ? [{key: "suggest" as const, label: "پیشنهادها"}] : []),
             { key: "settings", label: "تنظیمات و ساعت‌ها" },
             { key: "publish", label: "پیش‌نمایش و انتشار" },
           ] as const
@@ -111,6 +117,7 @@ export function WeeklyEditor({
         </span>
       </div>
       <form
+        hidden={view === "suggest"}
         onSubmit={save}
         aria-label="طرح هفتگی مدرسه"
         onInvalidCapture={(event) => {
@@ -479,6 +486,8 @@ export function WeeklyEditor({
                       cell.classId + ":" + cell.slot.id + ":" + cell.entry?.id
                     }
                     cell={cell}
+                    plan={value}
+                    planId={record?.id||""}
                     pattern={pattern}
                     center={center}
                     yearId={year.id}
@@ -647,6 +656,25 @@ export function WeeklyEditor({
           </p>
         </section>
       </form>
+      <div hidden={view !== "suggest"} id={viewId + "-suggest"}>
+        <div className={editorStyles.proposalModes} role="group" aria-label="نوع پیشنهاد برنامه">
+          <button type="button" className="secondary" aria-pressed={proposalMode==="move"} onClick={()=>setProposalMode("move")}>جابه‌جایی جلسه‌های موجود</button>
+          <button type="button" className="secondary" aria-pressed={proposalMode==="goals"} onClick={()=>setProposalMode("goals")}>تکمیل هدف هفتگی</button>
+        </div>
+        <div hidden={proposalMode!=="move"}>
+        <JointProposals center={center} planId={record?.id||""} value={value} pattern={pattern}
+          choices={[...choices,...offerings,...selectedClasses]} disabled={!editable} active={view === "suggest" && proposalMode === "move"}
+          onPlan={() => setView(pattern ? "schedule" : "settings")}
+          onApply={entries => {const issue=applyProposal(entries);if(!issue)setView("schedule");return issue;}} />
+        </div>
+        <div hidden={proposalMode!=="goals"}>
+          <GoalProposals center={center} planId={record?.id||""} value={value} pattern={pattern}
+            choices={[...choices,...offerings,...selectedClasses]} disabled={!editable} active={view==="suggest"&&proposalMode==="goals"}
+            onSettings={classId=>{if(classId)CL(classId);setView("settings");}}
+            onPlan={classId=>{if(classId)CL(classId);setView(pattern?"schedule":"settings");}}
+            onApply={entries=>{const issue=addGoalEntries(entries);if(!issue)setView("schedule");return issue;}}/>
+        </div>
+      </div>
       <div
         hidden={view !== "publish"}
         id={viewId + "-publish"}

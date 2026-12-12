@@ -43,6 +43,39 @@ func WeeklyRoutes(base http.Handler, s weekly.Service) http.Handler {
 		})
 	}
 	root := "/api/centers/{center}/weekly-plans"
+	handle("POST "+root+"/fill-goals", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var q weekly.GoalQuery
+		if !decodeRecordLimit(w, r, &q, 1048576) {
+			return weekly.Invalid
+		}
+		value, err := s.GoalSuggestions(r.Context(), h, r.PathValue("center"), q)
+		if err == nil {
+			output(w, 200, value)
+		}
+		return err
+	})
+	handle("POST "+root+"/replan", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var q weekly.ReplanQuery
+		if !decodeRecordLimit(w, r, &q, 1048576) {
+			return weekly.Invalid
+		}
+		value, err := s.Replan(r.Context(), h, r.PathValue("center"), q)
+		if err == nil {
+			output(w, 200, value)
+		}
+		return err
+	})
+	handle("POST "+root+"/suggest-times", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var q weekly.SuggestionQuery
+		if !decodeRecordLimit(w, r, &q, 1048576) {
+			return weekly.Invalid
+		}
+		v, e := s.Suggest(r.Context(), h, r.PathValue("center"), q)
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
 	query := func(r *http.Request) weekly.Query {
 		q := r.URL.Query()
 		p, _ := strconv.Atoi(q.Get("page"))
