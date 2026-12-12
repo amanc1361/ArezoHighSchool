@@ -13,15 +13,28 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 )
 
-func TestWorkshopEighteenThreeTeachers(t *testing.T) {
+func TestWorkshopEighteenThreeTeachers(t *testing.T) { workshopScenario(t, false) }
+
+func workshopScenario(t *testing.T, browserFixture bool) {
 	url := os.Getenv("AREZO_TEST_DATABASE_URL")
 	if url == "" {
 		t.Skip("requires isolated database")
+	}
+
+	periodStart, periodEnd := "2080-01-01", "2080-12-31"
+	if browserFixture {
+		loc, e := time.LoadLocation("Asia/Tehran")
+		if e != nil {
+			t.Fatal(e)
+		}
+		beginning := time.Now().In(loc).AddDate(0, 0, -30)
+		periodStart, periodEnd = beginning.Format("2006-01-02"), beginning.AddDate(1, 0, 0).Format("2006-01-02")
 	}
 	ctx := context.Background()
 	db, e := sql.Open("postgres", url)
@@ -34,6 +47,7 @@ func TestWorkshopEighteenThreeTeachers(t *testing.T) {
 	}
 	exec := func(q string, args ...any) {
 		t.Helper()
+		q = strings.ReplaceAll(strings.ReplaceAll(q, "2080-01-01", periodStart), "2080-12-31", periodEnd)
 		if _, e := db.Exec(q, args...); e != nil {
 			t.Fatal(e)
 		}
@@ -100,11 +114,16 @@ func TestWorkshopEighteenThreeTeachers(t *testing.T) {
 	shift, sat, sun, mon, brk, second := uid(), uid(), uid(), uid(), uid(), uid()
 	bells := timetable.Service{Repository: timetable.Postgres{DB: db}}
 	exec("UPDATE memberships SET grants=array_append(grants,'calendar.bells.manage') WHERE center=$1 AND account_id=(SELECT id FROM accounts WHERE username=$2)", c, users[0])
-	pattern, e := bells.Save(ctx, h, c, "", timetable.Command{RequestID: uid(), Reason: "تعریف زنگ", Value: timetable.Input{YearID: year, PeriodID: period, Title: "ساعت‌بندی", StartsOn: "2080-01-01", EndsOn: "2080-12-31", Active: true, Shifts: []timetable.Shift{{ID: shift, Title: "صبح"}}, Slots: []timetable.Slot{{ID: sat, ShiftID: shift, Weekday: 6, Title: "اول", Kind: "teaching", StartMinute: 480, EndMinute: 540}, {ID: brk, ShiftID: shift, Weekday: 6, Title: "استراحت", Kind: "break", StartMinute: 540, EndMinute: 555}, {ID: second, ShiftID: shift, Weekday: 6, Title: "دوم", Kind: "teaching", StartMinute: 555, EndMinute: 675}, {ID: sun, ShiftID: shift, Weekday: 0, Title: "اول", Kind: "teaching", StartMinute: 480, EndMinute: 540}, {ID: mon, ShiftID: shift, Weekday: 1, Title: "اول", Kind: "teaching", StartMinute: 480, EndMinute: 540}}}})
+	pattern, e := bells.Save(ctx, h, c, "", timetable.Command{RequestID: uid(), Reason: "تعریف زنگ", Value: timetable.Input{YearID: year, PeriodID: period, Title: "ساعت‌بندی", StartsOn: periodStart, EndsOn: periodEnd, Active: true, Shifts: []timetable.Shift{{ID: shift, Title: "صبح"}}, Slots: []timetable.Slot{{ID: sat, ShiftID: shift, Weekday: 6, Title: "اول", Kind: "teaching", StartMinute: 480, EndMinute: 540}, {ID: brk, ShiftID: shift, Weekday: 6, Title: "استراحت", Kind: "break", StartMinute: 540, EndMinute: 555}, {ID: second, ShiftID: shift, Weekday: 6, Title: "دوم", Kind: "teaching", StartMinute: 555, EndMinute: 675}, {ID: sun, ShiftID: shift, Weekday: 0, Title: "اول", Kind: "teaching", StartMinute: 480, EndMinute: 540}, {ID: mon, ShiftID: shift, Weekday: 1, Title: "اول", Kind: "teaching", StartMinute: 480, EndMinute: 540}}}})
 	if e != nil {
 		t.Fatal(e)
 	}
 	first := time.Date(2080, 1, 1, 0, 0, 0, 0, time.UTC)
+	if browserFixture {
+		loc, _ := time.LoadLocation("Asia/Tehran")
+		today := time.Now().In(loc)
+		first = time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, loc).AddDate(0, 0, 1)
+	}
 	for first.Weekday() != time.Saturday {
 		first = first.AddDate(0, 0, 1)
 	}
@@ -167,6 +186,11 @@ func TestWorkshopEighteenThreeTeachers(t *testing.T) {
 	coTeacherHash := session(c + "-coteacher-0")
 	studentHash := session(users[3])
 	exec("UPDATE memberships SET grants=grants||ARRAY['attendance.view','attendance.manage','attendance.reopen'] WHERE center=$1 AND account_id=(SELECT account_id FROM sessions WHERE token_hash=$2)", c, h)
+
+	if browserFixture {
+		seedWorkshopBrowserSession(t, db, c, id, users[0], users[2], c+"-coteacher-0", users[3])
+		return
+	}
 	clock := begins.Add(time.Minute)
 	att := attendance.Service{Repository: attendance.Postgres{DB: db, Now: func() time.Time { return clock }}}
 	if _, e = att.Detail(ctx, studentHash, c, id, "", 1, 1); !errors.Is(e, access.Denied) {
@@ -225,8 +249,10 @@ func TestWorkshopEighteenThreeTeachers(t *testing.T) {
 	if success != 1 {
 		t.Fatal("concurrent saves", success)
 	}
+	verifyLiveNotification := prepareWorkshopNotification(t, db, h, c, id)
 	clock = finishes.Add(time.Minute)
-	if revision, e := att.Apply(ctx, teacherHash, c, id, attendance.Command{RequestID: uid(), ExpectedRevision: 2, Action: "finalize", Outcome: "held", Reason: "برگزاری کارگاه با ۱۸ سابقه حضور"}); e != nil || revision != 3 {
+	finalizeCommand := attendance.Command{RequestID: uid(), ExpectedRevision: 2, Action: "finalize", Outcome: "held", Reason: "برگزاری کارگاه با ۱۸ سابقه حضور"}
+	if revision, e := att.Apply(ctx, teacherHash, c, id, finalizeCommand); e != nil || revision != 3 {
 		t.Fatal("finalize", revision, e)
 	}
 	register, e = att.Detail(ctx, h, c, id, "", 1, 1)
@@ -251,6 +277,10 @@ func TestWorkshopEighteenThreeTeachers(t *testing.T) {
 	if e = db.QueryRow(`SELECT sum(s.teaching_minutes) FROM calendar_published_sessions s JOIN attendance_registers r ON r.center=s.center AND r.session_id=s.id WHERE s.center=$1 AND s.id=$2 AND r.state='finalized' AND r.outcome='held'`, c, id).Scan(&held); e != nil || held != 180 {
 		t.Fatal("absence or coteaching changed course progress", held, e)
 	}
+	t.Run("notification delivery channels", verifyLiveNotification)
+	t.Run("notification event atomicity", func(t *testing.T) {
+		verifyWorkshopNotification(t, db, att, teacherHash, c, id, finalizeCommand)
+	})
 	if output := os.Getenv("AREZO_WORKSHOP_FIXTURE_FILE"); output != "" {
 		if !filepath.IsAbs(output) || filepath.Dir(output) != "/tmp" {
 			t.Fatal("fixture output must be directly under /tmp")

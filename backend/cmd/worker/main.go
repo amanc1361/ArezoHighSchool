@@ -4,6 +4,7 @@ import (
 	"arezo/internal/attempts"
 	"arezo/internal/marking"
 	"arezo/internal/mobile"
+	"arezo/internal/notifications"
 	"arezo/internal/questionword"
 	"context"
 	"database/sql"
@@ -45,6 +46,9 @@ func main() {
 				}
 				if e := (marking.Store{DB: db}).Tick(ctx); e != nil && ctx.Err() == nil {
 					log.Print("Marking queue unavailable")
+				}
+				if e := (notifications.Store{DB: db, Sender: sms}).Tick(ctx); e != nil && ctx.Err() == nil {
+					log.Print("Notification queue unavailable")
 				}
 				if e := sms.Dispatch(ctx); e != nil && ctx.Err() == nil {
 					log.Print("SMS queue unavailable")

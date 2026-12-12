@@ -435,6 +435,9 @@
       "SmsSettings": {
         "type": "object",
         "properties": {
+          "sender": {
+            "type": "string"
+          },
           "provider": {
             "type": "string"
           },
@@ -454,6 +457,7 @@
         "required": [
           "provider",
           "template",
+          "sender",
           "hasKey",
           "revision",
           "local"
@@ -462,6 +466,9 @@
       "SmsUpdate": {
         "type": "object",
         "properties": {
+          "sender": {
+            "type": "string"
+          },
           "provider": {
             "type": "string"
           },
@@ -13827,6 +13834,302 @@
           "value"
         ],
         "additionalProperties": false
+      },
+      "NotificationConfig": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "channels",
+          "audiences",
+          "attendanceStatuses",
+          "title",
+          "body",
+          "sms",
+          "delayMinutes",
+          "quietStart",
+          "quietEnd",
+          "expireHours",
+          "maxAttempts",
+          "weekdays"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "inapp",
+                "sms"
+              ]
+            }
+          },
+          "audiences": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "student",
+                "guardian",
+                "teacher",
+                "admin"
+              ]
+            }
+          },
+          "attendanceStatuses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "present",
+                "absent",
+                "late",
+                "excused"
+              ]
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "sms": {
+            "type": "string"
+          },
+          "delayMinutes": {
+            "type": "integer"
+          },
+          "quietStart": {
+            "type": "integer"
+          },
+          "quietEnd": {
+            "type": "integer"
+          },
+          "expireHours": {
+            "type": "integer"
+          },
+          "maxAttempts": {
+            "type": "integer"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            }
+          }
+        }
+      },
+      "NotificationRule": {
+        "type": "object",
+        "required": [
+          "kind",
+          "title",
+          "category",
+          "scope",
+          "revision",
+          "config"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "config": {
+            "$ref": "#/components/schemas/NotificationConfig"
+          }
+        }
+      },
+      "NotificationChange": {
+        "type": "object",
+        "required": [
+          "revision",
+          "requestId",
+          "config"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "config": {
+            "$ref": "#/components/schemas/NotificationConfig"
+          }
+        }
+      },
+      "NotificationDelivery": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "eventTitle",
+          "channel",
+          "state",
+          "title",
+          "body",
+          "audience",
+          "detail",
+          "providerId",
+          "recipient",
+          "subject",
+          "dueAt",
+          "updatedAt",
+          "attempts",
+          "read",
+          "sourceUrl"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "eventTitle": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "read": {
+            "type": "boolean"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationDelivery"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          }
+        }
+      },
+      "NotificationAction": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "action",
+          "reason",
+          "expectedAt",
+          "confirmUncertain"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "retry",
+              "cancel"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "expectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmUncertain": {
+            "type": "boolean"
+          }
+        }
+      },
+      "NotificationRuleHistory": {
+        "type": "object",
+        "required": [
+          "revision",
+          "config",
+          "createdAt",
+          "actor"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer"
+          },
+          "config": {
+            "$ref": "#/components/schemas/NotificationConfig"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "type": "string"
+          }
+        }
       }
     },
     "responses": {
@@ -25887,6 +26190,447 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/InstructorPreferencesCommand"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/notifications/rules": {
+      "get": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized notification operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationRule"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside role or center scope"
+          },
+          "409": {
+            "description": "Stale revision or command"
+          },
+          "422": {
+            "description": "Invalid configuration or action"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/notifications/rules/{kind}": {
+      "put": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized notification operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "revision"
+                  ],
+                  "properties": {
+                    "revision": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside role or center scope"
+          },
+          "409": {
+            "description": "Stale revision or command"
+          },
+          "422": {
+            "description": "Invalid configuration or action"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationChange"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/notifications/rules/{kind}/preview": {
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized notification operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside role or center scope"
+          },
+          "409": {
+            "description": "Stale revision or command"
+          },
+          "422": {
+            "description": "Invalid configuration or action"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationConfig"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/notifications/rules/{kind}/history": {
+      "get": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized notification operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationRuleHistory"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside role or center scope"
+          },
+          "409": {
+            "description": "Stale revision or command"
+          },
+          "422": {
+            "description": "Invalid configuration or action"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/notifications/inbox": {
+      "get": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized notification operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside role or center scope"
+          },
+          "409": {
+            "description": "Stale revision or command"
+          },
+          "422": {
+            "description": "Invalid configuration or action"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/notifications/deliveries": {
+      "get": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized notification operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside role or center scope"
+          },
+          "409": {
+            "description": "Stale revision or command"
+          },
+          "422": {
+            "description": "Invalid configuration or action"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/notifications/inbox/{id}/read": {
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Authorized notification operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside role or center scope"
+          },
+          "409": {
+            "description": "Stale revision or command"
+          },
+          "422": {
+            "description": "Invalid configuration or action"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/notifications/deliveries/{id}": {
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Authorized notification operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside role or center scope"
+          },
+          "409": {
+            "description": "Stale revision or command"
+          },
+          "422": {
+            "description": "Invalid configuration or action"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationAction"
               }
             }
           }

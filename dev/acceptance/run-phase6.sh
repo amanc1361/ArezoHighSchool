@@ -3,7 +3,8 @@ set -euo pipefail
 arezo_repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 cd "$arezo_repo"
 arezo_phase6_mode=${1:-family}
-case "$arezo_phase6_mode" in family|workshop) ;; *) printf 'Usage: %s [family|workshop]\n' "$0" >&2; exit 2;; esac
+case "$arezo_phase6_mode" in family|workshop|workshop-live|workshop-reports) ;; *) printf 'Usage: %s [family|workshop|workshop-live|workshop-reports]\n' "$0" >&2; exit 2;; esac
+if [[ "$arezo_phase6_mode" == workshop-reports ]]; then export AREZO_WORKSHOP_REPORT_ACCEPTANCE=true; fi
 arezo_phase6_db="arezo_phase6_acceptance_${RANDOM}_${BASHPID}"
 arezo_phase6_artifacts=$(mktemp -d /tmp/arezo-phase6-XXXXXX)
 printf 'Isolated database: %s\nEvidence: %s\n' "$arezo_phase6_db" "$arezo_phase6_artifacts"
@@ -15,6 +16,9 @@ go -C backend run ./cmd/migrate -demo
 if [[ "$arezo_phase6_mode" == workshop ]]; then
  export AREZO_WORKSHOP_FIXTURE_FILE=$(mktemp /tmp/arezo-workshop-XXXXXX.json)
  AREZO_TEST_DATABASE_URL="$DATABASE_URL" go -C backend test -race -count=1 -run TestWorkshopEighteenThreeTeachers ./internal/weekly > "$arezo_phase6_artifacts/workshop-domain.log" 2>&1
+elif [[ "$arezo_phase6_mode" == workshop-live || "$arezo_phase6_mode" == workshop-reports ]]; then
+ export AREZO_WORKSHOP_BROWSER_FIXTURE_FILE=$(mktemp /tmp/arezo-workshop-live-XXXXXX.json)
+ AREZO_ISOLATED_TESTS=true AREZO_TEST_DATABASE_URL="$DATABASE_URL" go -C backend test -race -count=1 -run '^TestWorkshopBrowserFixture$' ./internal/weekly > "$arezo_phase6_artifacts/workshop-live-fixture.log" 2>&1
 else
  docker exec -i arezo-builder-acceptance-db psql -U postgres -d "$arezo_phase6_db" -v ON_ERROR_STOP=1 < dev/acceptance/phase6-seed.sql > "$arezo_phase6_artifacts/seed.log"
 fi
@@ -35,6 +39,8 @@ done
 export AREZO_ISOLATED_TESTS=true AREZO_PHASE6_ACCEPTANCE=true AREZO_TEST_WEB_URL=http://127.0.0.1:3127 CHROME_BIN=/usr/bin/google-chrome
 if [[ "$arezo_phase6_mode" == workshop ]]; then
  node --test --test-reporter=tap tests/workshop-attendance.test.mts > "$arezo_phase6_artifacts/browser.log" 2>&1
+elif [[ "$arezo_phase6_mode" == workshop-live || "$arezo_phase6_mode" == workshop-reports ]]; then
+ node --test --test-reporter=tap tests/workshop-attendance-live.test.mts > "$arezo_phase6_artifacts/browser.log" 2>&1
 else
  node --test --test-reporter=tap tests/classroom.test.mts > "$arezo_phase6_artifacts/browser.log" 2>&1
 fi

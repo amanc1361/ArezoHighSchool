@@ -15,6 +15,7 @@ import (
 )
 
 type Settings struct {
+	Sender   string `json:"sender"`
 	Provider string `json:"provider"`
 	Template string `json:"template"`
 	HasKey   bool   `json:"hasKey"`
@@ -22,10 +23,11 @@ type Settings struct {
 	Local    bool   `json:"local"`
 }
 type SettingsChange struct {
-	Provider string `json:"provider"`
-	Template string `json:"template"`
-	Key      string `json:"key"`
-	Revision int64  `json:"revision"`
+	Sender   *string `json:"sender"`
+	Provider string  `json:"provider"`
+	Template string  `json:"template"`
+	Key      string  `json:"key"`
+	Revision int64   `json:"revision"`
 }
 
 func (s *Service) adminTransaction(ctx context.Context, token string) (*sql.Tx, error) {
@@ -51,7 +53,7 @@ func (s *Service) Settings(ctx context.Context, token string) (Settings, error) 
 		return v, err
 	}
 	defer tx.Rollback()
-	err = tx.QueryRowContext(ctx, "SELECT provider,template,secret IS NOT NULL,revision FROM sms_settings").Scan(&v.Provider, &v.Template, &v.HasKey, &v.Revision)
+	err = tx.QueryRowContext(ctx, "SELECT sender,provider,template,secret IS NOT NULL,revision FROM sms_settings").Scan(&v.Sender, &v.Provider, &v.Template, &v.HasKey, &v.Revision)
 	return v, err
 }
 
@@ -64,6 +66,9 @@ func (s *Service) SaveSettings(ctx context.Context, token string, p SettingsChan
 	}
 	defer tx.Rollback()
 	if p.Provider != "off" && p.Provider != "kavenegar" && !(p.Provider == "local" && s.Local) {
+		return Invalid
+	}
+	if p.Sender != nil && (len(*p.Sender) > 20 || strings.Trim(*p.Sender, "0123456789") != "") {
 		return Invalid
 	}
 	var secret []byte
@@ -86,7 +91,7 @@ func (s *Service) SaveSettings(ctx context.Context, token string, p SettingsChan
 	if p.Provider == "kavenegar" && (!templatePattern.MatchString(p.Template) || len(secret) == 0) {
 		return Invalid
 	}
-	_, err = tx.ExecContext(ctx, "UPDATE sms_settings SET provider=$1,template=$2,secret=$3,revision=revision+1,updated_by=$4,updated_at=now()", p.Provider, p.Template, secret, s.admin)
+	_, err = tx.ExecContext(ctx, "UPDATE sms_settings SET provider=$1,template=$2,secret=$3,sender=COALESCE($5,sender),revision=revision+1,updated_by=$4,updated_at=now()", p.Provider, p.Template, secret, s.admin, p.Sender)
 	if err != nil {
 		return err
 	}

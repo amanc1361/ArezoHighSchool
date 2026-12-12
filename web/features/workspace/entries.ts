@@ -3,7 +3,7 @@ import type { Entry } from "./Navigation";
 
 export function workspaceEntries(center: string, w: components["schemas"]["Workspace"]): Entry[] {
   const base = "/workspace/" + encodeURIComponent(center);
-  const items: Entry[] = [{ href: base, title: "پیشخوان" }];
+  const items: Entry[] = [{ href: base, title: "پیشخوان" }, {href:base+"/inbox",title:"اعلان‌های من",group:"پیام‌ها و اطلاع‌رسانی"}];
   if (w.grants.includes("members.view"))
     items.push({
       href: base + "/members",
@@ -69,11 +69,11 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       group: "هنرجویان و خانواده",
       title: "فرزندان من",
     });
-  if (w.smsAdmin)
+  if (w.smsAdmin || w.grants.includes("notifications.manage"))
     items.push({
       href: base + "/sms",
       group: "مدیریت سامانه",
-      title: "تنظیمات پیامک",
+      title: "مدیریت پیام",
     });
   if (center === "school" && w.grants.includes("site.edit"))
     items.push({

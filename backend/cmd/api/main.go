@@ -14,6 +14,7 @@ import (
 	"arezo/internal/identity"
 	"arezo/internal/marking"
 	"arezo/internal/mobile"
+	"arezo/internal/notifications"
 	"arezo/internal/postgres"
 	"arezo/internal/questions"
 	"arezo/internal/questionword"
@@ -52,6 +53,7 @@ func main() {
 	questionStore := questions.Postgres{DB: db}
 	var handler http.Handler = httpapi.New(identity.New(postgres.Identity{DB: db}, ttl), os.Getenv("COOKIE_SECURE") != "false")
 	handler = httpapi.MobileRoutes(handler, sms)
+	handler = httpapi.NotificationRoutes(handler, notifications.Store{DB: db, Sender: sms})
 	handler = httpapi.SiteRoutes(handler, content)
 	handler = httpapi.QuestionRoutes(handler, questions.Service{Repository: questionStore}, questionStore)
 	wordStore := questionword.Store{DB: db}

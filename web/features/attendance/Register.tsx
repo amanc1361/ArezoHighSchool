@@ -24,6 +24,7 @@ export function Register({ center, id }: { center: string; id: string }) {
     [applied, A] = useState(""),
     [busy, B] = useState(false),
     [error, X] = useState(""),
+    [stale, Stale] = useState(false),
     [notice, N] = useState(""),
     [dirty, S] = useState(false),
     [reason, Reason] = useState(""),
@@ -33,6 +34,7 @@ export function Register({ center, id }: { center: string; id: string }) {
     [uncertain, U] = useState(false);
   const generation = useRef(0),
     pending = useRef<Command | null>(null);
+  const errorPanel = useRef<HTMLDivElement>(null), rosterHeading = useRef<HTMLHeadingElement>(null);
   async function load(
     q = applied,
     p = data?.students.page || 1,
@@ -48,6 +50,7 @@ export function Register({ center, id }: { center: string; id: string }) {
           new URLSearchParams({ q, page: String(p), eventsPage: String(ep) }),
       );
       if (n !== generation.current) return;
+      Stale(false);
       D(d);
       R(d.students.items);
       S(false);
@@ -105,6 +108,7 @@ export function Register({ center, id }: { center: string; id: string }) {
       if (!response.ok) {
         pending.current = null;
         U(false);
+        if (response.status === 409) { Stale(true); requestAnimationFrame(() => errorPanel.current?.focus()); }
         throw Error(result.message || "ثبت انجام نشد.");
       }
       pending.current = null;
@@ -114,9 +118,9 @@ export function Register({ center, id }: { center: string; id: string }) {
       await load();
     } catch (e) {
       X(
-        e instanceof Error
-          ? e.message
-          : "پاسخ ثبت دریافت نشد؛ نتیجه را با همان درخواست پیگیری کنید.",
+        e instanceof TypeError
+          ? "پاسخ ثبت دریافت نشد؛ نتیجه را با همان درخواست پیگیری کنید."
+          : e instanceof Error ? e.message : "پاسخ ثبت دریافت نشد؛ نتیجه را با همان درخواست پیگیری کنید.",
       );
     } finally {
       B(false);
@@ -168,7 +172,7 @@ export function Register({ center, id }: { center: string; id: string }) {
     void load(query, 1, 1);
   }
   const locked = busy || uncertain,
-    canEdit = !!data?.session.canRecord && !locked;
+    canEdit = !!data?.session.canRecord && !locked && !stale;
   if (!data)
     return (
       <div className={`attendance-page ${styles.register}`}>
@@ -225,10 +229,11 @@ export function Register({ center, id }: { center: string; id: string }) {
               : "ثبت هنوز مجاز نیست؛ زمان شروع جلسه و اختیار ثبت را بررسی کنید."}
         </p>
       )}
-      {error && (
-        <p className="attendance-error" role="alert">
-          {error}
-        </p>
+      {(error || stale) && (
+        <div ref={errorPanel} tabIndex={-1} className="attendance-error" role="alert">
+          <p>{error || "نسخهٔ دفتر تغییر کرده است؛ پیش از ادامه نسخهٔ تازه را بازخوانی کنید."}</p>
+          {stale && <button type="button" className={styles.recovery} disabled={locked} onClick={async () => { await load(); requestAnimationFrame(() => (errorPanel.current || rosterHeading.current)?.focus()); }}>بازخوانی دفتر و کنارگذاشتن تغییرات محلی</button>}
+        </div>
       )}
       {notice && (
         <p className="attendance-notice" role="status">
@@ -253,7 +258,7 @@ export function Register({ center, id }: { center: string; id: string }) {
       <section className="attendance-roster" aria-label="فهرست حضور و غیاب">
         <div className="attendance-roster-heading">
           <div>
-            <h2>حضور و غیاب هنرجویان</h2>
+            <h2 ref={rosterHeading} tabIndex={-1}>حضور و غیاب هنرجویان</h2>
             <p>
               فهرست از ثبت‌نام قطعی همین جلسه خوانده می‌شود؛ هیچ هنرجویی خودکار
               حاضر محسوب نمی‌شود.
@@ -274,12 +279,12 @@ export function Register({ center, id }: { center: string; id: string }) {
                 name="q"
                 value={query}
                 maxLength={100}
-                disabled={locked || dirty}
+                disabled={locked || dirty || stale}
                 onChange={(e) => Q(e.target.value)}
                 placeholder="نام یا نام کاربری"
               />
             </label>
-            <button disabled={locked || dirty}>جست‌وجو</button>
+            <button disabled={locked || dirty || stale}>جست‌وجو</button>
           </form>
         </search>
         <div className="attendance-roster-tools">
@@ -334,7 +339,7 @@ export function Register({ center, id }: { center: string; id: string }) {
           page={data.students.page}
           total={data.students.total}
           size={data.students.pageSize}
-          disabled={locked || dirty}
+          disabled={locked || dirty || stale}
           label="صفحه‌بندی هنرجویان"
           onChange={(p) => void load(applied, p)}
         />
@@ -354,7 +359,7 @@ export function Register({ center, id }: { center: string; id: string }) {
               className="attendance-primary"
               type="submit"
               form={marksForm}
-              disabled={!dirty || locked}
+              disabled={!dirty || locked || stale}
             >
               ذخیرهٔ حضور و غیاب
             </button>
@@ -391,7 +396,7 @@ export function Register({ center, id }: { center: string; id: string }) {
             {s.canFinalize && (
               <button
                 type="button"
-                disabled={locked || dirty}
+                disabled={locked || dirty || stale}
                 onClick={() => Action("finalize")}
               >
                 بررسی نهایی‌سازی جلسه
@@ -400,7 +405,7 @@ export function Register({ center, id }: { center: string; id: string }) {
             {s.canReopen && (
               <button
                 type="button"
-                disabled={locked || dirty}
+                disabled={locked || dirty || stale}
                 onClick={() => Action("reopen")}
               >
                 بازگشایی برای اصلاح
@@ -420,7 +425,7 @@ export function Register({ center, id }: { center: string; id: string }) {
             className="attendance-action-form"
             onSubmit={(e) => {
               e.preventDefault();
-              if (confirmed && !dirty)
+              if (confirmed && !dirty && !stale)
                 void send({
                   requestId: crypto.randomUUID(),
                   expectedRevision: s.revision,
@@ -431,7 +436,7 @@ export function Register({ center, id }: { center: string; id: string }) {
                 });
             }}
           >
-            <fieldset disabled={locked}>
+            <fieldset disabled={locked || stale}>
               <legend className={styles.legend}>
                 {action === "reopen"
                   ? "تأیید بازگشایی دفتر"
@@ -480,7 +485,7 @@ export function Register({ center, id }: { center: string; id: string }) {
               <div className="attendance-actions">
                 <button
                   className="attendance-primary"
-                  disabled={!confirmed || !reason.trim() || dirty}
+                  disabled={!confirmed || !reason.trim() || dirty || stale}
                 >
                   {action === "reopen" ? "بازگشایی دفتر" : "نهایی‌سازی دفتر"}
                 </button>
@@ -563,7 +568,7 @@ export function Register({ center, id }: { center: string; id: string }) {
           page={data.events.page}
           total={data.events.total}
           size={data.events.pageSize}
-          disabled={locked || dirty}
+          disabled={locked || dirty || stale}
           label="صفحه‌بندی سابقه"
           onChange={(p) => void load(applied, data.students.page, p)}
         />
