@@ -230,4 +230,118 @@
   }
 }
 
-.recovery { margin-block-start:12px; min-block-size:44px; white-space:normal; }
+.recovery {
+  margin-block-start: 12px;
+  min-block-size: 44px;
+  white-space: normal;
+}
+
+.lead,
+.delivery {
+  display: grid;
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  font-size: 0.92rem;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.lead,
+.delivery > div:first-child,
+.delivery > div > div,
+.lead form > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+.lead strong {
+  margin-inline-end: 0.65rem;
+}
+.lead small,
+.delivery span,
+.delivery p {
+  display: block;
+  color: var(--secondary);
+  margin: 0;
+}
+.lead form {
+  display: grid;
+  gap: 0.55rem;
+  width: 100%;
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 0.8rem;
+}
+.lead form > div,
+.delivery > div > div {
+  justify-content: flex-start;
+}
+.lead label {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 24rem;
+}
+.register :is(.lead, .delivery) :is(button, select) {
+  min-height: 44px;
+  font: inherit;
+  background: var(--surface);
+  color: var(--action);
+  border: 1px solid var(--control-border);
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--control-radius);
+  max-width: 100%;
+}
+.register .lead button[type="submit"] {
+  background: var(--action);
+  color: var(--surface);
+}
+.register .lead select {
+  width: 100%;
+  min-width: 0;
+  color: var(--text);
+}
+.delivery > div > div {
+  padding-block: 0.5rem;
+  border-block-start: 1px solid var(--border);
+}
+.delivery b {
+  min-width: 9rem;
+}
+@container (max-width:520px) {
+  .lead,
+  .delivery {
+    padding: 12px;
+  }
+  .delivery b {
+    width: 100%;
+  }
+  .lead form,
+  .lead label {
+    min-width: 0;
+  }
+}
+.overview {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-width: 0;
+  scroll-margin-block-start: 5rem;
+}
+.register .overview :global(.attendance-overview) {
+  border: 0;
+  margin: 0;
+}
+.overview .lead,
+.overview .delivery {
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+.overview:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 3px;
+}

@@ -225,13 +225,23 @@ func workshopScenario(t *testing.T, browserFixture bool) {
 	if revision, e := att.Apply(ctx, teacherHash, c, id, cmd); e != nil || revision != 1 {
 		t.Fatal("replay duplicated attendance", revision, e)
 	}
+	other, err := att.Detail(ctx, coTeacherHash, c, id, "", 1, 1)
+	if err != nil || other.Session.CanRecord || other.Session.LeadID == "" {
+		t.Fatal("expected read-only co-teacher", err)
+	}
+	denied := cmd
+	denied.RequestID = uid()
+	denied.ExpectedRevision = 1
+	if _, err = att.Apply(ctx, coTeacherHash, c, id, denied); !errors.Is(err, access.Denied) {
+		t.Fatal("co-teacher wrote owned register", err)
+	}
 	var wg sync.WaitGroup
 	results := make(chan error, 2)
 	for n := 0; n < 2; n++ {
 		request := attendance.Command{RequestID: uid(), ExpectedRevision: 1, Action: "save", Marks: []attendance.Mark{{AccountID: lateAccount, Status: "late", LateMinutes: 8 + n}}}
 		actor := teacherHash
 		if n == 1 {
-			actor = coTeacherHash
+			actor = h
 		}
 		wg.Add(1)
 		go func() { defer wg.Done(); _, e := att.Apply(ctx, actor, c, id, request); results <- e }()

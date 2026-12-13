@@ -25,7 +25,28 @@ type Query struct {
 	Search   string
 	Page     int
 }
+type Instructor struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+type DeliveryCount struct {
+	Channel string `json:"channel"`
+	State   string `json:"state"`
+	Count   int    `json:"count"`
+}
+type Notice struct {
+	Kind     string          `json:"kind"`
+	Captured bool            `json:"captured"`
+	Expanded bool            `json:"expanded"`
+	Channels []string        `json:"channels"`
+	Counts   []DeliveryCount `json:"counts"`
+}
 type Session struct {
+	assignedForWrite bool
+	LeadID           string `json:"leadId"`
+	LeadName         string `json:"leadName"`
+	CanAssign        bool   `json:"canAssign"`
+
 	Timezone      string   `json:"timezone"`
 	ID            string   `json:"id"`
 	Date          string   `json:"date"`
@@ -75,11 +96,15 @@ type Page[T any] struct {
 	PageSize int `json:"pageSize"`
 }
 type Detail struct {
+	Instructors []Instructor `json:"instructors"`
+	Notice      *Notice      `json:"notice"`
+
 	Session  Session       `json:"session"`
 	Students Page[Student] `json:"students"`
 	Events   Page[Event]   `json:"events"`
 }
 type Command struct {
+	LeadID           string `json:"leadId,omitempty"`
 	RequestID        string `json:"requestId"`
 	ExpectedRevision int    `json:"expectedRevision"`
 	Action           string `json:"action"`
@@ -130,6 +155,15 @@ func (s Service) Detail(ctx context.Context, h []byte, c, id, q string, p, ep in
 func (s Service) Apply(ctx context.Context, h []byte, c, id string, cmd Command) (int, error) {
 	cmd.Reason = strings.TrimSpace(cmd.Reason)
 	if !uuid.MatchString(id) || !uuid.MatchString(cmd.RequestID) || cmd.ExpectedRevision < 0 || len(cmd.Marks) > 30 || utf8.RuneCountInString(cmd.Reason) > 1000 {
+		return 0, Invalid
+	}
+	if cmd.Action == "assign" {
+		if !uuid.MatchString(cmd.LeadID) || len(cmd.Marks) != 0 || cmd.Outcome != "" || cmd.Reason != "" {
+			return 0, Invalid
+		}
+		return s.Repository.Apply(ctx, h, c, id, cmd)
+	}
+	if cmd.LeadID != "" {
 		return 0, Invalid
 	}
 	if cmd.Action != "save" && cmd.Action != "finalize" && cmd.Action != "reopen" {

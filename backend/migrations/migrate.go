@@ -154,6 +154,9 @@ var tasks string
 //go:embed 048_tuition.sql
 var tuition string
 
+//go:embed 049_attendance_lead.sql
+var attendanceLead string
+
 func Apply(ctx context.Context, db *sql.DB, seed bool) error {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -166,7 +169,7 @@ func Apply(ctx context.Context, db *sql.DB, seed bool) error {
 	if _, err = tx.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS schema_versions(version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"); err != nil {
 		return err
 	}
-	for i, script := range []string{identity, membershipHistory, memberAccess, groupAccess, mobile, invitations, permissions, customRoles, siteContent, questionAuthoring, examPublication, examScoring, educationFoundation, courseStructure, instructorAvailability, spacesAndTeaching, recordDeletion, studentEnrollment, guardianRelationships, examEducationAudience, calendarBlackouts, sessionDrafts, bellPatterns, weeklyPlans, schedulePublication, sessionAttendance, sessionChanges, classroomLearning, studentReports, questionFormats, questionReferences, questionWord, examBuilder, examAttempts, attemptHistory, examMarking, markingReviewAppeals, markingRegrade, questionPresentations, releaseRubrics, attemptGroups, instructorPreferences, attendanceNotificationOutbox, notificationCenter, smsSender, smsOTPRevision, tasks, tuition} {
+	for i, script := range []string{identity, membershipHistory, memberAccess, groupAccess, mobile, invitations, permissions, customRoles, siteContent, questionAuthoring, examPublication, examScoring, educationFoundation, courseStructure, instructorAvailability, spacesAndTeaching, recordDeletion, studentEnrollment, guardianRelationships, examEducationAudience, calendarBlackouts, sessionDrafts, bellPatterns, weeklyPlans, schedulePublication, sessionAttendance, sessionChanges, classroomLearning, studentReports, questionFormats, questionReferences, questionWord, examBuilder, examAttempts, attemptHistory, examMarking, markingReviewAppeals, markingRegrade, questionPresentations, releaseRubrics, attemptGroups, instructorPreferences, attendanceNotificationOutbox, notificationCenter, smsSender, smsOTPRevision, tasks, tuition, attendanceLead} {
 		var present bool
 		if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM schema_versions WHERE version=$1)", i+1).Scan(&present); err != nil {
 			return err

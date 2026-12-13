@@ -1,6 +1,6 @@
 # سامانهٔ آرزو
 
-[نقشهٔ اجرا](PLAN.md) · [آموزش و تقویم](docs/education-calendar.md)
+[نقشهٔ اجرا](PLAN.md) · [آموزش و تقویم](docs/education-calendar.md) · [آزمون بار و بازیابی](docs/phase-8-acceptance.md)
 
 ## فاز صفر — مرور طراحی
 

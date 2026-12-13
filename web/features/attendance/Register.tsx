@@ -13,10 +13,12 @@ import {
   type Command,
   type Mark,
 } from "./types";
+import { RegisterStatus } from "./RegisterStatus";
 import { StudentRow } from "./StudentRow";
 import styles from "./register.module.css";
 export function Register({ center, id }: { center: string; id: string }) {
   const marksForm = useId();
+  const summary = useRef<HTMLDivElement>(null);
   const root = api(center) + "/" + encodeURIComponent(id);
   const [data, D] = useState<Detail | null>(null),
     [rows, R] = useState<Student[]>([]),
@@ -34,7 +36,8 @@ export function Register({ center, id }: { center: string; id: string }) {
     [uncertain, U] = useState(false);
   const generation = useRef(0),
     pending = useRef<Command | null>(null);
-  const errorPanel = useRef<HTMLDivElement>(null), rosterHeading = useRef<HTMLHeadingElement>(null);
+  const errorPanel = useRef<HTMLDivElement>(null),
+    rosterHeading = useRef<HTMLHeadingElement>(null);
   async function load(
     q = applied,
     p = data?.students.page || 1,
@@ -108,7 +111,10 @@ export function Register({ center, id }: { center: string; id: string }) {
       if (!response.ok) {
         pending.current = null;
         U(false);
-        if (response.status === 409) { Stale(true); requestAnimationFrame(() => errorPanel.current?.focus()); }
+        if (response.status === 409) {
+          Stale(true);
+          requestAnimationFrame(() => errorPanel.current?.focus());
+        }
         throw Error(result.message || "ثبت انجام نشد.");
       }
       pending.current = null;
@@ -116,11 +122,15 @@ export function Register({ center, id }: { center: string; id: string }) {
       S(false);
       N("تغییرات دفتر ثبت شد.");
       await load();
+      if (cmd.action === "finalize" || cmd.action === "reopen")
+        requestAnimationFrame(() => summary.current?.focus());
     } catch (e) {
       X(
         e instanceof TypeError
           ? "پاسخ ثبت دریافت نشد؛ نتیجه را با همان درخواست پیگیری کنید."
-          : e instanceof Error ? e.message : "پاسخ ثبت دریافت نشد؛ نتیجه را با همان درخواست پیگیری کنید.",
+          : e instanceof Error
+            ? e.message
+            : "پاسخ ثبت دریافت نشد؛ نتیجه را با همان درخواست پیگیری کنید.",
       );
     } finally {
       B(false);
@@ -198,41 +208,75 @@ export function Register({ center, id }: { center: string; id: string }) {
   const s = data.session;
   return (
     <div className={`attendance-page ${styles.register}`}>
-      <section className="attendance-overview">
-        <div>
-          <span className="attendance-eyebrow">دفتر اجرای جلسه</span>
-          <h2>{s.title}</h2>
-          <p>
-            {s.classTitle} · {s.teachers.join("، ")}
-          </p>
-          <p>
-            {date(s.date)} ·{" "}
-            <bdi>
-              {clock(s.startMinute)}–{clock(s.endMinute)}
-            </bdi>
-          </p>
-        </div>
-        <div className="attendance-summary">
-          <span className="attendance-badge">{outcomeTitle(s)}</span>
-          <strong>
-            {s.marked.toLocaleString("fa")} / {s.students.toLocaleString("fa")}
-          </strong>
-          <small>هنرجو با وضعیت ثبت‌شده</small>
-        </div>
-      </section>
+      <div ref={summary} tabIndex={-1} className={styles.overview}>
+        <section className="attendance-overview">
+          <div>
+            <span className="attendance-eyebrow">دفتر اجرای جلسه</span>
+            <h2>{s.title}</h2>
+            <p>
+              {s.classTitle} · {s.teachers.join("، ")}
+            </p>
+            <p>
+              {date(s.date)} ·{" "}
+              <bdi>
+                {clock(s.startMinute)}–{clock(s.endMinute)}
+              </bdi>
+            </p>
+          </div>
+          <div className="attendance-summary">
+            <span className="attendance-badge">{outcomeTitle(s)}</span>
+            <strong>
+              {s.marked.toLocaleString("fa")} /{" "}
+              {s.students.toLocaleString("fa")}
+            </strong>
+            <small>هنرجو با وضعیت ثبت‌شده</small>
+          </div>
+        </section>
+        <RegisterStatus
+          key={s.id + s.revision}
+          data={data}
+          send={send}
+          root={root}
+          locked={locked || dirty || stale || !!action}
+        />
+      </div>
       {!s.canRecord && (
         <p className="attendance-hint">
           {s.state === "cancelled"
             ? "جلسه لغو شده و دفتر آن قابل ثبت نیست."
             : s.registerState === "finalized"
               ? "دفتر نهایی است. اصلاح فقط پس از بازگشایی مجاز انجام می‌شود."
-              : "ثبت هنوز مجاز نیست؛ زمان شروع جلسه و اختیار ثبت را بررسی کنید."}
+              : s.leadName
+                ? "این دفتر برای شما فقط خواندنی است."
+                : "ثبت هنوز مجاز نیست؛ زمان شروع جلسه و اختیار ثبت را بررسی کنید."}
         </p>
       )}
       {(error || stale) && (
-        <div ref={errorPanel} tabIndex={-1} className="attendance-error" role="alert">
-          <p>{error || "نسخهٔ دفتر تغییر کرده است؛ پیش از ادامه نسخهٔ تازه را بازخوانی کنید."}</p>
-          {stale && <button type="button" className={styles.recovery} disabled={locked} onClick={async () => { await load(); requestAnimationFrame(() => (errorPanel.current || rosterHeading.current)?.focus()); }}>بازخوانی دفتر و کنارگذاشتن تغییرات محلی</button>}
+        <div
+          ref={errorPanel}
+          tabIndex={-1}
+          className="attendance-error"
+          role="alert"
+        >
+          <p>
+            {error ||
+              "نسخهٔ دفتر تغییر کرده است؛ پیش از ادامه نسخهٔ تازه را بازخوانی کنید."}
+          </p>
+          {stale && (
+            <button
+              type="button"
+              className={styles.recovery}
+              disabled={locked}
+              onClick={async () => {
+                await load();
+                requestAnimationFrame(() =>
+                  (errorPanel.current || rosterHeading.current)?.focus(),
+                );
+              }}
+            >
+              بازخوانی دفتر و کنارگذاشتن تغییرات محلی
+            </button>
+          )}
         </div>
       )}
       {notice && (
@@ -258,7 +302,9 @@ export function Register({ center, id }: { center: string; id: string }) {
       <section className="attendance-roster" aria-label="فهرست حضور و غیاب">
         <div className="attendance-roster-heading">
           <div>
-            <h2 ref={rosterHeading} tabIndex={-1}>حضور و غیاب هنرجویان</h2>
+            <h2 ref={rosterHeading} tabIndex={-1}>
+              حضور و غیاب هنرجویان
+            </h2>
             <p>
               فهرست از ثبت‌نام قطعی همین جلسه خوانده می‌شود؛ هیچ هنرجویی خودکار
               حاضر محسوب نمی‌شود.
@@ -518,7 +564,9 @@ export function Register({ center, id }: { center: string; id: string }) {
                   ? "ثبت حضور و غیاب"
                   : event.action === "finalize"
                     ? "نهایی‌سازی"
-                    : "بازگشایی"}{" "}
+                    : event.action === "assign"
+                      ? "تعیین دبیر مسئول"
+                      : "بازگشایی"}{" "}
                 · {event.actor}
               </strong>
               <span>نسخهٔ {event.revision.toLocaleString("fa")}</span>

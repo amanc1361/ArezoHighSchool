@@ -10,6 +10,9 @@ func TestInvalidCommandsDoNotReachRepository(t *testing.T) {
 	s := Service{}
 	id := "00000000-0000-0000-0000-000000000001"
 	cases := []Command{
+		{RequestID: id, Action: "assign"},
+		{RequestID: id, Action: "assign", LeadID: id, Marks: []Mark{{AccountID: 1, Status: "present"}}},
+		{RequestID: id, Action: "save", LeadID: id, Marks: []Mark{{AccountID: 1, Status: "present"}}},
 		{RequestID: id, Action: "save", Marks: []Mark{{AccountID: 1, Status: "late", LateMinutes: 0}}},
 		{RequestID: id, Action: "save", Marks: []Mark{{AccountID: 1, Status: "present", LateMinutes: 2}}},
 		{RequestID: id, Action: "save", Marks: []Mark{{AccountID: 1, Status: "present"}, {AccountID: 1, Status: "absent"}}},

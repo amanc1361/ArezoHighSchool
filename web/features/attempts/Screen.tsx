@@ -334,14 +334,16 @@ export function Screen({
   const root = `/workspace/${encodeURIComponent(center)}`;
   if (view.receipt)
     return (
-      <article className="candidate-card candidate-receipt stack">
-        <h1>رسید تحویل آزمون</h1>
-        <h2>{view.title}</h2>
-        <p>
-          {view.receipt.reason === "timeout"
-            ? "مهلت پاسخ‌گویی پایان یافت و پاسخ‌های ثبت‌شده نهایی شدند."
-            : "پاسخ‌برگ شما با موفقیت تحویل شد."}
-        </p>
+      <article className="candidate-card candidate-receipt">
+        <div className="receipt-title">
+          <h1>رسید تحویل آزمون</h1>
+          <h2>{view.title}</h2>
+          <p>
+            {view.receipt.reason === "timeout"
+              ? "مهلت پاسخ‌گویی پایان یافت و پاسخ‌های ثبت‌شده نهایی شدند."
+              : "پاسخ‌برگ شما با موفقیت تحویل شد."}
+          </p>
+        </div>
         <dl className="candidate-facts">
           <div>
             <dt>تلاش</dt>
@@ -359,17 +361,25 @@ export function Screen({
             </dd>
           </div>
         </dl>
-        <p>شناسهٔ رسید</p>
-        <code>{view.receipt.id}</code>
-        <details>
-          <summary>اثر انگشت پاسخ‌برگ تحویل‌شده</summary>
-          <code>{view.receipt.digest}</code>
-        </details>
-        <p>نتیجه پس از تکمیل تصحیح و انتشار اعلام می‌شود.</p>
-        <Link href={`${root}/attempts/${view.id}/result`}>مشاهدهٔ کارنامه</Link>
-        <Link href={`${root}/exams/${view.examId}/participate`}>
-          بازگشت به آزمون
-        </Link>
+        <div className="receipt-reference">
+          <p>شناسهٔ رسید</p>
+          <code dir="ltr">{view.receipt.id}</code>
+          <details>
+            <summary>اثر انگشت پاسخ‌برگ تحویل‌شده</summary>
+            <code>{view.receipt.digest}</code>
+          </details>
+        </div>
+        <div>
+          <p>نتیجه پس از تکمیل تصحیح و انتشار اعلام می‌شود.</p>
+          <div className="receipt-links">
+            <Link href={`${root}/attempts/${view.id}/result`}>
+              مشاهدهٔ کارنامه
+            </Link>
+            <Link href={`${root}/exams/${view.examId}/participate`}>
+              بازگشت به آزمون
+            </Link>
+          </div>
+        </div>
       </article>
     );
   const section = view.sections?.find((s) => s.questions.includes(q.id));

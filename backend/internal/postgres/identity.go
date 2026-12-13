@@ -48,7 +48,12 @@ func (s Identity) Issue(ctx context.Context, user, password, center string, hash
 func (s Identity) Current(ctx context.Context, hash []byte, center string) (identity.Workspace, error) {
 	var w identity.Workspace
 	var decisions []byte
-	err := s.DB.QueryRowContext(ctx, `SELECT c.slug,c.title,c.description,a.display_name,r.code,r.title,ARRAY(SELECT ep.code FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center ORDER BY ep.code),a.mobile IS NOT NULL,(m.role='admin' AND a.username=$3),c.candidate_groups_enabled,EXISTS(SELECT FROM guardian_links gl WHERE gl.center=m.center AND gl.guardian_id=m.account_id AND gl.active AND gl.deleted_at IS NULL), `+memberDecisions+`
+	err := s.DB.QueryRowContext(ctx, `SELECT c.slug,c.title,c.description,a.display_name,r.code,r.title,ARRAY(SELECT ep.code FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center ORDER BY ep.code),a.mobile IS NOT NULL,(m.role='admin' AND a.username=$3),c.candidate_groups_enabled,EXISTS(
+ SELECT FROM guardian_links gl
+ JOIN memberships sm ON sm.account_id=gl.student_id AND sm.center=gl.center
+ WHERE gl.center=m.center AND gl.guardian_id=m.account_id AND gl.active AND gl.deleted_at IS NULL
+ AND sm.active AND sm.deleted_at IS NULL
+ AND (now() AT TIME ZONE c.timezone)::date BETWEEN gl.starts_on AND gl.ends_on), `+memberDecisions+`
  FROM sessions s JOIN memberships m USING(account_id,center) JOIN accounts a ON a.id=m.account_id
  JOIN centers c ON c.slug=m.center JOIN roles r ON r.code=m.role
  WHERE s.token_hash=$1 AND c.slug=$2 AND m.deleted_at IS NULL AND m.active AND s.expires_at>now()`, hash, center, os.Getenv("SMS_ADMIN_USERNAME")).Scan(&w.Center.Slug, &w.Center.Title, &w.Center.Description, &w.Name, &w.Role, &w.RoleTitle, pq.Array(&w.Grants), &w.HasMobile, &w.SMSAdmin, &w.CandidateGroups, &w.HasFamilyLinks, &decisions)

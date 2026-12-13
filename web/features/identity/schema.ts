@@ -11558,6 +11558,9 @@ export interface components {
             canFinalize: boolean;
             canReopen: boolean;
             timezone: string;
+            leadId: string;
+            leadName: string;
+            canAssign: boolean;
         };
         AttendanceMark: {
             accountId: number;
@@ -11600,6 +11603,21 @@ export interface components {
             session: components["schemas"]["AttendanceSession"];
             students: components["schemas"]["AttendanceStudentPage"];
             events: components["schemas"]["AttendanceEventPage"];
+            instructors: {
+                id: string;
+                name: string;
+            }[];
+            notice: {
+                kind: string;
+                captured: boolean;
+                expanded: boolean;
+                channels: string[];
+                counts: {
+                    channel: string;
+                    state: string;
+                    count: number;
+                }[];
+            } | null;
         };
         AttendanceContext: {
             today: string;
@@ -11613,11 +11631,13 @@ export interface components {
             requestId: string;
             expectedRevision: number;
             /** @enum {string} */
-            action: "save" | "finalize" | "reopen";
+            action: "save" | "finalize" | "reopen" | "assign";
             /** @enum {string} */
             outcome: "" | "held" | "not_held";
             reason: string;
             marks: components["schemas"]["AttendanceMark"][];
+            /** Format: uuid */
+            leadId?: string;
         };
         AttendanceChange: {
             name: string;

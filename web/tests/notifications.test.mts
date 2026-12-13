@@ -1,3 +1,4 @@
+import {checkAttendanceLead} from "./fixtures/attendance-lead.mts";
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -99,6 +100,7 @@ test('custom notification rules, independent channels, own inbox and immediate g
  await admin.getByRole('button',{name:'صندوق من',pressed:true}).waitFor();
  await admin.getByRole('button',{name:'علامت‌گذاری به‌عنوان خوانده‌شده'}).first().waitFor();
  await capture(admin,'personal');
+ await checkAttendanceLead(admin,await actor(f.teacher),await actor(f.coTeacher),attendance,capture);
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 });

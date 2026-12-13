@@ -39,7 +39,11 @@ func (s Postgres) Apply(ctx context.Context, h []byte, c, id string, cmd Command
 	if e != nil {
 		return 0, e
 	}
-	if cmd.Action == "reopen" {
+	if cmd.Action == "assign" {
+		if !a.manage {
+			return 0, access.Denied
+		}
+	} else if cmd.Action == "reopen" {
 		if !a.reopen {
 			return 0, access.Denied
 		}
@@ -79,6 +83,9 @@ func (s Postgres) Apply(ctx context.Context, h []byte, c, id string, cmd Command
 	if v.Revision != cmd.ExpectedRevision {
 		return 0, Conflict
 	}
+	if !a.manage && cmd.Action != "reopen" && !v.assignedForWrite {
+		return 0, access.Denied
+	}
 	if state != "scheduled" {
 		return 0, RuleError{"برای جلسهٔ لغوشده نمی‌توان دفتر حضور و غیاب ثبت کرد."}
 	}
@@ -103,6 +110,28 @@ func (s Postgres) Apply(ctx context.Context, h []byte, c, id string, cmd Command
 	}
 	if _, e = tx.ExecContext(ctx, "INSERT INTO attendance_registers(center,session_id) VALUES($1,$2) ON CONFLICT DO NOTHING", c, id); e != nil {
 		return 0, e
+	}
+	if cmd.Action == "assign" {
+		var name string
+		e = tx.QueryRowContext(ctx, `SELECT t.display_name FROM calendar_published_instructors i JOIN accounts t ON t.id=i.account_id
+ WHERE i.center=$1 AND i.session_id=$2 AND i.instructor_id=$3 AND EXISTS(SELECT FROM effective_permissions p WHERE p.center=i.center AND p.account_id=i.account_id AND p.code='attendance.record')`, c, id, cmd.LeadID).Scan(&name)
+		if e == sql.ErrNoRows {
+			return 0, RuleError{"دبیر باید به همین جلسه تخصیص داشته باشد و مجوز ثبت داشته باشد."}
+		}
+		if e != nil {
+			return 0, e
+		}
+		if cmd.LeadID == v.LeadID {
+			return 0, Invalid
+		}
+		if _, e = tx.ExecContext(ctx, "UPDATE attendance_registers SET lead_id=$3 WHERE center=$1 AND session_id=$2", c, id, cmd.LeadID); e != nil {
+			return 0, e
+		}
+		cmd.Reason = "مسئول ثبت حضور و غیاب: " + name
+	} else if v.LeadID == "" && cmd.Action != "reopen" && a.canAssigned {
+		if _, e = tx.ExecContext(ctx, `UPDATE attendance_registers r SET lead_id=i.instructor_id FROM calendar_published_instructors i WHERE r.center=$1 AND r.session_id=$2 AND i.center=r.center AND i.session_id=r.session_id AND i.account_id=$3`, c, id, a.ID); e != nil {
+			return 0, e
+		}
 	}
 	// Freeze names for every member of the published roster on the first write.
 	if _, e = tx.ExecContext(ctx, `INSERT INTO attendance_marks(center,session_id,account_id,student_name) SELECT p.center,p.session_id,p.account_id,a.display_name FROM calendar_published_students p JOIN accounts a ON a.id=p.account_id WHERE p.center=$1 AND p.session_id::text=$2 ON CONFLICT DO NOTHING`, c, id); e != nil {

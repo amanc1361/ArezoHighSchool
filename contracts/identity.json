@@ -7876,6 +7876,15 @@
           },
           "timezone": {
             "type": "string"
+          },
+          "leadId": {
+            "type": "string"
+          },
+          "leadName": {
+            "type": "string"
+          },
+          "canAssign": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -7895,7 +7904,10 @@
           "canRecord",
           "canFinalize",
           "canReopen",
-          "timezone"
+          "timezone",
+          "leadId",
+          "leadName",
+          "canAssign"
         ]
       },
       "AttendanceMark": {
@@ -8073,12 +8085,82 @@
           },
           "events": {
             "$ref": "#/components/schemas/AttendanceEventPage"
+          },
+          "instructors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "notice": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "captured": {
+                "type": "boolean"
+              },
+              "expanded": {
+                "type": "boolean"
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "counts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "channel": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "channel",
+                    "state",
+                    "count"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "captured",
+              "expanded",
+              "channels",
+              "counts"
+            ],
+            "nullable": true
           }
         },
         "required": [
           "session",
           "students",
-          "events"
+          "events",
+          "instructors",
+          "notice"
         ]
       },
       "AttendanceContext": {
@@ -8122,7 +8204,8 @@
             "enum": [
               "save",
               "finalize",
-              "reopen"
+              "reopen",
+              "assign"
             ]
           },
           "outcome": {
@@ -8141,6 +8224,10 @@
             "items": {
               "$ref": "#/components/schemas/AttendanceMark"
             }
+          },
+          "leadId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [

@@ -57,7 +57,8 @@ func authorize(ctx context.Context, tx *sql.Tx, h []byte, c string) (actor, erro
 }
 
 const visible = `($3::boolean OR EXISTS(SELECT FROM calendar_published_instructors i WHERE i.center=s.center AND i.session_id=s.id AND i.account_id=$4))`
-const columns = `s.id,s.session_date::text,s.start_minute,s.end_minute,s.snapshot->>'offeringTitle',s.snapshot->>'classTitle',s.snapshot->'instructorTitles',s.state,COALESCE(r.revision,0),COALESCE(r.state,'draft'),COALESCE(r.outcome,''),(SELECT count(*) FROM calendar_published_students p WHERE p.center=s.center AND p.session_id=s.id),(SELECT count(*) FROM attendance_marks m WHERE m.center=s.center AND m.session_id=s.id AND m.status<>'unmarked'),s.starts_at,s.ends_at,(SELECT timezone FROM calendar_publications pub WHERE pub.center=s.center AND pub.id=s.publication_id),EXISTS(SELECT FROM calendar_published_instructors i WHERE i.center=s.center AND i.session_id=s.id AND i.account_id=$4),EXISTS(SELECT FROM calendar_session_changes ch WHERE ch.center=s.center AND ch.source_id=s.id AND ch.replacement_id IS NOT NULL)`
+const columns = `s.id,s.session_date::text,s.start_minute,s.end_minute,s.snapshot->>'offeringTitle',s.snapshot->>'classTitle',s.snapshot->'instructorTitles',s.state,COALESCE(r.revision,0),COALESCE(r.state,'draft'),COALESCE(r.outcome,''),(SELECT count(*) FROM calendar_published_students p WHERE p.center=s.center AND p.session_id=s.id),(SELECT count(*) FROM attendance_marks m WHERE m.center=s.center AND m.session_id=s.id AND m.status<>'unmarked'),s.starts_at,s.ends_at,(SELECT timezone FROM calendar_publications pub WHERE pub.center=s.center AND pub.id=s.publication_id),EXISTS(SELECT FROM calendar_published_instructors i WHERE i.center=s.center AND i.session_id=s.id AND i.account_id=$4 AND (r.lead_id IS NULL OR r.lead_id=i.instructor_id)),EXISTS(SELECT FROM calendar_session_changes ch WHERE ch.center=s.center AND ch.source_id=s.id AND ch.replacement_id IS NOT NULL),
+ COALESCE(r.lead_id::text,''), COALESCE((SELECT t.display_name FROM calendar_published_instructors i JOIN accounts t ON t.id=i.account_id WHERE i.center=s.center AND i.session_id=s.id AND i.instructor_id=r.lead_id),'')`
 
 type scanner interface{ Scan(...any) error }
 
@@ -65,8 +66,8 @@ func scanSession(row scanner, a actor, now time.Time) (Session, error) {
 	var v Session
 	var raw []byte
 	var start, end time.Time
-	var assigned, linked bool
-	e := row.Scan(&v.ID, &v.Date, &v.StartMinute, &v.EndMinute, &v.Title, &v.ClassTitle, &raw, &v.State, &v.Revision, &v.RegisterState, &v.Outcome, &v.Students, &v.Marked, &start, &end, &v.Timezone, &assigned, &linked)
+	var linked bool
+	e := row.Scan(&v.ID, &v.Date, &v.StartMinute, &v.EndMinute, &v.Title, &v.ClassTitle, &raw, &v.State, &v.Revision, &v.RegisterState, &v.Outcome, &v.Students, &v.Marked, &start, &end, &v.Timezone, &v.assignedForWrite, &linked, &v.LeadID, &v.LeadName)
 	if e != nil {
 		return v, e
 	}
@@ -74,13 +75,14 @@ func scanSession(row scanner, a actor, now time.Time) (Session, error) {
 		return v, e
 	}
 	// An assigned grant is checked independently of broad read-only access.
-	allowed := a.manage || assigned && a.assigned()
+	allowed := a.manage || v.assignedForWrite && a.canAssigned
 	v.CanRecord = allowed && v.State == "scheduled" && v.RegisterState == "draft" && !now.Before(start)
+	v.CanAssign = a.manage && v.CanRecord
 	v.CanFinalize = v.CanRecord && !now.Before(end)
 	v.CanReopen = a.reopen && !linked && v.State == "scheduled" && v.RegisterState == "finalized"
 	return v, nil
 }
-func (a actor) assigned() bool { return a.canAssigned }
+
 func (s Postgres) Context(ctx context.Context, h []byte, c string) (Context, error) {
 	out := Context{}
 	tx, e := s.DB.BeginTx(ctx, nil)
@@ -145,6 +147,22 @@ func (s Postgres) Detail(ctx context.Context, h []byte, c, id, q string, p, ep i
 	if out.Session, e = readSession(ctx, tx, c, id, a, s.now()); e != nil {
 		return out, e
 	}
+	out.Instructors = []Instructor{}
+	if out.Session.CanAssign {
+		var raw []byte
+		e = tx.QueryRowContext(ctx, `SELECT COALESCE(jsonb_agg(jsonb_build_object('id',i.instructor_id,'name',t.display_name) ORDER BY t.display_name,i.instructor_id),'[]')
+ FROM calendar_published_instructors i JOIN accounts t ON t.id=i.account_id
+ WHERE i.center=$1 AND i.session_id=$2 AND EXISTS(SELECT FROM effective_permissions p WHERE p.center=i.center AND p.account_id=i.account_id AND p.code='attendance.record')`, c, id).Scan(&raw)
+		if e != nil {
+			return out, e
+		}
+		if e = json.Unmarshal(raw, &out.Instructors); e != nil {
+			return out, e
+		}
+	}
+	if out.Notice, e = readNotice(ctx, tx, c, id, out.Session.Revision); e != nil {
+		return out, e
+	}
 	source := ` FROM calendar_published_students p JOIN accounts a ON a.id=p.account_id LEFT JOIN attendance_marks m ON m.center=p.center AND m.session_id=p.session_id AND m.account_id=p.account_id WHERE p.center=$1 AND p.session_id::text=$2 AND ($3='' OR COALESCE(m.student_name,a.display_name) ILIKE '%'||$3||'%' OR a.username ILIKE '%'||$3||'%')`
 	if e = tx.QueryRowContext(ctx, "SELECT count(*)"+source, c, id, q).Scan(&out.Students.Total); e != nil {
 		return out, e
@@ -188,4 +206,30 @@ func (s Postgres) Detail(ctx context.Context, h []byte, c, id, q string, p, ep i
 		out.Events.Items = append(out.Events.Items, v)
 	}
 	return out, rows.Err()
+}
+
+// Report only the event for this revision, without recipients, phone numbers or message bodies.
+func readNotice(ctx context.Context, tx *sql.Tx, c, id string, revision int) (*Notice, error) {
+	if revision == 0 {
+		return nil, nil
+	}
+	var raw []byte
+	err := tx.QueryRowContext(ctx, `SELECT jsonb_build_object(
+ 'kind',o.kind,'captured',e.id IS NOT NULL,'expanded',coalesce(e.expanded,false),
+ 'channels',coalesce(e.config->'channels','[]'),
+ 'counts',coalesce((SELECT jsonb_agg(x ORDER BY x.channel,x.state)
+  FROM (SELECT d.channel,d.state,count(*) AS count FROM notification_deliveries d
+  WHERE d.event_id=e.id GROUP BY d.channel,d.state) x),'[]'))
+ FROM attendance_notification_outbox o LEFT JOIN notification_events e
+ ON e.center=o.center AND e.kind=o.kind AND e.source_key=o.source_event_id::text AND e.entity_id=o.session_id
+ WHERE o.center=$1 AND o.session_id=$2 AND o.revision=$3`, c, id, revision).Scan(&raw)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var n Notice
+	err = json.Unmarshal(raw, &n)
+	return &n, err
 }
