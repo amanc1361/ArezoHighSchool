@@ -475,6 +475,8 @@ export function NotificationCenter({
                           .filter(([key]) => {
                             const taskAudience =
                               key === "owner" || key === "helper";
+                            if (rule.scope === "tuition")
+                              return key === "student";
                             if (rule.scope === "task") return taskAudience;
                             if (rule.scope === "exam")
                               return key === "student" || key === "admin";

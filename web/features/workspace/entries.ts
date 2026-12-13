@@ -79,6 +79,13 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
         ? "هنرجویان و خانواده"
         : "آموزش و برنامه‌ریزی",
   });
+  const finance = w.grants.includes("finance.view");
+  if (finance || w.grants.includes("tuition.mine"))
+    items.push({
+      href: base + "/tuition",
+      title: finance ? "شهریه و اقساط" : "شهریهٔ من",
+      group: finance ? "مدیریت سامانه" : "هنرجویان و خانواده",
+    });
   if (w.grants.includes("tasks.manage") || w.grants.includes("tasks.mine"))
     items.push({
       href: base + "/tasks",

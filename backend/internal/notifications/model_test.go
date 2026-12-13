@@ -53,3 +53,19 @@ func TestTemplateValidation(t *testing.T) {
 		t.Fatal("overlong unicode template")
 	}
 }
+
+func TestTuitionNotificationPrivacy(t *testing.T) {
+	for _, kind := range []string{"tuition.issued", "tuition.paid", "tuition.reversed"} {
+		c := Default(kind)
+		c.Channels = []string{"sms", "inapp"}
+		if err := c.Validate("tuition"); err != nil {
+			t.Fatalf("%s: %v", kind, err)
+		}
+		for _, aud := range []string{"teacher", "guardian", "admin", "owner", "helper"} {
+			c.Audiences = []string{"student", aud}
+			if c.Validate("tuition") == nil {
+				t.Errorf("%s unexpectedly permits %s", kind, aud)
+			}
+		}
+	}
+}

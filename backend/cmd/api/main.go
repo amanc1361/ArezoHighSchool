@@ -23,6 +23,7 @@ import (
 	"arezo/internal/sitecontent"
 	"arezo/internal/tasks"
 	"arezo/internal/timetable"
+	"arezo/internal/tuition"
 	"arezo/internal/weekly"
 	"context"
 	"database/sql"
@@ -54,6 +55,7 @@ func main() {
 	questionStore := questions.Postgres{DB: db}
 	var handler http.Handler = httpapi.New(identity.New(postgres.Identity{DB: db}, ttl), os.Getenv("COOKIE_SECURE") != "false")
 	handler = httpapi.MobileRoutes(handler, sms)
+	handler = httpapi.TuitionRoutes(handler, tuition.Store{DB: db})
 	handler = httpapi.TaskRoutes(handler, tasks.Store{DB: db})
 	handler = httpapi.NotificationRoutes(handler, notifications.Store{DB: db, Sender: sms})
 	handler = httpapi.SiteRoutes(handler, content)

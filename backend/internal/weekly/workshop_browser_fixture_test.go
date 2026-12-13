@@ -122,6 +122,14 @@ func seedWorkshopBrowserSession(t *testing.T, db *sql.DB, c, source, admin, teac
 			t.Fatal(e)
 		}
 	}
+	if os.Getenv("AREZO_TUITION_ACCEPTANCE") == "true" {
+		if _, e = db.Exec("UPDATE memberships SET grants=grants||ARRAY['finance.view','tuition.manage','payments.record','payments.correct'] WHERE center=$1 AND account_id=(SELECT id FROM accounts WHERE username=$2)", c, admin); e != nil {
+			t.Fatal(e)
+		}
+		if _, e = db.Exec("UPDATE memberships SET grants=grants||ARRAY['finance.view'] WHERE center=$1 AND account_id=(SELECT id FROM accounts WHERE username=$2)", c, teacher); e != nil {
+			t.Fatal(e)
+		}
+	}
 	raw, _ := json.Marshal(map[string]any{"parent": parent, "lateStudent": lateStudent, "yearId": yearID, "offeringId": offeringID, "center": c, "user": admin, "teacher": teacher, "coTeacher": coTeacher, "student": student, "sessionId": id, "publicationId": publication, "date": date, "teachingMinutes": 180, "teacherMinutes": 540, "students": 18})
 	if e = os.WriteFile(output, raw, 0600); e != nil {
 		t.Fatal(e)

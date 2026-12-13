@@ -14352,6 +14352,262 @@
             "format": "byte"
           }
         }
+      },
+      "TuitionPart": {
+        "type": "object",
+        "required": [
+          "due",
+          "amount",
+          "position",
+          "paid",
+          "remaining"
+        ],
+        "properties": {
+          "due": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "position": {
+            "type": "integer"
+          },
+          "paid": {
+            "type": "integer"
+          },
+          "remaining": {
+            "type": "integer"
+          }
+        }
+      },
+      "TuitionDocument": {
+        "type": "object",
+        "required": [
+          "number",
+          "action",
+          "amount",
+          "createdAt",
+          "method",
+          "original",
+          "reference",
+          "actor",
+          "reason",
+          "allocations"
+        ],
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "issue",
+              "pay",
+              "reverse"
+            ]
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "original": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "position",
+                "amount"
+              ],
+              "properties": {
+                "position": {
+                  "type": "integer"
+                },
+                "amount": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TuitionAccount": {
+        "type": "object",
+        "required": [
+          "id",
+          "student",
+          "year",
+          "track",
+          "archived",
+          "gross",
+          "discount",
+          "revision",
+          "paid",
+          "remaining",
+          "overdue",
+          "nextDue",
+          "installments",
+          "documents"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "student": {
+            "type": "string"
+          },
+          "year": {
+            "type": "string"
+          },
+          "track": {
+            "type": "string"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "gross": {
+            "type": "integer"
+          },
+          "discount": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "paid": {
+            "type": "integer"
+          },
+          "remaining": {
+            "type": "integer"
+          },
+          "overdue": {
+            "type": "integer"
+          },
+          "nextDue": {
+            "type": "string"
+          },
+          "installments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TuitionPart"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TuitionDocument"
+            }
+          }
+        }
+      },
+      "TuitionWorkspace": {
+        "type": "object",
+        "required": [
+          "staff",
+          "today",
+          "center",
+          "items"
+        ],
+        "properties": {
+          "staff": {
+            "type": "boolean"
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "center": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TuitionAccount"
+            }
+          }
+        }
+      },
+      "TuitionChange": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "enrollment",
+          "revision",
+          "action"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "enrollment": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "issue",
+              "pay",
+              "reverse"
+            ]
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "discount": {
+            "type": "integer"
+          },
+          "installments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "due",
+                "amount"
+              ],
+              "properties": {
+                "due": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "amount": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "method": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "original": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
       }
     },
     "responses": {
@@ -27002,6 +27258,105 @@
           },
           "422": {
             "description": "Invalid task or dependency"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/tuition": {
+      "get": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "enrollment",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TuitionWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside financial scope"
+          },
+          "409": {
+            "description": "Revision conflict"
+          },
+          "422": {
+            "description": "Invalid document"
+          }
+        }
+      },
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "number"
+                  ],
+                  "properties": {
+                    "number": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside financial scope"
+          },
+          "409": {
+            "description": "Revision conflict"
+          },
+          "422": {
+            "description": "Invalid document"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TuitionChange"
+              }
+            }
           }
         }
       }

@@ -1,0 +1,280 @@
+.root {
+  display: grid;
+  gap: 1rem;
+  max-width: 980px;
+  width: 100%;
+  margin-inline: auto;
+  color: var(--text);
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.root :is(h1, h2, p, fieldset) {
+  margin: 0;
+}
+.root h1 {
+  font-size: 1.36rem;
+}
+.root h2 {
+  font-size: 1.06rem;
+}
+.root small {
+  display: block;
+  color: var(--secondary);
+  font-size: 0.84rem;
+}
+.root .warn,
+.root [role="alert"] {
+  color: var(--action);
+  font-weight: 700;
+}
+.box,
+.receipt {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(0.85rem, 2vw, 1.6rem);
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.receipt {
+  border-top: 4px solid var(--action);
+  max-width: 680px;
+  margin: auto;
+  width: 100%;
+}
+.receipt p,
+.receipt footer {
+  border-top: 1px dashed var(--control-border);
+  padding-top: 1rem;
+}
+.actions,
+.line {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.actions {
+  margin-top: 0.7rem;
+}
+.line {
+  justify-content: space-between;
+}
+.root button {
+  cursor: pointer;
+}
+.root :is(.line, .actions) > button,
+.root fieldset > button,
+.root [role="alert"] button {
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--action);
+  padding: 0.45rem 0.95rem;
+  min-height: 44px;
+  font: inherit;
+}
+.root :is(.line, .actions) > button.primary {
+  background: var(--action);
+  color: white;
+  border-color: var(--action);
+}
+.root button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.root :is(button, input, select):focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.fields,
+.filters,
+.pair,
+.part,
+.stats,
+.row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: center;
+}
+.filters {
+  grid-template-columns: 2fr 1fr;
+}
+.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.stats,
+.preview {
+  background: var(--selected);
+  padding: 1rem;
+  border-radius: var(--control-radius);
+}
+.stats span {
+  font-size: 0.88rem;
+  color: var(--secondary);
+}
+.stats b {
+  display: block;
+  font-size: clamp(1rem, 1.8vw, 1.38rem);
+  color: var(--text);
+}
+.stats span:first-child b,
+.preview strong {
+  color: var(--action);
+}
+.root progress {
+  appearance: none;
+  border: none;
+  background: var(--border);
+  border-radius: 1rem;
+  overflow: hidden;
+  accent-color: var(--action);
+  height: 0.65rem;
+  width: 100%;
+}
+.root progress::-webkit-progress-bar {
+  background: var(--border);
+}
+.root progress::-webkit-progress-value {
+  background: var(--action);
+  border-radius: 1rem;
+}
+.root progress::-moz-progress-bar {
+  background: var(--action);
+}
+.root .stats b.warn {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--attention);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+.root fieldset label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.88rem;
+  min-width: 0;
+}
+.root fieldset :global(.persian-date-control) {
+  min-height: 46px;
+}
+.root fieldset :global(.persian-date-control) input:focus-visible {
+  outline: none;
+}
+.part,
+.row {
+  padding-block: 0.75rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+}
+.row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto;
+  width: 100%;
+  padding-inline: 0.4rem;
+}
+.row:hover:not(:disabled) {
+  background: var(--selected);
+}
+.row > span:last-child {
+  font-size: 1.55rem;
+  color: var(--action);
+}
+.end {
+  text-align: end;
+}
+.root fieldset {
+  display: grid;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  justify-items: stretch;
+}
+.root fieldset > button {
+  justify-self: start;
+}
+.root :is(.fields, .filters, .pair label, fieldset > label) :is(input, select) {
+  display: block;
+  font: inherit;
+  color: var(--text);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0.4rem 0.65rem;
+}
+@media (max-width: 720px) {
+  .fields,
+  .pair,
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+    padding: 0.75rem;
+  }
+  .stats span {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .part,
+  .row {
+    font-size: 0.88rem;
+    gap: 0.5rem;
+  }
+  .part {
+    grid-template-columns: 1fr 1fr;
+  }
+  .part .end {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+  }
+  .pair {
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
+  }
+  .row {
+    padding-inline: 0;
+  }
+}
+@media print {
+  :global(body):has(.receipt),
+  :global(body) :has(.receipt) {
+    display: block !important;
+    background: var(--surface) !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+  }
+  :global(body):has(.receipt) :not(:has(.receipt), .receipt, .receipt *) {
+    display: none !important;
+  }
+  .receipt .line {
+    break-inside: avoid;
+  }
+  .root .receipt footer {
+    display: none !important;
+  }
+  .root .receipt {
+    border: none;
+  }
+}

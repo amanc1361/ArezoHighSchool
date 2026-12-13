@@ -174,6 +174,9 @@ func (s Store) Action(ctx context.Context, h []byte, c, id string, p Action) err
 // Links are derived from authorized source identifiers; templates cannot inject URLs.
 func sourceURL(c, kind, aud, entity, user, offering, attempt string) string {
 	base := "/workspace/" + url.PathEscape(c)
+	if strings.HasPrefix(kind, "tuition.") {
+		return base + "/tuition?enrollment=" + url.QueryEscape(entity)
+	}
 	if strings.HasPrefix(kind, "task.") {
 		return base + "/tasks?task=" + url.QueryEscape(entity)
 	}

@@ -6,7 +6,7 @@ arezo_notice_db="arezo_phase6_notifications_${RANDOM}_${BASHPID}"
 arezo_notice_artifacts=$(mktemp -d /tmp/arezo-notifications-XXXXXX)
 printf 'Isolated database: %s\nEvidence: %s\n' "$arezo_notice_db" "$arezo_notice_artifacts"
 export DATABASE_URL="postgres://postgres:builder-isolated@127.0.0.1:15439/${arezo_notice_db}?sslmode=disable" GOCACHE=/tmp/arezo-go-cache
-export AREZO_TEST_DATABASE_URL="$DATABASE_URL" AREZO_ISOLATED_TESTS=true AREZO_NOTIFICATION_ACCEPTANCE=true AREZO_WORKSHOP_REPORT_ACCEPTANCE=true
+export AREZO_TEST_DATABASE_URL="$DATABASE_URL" AREZO_ISOLATED_TESTS=true AREZO_NOTIFICATION_ACCEPTANCE=true AREZO_TUITION_ACCEPTANCE=true AREZO_WORKSHOP_REPORT_ACCEPTANCE=true
 export AREZO_WORKSHOP_BROWSER_FIXTURE_FILE=$(mktemp /tmp/arezo-notification-fixture-XXXXXX.json)
 docker exec arezo-builder-acceptance-db createdb -U postgres "$arezo_notice_db"
 go -C backend run ./cmd/migrate -demo
@@ -32,4 +32,5 @@ done
 export AREZO_TEST_WEB_URL=http://127.0.0.1:3127 CHROME_BIN=/usr/bin/google-chrome
 node --test --test-reporter=tap tests/tasks.test.mts > "$arezo_notice_artifacts/tasks.log" 2>&1
 node --test --test-reporter=tap tests/notifications.test.mts > "$arezo_notice_artifacts/browser.log" 2>&1
+node --test --test-reporter=tap tests/tuition.test.mts > "$arezo_notice_artifacts/tuition.log" 2>&1
 printf 'PASS: notification center acceptance\n'

@@ -9482,6 +9482,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/tuition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    enrollment?: string;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TuitionWorkspace"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Outside financial scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Revision conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid document */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TuitionChange"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            number: string;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Outside financial scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Revision conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid document */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -12992,6 +13114,71 @@ export interface components {
             filename?: string;
             /** Format: byte */
             attachment?: string;
+        };
+        TuitionPart: {
+            /** Format: date */
+            due: string;
+            amount: number;
+            position: number;
+            paid: number;
+            remaining: number;
+        };
+        TuitionDocument: {
+            number: string;
+            /** @enum {string} */
+            action: "issue" | "pay" | "reverse";
+            amount: number;
+            createdAt: string;
+            method: string;
+            original: string;
+            reference: string;
+            actor: string;
+            reason: string;
+            allocations: {
+                position: number;
+                amount: number;
+            }[];
+        };
+        TuitionAccount: {
+            id: string;
+            student: string;
+            year: string;
+            track: string;
+            archived: boolean;
+            gross: number;
+            discount: number;
+            revision: number;
+            paid: number;
+            remaining: number;
+            overdue: number;
+            nextDue: string;
+            installments: components["schemas"]["TuitionPart"][];
+            documents: components["schemas"]["TuitionDocument"][];
+        };
+        TuitionWorkspace: {
+            staff: boolean;
+            /** Format: date */
+            today: string;
+            center: string;
+            items: components["schemas"]["TuitionAccount"][];
+        };
+        TuitionChange: {
+            requestId: string;
+            enrollment: string;
+            revision: number;
+            /** @enum {string} */
+            action: "issue" | "pay" | "reverse";
+            amount?: number;
+            discount?: number;
+            installments?: {
+                /** Format: date */
+                due: string;
+                amount: number;
+            }[];
+            method?: string;
+            reference?: string;
+            original?: string;
+            reason?: string;
         };
     };
     responses: {

@@ -71,7 +71,7 @@ func Default(kind string) Config {
 	if kind == "submission.received" {
 		a = []string{"teacher"}
 	}
-	if strings.HasPrefix(kind, "exam.") {
+	if strings.HasPrefix(kind, "exam.") || strings.HasPrefix(kind, "tuition.") {
 		a = []string{"student"}
 	}
 	return Config{AttendanceStatuses: []string{"present", "absent", "late", "excused"}, Channels: []string{"inapp"}, Audiences: a, Title: "{event}", Body: "{center}؛ {event}. برای مشاهدهٔ جزئیات وارد سامانه شوید.", SMS: "{center}؛ {event}. جزئیات در سامانه.", Weekdays: []int{0, 1, 2, 3, 4, 5, 6}, ExpireHours: 48, MaxAttempts: 3}
@@ -101,6 +101,9 @@ func (c Config) Validate(scope string) error {
 		seen[d] = true
 	}
 	allowedAudiences := []string{"student", "guardian", "teacher", "admin"}
+	if scope == "tuition" {
+		allowedAudiences = []string{"student"}
+	}
 	if scope == "task" {
 		allowedAudiences = []string{"owner", "helper"}
 	}
