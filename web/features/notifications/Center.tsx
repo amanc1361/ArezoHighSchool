@@ -22,7 +22,13 @@ const days = [
   "جمعه",
   "شنبه",
 ];
-export function NotificationCenter({ center, smsAdmin }: { center: string; smsAdmin: boolean }) {
+export function NotificationCenter({
+  center,
+  smsAdmin,
+}: {
+  center: string;
+  smsAdmin: boolean;
+}) {
   const root = `/api/centers/${encodeURIComponent(center)}/notifications`;
   const [rules, R] = useState<Rule[]>([]),
     [selected, S] = useState(""),
@@ -181,7 +187,9 @@ export function NotificationCenter({ center, smsAdmin }: { center: string; smsAd
         ),
       );
       M("");
-      requestAnimationFrame(() => document.getElementById("message-preview")?.focus());
+      requestAnimationFrame(() =>
+        document.getElementById("message-preview")?.focus(),
+      );
     } catch (e) {
       fail(e);
     } finally {
@@ -194,7 +202,9 @@ export function NotificationCenter({ center, smsAdmin }: { center: string; smsAd
     try {
       H(await api(root + "/rules/" + rule.kind + "/history"));
       M(rule.revision ? "" : "هنوز تغییری ثبت نشده است.");
-      requestAnimationFrame(() => document.getElementById("message-history")?.focus());
+      requestAnimationFrame(() =>
+        document.getElementById("message-history")?.focus(),
+      );
     } catch (e) {
       fail(e);
     } finally {
@@ -202,17 +212,25 @@ export function NotificationCenter({ center, smsAdmin }: { center: string; smsAd
     }
   }
   function backToList() {
-    if (busy || uncertain || (dirty && !window.confirm("تغییرات ذخیره نشده کنار گذاشته شوند؟"))) return;
+    if (
+      busy ||
+      uncertain ||
+      (dirty && !window.confirm("تغییرات ذخیره نشده کنار گذاشته شوند؟"))
+    )
+      return;
     const previous = selected;
     S("");
     C(null);
     E("");
     M("");
-    requestAnimationFrame(() => document.getElementById("event-" + previous)?.focus());
+    requestAnimationFrame(() =>
+      document.getElementById("event-" + previous)?.focus(),
+    );
   }
-  const filtered = rules.filter((r) =>
-    (!enabledOnly || r.config.enabled) &&
-    (r.title.includes(search.trim()) || r.category.includes(search.trim()))
+  const filtered = rules.filter(
+    (r) =>
+      (!enabledOnly || r.config.enabled) &&
+      (r.title.includes(search.trim()) || r.category.includes(search.trim())),
   );
   const sections = [
     ["rules", "رویدادها"],
@@ -222,471 +240,550 @@ export function NotificationCenter({ center, smsAdmin }: { center: string; smsAd
   return (
     <div className={styles.center}>
       <nav className={styles.tabs} aria-label="مدیریت پیام">
-        {sections.map(([key,label]) => (
-          <button type="button" key={key} aria-pressed={view === key} onClick={() => V(key)}>{label}</button>
+        {sections.map(([key, label]) => (
+          <button
+            type="button"
+            key={key}
+            aria-pressed={view === key}
+            onClick={() => V(key)}
+          >
+            {label}
+          </button>
         ))}
       </nav>
-      {smsAdmin && <div hidden={view !== "gateway"}><SmsSettings /></div>}
-      {view === "deliveries" && <DeliveryList center={center} admin rules={rules} />}
+      {smsAdmin && (
+        <div hidden={view !== "gateway"}>
+          <SmsSettings />
+        </div>
+      )}
+      {view === "deliveries" && (
+        <DeliveryList center={center} admin rules={rules} />
+      )}
       <div hidden={view !== "rules"}>
-      <div ref={errorRef} tabIndex={-1}>
-        {error && (
-          <p role="alert" className={styles.notice}>
-            {error}
-          </p>
-        )}
-      </div>
-      <p role="status" className={styles.status}>
-        {status}
-      </p>
-          {loading ? (
-            <p>در حال دریافت قواعد…</p>
-          ) : !rules.length ? (
-            <div className={styles.empty}>
-              <p>قواعد دریافت نشدند.</p>
-              <button type="button" onClick={() => window.location.reload()}>
-                تلاش دوباره
-              </button>
-            </div>
-          ) : (
-            <>
-              {!rule && (
-                <div className={styles.directory}>
-                  <div className={styles.toolbar}>
-                    <input type="search" aria-label="جست‌وجوی رویداد" placeholder="جست‌وجوی رویداد یا دسته" value={search} onChange={(e)=>Q(e.target.value)} />
-                    <label className={styles.check}><input type="checkbox" checked={enabledOnly} onChange={(e)=>F(e.target.checked)} />فقط فعال‌ها</label>
-                  </div>
-                  {[...new Set(filtered.map((r)=>r.category))].map((category) => (
+        <div ref={errorRef} tabIndex={-1}>
+          {error && (
+            <p role="alert" className={styles.notice}>
+              {error}
+            </p>
+          )}
+        </div>
+        <p role="status" className={styles.status}>
+          {status}
+        </p>
+        {loading ? (
+          <p>در حال دریافت رویدادها…</p>
+        ) : !rules.length ? (
+          <div className={styles.empty}>
+            <p>فهرست رویدادها دریافت نشد.</p>
+            <button type="button" onClick={() => window.location.reload()}>
+              تلاش دوباره
+            </button>
+          </div>
+        ) : (
+          <>
+            {!rule && (
+              <div className={styles.directory}>
+                <div className={styles.toolbar}>
+                  <input
+                    type="search"
+                    aria-label="جست‌وجوی رویداد"
+                    placeholder="جست‌وجوی رویداد یا دسته"
+                    value={search}
+                    onChange={(e) => Q(e.target.value)}
+                  />
+                  <label className={styles.check}>
+                    <input
+                      type="checkbox"
+                      checked={enabledOnly}
+                      onChange={(e) => F(e.target.checked)}
+                    />
+                    فقط فعال‌ها
+                  </label>
+                </div>
+                {[...new Set(filtered.map((r) => r.category))].map(
+                  (category) => (
                     <section key={category} className={styles.category}>
                       <h2>{category}</h2>
-                      {filtered.filter((r)=>r.category === category).map((r)=>(
-                        <button key={r.kind} id={"event-" + r.kind} className={styles.eventRow} type="button" onClick={()=>select(r)}>
-                          <strong>{r.title}</strong>
-                          <span data-enabled={r.config.enabled}>
-                            {r.config.enabled ? r.config.channels.map((key)=>key === "sms" ? "پیامک" : "اعلان داخلی").join(" و ") : "غیرفعال"}
-                          </span>
-                          <NavIcon name="chevron" />
-                        </button>
-                      ))}
+                      {filtered
+                        .filter((r) => r.category === category)
+                        .map((r) => (
+                          <button
+                            key={r.kind}
+                            id={"event-" + r.kind}
+                            className={styles.eventRow}
+                            type="button"
+                            onClick={() => select(r)}
+                          >
+                            <strong>{r.title}</strong>
+                            <span data-enabled={r.config.enabled}>
+                              {r.config.enabled
+                                ? r.config.channels
+                                    .map((key) =>
+                                      key === "sms" ? "پیامک" : "اعلان داخلی",
+                                    )
+                                    .join(" و ")
+                                : "غیرفعال"}
+                            </span>
+                            <NavIcon name="chevron" />
+                          </button>
+                        ))}
                     </section>
-                  ))}
-                  {!filtered.length && <div className={styles.empty}><p>{enabledOnly && !search ? "هنوز رویدادی را فعال نکرده‌اید." : "رویدادی پیدا نشد."}</p><button type="button" onClick={()=>{Q("");F(false)}}>نمایش همهٔ رویدادها</button></div>}
-                </div>
-              )}
-              {cfg && rule && (
-                <div className={styles.editor}>
-                  <button className={styles.back} type="button" disabled={busy || uncertain} onClick={backToList}><NavIcon name="chevron" />همهٔ رویدادها</button>
-                  <div className={styles.ruleHeading}>
-                    <div>
-                      <h2 ref={heading} tabIndex={-1}>
-                        {rule.title}
-                      </h2>
-                      <p>
-                        {rule.revision
-                          ? "نسخهٔ " + rule.revision.toLocaleString("fa-IR")
-                          : "تنظیمات اولیه"}
-                        {dirty
-                          ? " · تغییر ذخیره‌نشده"
-                          : rule.revision
-                            ? " · ذخیره‌شده"
-                            : ""}
-                      </p>
-                    </div>
-                    {(stale || uncertain) && <button type="button" disabled={busy} onClick={reload}>
-                      بازخوانی نسخهٔ ثبت‌شده
-                    </button>}
-                  </div>
-                  {stale && (
-                    <p className={styles.notice}>
-                      مدیر دیگری این تنظیمات را تغییر داده است. ورودی شما حفظ شده؛ برای
-                      ادامه نسخهٔ ثبت‌شده را بازخوانی کنید.
+                  ),
+                )}
+                {!filtered.length && (
+                  <div className={styles.empty}>
+                    <p>
+                      {enabledOnly && !search
+                        ? "هنوز رویدادی را فعال نکرده‌اید."
+                        : "رویدادی پیدا نشد."}
                     </p>
-                  )}
-                  {uncertain && (
-                    <div className={styles.notice}>
-                      <p>نتیجهٔ ذخیره نامشخص است؛ فرم تا تعیین نتیجه قفل است.</p>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => save()}
-                      >
-                        پیگیری همان درخواست ذخیره
-                      </button>
-                    </div>
-                  )}
-                  <form
-                    key={rule.kind}
-                    onSubmit={save}
-                    aria-label="تنظیم پیام رویداد"
-                  >
-                    <fieldset
-                      disabled={busy || stale || uncertain}
-                      className={styles.formbody}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        Q("");
+                        F(false);
+                      }}
                     >
-                      <legend className={styles.sr}>
-                        تنظیمات {rule.title}
-                      </legend>
-                      <label className={styles.check}>
-                        <input
-                          name="enabled"
-                          type="checkbox"
-                          checked={cfg.enabled}
-                          onChange={(e) => change("enabled", e.target.checked)}
-                        />
-                        <strong>ارسال خودکار برای این رویداد</strong>
-                      </label>
-                      <p className={styles.muted}>
-                        تغییرات برای رویدادهای بعدی اعمال می‌شود. با ذخیره، پیام‌های در صف این رویداد لغو می‌شوند.
-                      </p>
-                      <div className={styles.twocol}>
-                        <fieldset>
-                          <legend>کانال‌های ارسال</legend>
-                          {[
-                            ["inapp", "اعلان داخل برنامه"],
-                            ["sms", "پیامک"],
-                          ].map(([key, title]) => (
+                      نمایش همهٔ رویدادها
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+            {cfg && rule && (
+              <div className={styles.editor}>
+                <button
+                  className={styles.back}
+                  type="button"
+                  disabled={busy || uncertain}
+                  onClick={backToList}
+                >
+                  <NavIcon name="chevron" />
+                  همهٔ رویدادها
+                </button>
+                <div className={styles.ruleHeading}>
+                  <div>
+                    <h2 ref={heading} tabIndex={-1}>
+                      {rule.title}
+                    </h2>
+                    <p>
+                      {rule.revision
+                        ? "نسخهٔ " + rule.revision.toLocaleString("fa-IR")
+                        : "تنظیمات اولیه"}
+                      {dirty
+                        ? " · تغییر ذخیره‌نشده"
+                        : rule.revision
+                          ? " · ذخیره‌شده"
+                          : ""}
+                    </p>
+                  </div>
+                  {(stale || uncertain) && (
+                    <button type="button" disabled={busy} onClick={reload}>
+                      بازخوانی نسخهٔ ثبت‌شده
+                    </button>
+                  )}
+                </div>
+                {stale && (
+                  <p className={styles.notice}>
+                    مدیر دیگری این تنظیمات را تغییر داده است. ورودی شما حفظ شده؛
+                    برای ادامه نسخهٔ ثبت‌شده را بازخوانی کنید.
+                  </p>
+                )}
+                {uncertain && (
+                  <div className={styles.notice}>
+                    <p>نتیجهٔ ذخیره نامشخص است؛ فرم تا تعیین نتیجه قفل است.</p>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => save()}
+                    >
+                      پیگیری همان درخواست ذخیره
+                    </button>
+                  </div>
+                )}
+                <form
+                  key={rule.kind}
+                  onSubmit={save}
+                  aria-label="تنظیم پیام رویداد"
+                >
+                  <fieldset
+                    disabled={busy || stale || uncertain}
+                    className={styles.formbody}
+                  >
+                    <legend className={styles.sr}>تنظیمات {rule.title}</legend>
+                    <label className={styles.activation}>
+                      <input
+                        name="enabled"
+                        type="checkbox"
+                        checked={cfg.enabled}
+                        onChange={(e) => change("enabled", e.target.checked)}
+                      />
+                      <strong>ارسال خودکار برای این رویداد</strong>
+                    </label>
+                    <p className={styles.muted}>
+                      تغییرات برای رویدادهای بعدی اعمال می‌شود. با ذخیره،
+                      پیام‌های در صف این رویداد لغو می‌شوند.
+                    </p>
+                    <div className={styles.twocol}>
+                      <fieldset>
+                        <legend>کانال‌های ارسال</legend>
+                        {[
+                          ["inapp", "اعلان داخل برنامه"],
+                          ["sms", "پیامک"],
+                        ].map(([key, title]) => (
+                          <label className={styles.check} key={key}>
+                            <input
+                              name="channels"
+                              type="checkbox"
+                              checked={cfg.channels.includes(key)}
+                              onChange={(e) =>
+                                change(
+                                  "channels",
+                                  e.target.checked
+                                    ? [...cfg.channels, key]
+                                    : cfg.channels.filter((c) => c !== key),
+                                )
+                              }
+                            />
+                            {title}
+                          </label>
+                        ))}
+                      </fieldset>
+                      <fieldset className={styles.recipients}>
+                        <legend>مخاطبان رویداد</legend>
+                        {Object.entries(audiences)
+                          .filter(
+                            ([key]) =>
+                              rule.scope !== "exam" ||
+                              ["student", "admin"].includes(key),
+                          )
+                          .map(([key, title]) => (
                             <label className={styles.check} key={key}>
                               <input
-                                name="channels"
+                                name="audiences"
                                 type="checkbox"
-                                checked={cfg.channels.includes(key)}
+                                checked={cfg.audiences.includes(key)}
                                 onChange={(e) =>
                                   change(
-                                    "channels",
+                                    "audiences",
                                     e.target.checked
-                                      ? [...cfg.channels, key]
-                                      : cfg.channels.filter((c) => c !== key),
+                                      ? [...cfg.audiences, key]
+                                      : cfg.audiences.filter((c) => c !== key),
                                   )
                                 }
                               />
                               {title}
                             </label>
                           ))}
-                        </fieldset>
-                        <fieldset>
-                          <legend>مخاطبان رویداد</legend>
-                          {Object.entries(audiences)
-                            .filter(
-                              ([key]) =>
-                                rule.scope !== "exam" ||
-                                ["student", "admin"].includes(key),
-                            )
-                            .map(([key, title]) => (
-                              <label className={styles.check} key={key}>
-                                <input
-                                  name="audiences"
-                                  type="checkbox"
-                                  checked={cfg.audiences.includes(key)}
-                                  onChange={(e) =>
-                                    change(
-                                      "audiences",
-                                      e.target.checked
-                                        ? [...cfg.audiences, key]
-                                        : cfg.audiences.filter(
-                                            (c) => c !== key,
-                                          ),
-                                    )
-                                  }
-                                />
-                                {title}
-                              </label>
-                            ))}
-                        </fieldset>
-                      </div>
+                      </fieldset>
+                    </div>
+                    {cfg.audiences.includes("guardian") && (
                       <p className={styles.muted}>
-                        هر پیام فقط به مخاطبان همان رویداد می‌رسد. برای دریافت
-                        پیام خانواده، دسترسی ولی به اطلاعات هنرجو باید معتبر
-                        باشد.
+                        فقط اولیای دارای دسترسی معتبر پیام دریافت می‌کنند.
                       </p>
-                      {rule.kind === "attendance.finalized" && (
-                        <fieldset>
-                          <legend>وضعیت‌های هنرجو برای این اعلان</legend>
-                          <div className={styles.days}>
-                            {[
-                              ["present", "حاضر"],
-                              ["absent", "غایب"],
-                              ["late", "با تأخیر"],
-                              ["excused", "غیبت موجه"],
-                            ].map(([key, title]) => (
-                              <label key={key} className={styles.check}>
-                                <input
-                                  name="attendanceStatuses"
-                                  type="checkbox"
-                                  checked={cfg.attendanceStatuses.includes(key)}
-                                  onChange={(e) =>
-                                    change(
-                                      "attendanceStatuses",
-                                      e.target.checked
-                                        ? [...cfg.attendanceStatuses, key]
-                                        : cfg.attendanceStatuses.filter(
-                                            (s) => s !== key,
-                                          ),
-                                    )
-                                  }
-                                />
-                                {title}
-                              </label>
-                            ))}
-                          </div>
-                          <p className={styles.muted}>
-                            این فیلتر فقط هنرجو و ولی را محدود می‌کند؛ اعلان
-                            دبیر و مدیر دربارهٔ کل دفتر است.
-                          </p>
-                        </fieldset>
-                      )}
-                      <details className={styles.settings}>
-                        <summary>متن اعلان و پیامک</summary>
-                        <div className={styles.settingFields}>
-                          <p id="template-help" className={styles.muted}>
-                            متغیرهای مجاز: <bdi>{"{event}"}</bdi> نام رویداد،{" "}
-                            <bdi>{"{center}"}</bdi> نام مرکز و{" "}
-                            <bdi>{"{date}"}</bdi> زمان رویداد به میلادی.
-                          </p>
-                          <label htmlFor="notice-title">
-                            عنوان اعلان
-                            <input
-                              id="notice-title"
-                              name="title"
-                              required
-                              maxLength={120}
-                              value={cfg.title}
-                              aria-describedby="template-help"
-                              onChange={(e) => change("title", e.target.value)}
-                            />
-                          </label>
-                          <label htmlFor="notice-body">
-                            متن اعلان داخل برنامه
-                          </label>
-                          <textarea
-                            id="notice-body"
-                            name="body"
-                            required
-                            maxLength={2000}
-                            rows={3}
-                            value={cfg.body}
-                            aria-describedby="template-help"
-                            onChange={(e) => change("body", e.target.value)}
-                          />
-                          <label htmlFor="notice-sms">متن پیامک</label>
-                          <textarea
-                            id="notice-sms"
-                            name="sms"
-                            required
-                            maxLength={480}
-                            rows={3}
-                            value={cfg.sms}
-                            aria-describedby="template-help sms-count"
-                            onChange={(e) => change("sms", e.target.value)}
-                          />
-                          <p id="sms-count" className={styles.muted}>
-                            {Array.from(cfg.sms).length.toLocaleString("fa-IR")}{" "}
-                            از ۴۸۰ نویسهٔ قالب؛ متن نهایی با جایگزینی متغیرها
-                            ممکن است بلندتر باشد و هزینه به تعداد بخش‌های پیامک
-                            بستگی دارد.
-                          </p>
+                    )}
+                    {rule.kind === "attendance.finalized" && (
+                      <fieldset>
+                        <legend>وضعیت‌های هنرجو برای این اعلان</legend>
+                        <div className={styles.days}>
+                          {[
+                            ["present", "حاضر"],
+                            ["absent", "غایب"],
+                            ["late", "با تأخیر"],
+                            ["excused", "غیبت موجه"],
+                          ].map(([key, title]) => (
+                            <label key={key} className={styles.check}>
+                              <input
+                                name="attendanceStatuses"
+                                type="checkbox"
+                                checked={cfg.attendanceStatuses.includes(key)}
+                                onChange={(e) =>
+                                  change(
+                                    "attendanceStatuses",
+                                    e.target.checked
+                                      ? [...cfg.attendanceStatuses, key]
+                                      : cfg.attendanceStatuses.filter(
+                                          (s) => s !== key,
+                                        ),
+                                  )
+                                }
+                              />
+                              {title}
+                            </label>
+                          ))}
                         </div>
-                      </details>
-                      <details className={styles.settings}>
-                        <summary>
-                          زمان‌بندی و تلاش مجدد
-                          <small>
-                            {cfg.weekdays.length === 7
-                              ? "همهٔ روزها"
-                              : cfg.weekdays.length.toLocaleString("fa-IR") +
-                                " روز در هفته"}{" "}
-                            ·{" "}
-                            {cfg.delayMinutes
-                              ? cfg.delayMinutes.toLocaleString("fa-IR") +
-                                " دقیقه تأخیر"
-                              : "بدون تأخیر اولیه"}
-                          </small>
-                        </summary>
-                        <div className={styles.settingFields}>
-                          <div className={styles.twocol}>
-                            <label htmlFor="notice-delay">
-                              تأخیر پس از رویداد (دقیقه)
-                              <input
-                                id="notice-delay"
-                                name="delayMinutes"
-                                type="number"
-                                min={0}
-                                max={10080}
-                                required
-                                value={cfg.delayMinutes}
-                                onChange={(e) =>
-                                  change("delayMinutes", Number(e.target.value))
-                                }
-                              />
-                            </label>
-                            <label htmlFor="notice-expiry">
-                              مهلت اعتبار (ساعت از رویداد)
-                              <input
-                                id="notice-expiry"
-                                name="expireHours"
-                                type="number"
-                                min={1}
-                                max={168}
-                                required
-                                value={cfg.expireHours}
-                                onChange={(e) =>
-                                  change("expireHours", Number(e.target.value))
-                                }
-                              />
-                            </label>
-                            <label htmlFor="quiet-start">
-                              شروع ساعت سکوت
-                              <input
-                                id="quiet-start"
-                                name="quietStart"
-                                type="time"
-                                required
-                                value={clock(cfg.quietStart)}
-                                onChange={(e) =>
-                                  change("quietStart", minute(e.target.value))
-                                }
-                              />
-                            </label>
-                            <label htmlFor="quiet-end">
-                              پایان ساعت سکوت
-                              <input
-                                id="quiet-end"
-                                name="quietEnd"
-                                type="time"
-                                required
-                                value={clock(cfg.quietEnd)}
-                                onChange={(e) =>
-                                  change("quietEnd", minute(e.target.value))
-                                }
-                              />
-                            </label>
-                          </div>
-                          <p className={styles.muted}>
-                            ساعت‌ها و روزها طبق منطقهٔ زمانی مرکز هستند. شروع و
-                            پایان یکسان یعنی بدون ساعت سکوت؛ بازه می‌تواند از
-                            نیمه‌شب عبور کند.
-                          </p>
-                          <fieldset>
-                            <legend>روزهای مجاز ارسال</legend>
-                            <div className={styles.days}>
-                              {[6, 0, 1, 2, 3, 4, 5].map((day) => (
-                                <label key={day} className={styles.check}>
-                                  <input
-                                    name="weekdays"
-                                    type="checkbox"
-                                    checked={cfg.weekdays.includes(day)}
-                                    onChange={(e) =>
-                                      change(
-                                        "weekdays",
-                                        e.target.checked
-                                          ? [...cfg.weekdays, day]
-                                          : cfg.weekdays.filter(
-                                              (d) => d !== day,
-                                            ),
-                                      )
-                                    }
-                                  />
-                                  {days[day]}
-                                </label>
-                              ))}
-                            </div>
-                          </fieldset>
-                          <label htmlFor="notice-attempts">
-                            حداکثر دفعات تلاش برای ارسال پیامک
+                        <p className={styles.muted}>
+                          این فیلتر فقط هنرجو و ولی را محدود می‌کند؛ اعلان دبیر
+                          و مدیر دربارهٔ کل دفتر است.
+                        </p>
+                      </fieldset>
+                    )}
+                    <details className={styles.settings}>
+                      <summary>متن اعلان و پیامک</summary>
+                      <div className={styles.settingFields}>
+                        <p id="template-help" className={styles.muted}>
+                          متغیرهای مجاز: <bdi>{"{event}"}</bdi> نام رویداد،{" "}
+                          <bdi>{"{center}"}</bdi> نام مرکز و{" "}
+                          <bdi>{"{date}"}</bdi> زمان رویداد به میلادی.
+                        </p>
+                        <label htmlFor="notice-title">
+                          عنوان اعلان
+                          <input
+                            id="notice-title"
+                            name="title"
+                            required
+                            maxLength={120}
+                            value={cfg.title}
+                            aria-describedby="template-help"
+                            onChange={(e) => change("title", e.target.value)}
+                          />
+                        </label>
+                        <label htmlFor="notice-body">
+                          متن اعلان داخل برنامه
+                        </label>
+                        <textarea
+                          id="notice-body"
+                          name="body"
+                          required
+                          maxLength={2000}
+                          rows={3}
+                          value={cfg.body}
+                          aria-describedby="template-help"
+                          onChange={(e) => change("body", e.target.value)}
+                        />
+                        <label htmlFor="notice-sms">متن پیامک</label>
+                        <textarea
+                          id="notice-sms"
+                          name="sms"
+                          required
+                          maxLength={480}
+                          rows={3}
+                          value={cfg.sms}
+                          aria-describedby="template-help sms-count"
+                          onChange={(e) => change("sms", e.target.value)}
+                        />
+                        <p id="sms-count" className={styles.muted}>
+                          {Array.from(cfg.sms).length.toLocaleString("fa-IR")}{" "}
+                          از ۴۸۰ نویسهٔ قالب؛ متن نهایی با جایگزینی متغیرها ممکن
+                          است بلندتر باشد و هزینه به تعداد بخش‌های پیامک بستگی
+                          دارد.
+                        </p>
+                      </div>
+                    </details>
+                    <details className={styles.settings}>
+                      <summary>
+                        زمان‌بندی و تلاش مجدد
+                        <small>
+                          {cfg.weekdays.length === 7
+                            ? "همهٔ روزها"
+                            : cfg.weekdays.length.toLocaleString("fa-IR") +
+                              " روز در هفته"}{" "}
+                          ·{" "}
+                          {cfg.delayMinutes
+                            ? cfg.delayMinutes.toLocaleString("fa-IR") +
+                              " دقیقه تأخیر"
+                            : "بدون تأخیر اولیه"}
+                        </small>
+                      </summary>
+                      <div className={styles.settingFields}>
+                        <div className={styles.twocol}>
+                          <label htmlFor="notice-delay">
+                            تأخیر پس از رویداد (دقیقه)
                             <input
-                              id="notice-attempts"
-                              name="maxAttempts"
+                              id="notice-delay"
+                              name="delayMinutes"
                               type="number"
-                              min={1}
-                              max={5}
+                              min={0}
+                              max={10080}
                               required
-                              value={cfg.maxAttempts}
+                              value={cfg.delayMinutes}
                               onChange={(e) =>
-                                change("maxAttempts", Number(e.target.value))
+                                change("delayMinutes", Number(e.target.value))
                               }
                             />
                           </label>
-                          <p className={styles.muted}>
-                            پاسخ نامطمئن خودکار تکرار نمی‌شود. پذیرش توسط سرویس
-                            به معنی تحویل به گوشی نیست. کانال داخل برنامه مستقل
-                            از شکست پیامک کار می‌کند.
-                          </p>
+                          <label htmlFor="notice-expiry">
+                            مهلت اعتبار (ساعت از رویداد)
+                            <input
+                              id="notice-expiry"
+                              name="expireHours"
+                              type="number"
+                              min={1}
+                              max={168}
+                              required
+                              value={cfg.expireHours}
+                              onChange={(e) =>
+                                change("expireHours", Number(e.target.value))
+                              }
+                            />
+                          </label>
+                          <label htmlFor="quiet-start">
+                            شروع ساعت سکوت
+                            <input
+                              id="quiet-start"
+                              name="quietStart"
+                              type="time"
+                              required
+                              value={clock(cfg.quietStart)}
+                              onChange={(e) =>
+                                change("quietStart", minute(e.target.value))
+                              }
+                            />
+                          </label>
+                          <label htmlFor="quiet-end">
+                            پایان ساعت سکوت
+                            <input
+                              id="quiet-end"
+                              name="quietEnd"
+                              type="time"
+                              required
+                              value={clock(cfg.quietEnd)}
+                              onChange={(e) =>
+                                change("quietEnd", minute(e.target.value))
+                              }
+                            />
+                          </label>
                         </div>
-                      </details>
-                      <div className={styles.actions}>
-                        <button type="submit" disabled={!dirty}>
-                          ذخیرهٔ تغییرات
-                        </button>
-                        <button
-                          type="button"
-                          className="button-secondary"
-                          onClick={showPreview}
-                        >
-                          پیش‌نمایش بدون ارسال
-                        </button>
-                        <button
-                          type="button"
-                          className="button-secondary"
-                          onClick={showHistory}
-                        >
-                          سابقهٔ نسخه‌ها
-                        </button>
+                        <p className={styles.muted}>
+                          ساعت‌ها و روزها طبق منطقهٔ زمانی مرکز هستند. شروع و
+                          پایان یکسان یعنی بدون ساعت سکوت؛ بازه می‌تواند از
+                          نیمه‌شب عبور کند.
+                        </p>
+                        <fieldset>
+                          <legend>روزهای مجاز ارسال</legend>
+                          <div className={styles.days}>
+                            {[6, 0, 1, 2, 3, 4, 5].map((day) => (
+                              <label key={day} className={styles.check}>
+                                <input
+                                  name="weekdays"
+                                  type="checkbox"
+                                  checked={cfg.weekdays.includes(day)}
+                                  onChange={(e) =>
+                                    change(
+                                      "weekdays",
+                                      e.target.checked
+                                        ? [...cfg.weekdays, day]
+                                        : cfg.weekdays.filter((d) => d !== day),
+                                    )
+                                  }
+                                />
+                                {days[day]}
+                              </label>
+                            ))}
+                          </div>
+                        </fieldset>
+                        <label htmlFor="notice-attempts">
+                          حداکثر دفعات تلاش برای ارسال پیامک
+                          <input
+                            id="notice-attempts"
+                            name="maxAttempts"
+                            type="number"
+                            min={1}
+                            max={5}
+                            required
+                            value={cfg.maxAttempts}
+                            onChange={(e) =>
+                              change("maxAttempts", Number(e.target.value))
+                            }
+                          />
+                        </label>
+                        <p className={styles.muted}>
+                          پاسخ نامطمئن خودکار تکرار نمی‌شود. پذیرش توسط سرویس به
+                          معنی تحویل به گوشی نیست. کانال داخل برنامه مستقل از
+                          شکست پیامک کار می‌کند.
+                        </p>
                       </div>
-                    </fieldset>
-                  </form>
-                  {preview && (
-                    <section
-                      tabIndex={-1} id="message-preview" className={styles.preview}
-                      aria-label="پیش‌نمایش پیام"
-                    >
-                      {cfg.channels.includes("inapp") && <><h3>{preview.title}</h3><p>{preview.body}</p></>}
-                      {cfg.channels.includes("sms") && <><h4>پیامک</h4><p>{preview.sms}</p></>}
-                      <small>
-                        نزدیک‌ترین زمان مجاز در این شبیه‌سازی:{" "}
-                        {date(preview.dueAt)} · {preview.timezone}
-                      </small>
-                      <p>
-                        نمونهٔ متنی است؛ انتخاب مخاطب واقعی و ارسال انجام نشده
-                        است.
-                      </p>
-                    </section>
-                  )}
-                  {history.length > 0 && (
-                    <section tabIndex={-1} id="message-history" className={styles.history}>
-                      <h3>سابقهٔ تغییرات</h3>
-                      <ul>
-                        {history.map((row) => (
-                          <li key={row.revision}>
-                            <div>
-                              <strong>
-                                نسخهٔ {row.revision.toLocaleString("fa-IR")}
-                              </strong>
-                              <p>
-                                {row.actor} · {date(row.createdAt)}
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              disabled={busy || stale || uncertain}
-                              onClick={() => {
-                                C(row.config);
-                                P(null);
-                                M(
-                                  "نسخهٔ تاریخی در فرم قرار گرفت؛ برای اعمال، قاعده را ذخیره کنید.",
-                                );
-                              }}
-                            >
-                              استفاده از نسخهٔ{" "}
-                              {row.revision.toLocaleString("fa-IR")}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                  )}
-                </div>
-              )}
-            </>
-          )}
+                    </details>
+                    <div className={styles.actions}>
+                      <button type="submit" disabled={!dirty}>
+                        ذخیرهٔ تغییرات
+                      </button>
+                      <button
+                        type="button"
+                        className="button-secondary"
+                        onClick={showPreview}
+                      >
+                        پیش‌نمایش بدون ارسال
+                      </button>
+                      <button
+                        type="button"
+                        className="button-secondary"
+                        onClick={showHistory}
+                      >
+                        سابقهٔ نسخه‌ها
+                      </button>
+                    </div>
+                  </fieldset>
+                </form>
+                {preview && (
+                  <section
+                    tabIndex={-1}
+                    id="message-preview"
+                    className={styles.preview}
+                    aria-label="پیش‌نمایش پیام"
+                  >
+                    {cfg.channels.includes("inapp") && (
+                      <>
+                        <h3>{preview.title}</h3>
+                        <p>{preview.body}</p>
+                      </>
+                    )}
+                    {cfg.channels.includes("sms") && (
+                      <>
+                        <h4>پیامک</h4>
+                        <p>{preview.sms}</p>
+                      </>
+                    )}
+                    <small>
+                      نزدیک‌ترین زمان مجاز در این شبیه‌سازی:{" "}
+                      {date(preview.dueAt)} · {preview.timezone}
+                    </small>
+                    <p>
+                      نمونهٔ متنی است؛ انتخاب مخاطب واقعی و ارسال انجام نشده است.
+                    </p>
+                  </section>
+                )}
+                {history.length > 0 && (
+                  <section
+                    tabIndex={-1}
+                    id="message-history"
+                    className={styles.history}
+                  >
+                    <h3>سابقهٔ تغییرات</h3>
+                    <ul>
+                      {history.map((row) => (
+                        <li key={row.revision}>
+                          <div>
+                            <strong>
+                              نسخهٔ {row.revision.toLocaleString("fa-IR")}
+                            </strong>
+                            <p>
+                              {row.actor} · {date(row.createdAt)}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={busy || stale || uncertain}
+                            onClick={() => {
+                              C(row.config);
+                              P(null);
+                              M(
+                                "نسخهٔ قبلی در فرم قرار گرفت. برای اعمال آن، تغییرات را ذخیره کنید.",
+                              );
+                            }}
+                          >
+                            استفاده از نسخهٔ{" "}
+                            {row.revision.toLocaleString("fa-IR")}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   );

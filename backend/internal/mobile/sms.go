@@ -91,7 +91,11 @@ func (s *Service) SaveSettings(ctx context.Context, token string, p SettingsChan
 	if p.Provider == "kavenegar" && (!templatePattern.MatchString(p.Template) || len(secret) == 0) {
 		return Invalid
 	}
-	_, err = tx.ExecContext(ctx, "UPDATE sms_settings SET provider=$1,template=$2,secret=$3,sender=COALESCE($5,sender),revision=revision+1,updated_by=$4,updated_at=now()", p.Provider, p.Template, secret, s.admin, p.Sender)
+	_, err = tx.ExecContext(ctx, `UPDATE sms_settings
+ SET provider=$1,template=$2,secret=$3,sender=COALESCE($5,sender),
+     otp_revision=CASE WHEN provider<>$1 OR template<>$2 OR secret IS DISTINCT FROM $3
+                       THEN revision+1 ELSE otp_revision END,
+     revision=revision+1,updated_by=$4,updated_at=now()`, p.Provider, p.Template, secret, s.admin, p.Sender)
 	if err != nil {
 		return err
 	}
@@ -128,7 +132,7 @@ func (s *Service) Dispatch(ctx context.Context) error {
 	var payload, secret []byte
 	var valid bool
 	var tries int
-	err = tx.QueryRowContext(ctx, `SELECT r.id,r.mobile,q.provider,q.payload,q.tries,v.template,v.secret,NOT r.used AND r.expires>now() AND q.settings_revision=v.revision AND q.provider=v.provider FROM sms_queue q JOIN otp_requests r ON r.id=q.request_id CROSS JOIN sms_settings v WHERE q.state='pending' AND q.due<=now() ORDER BY q.due LIMIT 1 FOR UPDATE OF q SKIP LOCKED`).Scan(&id, &phone, &provider, &payload, &tries, &template, &secret, &valid)
+	err = tx.QueryRowContext(ctx, `SELECT r.id,r.mobile,q.provider,q.payload,q.tries,v.template,v.secret,NOT r.used AND r.expires>now() AND q.settings_revision=v.otp_revision AND q.provider=v.provider FROM sms_queue q JOIN otp_requests r ON r.id=q.request_id CROSS JOIN sms_settings v WHERE q.state='pending' AND q.due<=now() ORDER BY q.due LIMIT 1 FOR UPDATE OF q SKIP LOCKED`).Scan(&id, &phone, &provider, &payload, &tries, &template, &secret, &valid)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
 	}

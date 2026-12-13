@@ -130,7 +130,7 @@ func (s *Service) Request(ctx context.Context, r Request, token string) (string,
 	var provider string
 	var revision int64
 	var id string
-	if err = tx.QueryRowContext(ctx, "SELECT provider,revision,gen_random_uuid()::text FROM sms_settings WHERE EXISTS(SELECT FROM centers WHERE slug=$1)", r.Center).Scan(&provider, &revision, &id); err == sql.ErrNoRows {
+	if err = tx.QueryRowContext(ctx, "SELECT provider,otp_revision,gen_random_uuid()::text FROM sms_settings WHERE EXISTS(SELECT FROM centers WHERE slug=$1)", r.Center).Scan(&provider, &revision, &id); err == sql.ErrNoRows {
 		return "", Invalid
 	} else if err != nil {
 		return "", err

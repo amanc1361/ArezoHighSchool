@@ -10,6 +10,7 @@ export AREZO_TEST_DATABASE_URL="$DATABASE_URL" AREZO_ISOLATED_TESTS=true AREZO_N
 export AREZO_WORKSHOP_BROWSER_FIXTURE_FILE=$(mktemp /tmp/arezo-notification-fixture-XXXXXX.json)
 docker exec arezo-builder-acceptance-db createdb -U postgres "$arezo_notice_db"
 go -C backend run ./cmd/migrate -demo
+go -C backend test -race -count=1 -run '^TestSharedNotificationLine$' ./internal/mobile > "$arezo_notice_artifacts/shared-line.log" 2>&1
 go -C backend test -race -count=1 ./internal/notifications > "$arezo_notice_artifacts/notifications-race.log" 2>&1
 go -C backend test -race -count=1 -run '^TestWorkshopBrowserFixture$' ./internal/weekly > "$arezo_notice_artifacts/fixture.log" 2>&1
 docker exec arezo-builder-acceptance-db psql -U postgres -d "$arezo_notice_db" -v ON_ERROR_STOP=1 -c "UPDATE sms_settings SET provider='local'" > "$arezo_notice_artifacts/local-provider.log"
