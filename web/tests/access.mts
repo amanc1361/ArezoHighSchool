@@ -200,6 +200,13 @@ async function browserChecks() {
         await page.locator('.workspace-sidebar a[href$="/sms"]').count(),
         1,
       );
+      const primary = await page
+        .locator(".dashboard-welcome a")
+        .getAttribute("href");
+      assert.ok(primary && actual.includes(primary));
+      if (role === "accessfinance") assert.equal(primary, root + "/tuition");
+      if (role === "deputy") assert.equal(primary, root + "/tasks");
+      if (role === "guardian") assert.equal(primary, root + "/family");
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 960 });
         await page.evaluate(() => document.fonts.ready);
@@ -242,6 +249,29 @@ async function browserChecks() {
         await verifyFamily(true);
         fixture("UPDATE guardian_links SET active=false WHERE center='school'");
         await verifyFamily(false);
+      }
+      if (role === "deputy") {
+        const path = "/api/centers/school/tuition";
+        fixture(
+          "UPDATE memberships SET grants=ARRAY['finance.view'] WHERE center='school' AND role='deputy'",
+        );
+        assert.equal((await page.request.get(path)).status(), 200);
+        await page.reload();
+        await directory.locator('a[href$="/tuition"]').waitFor();
+        fixture(
+          "UPDATE memberships SET grants=ARRAY[]::text[] WHERE center='school' AND role='deputy'",
+        );
+        assert.equal((await page.request.get(path)).status(), 403);
+        await page.reload();
+        await directory.waitFor();
+        assert.equal(await directory.locator('a[href$="/tuition"]').count(), 0);
+        fixture(
+          "UPDATE memberships SET active=false WHERE center='school' AND role='deputy'",
+        );
+        for (const resource of ["workspace", "notifications/inbox", "tasks"]) {
+          const res = await page.request.get("/api/centers/school/" + resource);
+          assert.equal(res.status(), 403, resource);
+        }
       }
       if (role === "accessfinance") {
         const finance = "/api/centers/school/tuition";
