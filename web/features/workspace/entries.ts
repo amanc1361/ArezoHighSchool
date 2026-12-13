@@ -79,6 +79,12 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
         ? "هنرجویان و خانواده"
         : "آموزش و برنامه‌ریزی",
   });
+  if (w.grants.includes("tasks.manage") || w.grants.includes("tasks.mine"))
+    items.push({
+      href: base + "/tasks",
+      title: w.grants.includes("tasks.manage") ? "مدیریت کارها" : "کارهای من",
+      group: "آموزش و برنامه‌ریزی",
+    });
   if (center === "school" && w.grants.includes("site.edit"))
     items.push({
       href: base + "/site",

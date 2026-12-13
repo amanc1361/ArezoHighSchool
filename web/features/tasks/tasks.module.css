@@ -1,0 +1,385 @@
+.tasks {
+  min-inline-size: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.heading,
+.tools,
+.actions,
+.move,
+.month,
+.views {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.heading,
+.month,
+.tools {
+  justify-content: space-between;
+}
+.heading {
+  margin-block: 1.5rem;
+}
+.heading h1 {
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  margin: 0;
+  line-height: 1.6;
+}
+.tasks h2 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+.tasks button {
+  min-block-size: 44px;
+}
+.tasks .back,
+.views button,
+.tasks .related,
+.tasks .row,
+.day button,
+.month button {
+  background: transparent;
+  color: var(--action);
+  border: 0;
+  box-shadow: none;
+}
+.views {
+  border-block-end: 1px solid var(--control-border);
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+.views button {
+  padding: 0.75rem 0.2rem;
+  color: var(--secondary);
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.views button[aria-pressed="true"] {
+  border-color: var(--action);
+  color: var(--action);
+  font-weight: bold;
+}
+.tools {
+  margin-block: 1.3rem;
+}
+.tasks :is(input, textarea, select) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font: inherit;
+}
+.tools input {
+  flex: 1;
+  max-inline-size: 28rem;
+}
+.tools select {
+  inline-size: auto;
+  min-inline-size: 11rem;
+}
+.list,
+.panel,
+.empty,
+.calendar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.empty {
+  text-align: center;
+  padding: clamp(1.25rem, 5vw, 4rem);
+}
+.empty button {
+  margin-block-start: 1rem;
+}
+.tasks .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11rem 8.5rem auto;
+  gap: 1rem;
+  align-items: center;
+  inline-size: 100%;
+  text-align: start;
+  padding: 1.2rem;
+  color: var(--text);
+  white-space: normal;
+  line-height: 1.65;
+}
+.list .row + .row {
+  border-block-start: 1px solid var(--border);
+  border-radius: 0;
+}
+.tasks .row:hover,
+.tasks .related:hover,
+.day button:hover,
+.month button:hover {
+  background: var(--selected);
+}
+.row svg {
+  transform: rotate(180deg);
+  color: var(--action);
+}
+.tasks small {
+  display: block;
+  color: var(--secondary);
+  font-size: 0.875rem;
+  margin-block-start: 0.25rem;
+  font-weight: 400;
+}
+.row time,
+.state {
+  font-size: 0.86rem;
+  font-weight: 400;
+  justify-self: start;
+}
+.state,
+.row time[data-late="true"] {
+  padding: 0.2rem 0.65rem;
+  background: var(--canvas);
+  border-radius: 6px;
+}
+.state[data-status="doing"] {
+  background: var(--info);
+}
+.state[data-status="done"] {
+  background: var(--selected);
+  color: var(--action);
+}
+.row time[data-late="true"],
+.warning {
+  background: var(--attention);
+}
+.warning {
+  padding: 1rem;
+  border-radius: 10px;
+}
+.board,
+.pair,
+.detail,
+.panel fieldset {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+  min-inline-size: 0;
+}
+.board {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.board h2 {
+  border-block-start: 3px solid var(--control-border);
+  padding-block: 1rem;
+}
+.board section:nth-child(2) h2 {
+  border-color: var(--action);
+}
+.board .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.board .row > span:first-child {
+  inline-size: 100%;
+}
+.board .row svg {
+  display: none;
+}
+.panel,
+.calendar {
+  padding: clamp(1rem, 2vw, 1.65rem);
+  min-inline-size: 0;
+}
+.pair,
+.detail {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.panel fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.panel label {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.panel summary {
+  cursor: pointer;
+  color: var(--action);
+  min-block-size: 44px;
+  align-content: center;
+}
+.panel details {
+  border-block: 1px solid var(--border);
+  padding-block: 0.6rem;
+}
+.panel details[open] > *:not(summary) {
+  margin-block: 1rem;
+}
+.panel p {
+  white-space: pre-wrap;
+  line-height: 1.9;
+}
+.panel article {
+  border-block-end: 1px solid var(--border);
+  padding-block: 1rem;
+}
+.panel form {
+  margin-block-start: 1.25rem;
+}
+.tasks .related {
+  display: block;
+  padding: 0.5rem;
+  text-align: start;
+  white-space: normal;
+}
+.move {
+  align-items: end;
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 1rem;
+}
+.move label {
+  flex: 1;
+  min-inline-size: 9rem;
+}
+.month {
+  margin-block-end: 1rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+.grid strong,
+.day {
+  padding: 0.5rem;
+  background: var(--surface);
+}
+.grid strong {
+  text-align: center;
+  background: var(--selected);
+}
+.day {
+  min-block-size: 5.2rem;
+}
+.day time span {
+  display: none;
+}
+.day[data-current="true"] {
+  background: var(--attention);
+}
+.day button {
+  display: block;
+  inline-size: 100%;
+  font-size: 0.84rem;
+  text-align: start;
+  white-space: normal;
+  padding: 0.25rem;
+}
+@media (max-width: 900px) {
+  .board,
+  .detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tasks .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.65rem;
+  }
+  .row > span:first-child {
+    grid-column: 1/-1;
+  }
+  .row svg {
+    display: none;
+  }
+  .grid {
+    display: block;
+    background: transparent;
+    border: 0;
+  }
+  .grid > strong,
+  .day[data-empty="true"] {
+    display: none;
+  }
+  .day {
+    border-block-start: 1px solid var(--border);
+    min-block-size: auto;
+  }
+  .day time span {
+    display: inline;
+  }
+}
+@media (max-width: 600px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tools input,
+  .tools select {
+    inline-size: 100%;
+    flex: auto;
+  }
+  .month {
+    gap: 0.25rem;
+    font-size: 0.875rem;
+  }
+  .month button {
+    padding-inline: 0.25rem;
+  }
+  .heading {
+    gap: 0.6rem;
+  }
+  .tasks .row {
+    padding: 1rem;
+  }
+  .move button {
+    inline-size: 100%;
+  }
+}
+
+.boardItem {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-block-end: 0.8rem;
+}
+.boardItem form {
+  border-block-start: 1px solid var(--border);
+  margin-inline: 1rem;
+}
+.boardItem form button {
+  color: var(--action);
+  background: transparent;
+  inline-size: 100%;
+  border: 0;
+  box-shadow: none;
+}
+.boardItem form button:hover {
+  background: var(--selected);
+}
+.panel .file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  color: var(--secondary);
+}
+.file span:first-child {
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+  color: var(--action);
+  min-block-size: 44px;
+}
+.file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.file:focus-within span:first-child {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

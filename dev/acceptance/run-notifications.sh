@@ -30,5 +30,6 @@ for arezo_notice_try in {1..50}; do
  sleep .3
 done
 export AREZO_TEST_WEB_URL=http://127.0.0.1:3127 CHROME_BIN=/usr/bin/google-chrome
+node --test --test-reporter=tap tests/tasks.test.mts > "$arezo_notice_artifacts/tasks.log" 2>&1
 node --test --test-reporter=tap tests/notifications.test.mts > "$arezo_notice_artifacts/browser.log" 2>&1
 printf 'PASS: notification center acceptance\n'

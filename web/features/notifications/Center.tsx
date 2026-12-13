@@ -472,11 +472,14 @@ export function NotificationCenter({
                       <fieldset className={styles.recipients}>
                         <legend>مخاطبان رویداد</legend>
                         {Object.entries(audiences)
-                          .filter(
-                            ([key]) =>
-                              rule.scope !== "exam" ||
-                              ["student", "admin"].includes(key),
-                          )
+                          .filter(([key]) => {
+                            const taskAudience =
+                              key === "owner" || key === "helper";
+                            if (rule.scope === "task") return taskAudience;
+                            if (rule.scope === "exam")
+                              return key === "student" || key === "admin";
+                            return !taskAudience;
+                          })
                           .map(([key, title]) => (
                             <label className={styles.check} key={key}>
                               <input

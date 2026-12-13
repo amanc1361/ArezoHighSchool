@@ -65,6 +65,9 @@ var uuid = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-
 
 func Default(kind string) Config {
 	a := []string{"student", "guardian"}
+	if strings.HasPrefix(kind, "task.") {
+		a = []string{"owner"}
+	}
 	if kind == "submission.received" {
 		a = []string{"teacher"}
 	}
@@ -97,7 +100,11 @@ func (c Config) Validate(scope string) error {
 		}
 		seen[d] = true
 	}
-	for _, p := range []struct{ values, allowed []string }{{c.Channels, []string{"inapp", "sms"}}, {c.Audiences, []string{"student", "guardian", "teacher", "admin"}}} {
+	allowedAudiences := []string{"student", "guardian", "teacher", "admin"}
+	if scope == "task" {
+		allowedAudiences = []string{"owner", "helper"}
+	}
+	for _, p := range []struct{ values, allowed []string }{{c.Channels, []string{"inapp", "sms"}}, {c.Audiences, allowedAudiences}} {
 		seen := map[string]bool{}
 		for _, v := range p.values {
 			if !contains(p.allowed, v) || seen[v] {

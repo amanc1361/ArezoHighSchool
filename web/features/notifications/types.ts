@@ -53,6 +53,8 @@ export const states: Record<string, string> = {
   cancelled: "لغوشده",
 };
 export const audiences: Record<string, string> = {
+  owner: "مسئول کار",
+  helper: "همکار",
   student: "هنرجو",
   guardian: "ولی مجاز",
   teacher: "دبیر تخصیص‌یافته",

@@ -9295,6 +9295,193 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TaskWorkspace"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Outside task scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Revision conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid task or dependency */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TaskChange"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Outside task scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Revision conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid task or dependency */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/tasks/{task}/files/{revision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    task: string;
+                    revision: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Outside task scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Revision conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid task or dependency */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -12676,7 +12863,7 @@ export interface components {
         NotificationConfig: {
             enabled: boolean;
             channels: ("inapp" | "sms")[];
-            audiences: ("student" | "guardian" | "teacher" | "admin")[];
+            audiences: ("student" | "guardian" | "teacher" | "admin" | "owner" | "helper")[];
             attendanceStatuses: ("present" | "absent" | "late" | "excused")[];
             title: string;
             body: string;
@@ -12744,6 +12931,67 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             actor: string;
+        };
+        TaskPerson: {
+            id: string;
+            name: string;
+        };
+        TaskNote: {
+            author: string;
+            /** Format: date-time */
+            createdAt: string;
+            comment: string;
+            filename: string;
+            revision: number;
+        };
+        CenterTask: {
+            id: string;
+            title: string;
+            description: string;
+            owner: string;
+            helper: string;
+            parent: string;
+            prerequisite: string;
+            /** Format: date */
+            due: string;
+            revision: number;
+            /** @enum {string} */
+            status: "todo" | "doing" | "done";
+            ownerName: string;
+            helperName: string;
+            children: number;
+            completed: number;
+            blocked: boolean;
+            notes: components["schemas"]["TaskNote"][];
+        };
+        TaskWorkspace: {
+            manager: boolean;
+            /** Format: date */
+            today: string;
+            people: components["schemas"]["TaskPerson"][];
+            items: components["schemas"]["CenterTask"][];
+        };
+        TaskChange: {
+            id?: string;
+            title?: string;
+            description?: string;
+            owner?: string;
+            helper?: string;
+            parent?: string;
+            prerequisite?: string;
+            /** Format: date */
+            due?: string;
+            revision?: number;
+            /** @enum {string} */
+            status?: "todo" | "doing" | "done";
+            /** Format: uuid */
+            requestId: string;
+            /** @enum {string} */
+            action: "save" | "note" | "move";
+            comment?: string;
+            filename?: string;
+            /** Format: byte */
+            attachment?: string;
         };
     };
     responses: {

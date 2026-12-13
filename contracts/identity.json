@@ -13874,7 +13874,9 @@
                 "student",
                 "guardian",
                 "teacher",
-                "admin"
+                "admin",
+                "owner",
+                "helper"
               ]
             }
           },
@@ -14128,6 +14130,226 @@
           },
           "actor": {
             "type": "string"
+          }
+        }
+      },
+      "TaskPerson": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "TaskNote": {
+        "type": "object",
+        "required": [
+          "author",
+          "createdAt",
+          "comment",
+          "filename",
+          "revision"
+        ],
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          }
+        }
+      },
+      "CenterTask": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "owner",
+          "helper",
+          "parent",
+          "prerequisite",
+          "due",
+          "revision",
+          "status",
+          "ownerName",
+          "helperName",
+          "children",
+          "completed",
+          "blocked",
+          "notes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "helper": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "prerequisite": {
+            "type": "string"
+          },
+          "due": {
+            "type": "string",
+            "format": "date"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "doing",
+              "done"
+            ]
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "helperName": {
+            "type": "string"
+          },
+          "children": {
+            "type": "integer"
+          },
+          "completed": {
+            "type": "integer"
+          },
+          "blocked": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskNote"
+            }
+          }
+        }
+      },
+      "TaskWorkspace": {
+        "type": "object",
+        "required": [
+          "manager",
+          "today",
+          "people",
+          "items"
+        ],
+        "properties": {
+          "manager": {
+            "type": "boolean"
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskPerson"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CenterTask"
+            }
+          }
+        }
+      },
+      "TaskChange": {
+        "type": "object",
+        "required": [
+          "action",
+          "requestId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "helper": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "prerequisite": {
+            "type": "string"
+          },
+          "due": {
+            "type": "string",
+            "format": "date"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "doing",
+              "done"
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "save",
+              "note",
+              "move"
+            ]
+          },
+          "comment": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "attachment": {
+            "type": "string",
+            "format": "byte"
           }
         }
       }
@@ -26633,6 +26855,153 @@
                 "$ref": "#/components/schemas/NotificationAction"
               }
             }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/tasks": {
+      "get": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside task scope"
+          },
+          "409": {
+            "description": "Revision conflict"
+          },
+          "422": {
+            "description": "Invalid task or dependency"
+          }
+        }
+      },
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside task scope"
+          },
+          "409": {
+            "description": "Revision conflict"
+          },
+          "422": {
+            "description": "Invalid task or dependency"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskChange"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/tasks/{task}/files/{revision}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "task",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside task scope"
+          },
+          "409": {
+            "description": "Revision conflict"
+          },
+          "422": {
+            "description": "Invalid task or dependency"
           }
         }
       }
