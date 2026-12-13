@@ -146,22 +146,72 @@
   padding-block-start: 1rem;
   border-block-start: 1px solid var(--border);
 }
+.editorLinks,
+.template > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.editorLinks svg {
+  color: currentColor;
+}
+.template {
+  display: grid;
+  gap: .4rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.template label {
+  font-weight: 600;
+}
+.template > div select {
+  inline-size: 9rem;
+  color: var(--action);
+}
+.template small {
+  justify-self: end;
+}
+.template [role="alert"] {
+  background: var(--attention);
+  padding: .5rem;
+}
 .preview {
   margin-block-start: 1.5rem;
-  background: var(--info);
+  scroll-margin-block: 5rem;
+  background: var(--canvas);
   border-radius: 12px;
-  padding: 1.25rem;
+  padding: clamp(.8rem, 2vw, 1.5rem);
   overflow-wrap: anywhere;
-  white-space: pre-wrap;
+  line-height: 1.9;
+  font-size: .92rem;
 }
 .preview h3,
-.preview h4 {
-  margin-block: 0 0.5rem;
+.preview h4,
+.preview p {
+  margin: 0;
 }
-.preview h4 {
-  margin-block-start: 1.5rem;
+.samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .8rem;
+  margin-block: 1rem;
+}
+.samples > div {
+  background: var(--surface);
+  padding: 1rem;
+  border-radius: 10px;
+}
+.samples h4 {
+  color: var(--action);
+  margin-block-end: .6rem;
+}
+.samples p {
+  white-space: pre-wrap;
 }
 .preview small {
+  display: block;
+  margin-block-start: .5rem;
   color: var(--secondary);
 }
 .history {
@@ -362,6 +412,13 @@
   color: var(--text);
 }
 
+.feed li:is([data-state="blocked"], [data-state="failed"], [data-state="uncertain"]) .deliveryDetail {
+  border-inline-start: 3px solid var(--action);
+  background: var(--attention);
+  padding: .6rem .85rem;
+  margin-block: .75rem;
+  line-height: 1.9;
+}
 .tabs {
   display: flex;
   gap: clamp(0.65rem, 3vw, 2.25rem);
@@ -482,7 +539,7 @@
   color: var(--action);
   font-weight: 700;
 }
-.editor .back {
+.editorLinks .back {
   display: inline-flex;
   align-items: center;
   color: var(--action);

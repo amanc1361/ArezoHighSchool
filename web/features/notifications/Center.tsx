@@ -5,6 +5,7 @@ import { SmsSettings } from "../identity/SmsSettings";
 import { normalizeSearch } from "../workspace/search";
 import { NavIcon } from "../workspace/NavIcon";
 import { api, audiences, date, json, type Config, type Rule } from "./types";
+import { TemplateField } from "./TemplateField";
 import { DeliveryList } from "./DeliveryList";
 import styles from "./notifications.module.css";
 const clock = (m: number) =>
@@ -35,6 +36,7 @@ export function NotificationCenter({
 }) {
   const root = `/api/centers/${encodeURIComponent(center)}/notifications`;
   const [rules, R] = useState<Rule[]>([]),
+    [reportKind, setReportKind] = useState(""),
     [selected, S] = useState(""),
     [cfg, C] = useState<Config | null>(null),
     [search, Q] = useState(""),
@@ -298,7 +300,13 @@ export function NotificationCenter({
       )}
       {view === "inbox" && <DeliveryList center={center} />}
       {view === "deliveries" && (
-        <DeliveryList center={center} admin rules={rules} />
+        <DeliveryList
+          center={center}
+          admin
+          rules={rules}
+          kind={reportKind}
+          onKindChange={setReportKind}
+        />
       )}
       <div hidden={view !== "rules"}>
         <div ref={errorRef} tabIndex={-1}>
@@ -416,15 +424,30 @@ export function NotificationCenter({
             )}
             {cfg && rule && (
               <div className={styles.editor}>
-                <button
-                  className={styles.back}
-                  type="button"
-                  disabled={busy || uncertain}
-                  onClick={backToList}
-                >
-                  <NavIcon name="chevron" />
-                  همهٔ رویدادها
-                </button>
+                <div className={styles.editorLinks}>
+                  <button
+                    className={styles.back}
+                    type="button"
+                    disabled={busy || uncertain}
+                    onClick={backToList}
+                  >
+                    <NavIcon name="chevron" />
+                    همهٔ رویدادها
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.back}
+                    onClick={() => {
+                      setReportKind(rule.kind);
+                      switchView("deliveries");
+                      requestAnimationFrame(() =>
+                        document.getElementById("delivery-kind")?.focus(),
+                      );
+                    }}
+                  >
+                    گزارش این رویداد
+                  </button>
+                </div>
                 <div className={styles.ruleHeading}>
                   <div>
                     <h2 ref={heading} tabIndex={-1}>
@@ -590,52 +613,34 @@ export function NotificationCenter({
                     <details className={styles.settings}>
                       <summary>متن اعلان و پیامک</summary>
                       <div className={styles.settingFields}>
-                        <p id="template-help" className={styles.muted}>
-                          متغیرهای مجاز: <bdi>{"{event}"}</bdi> نام رویداد،{" "}
-                          <bdi>{"{center}"}</bdi> نام مرکز و{" "}
-                          <bdi>{"{date}"}</bdi> زمان رویداد به میلادی.
+                        <p className={styles.muted}>
+                          در هر کادر، نشانگر را در محل دلخواه بگذارید و از «درج
+                          متغیر» نام مرکز، نام رویداد یا زمان آن را انتخاب کنید.
                         </p>
-                        <label htmlFor="notice-title">
-                          عنوان اعلان
-                          <input
-                            id="notice-title"
-                            name="title"
-                            required
-                            maxLength={120}
-                            value={cfg.title}
-                            aria-describedby="template-help"
-                            onChange={(e) => change("title", e.target.value)}
-                          />
-                        </label>
-                        <label htmlFor="notice-body">
-                          متن اعلان داخل برنامه
-                        </label>
-                        <textarea
-                          id="notice-body"
+                        <TemplateField
+                          name="title"
+                          label="عنوان اعلان"
+                          value={cfg.title}
+                          limit={120}
+                          onChange={(value) => change("title", value)}
+                        />
+                        <TemplateField
                           name="body"
-                          required
-                          maxLength={2000}
-                          rows={3}
+                          label="متن اعلان داخل برنامه"
                           value={cfg.body}
-                          aria-describedby="template-help"
-                          onChange={(e) => change("body", e.target.value)}
+                          limit={2000}
+                          onChange={(value) => change("body", value)}
                         />
-                        <label htmlFor="notice-sms">متن پیامک</label>
-                        <textarea
-                          id="notice-sms"
+                        <TemplateField
                           name="sms"
-                          required
-                          maxLength={480}
-                          rows={3}
+                          label="متن پیامک"
                           value={cfg.sms}
-                          aria-describedby="template-help sms-count"
-                          onChange={(e) => change("sms", e.target.value)}
+                          limit={480}
+                          onChange={(value) => change("sms", value)}
                         />
-                        <p id="sms-count" className={styles.muted}>
-                          {Array.from(cfg.sms).length.toLocaleString("fa-IR")}{" "}
-                          از ۴۸۰ نویسهٔ قالب؛ متن نهایی با جایگزینی متغیرها ممکن
-                          است بلندتر باشد و هزینه به تعداد بخش‌های پیامک بستگی
-                          دارد.
+                        <p className={styles.muted}>
+                          طول پیامک پس از جایگزینی متغیرها تغییر می‌کند. هزینه
+                          به تعداد بخش‌های پیامک بستگی دارد.
                         </p>
                       </div>
                     </details>
@@ -791,25 +796,42 @@ export function NotificationCenter({
                     className={styles.preview}
                     aria-label="پیش‌نمایش پیام"
                   >
-                    {cfg.channels.includes("inapp") && (
-                      <>
-                        <h3>{preview.title}</h3>
-                        <p>{preview.body}</p>
-                      </>
-                    )}
-                    {cfg.channels.includes("sms") && (
-                      <>
-                        <h4>پیامک</h4>
-                        <p>{preview.sms}</p>
-                      </>
-                    )}
-                    <small>
-                      نزدیک‌ترین زمان مجاز در این شبیه‌سازی:{" "}
-                      {date(preview.dueAt)} · {preview.timezone}
-                    </small>
-                    <p>
-                      نمونهٔ متنی است؛ انتخاب مخاطب واقعی و ارسال انجام نشده است.
+                    <h3>پیش‌نمایش پیام</h3>
+                    <p className={styles.muted}>
+                      این نمونه برای کسی ارسال نشده است.
                     </p>
+                    <div className={styles.samples}>
+                      {cfg.channels.includes("inapp") && (
+                        <div>
+                          <h4>اعلان داخل برنامه</h4>
+                          <strong>{preview.title}</strong>
+                          <p>{preview.body}</p>
+                        </div>
+                      )}
+                      {cfg.channels.includes("sms") && (
+                        <div>
+                          <h4>پیامک</h4>
+                          <p>{preview.sms}</p>
+                          <small>
+                            {Array.from(preview.sms).length.toLocaleString(
+                              "fa-IR",
+                            )}{" "}
+                            نویسه در این نمونه
+                          </small>
+                        </div>
+                      )}
+                    </div>
+                    <p>
+                      مخاطبان انتخاب‌شده —{" "}
+                      {cfg.audiences.map((key) => audiences[key]).join("، ")}
+                    </p>
+                    <p>
+                      نخستین زمان مجاز در این نمونه به وقت تهران —{" "}
+                      {date(preview.dueAt)}
+                    </p>
+                    {!cfg.enabled && (
+                      <strong>ارسال خودکار این رویداد خاموش است.</strong>
+                    )}
                   </section>
                 )}
                 {history.length > 0 && (

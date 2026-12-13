@@ -16,15 +16,18 @@ export function DeliveryList({
   center,
   admin = false,
   rules = [],
+  kind = "",
+  onKindChange,
 }: {
   center: string;
   admin?: boolean;
   rules?: Rule[];
+  kind?: string;
+  onKindChange?: (kind: string) => void;
 }) {
   const root = `/api/centers/${encodeURIComponent(center)}/notifications`;
   const [data, D] = useState<Page | null>(null),
     [page, P] = useState(1),
-    [kind, K] = useState(""),
     [state, S] = useState(""),
     [channel, C] = useState(""),
     [refresh, R] = useState(0),
@@ -33,6 +36,14 @@ export function DeliveryList({
     [message, M] = useState("");
   const filter = new URLSearchParams({ kind, state, channel }).toString();
   const filtered = Boolean(kind || state || channel);
+  const results = useRef<HTMLParagraphElement>(null);
+  const moving = useRef(false);
+  useEffect(() => {
+    if (moving.current && data) {
+      moving.current = false;
+      results.current?.focus();
+    }
+  }, [data]);
   const actions = useRef(
     new Map<
       string,
@@ -162,7 +173,7 @@ export function DeliveryList({
               <button
                 type="button"
                 onClick={() => {
-                  K("");
+                  onKindChange?.("");
                   S("");
                   C("");
                   P(1);
@@ -183,7 +194,7 @@ export function DeliveryList({
                 id="delivery-kind"
                 value={kind}
                 onChange={(e) => {
-                  K(e.target.value);
+                  onKindChange?.(e.target.value);
                   P(1);
                 }}
               >
@@ -241,12 +252,22 @@ export function DeliveryList({
         </div>
       )}
       <p role="status">{message}</p>
-      {!data && !error && <p>در حال دریافت اعلان‌ها…</p>}
+      {!data && !error && (
+        <p>
+          {admin ? "در حال دریافت گزارش ارسال…" : "در حال دریافت اعلان‌ها…"}
+        </p>
+      )}
       {data && (
         <>
-          <p aria-live="polite" className={styles.muted}>
+          <p
+            ref={results}
+            tabIndex={-1}
+            aria-live="polite"
+            className={styles.muted}
+          >
             {data.total.toLocaleString("fa-IR")} {admin ? "ارسال" : "اعلان"}
-            {data.total > 30 && " · صفحهٔ " + page.toLocaleString("fa-IR")}
+            {data.total > 30 &&
+              ` · صفحهٔ ${page.toLocaleString("fa-IR")} از ${Math.ceil(data.total / 30).toLocaleString("fa-IR")}`}
           </p>
           {!data.items.length ? (
             <div className={styles.empty}>
@@ -305,7 +326,9 @@ export function DeliveryList({
                         {audiences[item.audience]}
                         {item.subject ? ` · هنرجو: ${item.subject}` : ""}
                       </p>
-                      <p>{item.detail}</p>
+                      {item.detail && (
+                        <p className={styles.deliveryDetail}>{item.detail}</p>
+                      )}
                       <details>
                         <summary>متن و جزئیات ارسال</summary>
                         <strong>{item.title}</strong>
@@ -389,14 +412,20 @@ export function DeliveryList({
               <button
                 type="button"
                 disabled={page === 1 || busy}
-                onClick={() => P((p) => p - 1)}
+                onClick={() => {
+                  moving.current = true;
+                  P((p) => p - 1);
+                }}
               >
                 صفحهٔ قبل
               </button>
               <button
                 type="button"
                 disabled={page * 30 >= data.total || busy}
-                onClick={() => P((p) => p + 1)}
+                onClick={() => {
+                  moving.current = true;
+                  P((p) => p + 1);
+                }}
               >
                 صفحهٔ بعد
               </button>
