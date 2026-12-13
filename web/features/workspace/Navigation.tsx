@@ -9,7 +9,7 @@ export function navigationPath(path: string) {
     .replace(/\/calendar\/(?:publications|changes)\/.*$/, "/calendar/weekly");
 }
 export type Entry = { href: string; title: string; group?: string };
-const groupIcons: Record<string, string> = {
+export const groupIcons: Record<string, string> = {
   "کاربران و دسترسی‌ها": "users",
   "آموزش و برنامه‌ریزی": "education",
   "هنرجویان و خانواده": "students",

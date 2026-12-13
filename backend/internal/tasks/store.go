@@ -112,7 +112,8 @@ func (s Store) File(ctx context.Context, hash []byte, center, id string, revisio
 	var name string
 	var data []byte
 	err = tx.QueryRowContext(ctx, `SELECT filename,attachment FROM task_changes n JOIN center_tasks t ON t.center=n.center AND t.id=n.task_id
- WHERE n.center=$1 AND n.task_id=$2 AND n.revision=$3 AND n.attachment IS NOT NULL AND ($4 OR t.owner_id=$5 OR t.helper_id=$5)`, center, id, revision, actor.Manager, actor.ID).Scan(&name, &data)
+ WHERE n.center=$1 AND n.task_id=$2 AND n.revision=$3 AND n.action='note' AND n.filename<>''
+ AND octet_length(n.attachment)>0 AND ($4 OR t.owner_id=$5 OR t.helper_id=$5)`, center, id, revision, actor.Manager, actor.ID).Scan(&name, &data)
 	if errors.Is(err, sql.ErrNoRows) {
 		err = access.Denied
 	}
@@ -200,7 +201,7 @@ func (s Store) Save(ctx context.Context, hash []byte, center string, p Change) (
 		}
 	}
 	_, err = tx.ExecContext(ctx, `INSERT INTO task_changes(center,task_id,actor,request_id,fingerprint,revision,action,comment,filename,attachment)
- VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, center, id, actor.ID, p.RequestID, fingerprint[:], p.Revision+1, p.Action, p.Comment, p.Filename, p.Attachment)
+ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,NULLIF($10::bytea,''::bytea))`, center, id, actor.ID, p.RequestID, fingerprint[:], p.Revision+1, p.Action, p.Comment, p.Filename, p.Attachment)
 	if err != nil {
 		return "", err
 	}

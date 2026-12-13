@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { SmsSettings } from "../identity/SmsSettings";
+import { normalizeSearch } from "../workspace/search";
 import { NavIcon } from "../workspace/NavIcon";
 import { api, audiences, date, json, type Config, type Rule } from "./types";
 import { DeliveryList } from "./DeliveryList";
@@ -37,7 +38,7 @@ export function NotificationCenter({
     [selected, S] = useState(""),
     [cfg, C] = useState<Config | null>(null),
     [search, Q] = useState(""),
-    [enabledOnly, F] = useState(false),
+    [filter, setFilter] = useState("all"),
     [busy, B] = useState(false),
     [loading, L] = useState(true),
     [error, E] = useState(""),
@@ -54,6 +55,7 @@ export function NotificationCenter({
       config: Config;
     } | null>(null),
     errorRef = useRef<HTMLDivElement>(null),
+    searchInput = useRef<HTMLInputElement>(null),
     heading = useRef<HTMLHeadingElement>(null);
   const rule = rules.find((r) => r.kind === selected),
     dirty =
@@ -226,15 +228,34 @@ export function NotificationCenter({
     C(null);
     E("");
     M("");
-    requestAnimationFrame(() =>
-      document.getElementById("event-" + previous)?.focus(),
-    );
+    requestAnimationFrame(() => {
+      const row = document.getElementById("event-" + previous);
+      (row ?? searchInput.current)?.focus();
+    });
   }
-  const filtered = rules.filter(
-    (r) =>
-      (!enabledOnly || r.config.enabled) &&
-      (r.title.includes(search.trim()) || r.category.includes(search.trim())),
-  );
+  function resetFilters() {
+    Q("");
+    setFilter("all");
+    searchInput.current?.focus();
+  }
+  const term = normalizeSearch(search);
+  const filtered = rules.filter(({ title, category, config }) => {
+    if (
+      term &&
+      ![title, category].some((label) => normalizeSearch(label).includes(term))
+    )
+      return false;
+    if (filter === "all") return true;
+    if (filter === "disabled") return !config.enabled;
+    if (!config.enabled) return false;
+    if (filter === "enabled") return true;
+    if (filter === "both")
+      return (
+        config.channels.includes("sms") && config.channels.includes("inapp")
+      );
+    return config.channels.includes(filter);
+  });
+  const filtering = filter !== "all" || !!search;
   const sections = [
     ...(manageEvents
       ? [
@@ -305,20 +326,40 @@ export function NotificationCenter({
               <div className={styles.directory}>
                 <div className={styles.toolbar}>
                   <input
+                    ref={searchInput}
                     type="search"
                     aria-label="جست‌وجوی رویداد"
                     placeholder="جست‌وجوی رویداد یا دسته"
                     value={search}
                     onChange={(e) => Q(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") Q("");
+                    }}
                   />
-                  <label className={styles.check}>
-                    <input
-                      type="checkbox"
-                      checked={enabledOnly}
-                      onChange={(e) => F(e.target.checked)}
-                    />
-                    فقط فعال‌ها
-                  </label>
+                  <select
+                    aria-label="وضعیت و روش ارسال"
+                    value={filter}
+                    onChange={(event) => setFilter(event.target.value)}
+                  >
+                    <option value="all">همهٔ رویدادها</option>
+                    <option value="enabled">فعال‌ها</option>
+                    <option value="sms">پیامک فعال</option>
+                    <option value="inapp">اعلان داخلی فعال</option>
+                    <option value="both">هر دو کانال فعال</option>
+                    <option value="disabled">غیرفعال‌ها</option>
+                  </select>
+                </div>
+                <div className={styles.summary}>
+                  <span role="status">
+                    {filtering
+                      ? `${filtered.length.toLocaleString("fa-IR")} از ${rules.length.toLocaleString("fa-IR")} رویداد`
+                      : `${rules.length.toLocaleString("fa-IR")} رویداد، ${rules.filter((r) => r.config.enabled).length.toLocaleString("fa-IR")} فعال`}
+                  </span>
+                  {filtering && filtered.length > 0 && (
+                    <button type="button" onClick={resetFilters}>
+                      پاک کردن فیلترها
+                    </button>
+                  )}
                 </div>
                 {[...new Set(filtered.map((r) => r.category))].map(
                   (category) => (
@@ -334,7 +375,16 @@ export function NotificationCenter({
                             type="button"
                             onClick={() => select(r)}
                           >
-                            <strong>{r.title}</strong>
+                            <strong>
+                              {r.title}
+                              {r.config.enabled && (
+                                <small>
+                                  {r.config.audiences
+                                    .map((key) => audiences[key])
+                                    .join("، ")}
+                                </small>
+                              )}
+                            </strong>
                             <span data-enabled={r.config.enabled}>
                               {r.config.enabled
                                 ? r.config.channels
@@ -353,17 +403,11 @@ export function NotificationCenter({
                 {!filtered.length && (
                   <div className={styles.empty}>
                     <p>
-                      {enabledOnly && !search
+                      {!term && filter === "enabled"
                         ? "هنوز رویدادی را فعال نکرده‌اید."
-                        : "رویدادی پیدا نشد."}
+                        : "رویدادی با این شرایط پیدا نشد. نام یا روش ارسال را تغییر دهید."}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        Q("");
-                        F(false);
-                      }}
-                    >
+                    <button type="button" onClick={resetFilters}>
                       نمایش همهٔ رویدادها
                     </button>
                   </div>

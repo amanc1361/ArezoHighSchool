@@ -1,3 +1,4 @@
+import { recordAccess } from "./fixtures/record-access.mts";
 import { chromium, request, type APIRequestContext } from "playwright-core";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
@@ -150,23 +151,31 @@ async function matrix() {
   console.log(rows.length, "API checks", mismatches);
   assert.equal(mismatches.length, 0);
 }
-if (mode === "api") await matrix();
+if (mode === "api") {
+  await matrix();
+  await recordAccess(login, fixture, dir);
+}
 
 function fixture(sql: string) {
-  execFileSync("docker", [
-    "exec",
-    "arezo-builder-acceptance-db",
-    "psql",
-    "-X",
-    "-v",
-    "ON_ERROR_STOP=1",
-    "-U",
-    "postgres",
-    "-d",
-    db,
-    "-c",
-    sql,
-  ]);
+  return execFileSync(
+    "docker",
+    [
+      "exec",
+      "arezo-builder-acceptance-db",
+      "psql",
+      "-X",
+      "-At",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-U",
+      "postgres",
+      "-d",
+      db,
+      "-c",
+      sql,
+    ],
+    { encoding: "utf8" },
+  ).trim();
 }
 async function browserChecks() {
   const browser = await chromium.launch({
@@ -207,9 +216,27 @@ async function browserChecks() {
       if (role === "accessfinance") assert.equal(primary, root + "/tuition");
       if (role === "deputy") assert.equal(primary, root + "/tasks");
       if (role === "guardian") assert.equal(primary, root + "/family");
-      for (const width of [1440, 390]) {
+      for (const width of user === "manager"
+        ? [1440, 1024, 768, 320, 390]
+        : [1440, 390]) {
         await page.setViewportSize({ width, height: 960 });
         await page.evaluate(() => document.fonts.ready);
+        if (expected.length > 6) {
+          const field = directory.getByRole("searchbox");
+          assert.ok(
+            await field.evaluate((el) => {
+              const style = getComputedStyle(el);
+              const icon = el.previousElementSibling!.getBoundingClientRect();
+              const start =
+                el.getBoundingClientRect().right -
+                parseFloat(style.paddingInlineStart);
+              return (
+                start < icon.left && parseFloat(style.paddingInlineEnd) >= 44
+              );
+            }),
+            "search text must clear both controls",
+          );
+        }
         await page.screenshot({
           fullPage: true,
           animations: "disabled",
@@ -220,6 +247,32 @@ async function browserChecks() {
             () => document.documentElement.scrollWidth <= innerWidth,
           ),
         );
+      }
+      assert.equal(
+        await page.locator(`.dashboard-shortcuts a[href="${primary}"]`).count(),
+        0,
+      );
+      if (expected.length > 6) {
+        const search = directory.getByRole("searchbox");
+        await search.fill("پيامك");
+        await directory.getByText("۱ بخش پیدا شد").waitFor();
+        assert.equal(
+          await directory.locator("a").getAttribute("href"),
+          root + "/sms",
+        );
+        if (user === "manager") {
+          await page.screenshot({ path: dir + "/school-admin-search.png" });
+        }
+        await search.press("Escape");
+        assert.equal(await directory.locator("a").count(), expected.length);
+        await search.fill("بخش ناموجود");
+        await directory.getByText(/بخشی پیدا نشد/).waitFor();
+        assert.equal(await directory.locator("a").count(), 0);
+        await directory
+          .getByRole("button", { name: "پاک کردن جست‌وجو" })
+          .click();
+        assert.ok(await search.evaluate((el) => document.activeElement === el));
+        assert.equal(await directory.locator("a").count(), expected.length);
       }
       if (role === "teacher") {
         const childPath = "/api/centers/school/family/children";
@@ -287,6 +340,30 @@ async function browserChecks() {
         await page
           .getByText("به اطلاعات مالی این مرکز دسترسی ندارید.")
           .waitFor();
+      }
+      if (user === "manager" || role === "teacher") {
+        const id = await fs.readFile(dir + "/task-id.txt", "utf8");
+        await page.goto(root + "/tasks?task=" + id);
+        const link = page.getByRole("link", {
+          name: "sample.txt",
+          exact: true,
+        });
+        if (user === "manager") {
+          await link.waitFor();
+          assert.equal(await page.locator('a[href*="/files/"]').count(), 1);
+          const downloaded = page.waitForEvent("download");
+          await link.click();
+          const file = await downloaded;
+          assert.equal(file.suggestedFilename(), "sample.txt");
+          assert.equal(
+            await fs.readFile(await file.path(), "utf8"),
+            "فایل ساختگی برای آزمون دسترسی",
+          );
+        } else {
+          await page.getByText("این کار در دسترس شما نیست.").waitFor();
+          assert.equal(await link.count(), 0);
+          assert.equal(await page.getByText("یادداشت آزمایشی").count(), 0);
+        }
       }
       assert.deepEqual(errors, []);
       console.log(user, center, "OK", actual.length);

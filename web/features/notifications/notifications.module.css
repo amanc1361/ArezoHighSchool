@@ -81,7 +81,6 @@
   font-weight: 700;
 }
 .formbody .check,
-.toolbar .check,
 .actionform .check {
   display: flex;
   align-items: center;
@@ -392,19 +391,31 @@
   border-color: var(--action);
 }
 .toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 27%);
+  gap: 0.75rem;
+}
+.toolbar select {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-block-end: 1.2rem;
+  flex-wrap: wrap;
+  min-block-size: 48px;
+  color: var(--secondary);
+  font-size: .86rem;
 }
-.toolbar input[type="search"] {
-  max-inline-size: 26rem;
-  flex: 1;
+.summary button {
+  color: var(--action);
+  background: transparent;
+  border: none;
+  font-size: inherit;
 }
-.toolbar .check {
-  flex-shrink: 0;
-  font-size: 0.92rem;
+.summary button:hover {
+  text-decoration: underline;
 }
 .directory {
   display: grid;
@@ -453,6 +464,14 @@
 .eventRow strong {
   font-size: 1rem;
   font-weight: 600;
+}
+.eventRow small {
+  display: block;
+  margin-block-start: 4px;
+  color: var(--secondary);
+  font-weight: 400;
+  font-size: .84rem;
+  line-height: 1.8;
 }
 .eventRow span {
   font-size: 0.875rem;
@@ -517,11 +536,7 @@
   }
   .toolbar {
     gap: 0.6rem;
-    flex-wrap: wrap;
-    margin-block-end: 0.8rem;
-  }
-  .toolbar input[type="search"] {
-    flex-basis: 10rem;
+    grid-template-columns: minmax(0, 1fr);
   }
   .directory .eventRow {
     grid-template-columns: minmax(0, 1fr) auto;

@@ -6,13 +6,7 @@ import { PhoneFlow } from "../../../../features/identity/PhoneFlow";
 import { FeatureDecisions } from "../../../../features/identity/FeatureDecisions";
 import { currentWorkspace } from "../../../../features/identity/server";
 
-const icons: Record<string, string> = {
-  "کاربران و دسترسی‌ها": "users",
-  "آموزش و برنامه‌ریزی": "education",
-  "هنرجویان و خانواده": "students",
-  "سنجش و آزمون": "exam",
-  "مدیریت سامانه": "settings",
-};
+import { Directory } from "../../../../features/workspace/Directory";
 
 function welcomeText(href: string | undefined, hasFamilyLinks: boolean) {
   switch (href?.split("/").at(-1)) {
@@ -44,8 +38,6 @@ export default async function WorkspacePage({ params }: {
     </section>
   );
   const entries = workspaceEntries(center, workspace).filter((item) => item.group);
-  const groups = Array.from(new Set(entries.map((item) => item.group!)))
-    .sort((a, b) => Number(entries.filter((item) => item.group === b).length > 6) - Number(entries.filter((item) => item.group === a).length > 6));
   const quickPaths = workspace.role === "guardian"
     ? ["/family"]
     : ["/classroom", "/calendar/agenda", "/calendar/weekly", "/exams", "/reports"];
@@ -71,22 +63,12 @@ export default async function WorkspacePage({ params }: {
         <div className="dashboard-art"><img src="/assets/art.webp" alt="نقاشی روستای زیر ماه" width="960" height="640" /></div>
       </section>
       {quick.length > 1 && <nav className="dashboard-shortcuts" aria-label="دسترسی‌های پرکاربرد">
-        {quick.map((item) => <Link href={item.href} key={item.href}>
-          <NavIcon name={icons[item.group!] || "education"} />
+        {quick.slice(1).map((item) => <Link href={item.href} key={item.href}>
+          <NavIcon name={item.href.includes("/calendar/") ? "calendar" : item.href.endsWith("/exams") ? "exam" : "students"} />
           <strong>{item.title}</strong><span aria-hidden>←</span>
         </Link>)}
       </nav>}
-      {groups.length > 0 && <section className="dashboard-directory" aria-labelledby="dashboard-directory-title">
-        <div className="dashboard-section-title"><h2 id="dashboard-directory-title">بخش‌های میز کار</h2><p>بر اساس دسترسی حساب شما</p></div>
-        <div className="dashboard-groups">
-          {groups.map((group) => <section className={"dashboard-group" + (entries.filter((item) => item.group === group).length > 6 ? " dashboard-group-wide" : "")} key={group}>
-            <h3><NavIcon name={icons[group]} />{group}</h3>
-            <div>{entries.filter((item) => item.group === group).map((item) =>
-              <Link key={item.href} href={item.href}><span>{item.title}</span><span aria-hidden>←</span></Link>
-            )}</div>
-          </section>)}
-        </div>
-      </section>}
+      {entries.length > 0 && <Directory entries={entries} />}
       <FeatureDecisions items={workspace.features} />
       {!workspace.hasMobile && <PhoneFlow purpose="link" center={center} />}
     </div>

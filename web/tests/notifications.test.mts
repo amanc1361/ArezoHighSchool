@@ -51,9 +51,18 @@ test('custom notification rules, independent channels, own inbox and immediate g
  await admin.getByRole('searchbox').waitFor();
  await admin.setViewportSize({width:390,height:900});
  const search=admin.getByRole('searchbox',{name:'جست‌وجوی رویداد'});
- await search.fill('آزمون');
+ const method=admin.getByLabel('وضعیت و روش ارسال',{exact:true});
+ await method.selectOption('sms');
+ await admin.getByRole('button',{name:'نمایش همهٔ رویدادها'}).click();
+ assert.equal(await method.inputValue(),'all');
+ assert.ok(await search.evaluate(el=>document.activeElement===el));
+ await method.selectOption('disabled');
+ await search.fill('ازمون');
  await admin.getByRole('button').filter({hasText:'انتشار آزمون برای داوطلبان'}).click();
  await admin.getByRole('button',{name:'همهٔ رویدادها'}).click();
+ assert.equal(await method.inputValue(),'disabled');
+ await admin.getByRole('button',{name:'پاک کردن فیلترها'}).click();
+ assert.equal(await search.inputValue(),'');
  await search.fill('حضور');
  await admin.getByRole('button').filter({hasText:'نهایی‌شدن دفتر حضور'}).click();
  await admin.getByRole('heading',{name:'نهایی‌شدن دفتر حضور',exact:true}).waitFor();
@@ -65,6 +74,20 @@ test('custom notification rules, independent channels, own inbox and immediate g
  await admin.getByRole('checkbox',{name:'ارسال خودکار برای این رویداد',exact:true}).check();await admin.getByRole('checkbox',{name:'پیامک',exact:true}).check();await admin.getByRole('checkbox',{name:'دبیر تخصیص‌یافته',exact:true}).check();await admin.getByRole('checkbox',{name:'مدیر مرکز',exact:true}).check();for(const name of ['حاضر','با تأخیر','غیبت موجه'])await admin.getByRole('checkbox',{name,exact:true}).uncheck();assert.equal(await admin.locator('input[name=sender]').count(),0);assert.ok(!('sender' in (await rule()).config));await admin.getByLabel('متن پیامک',{exact:true}).fill('{center}؛ دفتر حضور تازه نهایی شد. جزئیات در سامانه.');
  await admin.getByRole('button',{name:'پیش‌نمایش بدون ارسال',exact:true}).click();await admin.getByRole('region',{name:'پیش‌نمایش پیام',exact:true}).waitFor();assert.equal((await admin.request.get(root+'/deliveries')).status(),200);assert.equal((await(await admin.request.get(root+'/deliveries')).json()).total,0);await capture(admin,'preview');
  const saved=admin.waitForResponse(r=>r.request().method()==='PUT'&&r.url().endsWith('/rules/attendance.finalized'));await admin.getByRole('button',{name:'ذخیرهٔ تغییرات',exact:true}).press('Enter');assert.equal((await saved).status(),200);assert.equal((await rule()).revision,1);await admin.getByRole('button',{name:'سابقهٔ نسخه‌ها',exact:true}).click();await admin.getByRole('heading',{name:'سابقهٔ تغییرات',exact:true}).waitFor();await capture(admin,'history');
+ const catalog=await actor(f.user);
+ await catalog.goto(route);
+ const channel=catalog.getByLabel('وضعیت و روش ارسال',{exact:true});
+ const activeRow=catalog.locator('[id="event-attendance.finalized"]');
+ for(const option of ['enabled','sms','inapp','both']){
+   await channel.selectOption(option);
+   await activeRow.waitFor();
+   assert.match(await activeRow.innerText(),/دبیر تخصیص‌یافته/);
+   assert.equal(await catalog.locator('button[id^="event-"]').count(),1);
+ }
+ await capture(catalog,'active-channels');
+ await channel.selectOption('disabled');
+ await activeRow.waitFor({state:'detached'});
+ await catalog.close();
  await admin.getByLabel('متن پیامک',{exact:true}).fill('{privateNote}');await admin.getByRole('button',{name:'پیش‌نمایش بدون ارسال',exact:true}).click();await admin.locator('p[role="alert"]').waitFor();await capture(admin,'invalid');await admin.getByLabel('متن پیامک',{exact:true}).fill('{center}؛ {event}. پیام سفارشی مدیر.');
  let lost=false;await admin.route('**/notifications/rules/attendance.finalized',async route=>{if(route.request().method()==='PUT'&&!lost){lost=true;await route.fetch();await route.abort('failed')}else await route.continue()});await admin.getByRole('button',{name:'ذخیرهٔ تغییرات',exact:true}).click();await admin.getByRole('button',{name:'پیگیری همان درخواست ذخیره',exact:true}).waitFor();await capture(admin,'uncertain');await admin.getByRole('button',{name:'پیگیری همان درخواست ذخیره',exact:true}).click();await admin.getByRole('button',{name:'پیگیری همان درخواست ذخیره',exact:true}).waitFor({state:'hidden'});assert.equal((await rule()).revision,2);await admin.unroute('**/notifications/rules/attendance.finalized');
  const r=await rule();assert.equal((await admin.request.put(root+'/rules/attendance.finalized',{data:{requestId:randomUUID(),revision:r.revision,config:{...r.config,title:'{event} · نسخهٔ هم‌زمان'}}})).status(),200);await admin.getByLabel('عنوان اعلان',{exact:true}).fill('تغییر محلی حفظ می‌شود');await admin.getByRole('button',{name:'ذخیرهٔ تغییرات',exact:true}).click();await admin.locator('p[role="alert"]').waitFor();assert.equal(await admin.getByLabel('عنوان اعلان',{exact:true}).inputValue(),'تغییر محلی حفظ می‌شود');await capture(admin,'conflict');admin.once('dialog',d=>d.accept());await admin.getByRole('button',{name:'بازخوانی نسخهٔ ثبت‌شده',exact:true}).click();await admin.waitForFunction(()=>document.querySelector<HTMLInputElement>('#notice-title')?.value.includes('نسخهٔ هم‌زمان'));assert.equal((await rule()).revision,3);

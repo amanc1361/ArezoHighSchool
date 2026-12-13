@@ -7,6 +7,7 @@ export function NavIcon({
   style?: CSSProperties;
 }) {
   const shapes: Record<string, string[]> = {
+    search: ["M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14", "m15 15 6 6"],
     home: ["m3 10 9-7 9 7", "M5 9v12h14V9", "M9 21v-8h6v8"],
     users: [
       "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
