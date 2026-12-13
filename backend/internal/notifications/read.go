@@ -37,7 +37,7 @@ func (s Store) List(ctx context.Context, h []byte, c string, admin bool, page in
 	if e != nil {
 		return out, e
 	}
-	where := `e.center=$1 AND ($2::boolean OR (d.account_id=$3 AND d.channel='inapp' AND d.state='available' AND notification_recipient_allowed(e.id,d.account_id,d.audience,d.subject_id) AND notification_event_current(e.id))) AND ($4='' OR e.kind=$4) AND ($5='' OR d.state=$5 OR ($2 AND $5='attention' AND d.state IN ('blocked','failed','uncertain'))) AND ($6='' OR d.channel=$6)`
+	where := `e.center=$1 AND ($2::boolean OR (d.account_id=$3 AND d.channel='inapp' AND d.state='available' AND notification_recipient_allowed(e.id,d.account_id,d.audience,d.subject_id) AND notification_event_current(e.id))) AND ($4='' OR e.kind=$4) AND ($5='' OR d.state=$5 OR (NOT $2 AND $5='unread' AND d.read_at IS NULL) OR ($2 AND $5='attention' AND d.state IN ('blocked','failed','uncertain'))) AND ($6='' OR d.channel=$6)`
 	args := []any{c, admin, account, kind, state, channel}
 	if e = tx.QueryRowContext(ctx, "SELECT count(*) FROM notification_deliveries d JOIN notification_events e ON e.id=d.event_id WHERE "+where, args...).Scan(&out.Total); e != nil {
 		return out, e

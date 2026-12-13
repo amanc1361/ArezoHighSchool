@@ -3,7 +3,8 @@ import type { Entry } from "./Navigation";
 
 export function workspaceEntries(center: string, w: components["schemas"]["Workspace"]): Entry[] {
   const base = "/workspace/" + encodeURIComponent(center);
-  const items: Entry[] = [{ href: base, title: "پیشخوان" }, {href:base+"/inbox",title:"اعلان‌های من",group:"پیام‌ها و اطلاع‌رسانی"}];
+  const items: Entry[] = [{ href: base, title: "پیشخوان" }];
+  const managesMessages = w.smsAdmin || w.grants.includes("notifications.manage");
   if (w.grants.includes("members.view"))
     items.push({
       href: base + "/members",
@@ -69,12 +70,15 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       group: "هنرجویان و خانواده",
       title: "فرزندان من",
     });
-  if (w.smsAdmin || w.grants.includes("notifications.manage"))
-    items.push({
-      href: base + "/sms",
-      group: "مدیریت سامانه",
-      title: "مدیریت پیام",
-    });
+  items.push({
+    href: base + "/sms",
+    title: managesMessages ? "مدیریت پیام" : "پیام‌های من",
+    group: managesMessages
+      ? "مدیریت سامانه"
+      : w.role === "student" || w.role === "guardian"
+        ? "هنرجویان و خانواده"
+        : "آموزش و برنامه‌ریزی",
+  });
   if (center === "school" && w.grants.includes("site.edit"))
     items.push({
       href: base + "/site",

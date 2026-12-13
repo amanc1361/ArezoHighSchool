@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { SmsSettings } from "../identity/SmsSettings";
 import { NavIcon } from "../workspace/NavIcon";
 import { api, audiences, date, json, type Config, type Rule } from "./types";
@@ -25,9 +26,11 @@ const days = [
 export function NotificationCenter({
   center,
   smsAdmin,
+  manageEvents,
 }: {
   center: string;
   smsAdmin: boolean;
+  manageEvents: boolean;
 }) {
   const root = `/api/centers/${encodeURIComponent(center)}/notifications`;
   const [rules, R] = useState<Rule[]>([]),
@@ -44,8 +47,7 @@ export function NotificationCenter({
     [preview, P] = useState<Record<string, string> | null>(null),
     [history, H] = useState<
       { revision: number; config: Config; createdAt: string; actor: string }[]
-    >([]),
-    [view, V] = useState("rules");
+    >([]);
   const pending = useRef<{
       requestId: string;
       revision: number;
@@ -57,6 +59,7 @@ export function NotificationCenter({
     dirty =
       !!cfg && !!rule && JSON.stringify(cfg) !== JSON.stringify(rule.config);
   useEffect(() => {
+    if (!manageEvents) return;
     const abort = new AbortController();
     api<Rule[]>(root + "/rules", { signal: abort.signal })
       .then(R)
@@ -65,7 +68,7 @@ export function NotificationCenter({
       })
       .finally(() => L(false));
     return () => abort.abort();
-  }, [root]);
+  }, [root, manageEvents]);
   useEffect(() => {
     if (!dirty && !uncertain) return;
     const warn = (e: BeforeUnloadEvent) => {
@@ -233,10 +236,26 @@ export function NotificationCenter({
       (r.title.includes(search.trim()) || r.category.includes(search.trim())),
   );
   const sections = [
-    ["rules", "رویدادها"],
-    ["deliveries", "گزارش ارسال"],
+    ...(manageEvents
+      ? [
+          ["rules", "رویدادها"],
+          ["deliveries", "گزارش ارسال"],
+        ]
+      : []),
+    ["inbox", "صندوق من"],
     ...(smsAdmin ? [["gateway", "سرویس پیامک"]] : []),
   ];
+  const requested = useSearchParams().get("view");
+  const view =
+    sections.find(([key]) => key === requested)?.[0] ?? sections[0][0];
+
+  function switchView(key: string) {
+    if (key === view) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("view", key);
+    window.history.pushState(null, "", url);
+  }
+
   return (
     <div className={styles.center}>
       <nav className={styles.tabs} aria-label="مدیریت پیام">
@@ -245,7 +264,7 @@ export function NotificationCenter({
             type="button"
             key={key}
             aria-pressed={view === key}
-            onClick={() => V(key)}
+            onClick={() => switchView(key)}
           >
             {label}
           </button>
@@ -256,6 +275,7 @@ export function NotificationCenter({
           <SmsSettings />
         </div>
       )}
+      {view === "inbox" && <DeliveryList center={center} />}
       {view === "deliveries" && (
         <DeliveryList center={center} admin rules={rules} />
       )}

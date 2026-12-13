@@ -16,7 +16,12 @@ test('custom notification rules, independent channels, own inbox and immediate g
  const owner=await browser.newPage({baseURL:process.env.AREZO_TEST_WEB_URL,viewport:{width:1440,height:1000}});
  owner.on('pageerror',e=>errors.push(e.message));
  assert.equal((await owner.request.post('/api/session',{data:{username:'manager',password:'Arezo-demo-1405',center:'school'}})).status(),204);
- await owner.goto('/workspace/school/sms');
+ await owner.goto('/workspace/school');
+ const directory=owner.locator('.dashboard-directory');
+ assert.equal(await directory.locator('a[href$="/sms"]').count(),1);
+ assert.equal(await owner.locator('.workspace-sidebar a[href$="/sms"]').count(),1);
+ assert.equal(await owner.getByText('پیام‌ها و اطلاع‌رسانی',{exact:true}).count(),0);
+ await directory.getByRole('link',{name:'مدیریت پیام',exact:true}).click();
  await owner.getByRole('heading',{name:'مدیریت پیام',exact:true}).waitFor();
  await owner.getByRole('button',{name:'سرویس پیامک',exact:true}).click();
  const sender=owner.getByLabel('خط ارسال پیامک',{exact:true});
@@ -37,6 +42,12 @@ test('custom notification rules, independent channels, own inbox and immediate g
  assert.equal(await admin.getByRole('button',{name:'سرویس پیامک'}).count(),0);
  assert.equal(await admin.locator('input[name=sender]').count(),0);
  await capture(admin,'directory');
+ await admin.getByRole('button',{name:'صندوق من',exact:true}).click();
+ await admin.getByRole('heading',{name:'هنوز اعلانی ندارید'}).waitFor();
+ await admin.reload();
+ await admin.getByRole('heading',{name:'هنوز اعلانی ندارید'}).waitFor();
+ await admin.goBack();
+ await admin.getByRole('searchbox').waitFor();
  await admin.setViewportSize({width:390,height:900});
  const search=admin.getByRole('searchbox',{name:'جست‌وجوی رویداد'});
  await search.fill('آزمون');
@@ -59,7 +70,11 @@ test('custom notification rules, independent channels, own inbox and immediate g
  const context=await(await admin.request.get(`/api/centers/${f.center}/guardians/context`)).json(),end=new Date(context.today+'T12:00:00Z');end.setUTCDate(end.getUTCDate()+30);const linkValue={guardian:f.parent,student:f.student,kind:'mother',startsOn:f.date,endsOn:end.toISOString().slice(0,10),active:true,scopes:{attendance:true,learning:false,enrollment:false,classes:false,units:false},reason:'پذیرش اعلان با اختیار محدود حضور'};const linked=await admin.request.post(`/api/centers/${f.center}/guardians/links`,{data:{requestId:randomUUID(),expectedRevision:0,value:linkValue}});assert.equal(linked.status(),200,await linked.text());const link=await linked.json();
  const detail=await(await admin.request.get(attendance)).json(),target=detail.students.items.find((r:any)=>r.name==='هنرجوی آزمایشی 1');assert.ok(target);const marks=detail.students.items.map((row:any)=>({accountId:row.accountId,status:row.accountId===target.accountId?'absent':'present',lateMinutes:0,note:'PRIVATE_NOTE_MUST_NOT_BE_SENT'}));assert.equal((await admin.request.post(attendance,{data:{requestId:randomUUID(),expectedRevision:0,action:'save',marks}})).status(),200);assert.equal((await admin.request.post(attendance,{data:{requestId:randomUUID(),expectedRevision:1,action:'finalize',outcome:'held',reason:'پذیرش نهایی‌سازی با قواعد اعلان شخصی‌شده'}})).status(),200);
  const inbox=await waitInbox(parent,1);assert.ok(!JSON.stringify(inbox).includes('PRIVATE_NOTE'));await waitInbox(student,1);
- await parent.goto(`/workspace/${f.center}/inbox`);await parent.getByRole('button',{name:'علامت‌گذاری به‌عنوان خوانده‌شده',exact:true}).waitFor();await capture(parent,'inbox');assert.equal(await parent.getByRole('link',{name:'مشاهدهٔ بخش مرتبط با اعلان',exact:true}).getAttribute('href'),`/workspace/${f.center}/family/${f.student}/reports`);await parent.getByRole('link',{name:'مشاهدهٔ بخش مرتبط با اعلان',exact:true}).click();await parent.locator('.report-record [data-state="absent"]').waitFor();await parent.goBack();await parent.getByRole('button',{name:'علامت‌گذاری به‌عنوان خوانده‌شده',exact:true}).click();await parent.getByText('خوانده‌شده',{exact:true}).waitFor();await capture(parent,'read');
+ await parent.goto(`/workspace/${f.center}/inbox`);await parent.getByRole('button',{name:'علامت‌گذاری به‌عنوان خوانده‌شده',exact:true}).waitFor();await capture(parent,'inbox');assert.equal(await parent.getByRole('link',{name:'مشاهدهٔ بخش مرتبط با اعلان',exact:true}).getAttribute('href'),`/workspace/${f.center}/family/${f.student}/reports`);await parent.getByRole('link',{name:'مشاهدهٔ بخش مرتبط با اعلان',exact:true}).click();await parent.locator('.report-record [data-state="absent"]').waitFor();await parent.goBack();
+ await Promise.all([parent.waitForResponse(r=>r.url().includes('state=unread')),parent.getByRole('button',{name:'خوانده‌نشده‌ها',exact:true}).click()]);
+ await parent.getByRole('button',{name:'علامت‌گذاری به‌عنوان خوانده‌شده',exact:true}).click();
+ await parent.getByRole('heading',{name:'پیام خوانده‌نشده‌ای ندارید'}).waitFor();
+ await parent.getByRole('button',{name:'همه',exact:true}).click();await parent.getByText('خوانده‌شده',{exact:true}).waitFor();await capture(parent,'read');
  assert.equal((await student.request.post(root+'/inbox/'+inbox.items[0].id+'/read')).status(),422);
  for(let i=0;i<100;i++){const data=await(await admin.request.get(root+'/deliveries?state=pending')).json();if(data.total===0)break;await admin.waitForTimeout(300)}
  const all=await(await admin.request.get(root+'/deliveries')).json();assert.equal(all.total,12);assert.ok(all.items.some((i:any)=>i.state==='simulated'));assert.ok(all.items.some((i:any)=>i.state==='blocked'));assert.equal(all.items.filter((i:any)=>i.channel==='inapp').length,6);
@@ -75,6 +90,15 @@ test('custom notification rules, independent channels, own inbox and immediate g
  await admin.getByText('۱ ارسال',{exact:true}).waitFor();
  const blocked=admin.locator('li[data-state="blocked"]');await blocked.getByText('مخاطب شمارهٔ همراه ثبت‌شده ندارد.',{exact:true}).waitFor();await blocked.locator('summary').filter({hasText:'بررسی و تلاش مجدد'}).click();await blocked.getByLabel('دلیل فرمان',{exact:true}).fill('بررسی شماره همراه مخاطب آزمایشی');await capture(admin,'retry');
  const revoked=await admin.request.put(`/api/centers/${f.center}/guardians/links/${link.id}`,{data:{requestId:randomUUID(),expectedRevision:link.revision,value:{...linkValue,active:false,reason:'پایان دسترسی اعلان خانواده'}}});assert.equal(revoked.status(),200,await revoked.text());await waitInbox(parent,0);await waitInbox(student,1);await parent.reload();await parent.getByRole('heading',{name:'هنوز اعلانی ندارید',exact:true}).waitFor();await capture(parent,'revoked');
- await student.goto(route);await student.getByText('اختیار مدیریت پیام‌های این مرکز را ندارید.',{exact:true}).waitFor();assert.deepEqual(errors,[]);
+ await student.goto(route);
+ await student.getByRole('heading',{name:'پیام‌های من',exact:true}).waitFor();
+ assert.equal(await student.getByRole('navigation',{name:'مدیریت پیام'}).count(),0);
+ await student.getByRole('button',{name:'علامت‌گذاری به‌عنوان خوانده‌شده'}).waitFor();
+ await admin.goto(`/workspace/${f.center}/inbox`);
+ await admin.waitForURL('**/sms?view=inbox');
+ await admin.getByRole('button',{name:'صندوق من',pressed:true}).waitFor();
+ await admin.getByRole('button',{name:'علامت‌گذاری به‌عنوان خوانده‌شده'}).first().waitFor();
+ await capture(admin,'personal');
+ assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 });

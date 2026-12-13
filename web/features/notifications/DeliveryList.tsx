@@ -53,7 +53,14 @@ export function DeliveryList({
       root + `/${admin ? "deliveries" : "inbox"}?page=${page}&${filter}`,
       { signal: abort.signal },
     )
-      .then(D)
+      .then((result) => {
+        if (abort.signal.aborted) return;
+        if (!result.items.length && page > 1) {
+          P(Math.max(1, Math.ceil(result.total / 30)));
+          return;
+        }
+        D(result);
+      })
       .catch((e) => {
         if (e.name !== "AbortError") E(e.message);
       });
@@ -107,15 +114,35 @@ export function DeliveryList({
     <section className={styles.deliveries}>
       <div className={styles.ruleHeading}>
         <div>
-          <h2>{admin ? "صف و تاریخچهٔ ارسال" : "صندوق اعلان‌های من"}</h2>
-          <p>
-            {admin
-              ? "هر کانال مستقل پردازش می‌شود؛ وضعیت پیامک با تحویل به مخاطب یکسان نیست."
-              : "پیام‌های مربوط به شما؛ دسترسی خانواده در هر بازخوانی دوباره بررسی می‌شود."}
-          </p>
+          {admin ? (
+            <h2>صف و تاریخچهٔ ارسال</h2>
+          ) : (
+            <div
+              className={styles.queueTools}
+              role="group"
+              aria-label="نمایش پیام‌ها"
+            >
+              {[
+                ["", "همه"],
+                ["unread", "خوانده‌نشده‌ها"],
+              ].map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={state === value}
+                  onClick={() => {
+                    S(value);
+                    P(1);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <button type="button" disabled={busy} onClick={() => R((r) => r + 1)}>
-          بازخوانی اعلان‌ها
+          به‌روزرسانی
         </button>
       </div>
       {admin && (
@@ -217,21 +244,27 @@ export function DeliveryList({
       {!data && !error && <p>در حال دریافت اعلان‌ها…</p>}
       {data && (
         <>
-          <p className={styles.muted}>
+          <p aria-live="polite" className={styles.muted}>
             {data.total.toLocaleString("fa-IR")} {admin ? "ارسال" : "اعلان"}
             {data.total > 30 && " · صفحهٔ " + page.toLocaleString("fa-IR")}
           </p>
           {!data.items.length ? (
             <div className={styles.empty}>
               <h3>
-                {admin ? "ارسالی در این محدوده نیست" : "هنوز اعلانی ندارید"}
+                {admin
+                  ? "ارسالی در این محدوده نیست"
+                  : state === "unread"
+                    ? "پیام خوانده‌نشده‌ای ندارید"
+                    : "هنوز اعلانی ندارید"}
               </h3>
               <p>
                 {admin
                   ? filtered
                     ? "با این فیلترها ارسالی پیدا نشد. برای دیدن همهٔ ارسال‌ها فیلترها را پاک کنید."
                     : "قواعد فعال فقط برای رویدادهای تازه، ارسال می‌سازند. اگر رویداد تازه‌ای ثبت شده، وضعیت پردازشگر و فیلترها را بررسی کنید."
-                  : "اعلان‌های تازه و مجاز شما پس از پردازش در اینجا دیده می‌شوند."}
+                  : state === "unread"
+                    ? "برای مرور پیام‌های قبلی، «همه» را انتخاب کنید."
+                    : "پیام‌های تازهٔ شما اینجا نمایش داده می‌شوند."}
               </p>
             </div>
           ) : (

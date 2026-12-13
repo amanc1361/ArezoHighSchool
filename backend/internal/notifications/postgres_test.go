@@ -125,11 +125,19 @@ func TestNotificationCenterPostgres(t *testing.T) {
 	if e != nil || inbox.Total != 1 {
 		t.Fatal("guardian inbox", inbox, e)
 	}
+	unread, e := s.List(ctx, hashes[2], c, false, 1, "", "unread", "")
+	if e != nil || unread.Total != 1 || len(unread.Items) != 1 || unread.Items[0].ID != inbox.Items[0].ID {
+		t.Fatal("guardian unread inbox", unread, e)
+	}
 	if e = s.Read(ctx, hashes[1], c, inbox.Items[0].ID); e == nil {
 		t.Fatal("foreign read")
 	}
 	if e = s.Read(ctx, hashes[2], c, inbox.Items[0].ID); e != nil {
 		t.Fatal(e)
+	}
+	unread, e = s.List(ctx, hashes[2], c, false, 1, "", "unread", "")
+	if e != nil || unread.Total != 0 || len(unread.Items) != 0 {
+		t.Fatal("read item in unread inbox", unread, e)
 	}
 	exec("UPDATE guardian_links SET active=false WHERE center=$1", c)
 	inbox, e = s.List(ctx, hashes[2], c, false, 1, "", "", "")
