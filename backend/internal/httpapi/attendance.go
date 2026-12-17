@@ -67,7 +67,7 @@ func AttendanceRoutes(base http.Handler, s attendance.Service) http.Handler {
 	})
 	handle("POST "+root+"/{id}", func(w http.ResponseWriter, r *http.Request, h []byte) error {
 		var cmd attendance.Command
-		if !decodeRecord(w, r, &cmd) {
+		if !decodeRecordLimit(w, r, &cmd, 2<<20) {
 			return attendance.Invalid
 		}
 		v, e := s.Apply(r.Context(), h, r.PathValue("center"), r.PathValue("id"), cmd)

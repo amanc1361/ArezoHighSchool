@@ -154,7 +154,7 @@ func (s Service) Detail(ctx context.Context, h []byte, c, id, q string, p, ep in
 }
 func (s Service) Apply(ctx context.Context, h []byte, c, id string, cmd Command) (int, error) {
 	cmd.Reason = strings.TrimSpace(cmd.Reason)
-	if !uuid.MatchString(id) || !uuid.MatchString(cmd.RequestID) || cmd.ExpectedRevision < 0 || len(cmd.Marks) > 30 || utf8.RuneCountInString(cmd.Reason) > 1000 {
+	if !uuid.MatchString(id) || !uuid.MatchString(cmd.RequestID) || cmd.ExpectedRevision < 0 || len(cmd.Marks) > 500 || utf8.RuneCountInString(cmd.Reason) > 1000 {
 		return 0, Invalid
 	}
 	if cmd.Action == "assign" {

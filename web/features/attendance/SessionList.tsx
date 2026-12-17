@@ -24,6 +24,7 @@ export function SessionList({ center }: { center: string }) {
   const generation = useRef(0);
   const request = useRef<AbortController | null>(null);
   const [contextReady, setContextReady] = useState(false);
+  const [today, setToday] = useState("");
   const [attempt, setAttempt] = useState(0);
   const root = api(center);
   async function load(a: string, b: string, query: string, p = 1) {
@@ -61,8 +62,8 @@ export function SessionList({ center }: { center: string }) {
     X("");
     read<Context>(root + "/context", abort.signal)
       .then((c) => {
-        const a = addDays(c.today, -7),
-          b = addDays(c.today, 7);
+        const a = c.today, b = c.today;
+        setToday(c.today);
         S(a);
         E(b);
         setContextReady(true);
@@ -93,6 +94,12 @@ export function SessionList({ center }: { center: string }) {
   }
   return (
     <div className={`attendance-page ${styles.directory}`}>
+      <div className="attendance-actions" role="group" aria-label="بازهٔ سریع جلسات">
+        {[["امروز", 0, 0], ["فردا", 1, 1], ["هفت روز آینده", 0, 6]].map(([label, from, to]) => <button type="button" key={label} disabled={!today || busy} onClick={() => {
+          const a = addDays(today, Number(from)), b = addDays(today, Number(to));
+          S(a); E(b); Q(""); void load(a, b, "");
+        }}>{label}</button>)}
+      </div>
       <form
         className="attendance-filters"
         onSubmit={submit}

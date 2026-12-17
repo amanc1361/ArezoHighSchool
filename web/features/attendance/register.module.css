@@ -63,7 +63,7 @@
 }
 .student {
   display: grid;
-  grid-template-columns: minmax(160px, 1fr) 150px minmax(130px, 0.7fr);
+  grid-template-columns: minmax(150px, 1fr) minmax(200px, 1fr) minmax(120px, 0.6fr);
   gap: 12px;
   align-items: center;
   padding: 10px 0;
@@ -81,9 +81,10 @@
   font-size: 0.75rem;
 }
 .register .status {
-  gap: 0;
+  display: grid;
+  gap: 6px;
 }
-.status > span {
+.status label > span {
   position: absolute;
   clip-path: inset(50%);
   inline-size: 1px;
@@ -91,6 +92,9 @@
   overflow: hidden;
   white-space: nowrap;
 }
+.quickStatus { display: flex; gap: 4px; }
+.register .quickStatus button { flex: 1; padding: 5px 8px; min-height: 44px; font-size: .8rem; }
+.register .quickStatus button[aria-pressed="true"] { background: var(--selected); color: var(--action); border-color: var(--action); font-weight: 700; }
 .register .status select {
   min-height: 40px;
   padding: 6px 10px;
@@ -127,6 +131,11 @@
   overflow-wrap: anywhere;
 }
 .register :global(.attendance-savebar) {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  border: 1px solid var(--control-border);
+  background: var(--surface);
   padding: 12px;
   margin-block-start: 16px;
   gap: 10px;
@@ -201,7 +210,7 @@
     padding: 12px;
   }
   .student {
-    grid-template-columns: minmax(0, 1fr) 125px;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding-block: 12px;
   }
@@ -228,6 +237,8 @@
   .register :global(.attendance-savebar) button {
     inline-size: 100%;
   }
+  .register :global(.attendance-savebar) { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .register :global(.attendance-savebar) small { display: none; }
 }
 
 .recovery {

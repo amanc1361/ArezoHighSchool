@@ -12,6 +12,47 @@ import {
   type Rule,
 } from "./types";
 import styles from "./notifications.module.css";
+const pageSize = 30;
+
+function PageControls({
+  page,
+  count,
+  busy,
+  onMove,
+  location,
+}: {
+  page: number;
+  count: number;
+  busy: boolean;
+  onMove: (page: number) => void;
+  location: string;
+}) {
+  return (
+    <nav
+      className={styles.pagination}
+      aria-label={"صفحه‌بندی " + location + " فهرست"}
+    >
+      <button
+        type="button"
+        disabled={page === 1 || busy}
+        onClick={() => onMove(page - 1)}
+      >
+        صفحهٔ قبل
+      </button>
+      <span aria-current="page">
+        {page.toLocaleString("fa-IR")} از {count.toLocaleString("fa-IR")}
+      </span>
+      <button
+        type="button"
+        disabled={page >= count || busy}
+        onClick={() => onMove(page + 1)}
+      >
+        صفحهٔ بعد
+      </button>
+    </nav>
+  );
+}
+
 export function DeliveryList({
   center,
   admin = false,
@@ -44,6 +85,12 @@ export function DeliveryList({
       results.current?.focus();
     }
   }, [data]);
+  const pageCount = Math.ceil((data?.total ?? 0) / pageSize);
+  function moveTo(next: number) {
+    moving.current = true;
+    P(next);
+  }
+  const pager = { page, count: pageCount, busy, onMove: moveTo };
   const actions = useRef(
     new Map<
       string,
@@ -67,7 +114,9 @@ export function DeliveryList({
       .then((result) => {
         if (abort.signal.aborted) return;
         if (!result.items.length && page > 1) {
-          P(Math.max(1, Math.ceil(result.total / 30)));
+          moveTo(
+            Math.max(1, Math.min(page - 1, Math.ceil(result.total / pageSize))),
+          );
           return;
         }
         D(result);
@@ -259,16 +308,19 @@ export function DeliveryList({
       )}
       {data && (
         <>
-          <p
-            ref={results}
-            tabIndex={-1}
-            aria-live="polite"
-            className={styles.muted}
-          >
-            {data.total.toLocaleString("fa-IR")} {admin ? "ارسال" : "اعلان"}
-            {data.total > 30 &&
-              ` · صفحهٔ ${page.toLocaleString("fa-IR")} از ${Math.ceil(data.total / 30).toLocaleString("fa-IR")}`}
-          </p>
+          <div className={styles.resultBar}>
+            <p
+              ref={results}
+              tabIndex={-1}
+              aria-live="polite"
+              className={styles.muted}
+            >
+              {pageCount > 1 &&
+                `${((page - 1) * pageSize + 1).toLocaleString("fa-IR")} تا ${((page - 1) * pageSize + data.items.length).toLocaleString("fa-IR")} از `}
+              {data.total.toLocaleString("fa-IR")} {admin ? "ارسال" : "اعلان"}
+            </p>
+            {pageCount > 1 && <PageControls {...pager} location="بالای" />}
+          </div>
           {!data.items.length ? (
             <div className={styles.empty}>
               <h3>
@@ -407,30 +459,7 @@ export function DeliveryList({
               ))}
             </ul>
           )}
-          {data.total > 30 || page > 1 ? (
-            <nav className={styles.pagination} aria-label="صفحه‌بندی اعلان‌ها">
-              <button
-                type="button"
-                disabled={page === 1 || busy}
-                onClick={() => {
-                  moving.current = true;
-                  P((p) => p - 1);
-                }}
-              >
-                صفحهٔ قبل
-              </button>
-              <button
-                type="button"
-                disabled={page * 30 >= data.total || busy}
-                onClick={() => {
-                  moving.current = true;
-                  P((p) => p + 1);
-                }}
-              >
-                صفحهٔ بعد
-              </button>
-            </nav>
-          ) : null}
+          {pageCount > 1 && <PageControls {...pager} location="پایین" />}
         </>
       )}
     </section>

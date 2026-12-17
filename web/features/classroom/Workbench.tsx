@@ -18,6 +18,7 @@ import {
   type BoardRow,
 } from "./types";
 import styles from "./workbench.module.css";
+import { ClassRegister } from "./register/ClassRegister";
 export function Workbench({ center, id }: { center: string; id: string }) {
   const [c, C] = useState<Course | null>(null),
     [tab, T] = useState("activities"),
@@ -31,6 +32,7 @@ export function Workbench({ center, id }: { center: string; id: string }) {
     [busy, B] = useState(false),
     [error, E] = useState("");
   const generation = useRef(0);
+  const [registerBlocked, blockRegister] = useState(false);
   const request = useRef<AbortController | null>(null);
   const lastRequest = useRef({
     kind: "activities",
@@ -101,7 +103,11 @@ export function Workbench({ center, id }: { center: string; id: string }) {
     read<Course>(api, abort.signal)
       .then((d) => {
         C(d);
-        void load("activities", 1, "", 0, false);
+        const requested = new URLSearchParams(window.location.search).get("tab");
+        const initial = requested && ["register", "activities", "sessions", "grades"].includes(requested) && (requested !== "register" || d.staff) ? requested : d.staff ? "register" : "activities";
+        T(initial);
+        if (initial === "register") B(false);
+        else void load(initial, 1, "", 0, false);
       })
       .catch((e) => {
         if (!abort.signal.aborted) {
@@ -116,16 +122,20 @@ export function Workbench({ center, id }: { center: string; id: string }) {
     };
   }, [api, attempt]);
   function switchTab(v: string) {
+    if (registerBlocked) return;
     A(null);
     L(null);
     D(null);
     T(v);
     Q("");
     Applied("");
-    void load(v, 1, "");
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", v);
+    window.history.replaceState(null, "", url);
+    if (v !== "register") void load(v, 1, "");
   }
   return (
-    <div className={`learning-page ${styles.workbench}`}>
+    <div className={`learning-page ${styles.workbench} ${tab === "register" ? styles.registerWorkbench : ""}`}>
       {error && (
         <div className="learning-error" role="alert">
           {error}
@@ -154,20 +164,23 @@ export function Workbench({ center, id }: { center: string; id: string }) {
         ) : null
       ) : (
         <>
-          <section className="learning-course-heading">
+          <section className={"learning-course-heading " + (tab === "register" ? styles.registerCourse : "")}>
             <div>
-              <span className="learning-eyebrow">{c.yearTitle}</span>
               <h2>{c.title}</h2>
               <p>
-                {c.classTitle} · {date(c.startsOn)} تا {date(c.endsOn)}
+                {c.classTitle} · {tab === "register" ? c.yearTitle : date(c.startsOn) + " تا " + date(c.endsOn)}
               </p>
             </div>
-            <span className="learning-badge">
+            {tab !== "register" && <span className="learning-badge">
               {c.staff ? "میزکار دبیر و مدیریت" : "میزکار هنرجو"}
-            </span>
+            </span>}
           </section>
+          <div className={styles.registerNavigation}>
+          <details open={tab !== "register"} key={tab === "register" ? "register" : "sections"}>
+          <summary>بخش‌های درس</summary>
           <nav className="learning-tabs" aria-label="بخش‌های میزکار درس">
             {[
+              ...(c.staff ? [{ id: "register", title: "دفتر کلاس" }] : []),
               { id: "activities", title: "تکالیف و ارزیابی" },
               { id: "sessions", title: "جلسات و حضور و غیاب" },
               { id: "grades", title: "دفتر نمره" },
@@ -176,12 +189,17 @@ export function Workbench({ center, id }: { center: string; id: string }) {
                 type="button"
                 key={t.id}
                 aria-pressed={tab === t.id}
+                aria-label={t.title}
+                disabled={registerBlocked && tab !== t.id}
                 onClick={() => switchTab(t.id)}
               >
-                {t.title}
+                {t.id === "activities" ? "تکالیف" : t.id === "sessions" ? "جلسات" : t.id === "grades" ? "خلاصه نمره" : t.title}
               </button>
             ))}
           </nav>
+          </details>
+          </div>
+          {tab === "register" && <ClassRegister center={center} course={c} onStateChange={blockRegister} />}
           {tab === "activities" && (
             <>
               <div className="learning-toolbar">

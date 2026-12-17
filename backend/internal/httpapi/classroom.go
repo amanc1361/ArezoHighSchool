@@ -110,6 +110,17 @@ func ClassroomRoutes(base http.Handler, s classroom.Service) http.Handler {
 		}
 		return e
 	})
+	handle("POST "+root+"/courses/{course}/grades/batch", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var cmd classroom.BatchReviewCommand
+		if !decodeRecordLimit(w, r, &cmd, 10<<20) {
+			return classroom.Invalid
+		}
+		v, e := s.BatchReview(r.Context(), h, r.PathValue("center"), r.PathValue("course"), cmd)
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
 	handle("GET "+root+"/activities/{id}", func(w http.ResponseWriter, r *http.Request, h []byte) error {
 		v, e := s.Detail(r.Context(), h, r.PathValue("center"), r.PathValue("id"), r.URL.Query().Get("q"), number(r, "page"), number(r, "eventsPage"))
 		if e == nil {

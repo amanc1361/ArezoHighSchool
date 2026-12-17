@@ -106,6 +106,15 @@ func (s Postgres) Review(ctx context.Context, h []byte, c, id string, account in
 	if prior != nil {
 		return *prior, nil
 	}
+	out, e = reviewInTransaction(ctx, tx, c, id, account, a, activity, v)
+	if e != nil {
+		return out, e
+	}
+	return out, finish(ctx, tx, c, a, v.RequestID, hash, out)
+}
+
+func reviewInTransaction(ctx context.Context, tx *sql.Tx, c, id string, account int64, a actor, activity Activity, v ReviewCommand) (out Result, err error) {
+	var e error
 	if activity.State != "published" {
 		return out, RuleError{"فقط فعالیت منتشرشده و لغونشده قابل ارزیابی است."}
 	}
@@ -159,7 +168,7 @@ func (s Postgres) Review(ctx context.Context, h []byte, c, id string, account in
 	}{account, v}); e != nil {
 		return out, e
 	}
-	return out, finish(ctx, tx, c, a, v.RequestID, hash, out)
+	return out, nil
 }
 func (s Postgres) Work(ctx context.Context, h []byte, c, id string, account int64, p, rp int) (Work, error) {
 	out := Work{Submissions: Page[Submission]{Items: []Submission{}, Page: p, PageSize: 10}, Reviews: Page[Review]{Items: []Review{}, Page: rp, PageSize: 10}}

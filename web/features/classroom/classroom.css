@@ -3,6 +3,15 @@
   gap: 24px;
   min-width: 0;
 }
+@media screen {
+  .workspace-shell:has(.class-register-shell) .workspace-topbar { min-height: 56px; padding-block: 8px; margin-block-end: 8px; }
+  .workspace-shell .workspace-body .class-register-shell > .workspace-page-heading { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 10px; }
+  .workspace-shell .workspace-body .class-register-shell > .workspace-page-heading h1 { font-size: 1rem; }
+  .workspace-shell .workspace-body .class-register-shell > .workspace-page-heading .workspace-back { margin: 0; min-height: 36px; font-size: .8rem; }
+}
+@media screen and (max-width: 750px) {
+  .workspace-shell:has(.class-register-shell) .workspace-topbar { min-height: 56px; padding-block: 8px; margin-block-end: 8px; }
+}
 .learning-page h2 {
   margin: 0;
   font-size: 1.08rem;

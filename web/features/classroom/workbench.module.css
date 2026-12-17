@@ -2,6 +2,17 @@
   gap: 16px;
   container-type: inline-size;
 }
+.workbench .registerCourse.registerCourse { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.workbench .registerCourse h2 { font-size: 1.15rem; }
+.workbench .registerCourse p { margin: 0; }
+.workbench.registerWorkbench { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+.registerWorkbench > * { grid-column: 1 / -1; }
+.workbench.registerWorkbench .registerCourse { grid-column: 1; grid-row: 1; }
+.registerWorkbench .registerNavigation { grid-column: 2; grid-row: 1; position: relative; align-self: center; }
+.registerNavigation summary { display: none; }
+.registerWorkbench .registerNavigation summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--action); font-size: .8rem; padding: 6px 12px; border: 1px solid var(--control-border); border-radius: 10px; background: var(--surface); }
+.registerWorkbench .registerNavigation :global(.learning-tabs) { position: absolute; inset-block-start: 100%; inset-inline-end: 0; z-index: 20; width: 240px; padding: 8px; margin-block-start: 4px; display: grid; background: var(--surface); border: 1px solid var(--control-border); border-radius: 10px; }
+.registerWorkbench .registerNavigation :global(.learning-tabs) button { width: 100%; }
 .workbench :global(.learning-course-heading) {
   padding: 16px 20px;
   gap: 12px;
@@ -135,6 +146,7 @@
     display: flex;
     flex-wrap: nowrap;
   }
+  .workbench :global(.learning-tabs) button { flex: 1; white-space: nowrap; }
   .workbench :global(.learning-tabs) button {
     padding: 8px;
     min-width: 0;

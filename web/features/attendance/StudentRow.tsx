@@ -29,7 +29,12 @@ export function StudentRow({
             ` · ${student.lateMinutes.toLocaleString("fa")} دقیقه`}
         </span>
       ) : (
-        <label className={styles.status}>
+        <div className={styles.status}>
+          <div className={styles.quickStatus} role="group" aria-label={"ثبت سریع حضور " + student.name}>
+            {statuses.filter((s) => ["present", "absent", "late"].includes(s.value)).map((s) => <button key={s.value} type="button" disabled={!editable} aria-pressed={student.status === s.value}
+              onClick={() => onChange({ status: s.value, lateMinutes: s.value === "late" ? (student.status === "late" ? student.lateMinutes : 1) : 0 })}>{s.value === "late" ? "تأخیر" : s.title}</button>)}
+          </div>
+        <label>
           <span>وضعیت {student.name}</span>
           <select
             value={student.status}
@@ -48,6 +53,7 @@ export function StudentRow({
             ))}
           </select>
         </label>
+        </div>
       )}
       {!readOnly && student.status === "late" && (
         <label className={styles.late}>

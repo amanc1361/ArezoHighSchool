@@ -301,6 +301,106 @@ func TestLearningLifecycle(t *testing.T) {
 	if _, e = s.Detail(ctx, student, c, hidden.ID, "", 1, 1); !errors.Is(e, access.Denied) {
 		t.Fatal("future activity exposed", e)
 	}
+	t.Run("register atomic batches and receipts", func(t *testing.T) {
+		// Both published audiences are fixed snapshots. One submitted assignment
+		// receives a real zero; the other is explicitly exempt without submission.
+		second := expired(true)
+		batch := BatchReviewCommand{RequestID: uid(), Action: "grade", Marks: []ReviewMark{
+			{ActivityID: lateID, AccountID: ids[2], SubmissionVersion: 1, Status: "scored", Score: 0, Feedback: "بازخورد محفوظ"},
+			{ActivityID: second, AccountID: ids[2], Status: "scored", Score: 9999},
+		}}
+		if _, err := s.BatchReview(ctx, teacher, c, off, batch); err == nil {
+			t.Fatal("invalid second mark accepted")
+		}
+		v, err := s.Work(ctx, teacher, c, lateID, ids[2], 1, 1)
+		if err != nil || v.Learner.Review != nil {
+			t.Fatal("partial batch committed", v, err)
+		}
+		batch.Marks[1].Status = "exempt"
+		batch.Marks[1].Score = 0
+		if _, err = s.BatchReview(ctx, outsider, c, off, batch); !errors.Is(err, access.Denied) {
+			t.Fatal("student wrote register", err)
+		}
+		if _, err = s.BatchReview(ctx, teacher, "school", off, batch); err == nil {
+			t.Fatal("cross-center batch accepted")
+		}
+		if _, err = s.BatchReview(ctx, teacher, c, uid(), batch); err == nil {
+			t.Fatal("wrong course accepted")
+		}
+		out, err := s.BatchReview(ctx, teacher, c, off, batch)
+		if err != nil || out.Revision != 2 {
+			t.Fatal(out, err)
+		}
+		if again, err := s.BatchReview(ctx, teacher, c, off, batch); err != nil || again != out {
+			t.Fatal("receipt retry", again, err)
+		}
+		v, err = s.Work(ctx, teacher, c, lateID, ids[2], 1, 1)
+		if err != nil || v.Reviews.Total != 1 || v.Learner.Review.Score != 0 || v.Learner.PublishedReview != nil || v.Learner.Review.Feedback != "بازخورد محفوظ" {
+			t.Fatal("draft/zero semantics", v, err)
+		}
+		stale := batch
+		stale.RequestID = uid()
+		stale.Reason = "نسخهٔ قدیمی"
+		if _, err = s.BatchReview(ctx, teacher, c, off, stale); !errors.Is(err, Conflict) {
+			t.Fatal("stale version", err)
+		}
+		changedReceipt := batch
+		changedReceipt.Action = "release"
+		changedReceipt.Reason = "تغییر محتوای رسید"
+		if _, err = s.BatchReview(ctx, teacher, c, off, changedReceipt); !errors.Is(err, Conflict) {
+			t.Fatal("reused receipt changed payload", err)
+		}
+		publication := batch
+		publication.RequestID = uid()
+		publication.Action = "release"
+		publication.Reason = "انتشار دفتر"
+		for i := range publication.Marks {
+			publication.Marks[i].ExpectedRevision = 1
+		}
+		publication.Marks[1].ExpectedRevision = 0
+		if _, err = s.BatchReview(ctx, teacher, c, off, publication); !errors.Is(err, Conflict) {
+			t.Fatal("partial release", err)
+		}
+		v, err = s.Work(ctx, student, c, lateID, 0, 1, 1)
+		if err != nil || v.Learner.PublishedReview != nil {
+			t.Fatal("failed release leaked", v, err)
+		}
+		publication.Marks[1].ExpectedRevision = 1
+		if _, err = s.BatchReview(ctx, teacher, c, off, publication); err != nil {
+			t.Fatal(err)
+		}
+		v, err = s.Work(ctx, student, c, lateID, 0, 1, 1)
+		if err != nil || v.Learner.PublishedReview == nil || v.Learner.PublishedReview.Score != 0 {
+			t.Fatal("released zero", v, err)
+		}
+		// Two open registers cannot overwrite each other's changes.
+		var wg sync.WaitGroup
+		results := make(chan error, 2)
+		for i := 0; i < 2; i++ {
+			cmd := BatchReviewCommand{RequestID: uid(), Action: "grade", Reason: "اصلاح هم‌زمان دفتر", Marks: []ReviewMark{{ActivityID: lateID, AccountID: ids[2], ExpectedRevision: 1, SubmissionVersion: 1, Status: "scored", Score: 700 + i}}}
+			wg.Add(1)
+			go func() { defer wg.Done(); _, err := s.BatchReview(ctx, teacher, c, off, cmd); results <- err }()
+		}
+		wg.Wait()
+		close(results)
+		ok, conflicts := 0, 0
+		for err := range results {
+			if err == nil {
+				ok++
+			} else if errors.Is(err, Conflict) {
+				conflicts++
+			} else {
+				t.Fatal(err)
+			}
+		}
+		if ok != 1 || conflicts != 1 {
+			t.Fatal("concurrent batches", ok, conflicts)
+		}
+		v, err = s.Work(ctx, teacher, c, lateID, ids[2], 1, 1)
+		if err != nil || v.Learner.Review.Revision != 2 || v.Learner.PublishedReview.Revision != 1 {
+			t.Fatal("published history preserved", v, err)
+		}
+	})
 
 }
 

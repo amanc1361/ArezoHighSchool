@@ -1,0 +1,156 @@
+.register { --name-width: 166px; display: grid; gap: 12px; min-width: 0; color: var(--text); font-variant-numeric: tabular-nums; container-type: inline-size; }
+.register .heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.register .heading h2 { font-size: 1.15rem; }
+.register .heading p { margin: 0; font-size: .82rem; color: var(--secondary); }
+.heading > span { font-size: .78rem; color: var(--secondary); }
+.register .tabs { display: flex; gap: 6px; border-block-end: 1px solid var(--border); padding-block-end: 10px; }
+.register .tabs button { min-width: 130px; font-weight: 700; }
+.register button[aria-pressed="true"] { background: var(--selected); color: var(--action); border-color: var(--action); }
+.register .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.register label { gap: 5px; font-size: .8rem; }
+.register .search { flex: 1; min-width: 150px; }
+.register .columnSelect { flex: 1.4; min-width: 200px; }
+.register input, .register select, .register textarea { min-height: 44px; padding: 7px 10px; border-color: var(--control-border); }
+.register button { min-height: 44px; padding: 7px 12px; font-size: .82rem; }
+.register .layoutChoice { display: flex; gap: 4px; }
+.register .density, .register .check { display: flex; align-items: center; gap: 7px; min-height: 44px; }
+.register .density input, .register .check input { width: 18px; height: 18px; min-height: 18px; padding: 0; accent-color: var(--action); }
+.register .range { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.range > span { font-size: .8rem; margin-inline: 5px; }
+.register .activeSummary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: var(--selected); border-radius: 10px; }
+.activeSummary > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.activeSummary > div:first-child { display: none; }
+.activeSummary strong { font-size: .9rem; }
+.activeSummary small, .activeSummary a { font-size: .78rem; }
+.activeSummary a { min-height: 44px; display: inline-flex; align-items: center; color: var(--action); text-underline-offset: 4px; }
+.register .help { margin: 0; color: var(--secondary); font-size: .76rem; }
+.register .tableWrap { max-height: 64dvh; min-height: 170px; overflow: auto; overscroll-behavior-inline: contain; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); scrollbar-color: var(--control-border) var(--surface); scrollbar-width: thin; scroll-padding-inline-start: var(--name-width); scroll-padding-block-start: 100px; }
+.register.register .ledger { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 0; table-layout: auto; font-size: .85rem; }
+.register.register .ledger :is(th, td) { padding: 8px; border: 0; border-block-end: 1px solid var(--border); border-inline-end: 1px solid var(--border); text-align: start; vertical-align: middle; }
+.register.register .ledger thead th { position: sticky; inset-block-start: 0; z-index: 3; background: var(--canvas); min-width: 138px; }
+.register.register .ledger tr > th:first-child { position: sticky; inset-inline-start: 0; width: var(--name-width); min-width: var(--name-width); max-width: var(--name-width); z-index: 2; background: var(--surface); box-sizing: border-box; }
+.register.register .ledger thead tr > th:first-child { z-index: 4; background: var(--canvas); }
+.register.register .ledger thead button { display: grid; gap: 3px; width: 100%; text-align: start; color: inherit; background: transparent; border: 1px solid transparent; padding: 6px; }
+.register.register .ledger thead button[aria-pressed="true"] { border-color: var(--action); background: var(--selected); }
+.ledger thead span, .ledger thead small { font-size: .73rem; font-weight: 400; }
+.ledger thead strong { font-size: .82rem; max-width: 220px; overflow-wrap: anywhere; }
+.ledger th small { display: block; color: var(--secondary); font-weight: 400; }
+.ledger tbody th > span { display: inline-block; font-size: .7rem; color: var(--secondary); margin-inline-end: 7px; }
+.ledger tbody th strong { font-size: .83rem; overflow-wrap: anywhere; }
+.register.register .ledger tbody tr:nth-child(even) > :is(th, td) { background: var(--canvas); }
+.register.register .ledger tbody tr:focus-within > :is(th, td) { background: var(--info); }
+.register.register .ledger td[data-selected] { background: color-mix(in srgb, var(--selected) 35%, var(--surface)); }
+.register.register .ledger thead th[data-current] { border-block-start: 3px solid var(--action); }
+.cell { min-width: 120px; display: grid; gap: 4px; position: relative; }
+.register td[data-selected] .attendanceControl { min-width: 184px; }
+.register .historyStatus { background: transparent; color: var(--text); border-color: transparent; padding: 4px; }
+.attendanceControl { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start; gap: 4px; }
+.attendanceControl .more { grid-column: 2; grid-row: 1; }
+.attendanceControl .more[open] { grid-column: 1 / -1; grid-row: 2; }
+.attendanceControl .late { grid-column: 1 / -1; }
+.cell[data-dirty] { background: var(--attention); border-radius: 6px; padding: 4px; }
+.register .gradeInput { display: flex; align-items: center; gap: 7px; }
+.register .gradeInput input { width: 90px; text-align: center; font-size: 1rem; font-weight: 700; }
+.gradeInput > span { font-size: .72rem; white-space: nowrap; color: var(--secondary); }
+.register .gradeInput input[aria-invalid="true"] { outline: 2px solid var(--action); }
+.register input::selection, .register textarea::selection { background: var(--selected); color: var(--text); }
+.register input, .register textarea { caret-color: var(--action); }
+.reviewState, .changeLabel, .cellError, .notEnrolled { font-size: .7rem; line-height: 1.8; }
+.reviewState, .notEnrolled { color: var(--secondary); }
+.reviewState:empty { display: none; }
+.changeLabel { color: var(--text); }
+.cellError { max-width: 190px; color: var(--action); }
+.register .statusChoices { display: flex; gap: 3px; }
+.register .statusChoices button { padding: 6px 9px; flex: 1; font-size: .78rem; }
+.register .statusChoices button[aria-pressed="true"] { border-width: 2px; font-weight: 700; }
+.register .late { display: flex; align-items: center; gap: 7px; }
+.register .late input { width: 85px; }
+.register .more { font-size: .75rem; min-width: 0; }
+.register .more summary { min-height: 32px; align-content: center; cursor: pointer; color: var(--action); width: fit-content; }
+.register .attendanceControl .more summary { min-height: 44px; }
+.more[open] { display: grid; gap: 8px; padding-block: 4px; }
+.more a { min-height: 44px; display: inline-flex; align-items: center; }
+.register .more label { margin-block: 7px; }
+.register .more textarea { min-height: 75px; }
+.register .mobileNext { display: none; }
+.register .savebar { position: sticky; bottom: 12px; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--control-border); border-radius: 12px; }
+.savebar > div { display: grid; gap: 3px; flex: 1; min-width: 140px; }
+.savebar strong { font-size: .85rem; }
+.savebar small { font-size: .73rem; color: var(--secondary); }
+.register .save { background: var(--action); border-color: var(--action); color: var(--surface); }
+.register .notice, .register .error { padding: 12px 16px; border-radius: 10px; background: var(--info); font-size: .85rem; margin: 0; overflow-wrap: anywhere; }
+.register .error { background: var(--attention); }
+.register .error p { margin: 0 0 8px; }
+.register .empty, .register .loading { padding: 32px 16px; text-align: center; font-size: .85rem; }
+.loading { display: grid; gap: 10px; }
+.loading progress { width: 100%; height: 4px; accent-color: var(--action); }
+.register .publish { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--control-border); border-radius: 12px; }
+.publish h3, .publish p { margin: 0; }
+.publish ul { margin: 0; padding: 0; list-style: none; max-height: 240px; overflow: auto; }
+.publish li { display: flex; justify-content: space-between; gap: 12px; border-block-end: 1px solid var(--border); padding: 8px; }
+.publish > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.register .reason { padding: 12px; background: var(--attention); border-radius: 10px; }
+.register .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.register .help summary { min-height: 32px; align-content: center; width: fit-content; cursor: pointer; }
+.register .help p { margin: 4px 0; }
+.register .count { font-size: .75rem; color: var(--secondary); margin-inline-end: auto; }
+.register [data-layout="day"] .ledger :is(td, th):not(:first-child):not([data-selected]) { display: none; }
+.register [data-layout="day"] .ledger { table-layout: fixed; }
+.register [data-layout="day"] .ledger thead th[data-selected] { min-width: 0; }
+.register [data-layout="day"] .cell { min-width: 0; }
+@media (min-width: 751px) {
+  .register { grid-template-columns: auto minmax(0, 1fr); align-items: end; }
+  .register > * { grid-column: 1 / -1; }
+  .register .tabs { grid-column: 1; grid-row: 1; padding: 0; border: 0; }
+  .register .tabs button { min-width: 105px; }
+  .register .toolbar { grid-column: 2; grid-row: 1; }
+  .register .toolbar .search { min-width: 125px; }
+  .register .columnSelect { min-width: 180px; }
+  .register [data-compact] .ledger :is(th, td) { padding: 5px 7px; }
+  .register [data-compact] .more:not([open]) summary { min-height: 24px; }
+}
+@media (max-width: 750px) {
+  .register { --name-width: 112px; gap: 12px; }
+  .register .heading { align-items: start; flex-direction: column; gap: 2px; }
+  .register .toolbar { gap: 10px; }
+  .register .search, .register .columnSelect { flex: 1 1 calc(50% - 5px); min-width: 0; }
+  .register .fieldLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .register .layoutChoice { width: 100%; }
+  .register .layoutChoice button { flex: 1; }
+  .register .density { display: none; }
+  .register .tabs button { flex: 1; min-width: 0; }
+  .register .tableWrap { max-height: 62dvh; border-radius: 8px; }
+  .register.register .ledger :is(th, td) { padding: 7px 6px; }
+  .ledger tbody th strong { font-size: .8rem; }
+  .ledger tbody th > span { display: block; }
+  .register.register .ledger thead th { min-width: 190px; }
+  .register .cell { min-width: 120px; }
+  .register .statusChoices { flex-wrap: wrap; }
+  .register .statusChoices { gap: 2px; flex-wrap: nowrap; }
+  .register .statusChoices button { min-width: 44px; min-height: 44px; padding: 4px 2px; font-size: .75rem; white-space: nowrap; }
+  .register .more summary { min-height: 44px; }
+  .register .gradeInput { flex-wrap: wrap; gap: 4px; }
+  .register .gradeInput input { min-width: 65px; width: 65px; flex: 1; max-width: 95px; }
+  .register .gradeInput > span { font-size: .7rem; }
+  .register .savebar { position: fixed; inset-inline: 18px; bottom: calc(86px + env(safe-area-inset-bottom)); gap: 8px; padding: 10px; }
+  .register[data-dirty] { padding-block-end: 115px; }
+  .register[data-dirty] .tableWrap { padding-block-end: 115px; box-sizing: border-box; }
+  .savebar > div { flex-basis: 100%; }
+  .register .savebar button { flex: 1; }
+  .savebar small { display: none; }
+  .register .mobileNext { display: block; }
+  .register .mobileNext button { padding: 4px 6px; min-width: 44px; }
+  .register [data-layout="auto"] .ledger :is(td, th):not(:first-child):not([data-selected]) { display: none; }
+  .register [data-layout="auto"] .ledger { table-layout: fixed; }
+  .register [data-layout="auto"] .ledger thead th[data-selected] { min-width: 0; }
+  .register [data-layout="auto"] .cell { min-width: 0; }
+  .register [data-layout="day"] .cell { min-width: 0; }
+  .register .range { gap: 4px; }
+  .register .range > span { order: -1; flex-basis: 100%; margin: 0; font-size: .75rem; }
+  .register .activeSummary { padding: 8px 10px; gap: 6px; }
+  .register .activeSummary > div { gap: 4px 8px; }
+  .register .activeSummary > div:first-child { display: none; }
+  .register .publish { padding: 14px; }
+}
+
+.register.register .ledger th { color: var(--text); }

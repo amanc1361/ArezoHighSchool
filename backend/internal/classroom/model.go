@@ -155,6 +155,24 @@ type ReviewCommand struct {
 	Feedback          string `json:"feedback"`
 	Reason            string `json:"reason"`
 }
+
+// ReviewMark pins both versions so a new submission or a concurrent review
+// cannot be overwritten by a register opened earlier.
+type ReviewMark struct {
+	ActivityID        string `json:"activityId"`
+	AccountID         int64  `json:"accountId"`
+	ExpectedRevision  int    `json:"expectedRevision"`
+	SubmissionVersion int    `json:"submissionVersion"`
+	Status            string `json:"status"`
+	Score             int    `json:"score"`
+	Feedback          string `json:"feedback"`
+}
+type BatchReviewCommand struct {
+	RequestID string       `json:"requestId"`
+	Action    string       `json:"action"`
+	Reason    string       `json:"reason"`
+	Marks     []ReviewMark `json:"marks"`
+}
 type Repository interface {
 	Courses(context.Context, []byte, string, string, int) (Page[Course], error)
 	Course(context.Context, []byte, string, string) (Course, error)
@@ -163,6 +181,7 @@ type Repository interface {
 	Detail(context.Context, []byte, string, string, string, int, int) (Detail, error)
 	Submit(context.Context, []byte, string, string, SubmitCommand) (Result, error)
 	Review(context.Context, []byte, string, string, int64, ReviewCommand) (Result, error)
+	BatchReview(context.Context, []byte, string, string, BatchReviewCommand) (Result, error)
 	Work(context.Context, []byte, string, string, int64, int, int) (Work, error)
 	Board(context.Context, []byte, string, string, int, string, int) (Page[BoardRow], error)
 	Sessions(context.Context, []byte, string, string, int) (Page[Lesson], error)
@@ -264,6 +283,28 @@ func (s Service) Review(ctx context.Context, h []byte, c, id string, account int
 		return Result{}, Invalid
 	}
 	return s.Repository.Review(ctx, h, c, id, account, v)
+}
+func (s Service) BatchReview(ctx context.Context, h []byte, c, off string, v BatchReviewCommand) (Result, error) {
+	v.Reason = strings.TrimSpace(v.Reason)
+	if !uuid.MatchString(off) || !uuid.MatchString(v.RequestID) || len(v.Marks) == 0 || len(v.Marks) > 500 || !text(v.Reason, 1000) || (v.Action != "grade" && v.Action != "release") || (v.Action == "release" && v.Reason == "") {
+		return Result{}, Invalid
+	}
+	seen := map[string]map[int64]bool{}
+	for i := range v.Marks {
+		m := &v.Marks[i]
+		m.Feedback = strings.TrimSpace(m.Feedback)
+		if !uuid.MatchString(m.ActivityID) || m.AccountID < 1 || m.ExpectedRevision < 0 || m.SubmissionVersion < 0 || !text(m.Feedback, 4000) || (v.Action == "grade" && ((m.Status != "scored" && m.Status != "exempt") || m.Score < 0 || m.Score > 10000 || (m.Status == "exempt" && m.Score != 0))) {
+			return Result{}, Invalid
+		}
+		if seen[m.ActivityID] == nil {
+			seen[m.ActivityID] = map[int64]bool{}
+		}
+		if seen[m.ActivityID][m.AccountID] {
+			return Result{}, Invalid
+		}
+		seen[m.ActivityID][m.AccountID] = true
+	}
+	return s.Repository.BatchReview(ctx, h, c, off, v)
 }
 func (s Service) Work(ctx context.Context, h []byte, c, id string, a int64, p, rp int) (Work, error) {
 	if !uuid.MatchString(id) || a < 0 {

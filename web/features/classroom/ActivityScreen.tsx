@@ -355,6 +355,7 @@ export function ActivityScreen({
       {d.course.staff && a.state !== "draft" && a.state !== "deleted" && (
         <section className="learning-card">
           <h2>تحویل‌ها و ارزیابی هنرجویان</h2>
+          {(d.course.canGrade || d.course.canRelease) && a.state === "published" && <Link className="learning-link learning-primary" href={href + "?tab=register&registerMode=grades&activity=" + id}>ثبت سریع نمره در دفتر کلاس</Link>}
           <p>
             {a.students.toLocaleString("fa")} مخاطب ثابت ·{" "}
             {a.submitted.toLocaleString("fa")} تحویل ·{" "}

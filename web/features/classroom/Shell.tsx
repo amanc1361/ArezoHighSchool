@@ -8,12 +8,14 @@ export async function Shell({
   description,
   back,
   children,
+  compact = false,
 }: {
   center: string;
   title: string;
   description: string;
   back?: { href: string; label: string };
   children: ReactNode;
+  compact?: boolean;
 }) {
   const w = await currentWorkspace(center);
   if (
@@ -29,8 +31,8 @@ export async function Shell({
   )
     return <p>اختیار ورود به میزکار درس را ندارید.</p>;
   return (
-    <section>
-      <PageHeader title={title} description={description} back={back} />
+    <section className={compact ? "class-register-shell" : undefined}>
+      <PageHeader title={title} description={compact ? undefined : description} back={back} />
       {children}
     </section>
   );

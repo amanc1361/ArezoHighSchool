@@ -53,7 +53,7 @@ test(
       });
       teacher.on("pageerror", (e) => errors.push(e.message));
       await login(teacher, "roya");
-      await teacher.goto(courseRoot);
+      await teacher.goto(courseRoot + "?tab=activities");
       await teacher
         .getByRole("heading", { name: f.offering.title, exact: true })
         .waitFor();

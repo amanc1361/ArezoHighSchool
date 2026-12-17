@@ -9,6 +9,7 @@ export default async function Page({
   const { center, course } = await params;
   return (
     <Shell
+      compact
       center={center}
       title="میزکار درس"
       description="فعالیت‌های آموزشی و جلسات همین ارائهٔ درس"

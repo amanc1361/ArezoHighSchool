@@ -178,6 +178,8 @@ func requestID(p any) string {
 		return v.RequestID
 	case ReviewCommand:
 		return v.RequestID
+	case BatchReviewCommand:
+		return v.RequestID
 	}
 	return ""
 }
