@@ -15,10 +15,10 @@ export default async function MyAgenda({
   return (
     <section className="planning-page weekly-page">
       <PageHeader
-        title="برنامهٔ منتشرشدهٔ من"
+        title="برنامهٔ من"
         description="جلسات قطعیِ مرتبط با حساب شما و تغییر وضعیت لغو آن‌ها"
       />
-      <Agenda center={center} />
+      <Agenda center={center} canAttend={w.grants.some((g) => g.startsWith("attendance."))} />
     </section>
   );
 }

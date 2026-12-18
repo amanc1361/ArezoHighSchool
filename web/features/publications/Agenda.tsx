@@ -10,10 +10,12 @@ import { Pagination } from "../../components/navigation/Pagination";
 import { PersianDateField } from "../../components/forms/PersianDateField";
 import { addDays } from "../../lib/persian-date";
 import { SessionCards } from "./SessionCards";
+import { readPages } from "../workspace/read-pages";
+import { date } from "./types";
 import type { Context, Page, PublishedSession } from "./types";
 import styles from "./agenda.module.css";
 
-export function Agenda({ center }: { center: string }) {
+export function Agenda({ center, canAttend = false }: { center: string; canAttend?: boolean }) {
   const api = "/api/centers/" + encodeURIComponent(center) + "/calendar-agenda";
   const [context, setContext] = useState<Context | null>(null);
   const [contextAttempt, retryContext] = useState(0);
@@ -43,23 +45,19 @@ export function Agenda({ center }: { center: string }) {
       requestedPage.current = page;
       setBusy(true);
       try {
-        const response = await fetch(
-          api +
-            "?" +
-            new URLSearchParams({
-              startsOn: from,
-              endsOn: to,
-              page: String(page),
-            }),
-          { cache: "no-store", signal: controller.signal },
-        );
-        const value = await response.json();
-        if (current !== generation.current) return;
-        if (!response.ok)
-          throw Error(
-            value.message || "دریافت برنامه ممکن نشد. دوباره تلاش کنید.",
-          );
-        setData(value);
+        const query = new URLSearchParams({ startsOn: from, endsOn: to, page: String(page) });
+        if (to <= addDays(from, 6)) {
+          const items = await readPages<PublishedSession>(api + "?" + query, controller.signal);
+          if (current !== generation.current) return;
+          items.sort((a, b) => a.date.localeCompare(b.date) || a.startMinute - b.startMinute);
+          setData({ items, page: 1, total: items.length, pageSize: Math.max(1, items.length) });
+        } else {
+          const response = await fetch(api + "?" + query, { cache: "no-store", signal: controller.signal });
+          const value = await response.json();
+          if (current !== generation.current) return;
+          if (!response.ok) throw Error(value.message || "دریافت برنامه ممکن نشد. دوباره تلاش کنید.");
+          setData(value);
+        }
       } catch (failure) {
         if (!controller.signal.aborted && current === generation.current) {
           setError(
@@ -95,7 +93,7 @@ export function Agenda({ center }: { center: string }) {
         if (controller.signal.aborted) return;
         setContext(value);
         setStart(value.today);
-        const to = addDays(value.today, 30);
+        const to = addDays(value.today, window.matchMedia("(max-width: 750px)").matches ? 0 : 6);
         setEnd(to);
         void load(value.today, to);
       })
@@ -127,6 +125,12 @@ export function Agenda({ center }: { center: string }) {
     setData(null);
     setError("");
     setBusy(false);
+  }
+  function step(direction: number) {
+    if (!start || !end) return;
+    const days = end <= addDays(start, 6) && end !== start ? 7 : 1;
+    const from = addDays(start, direction * days), to = addDays(end, direction * days);
+    range(from, to); void load(from, to);
   }
   function quick(days: number) {
     if (!context) return;
@@ -167,7 +171,7 @@ export function Agenda({ center }: { center: string }) {
         >
           {[
             { days: 1, title: "امروز" },
-            { days: 7, title: "۷ روز" },
+            { days: 7, title: "هفت روز" },
             { days: 30, title: "۳۰ روز" },
           ].map((option) => (
             <button
@@ -184,6 +188,8 @@ export function Agenda({ center }: { center: string }) {
               {option.title}
             </button>
           ))}
+          <button type="button" disabled={!context || busy} onClick={() => step(-1)}>بازهٔ قبل</button>
+          <button type="button" disabled={!context || busy} onClick={() => step(1)}>بازهٔ بعد</button>
           <span>تاریخ‌ها بر اساس زمان مرکز هستند.</span>
         </div>
       </div>
@@ -233,7 +239,12 @@ export function Agenda({ center }: { center: string }) {
               </span>
             </div>
             {data.items.length ? (
-              <SessionCards items={data.items} />
+              end <= addDays(start, 6) && start !== end ? <div className={styles.week} aria-label="نمای هفتگی برنامه">
+                {Array.from({ length: 7 }, (_, i) => addDays(start, i)).filter((day) => day <= end).map((day) => <section key={day} className={styles.day}>
+                  <h3>{new Date(day + "T12:00:00Z").toLocaleDateString("fa-IR", { weekday: "long", timeZone: "UTC" })} · {date(day)}</h3>
+                  <SessionCards items={data.items.filter((item) => item.date === day)} attendanceRoot={canAttend ? `/workspace/${encodeURIComponent(center)}/attendance/` : undefined} />
+                </section>)}
+              </div> : <SessionCards items={data.items} attendanceRoot={canAttend ? `/workspace/${encodeURIComponent(center)}/attendance/` : undefined} />
             ) : (
               <div className={styles.message}>
                 <h3>در این بازه جلسه‌ای برای شما منتشر نشده است</h3>

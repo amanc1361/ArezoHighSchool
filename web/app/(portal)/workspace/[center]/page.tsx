@@ -6,6 +6,8 @@ import { PhoneFlow } from "../../../../features/identity/PhoneFlow";
 import { FeatureDecisions } from "../../../../features/identity/FeatureDecisions";
 import { currentWorkspace } from "../../../../features/identity/server";
 
+import { Today } from "../../../../features/workspace/Today";
+import { LearnerToday } from "../../../../features/workspace/LearnerToday";
 import { Directory } from "../../../../features/workspace/Directory";
 
 function welcomeText(href: string | undefined, hasFamilyLinks: boolean) {
@@ -46,13 +48,17 @@ export default async function WorkspacePage({ params }: {
   const primary = quick[0] ?? entries.find((item) => !item.href.endsWith("/sms")) ?? entries[0];
   const welcome = welcomeText(primary?.href, workspace.hasFamilyLinks);
 
+  const dailyStaff = workspace.role !== "student" && workspace.role !== "guardian" && (entries.some((e) => e.href.endsWith("/attendance")) || entries.some((e) => e.href.endsWith("/classroom")));
+  const dailyStudent = workspace.role === "student";
   return (
     <div className="dashboard">
       <PageHeader
         title={workspace.role === "admin" ? "پیشخوان مدیریت" : "میز کار " + workspace.roleTitle}
         description={"سلام " + workspace.name + "، به " + workspace.center.title + " خوش آمدید."}
       />
-      <section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
+      {dailyStaff && <Today center={center} attendance={entries.some((e) => e.href.endsWith("/attendance"))} classroom={entries.some((e) => e.href.endsWith("/classroom"))} />}
+      {dailyStudent && <LearnerToday center={center} classroom={entries.some((e) => e.href.endsWith("/classroom"))} exams={entries.some((e) => e.href.endsWith("/exams"))} />}
+      {!dailyStaff && !dailyStudent && <section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
         <div className="dashboard-welcome-copy">
           <h2 id="dashboard-welcome-title">{welcome[0]}</h2>
           <p>{welcome[1]}</p>
@@ -61,7 +67,7 @@ export default async function WorkspacePage({ params }: {
           </Link>}
         </div>
         <div className="dashboard-art"><img src="/assets/art.webp" alt="نقاشی روستای زیر ماه" width="960" height="640" /></div>
-      </section>
+      </section>}
       {quick.length > 1 && <nav className="dashboard-shortcuts" aria-label="دسترسی‌های پرکاربرد">
         {quick.slice(1).map((item) => <Link href={item.href} key={item.href}>
           <NavIcon name={item.href.includes("/calendar/") ? "calendar" : item.href.endsWith("/exams") ? "exam" : "students"} />

@@ -278,3 +278,6 @@
     border: none;
   }
 }
+
+.nextDue { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding-block: 12px; border-block-end: 1px solid var(--border); }
+@media (max-width: 600px) { .nextDue { flex-direction: column; } }

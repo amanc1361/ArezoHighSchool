@@ -79,7 +79,15 @@ export function Workbench({ center, id }: { center: string; id: string }) {
         const d = await read<Page<BoardRow>>(url, controller.signal);
         if (n === generation.current) D(d);
       }
-      if (n === generation.current) Applied(query);
+      if (n === generation.current) {
+        Applied(query);
+        const url = new URL(window.location.href);
+        url.searchParams.set("tab", kind);
+        for (const [key, value] of Object.entries({ q: query, page: p > 1 ? String(p) : "", module: mod ? String(mod) : "", archived: archive ? "1" : "" })) {
+          if (value) url.searchParams.set(key, value); else url.searchParams.delete(key);
+        }
+        window.history.replaceState(null, "", url);
+      }
     } catch (e) {
       if (n === generation.current && !controller.signal.aborted)
         E(e instanceof Error ? e.message : "خطا در دریافت میزکار");
@@ -106,8 +114,11 @@ export function Workbench({ center, id }: { center: string; id: string }) {
         const requested = new URLSearchParams(window.location.search).get("tab");
         const initial = requested && ["register", "activities", "sessions", "grades"].includes(requested) && (requested !== "register" || d.staff) ? requested : d.staff ? "register" : "activities";
         T(initial);
+        const params = new URLSearchParams(window.location.search);
+        const query = params.get("q") || "", mod = Math.max(0, Number(params.get("module")) || 0), archive = d.staff && params.get("archived") === "1";
+        Q(query); Applied(query); M(mod); Z(archive);
         if (initial === "register") B(false);
-        else void load(initial, 1, "", 0, false);
+        else void load(initial, Math.max(1, Number(params.get("page")) || 1), query, mod, archive);
       })
       .catch((e) => {
         if (!abort.signal.aborted) {
@@ -131,8 +142,10 @@ export function Workbench({ center, id }: { center: string; id: string }) {
     Applied("");
     const url = new URL(window.location.href);
     url.searchParams.set("tab", v);
+    for (const key of ["q", "page", "module", "archived"]) url.searchParams.delete(key);
+    M(0); Z(false);
     window.history.replaceState(null, "", url);
-    if (v !== "register") void load(v, 1, "");
+    if (v !== "register") void load(v, 1, "", 0, false);
   }
   return (
     <div className={`learning-page ${styles.workbench} ${tab === "register" ? styles.registerWorkbench : ""}`}>

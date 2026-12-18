@@ -37,6 +37,10 @@ export function CourseList({ center }: { center: string }) {
       if (n === generation.current) {
         D(d);
         A(query);
+        const url = new URL(window.location.href);
+        if (query) url.searchParams.set("q", query); else url.searchParams.delete("q");
+        if (page > 1) url.searchParams.set("page", String(page)); else url.searchParams.delete("page");
+        window.history.replaceState(null, "", url);
       }
     } catch (e) {
       if (!abort.signal.aborted && n === generation.current)
@@ -46,9 +50,11 @@ export function CourseList({ center }: { center: string }) {
     }
   }
   useEffect(() => {
-    Q("");
-    A("");
-    void load("");
+    const params = new URLSearchParams(window.location.search);
+    const query = params.get("q") || "";
+    const page = Math.max(1, Number(params.get("page")) || 1);
+    Q(query); A(query);
+    void load(query, page);
     return () => {
       generation.current++;
       pending.current?.abort();
@@ -113,7 +119,7 @@ export function CourseList({ center }: { center: string }) {
       <div className="course-directory-results-heading">
         <div>
           <h2 ref={heading} tabIndex={-1}>
-            ارائه‌های درس
+            درس‌های من
           </h2>
           <p>
             {applied ? (

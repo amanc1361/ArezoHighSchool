@@ -118,3 +118,8 @@
     margin: 4px 0 0;
   }
 }
+
+.week { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.day { min-inline-size: 0; container: agenda-day / inline-size; }
+.day > h3 { font-size: .95rem; margin: 0 0 12px; padding-block: 12px; border-block-end: 1px solid var(--border); }
+@container agenda-day (inline-size < 450px) { .day :global(li) { grid-template-columns: minmax(0, 1fr); } .day :global(li > div) { grid-column: 1 / -1; grid-row: auto; } }

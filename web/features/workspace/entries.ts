@@ -177,13 +177,13 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
   if (w.grants.includes("calendar.publications.mine"))
     items.push({
       href: base + "/calendar/agenda",
-      title: "برنامهٔ منتشرشدهٔ من",
+      title: "برنامهٔ من",
       group: "آموزش و برنامه‌ریزی",
     });
   if (w.grants.some((g) => g.startsWith("attendance.")))
     items.push({
       href: base + "/attendance",
-      title: "اجرای جلسات و حضور و غیاب",
+      title: "حضور و غیاب",
       group: "آموزش و برنامه‌ریزی",
     });
   if (

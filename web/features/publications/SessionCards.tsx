@@ -4,9 +4,11 @@ import styles from "./published-detail.module.css";
 export function SessionCards({
   items,
   changesRoot,
+  attendanceRoot,
 }: {
   items: PublishedSession[];
   changesRoot?: string;
+  attendanceRoot?: string;
 }) {
   if (!items.length)
     return (
@@ -47,6 +49,7 @@ export function SessionCards({
                 {item.changeKind === "makeup" ? "جلسهٔ جبرانی" : "جلسهٔ جایگزین"}
               </span>
             )}
+            {attendanceRoot && item.state !== "cancelled" && <Link href={attendanceRoot + item.id}>دفتر این جلسه</Link>}
             {changesRoot && (
               <Link
                 href={changesRoot + item.id}

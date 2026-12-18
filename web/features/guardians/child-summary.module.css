@@ -1,0 +1,6 @@
+.summary { padding-block: 16px; border-block: 1px solid var(--border); min-inline-size: 0; }
+.summary h3 { font-size: 1rem; margin: 0 0 8px; }
+.summary p, .summary small { color: var(--secondary); font-size: .85rem; line-height: 1.8; }
+.summary ul { list-style: none; margin: 0; padding: 0; }
+.summary li a { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-block-size: 44px; }
+.event { display: flex; flex-direction: column; min-block-size: 44px; padding-block: 10px; overflow-wrap: anywhere; }

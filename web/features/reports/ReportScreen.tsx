@@ -94,8 +94,8 @@ export function ReportScreen({
           );
           if (abort.signal.aborted) return;
           ST(a.name);
-          F({ ...initial, startsOn: startOfWindow(a.today), endsOn: a.today });
-          Section(a.attendance ? "attendance" : "learning");
+          F({ ...initial, startsOn: startOfWindow(a.today), endsOn: a.today, ...initialFilters });
+          Section(a[initialSection] ? initialSection : a.attendance ? "attendance" : "learning");
           if (!a.attendance && !a.learning)
             throw Error(
               "برای این ارتباط، گزارش حضور یا فعالیت‌ها فعال نشده است.",
@@ -214,6 +214,15 @@ export function ReportScreen({
       resultHeading.current?.focus();
     }
   }, [data]);
+  useEffect(() => {
+    if (!data || !family) return;
+    const record = new URLSearchParams(window.location.search).get("record");
+    if (record) {
+      const target = document.getElementById("report-record-" + record);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "center" });
+    }
+  }, [data, family]);
   function invalidate() {
     generation.current++;
     D(null);

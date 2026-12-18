@@ -572,3 +572,10 @@
 .learning-page details.learning-hint > summary {
   cursor: pointer;
 }
+
+.learning-more { border-block: 1px solid var(--border); margin-block: 16px; padding-block: 8px; }
+.learning-more > summary { cursor: pointer; min-block-size: 44px; padding-block: 10px; }
+.learning-more[open] { display: block; }
+.learning-more[open] > :not(summary) { margin-block: 12px; }
+.learning-more summary:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+.learning-upload { overflow-wrap: anywhere; }

@@ -1,24 +1,22 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Navigation, navigationPath, type Entry } from "./Navigation";
+import { Navigation, type Entry } from "./Navigation";
+import { Logout } from "../identity/Logout";
 
 export function MobileNavigation({ items }: { items: Entry[] }) {
-  const path = navigationPath(usePathname()),
-    [open, setOpen] = useState(false);
-  const current = items
-    .filter((item) => path === item.href || path.startsWith(item.href + "/"))
-    .sort((a, b) => b.href.length - a.href.length)[0];
-  const second = current && current !== items[0] ? current : items[1];
-  const primary = [items[0], second].filter((x): x is Entry => !!x);
-  const others = items.filter(
-    (item) => !primary.some((p) => p.href === item.href),
-  );
+  const [open, setOpen] = useState(false);
+  const home = items[0];
+  const destinations = ["/classroom", "/attendance", "/tasks", "/family", "/exams", "/calendar/agenda"];
+  const primary = [
+    ...(home ? [{ ...home, title: "امروز" }] : []),
+    ...destinations.flatMap((suffix) => items.filter((item) => item.href.endsWith(suffix))).slice(0, 3).map((item) => ({ ...item, title: item.href.endsWith("/classroom") ? "درس‌ها" : item.href.endsWith("/attendance") ? "حضور" : item.href.endsWith("/tasks") ? "کارها" : item.href.endsWith("/family") ? "فرزندان" : item.href.endsWith("/exams") ? "آزمون‌ها" : "برنامه" })),
+  ];
+  const others = items.filter((item) => !primary.some((p) => p.href === item.href));
   return (
     <>
       <Navigation items={primary} grouped={false} />
-      {others.length > 0 && (
+      {(
         <details
           className="workspace-mobile-sections"
           name="workspace-mobile-menu"
@@ -31,7 +29,7 @@ export function MobileNavigation({ items }: { items: Entry[] }) {
             }
           }}
         >
-          <summary>بخش‌ها</summary>
+          <summary>بیشتر</summary>
           <div>
             <div className="workspace-mobile-menu-heading">
               <strong>بخش‌های سامانه</strong>
@@ -44,6 +42,12 @@ export function MobileNavigation({ items }: { items: Entry[] }) {
               </button>
             </div>
             <Navigation items={others} onNavigate={() => setOpen(false)} />
+            <div className="workspace-mobile-account-links">
+              <strong>حساب</strong>
+              <Link href="/login" onClick={() => setOpen(false)}>انتخاب مرکز دیگر</Link>
+              <Link href="/" onClick={() => setOpen(false)}>بازگشت به سایت</Link>
+              <Logout />
+            </div>
           </div>
         </details>
       )}

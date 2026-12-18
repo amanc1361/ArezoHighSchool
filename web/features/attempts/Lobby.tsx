@@ -68,6 +68,7 @@ export function Lobby({
           <dd>{value.maxAttempts.toLocaleString("fa")}</dd>
         </div>
       </dl>
+      {value.canStart && <p className="candidate-start-summary">در زمان دریافت این صفحه، حداکثر {(Math.max(0, Math.min(value.minutes, Math.floor((Date.parse(value.closesAt) - Date.parse(value.serverNow)) / 60000)))).toLocaleString("fa")} دقیقه برای شروع و پاسخ‌گویی در دسترس بوده است. زمان دقیق پایان پس از شروع نمایش داده می‌شود.</p>}
       <p>
         زمان از لحظهٔ شروع محاسبه می‌شود و با بستن صفحه متوقف نمی‌شود. پایان
         پنجرهٔ دسترسی، مدت باقی‌مانده را محدود می‌کند.

@@ -2,6 +2,7 @@ import { PageLinks } from "../../../../../components/navigation/PageLinks";
 import Link from "next/link";
 import { currentWorkspace } from "../../../../../features/identity/server";
 import { PageHeader } from "../../../../../features/workspace/PageHeader";
+import { ChildSummary } from "../../../../../features/guardians/ChildSummary";
 import { ScopeBadges } from "../../../../../features/guardians/ScopeBadges";
 import { familyData } from "../../../../../features/guardians/server";
 import {
@@ -86,6 +87,7 @@ export default async function Family({
                 <small>بخش‌های قابل مشاهده</small>
                 <ScopeBadges scopes={child.scopes} />
               </div>
+              <ChildSummary center={center} child={child} />
               <p className="family-dates">
                 {date(child.startsOn)} تا {date(child.endsOn)}
               </p>

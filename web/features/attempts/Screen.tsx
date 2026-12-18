@@ -6,6 +6,13 @@ import { useUnsavedChanges } from "../classroom/useUnsavedChanges";
 import { AnswerFields, type Answer } from "./AnswerFields";
 import { date } from "./Lobby";
 type S = components["schemas"];
+function hasAnswer(value: unknown): boolean {
+  if (value === null || value === undefined) return false;
+  if (typeof value === "string") return value.trim().length > 0;
+  if (typeof value === "boolean" || typeof value === "number") return true;
+  if (Array.isArray(value)) return value.some(hasAnswer);
+  return typeof value === "object" && Object.values(value).some(hasAnswer);
+}
 type Draft = {
   answer: Answer;
   questionId: string;
@@ -48,6 +55,8 @@ export function Screen({
     expiredSync = useRef(false),
     inFlight = useRef(false);
   const q = view.questions[view.position];
+  const answered = view.questions.filter((question) => hasAnswer(view.answers[question.id])).length;
+  const unanswered = view.questions.length - answered;
   const announce = useCallback((text: string) => M(text), []);
   useUnsavedChanges((dirty || waiting) && !lost, announce);
   function remember(
@@ -356,7 +365,7 @@ export function Screen({
           <div>
             <dt>پاسخ ذخیره‌شده</dt>
             <dd>
-              {Object.keys(view.answers).length.toLocaleString("fa")} از{" "}
+              {answered.toLocaleString("fa")} از{" "}
               {view.questions.length.toLocaleString("fa")}
             </dd>
           </div>
@@ -389,7 +398,7 @@ export function Screen({
         <h1>{view.title}</h1>
         <p>
           تلاش {view.number.toLocaleString("fa")} ·{" "}
-          {Object.keys(view.answers).length.toLocaleString("fa")} پاسخ ذخیره‌شده
+          {answered.toLocaleString("fa")} پاسخ ذخیره‌شده
         </p>
         <p role="timer" aria-live="off">
           زمان باقی‌مانده: {Math.floor(seconds / 60).toLocaleString("fa")}:
@@ -398,7 +407,10 @@ export function Screen({
         <p>پایان پاسخ‌گویی شما: {date(view.dueAt)}</p>
       </header>
       <p role="status">{message}</p>
-      {dirty && <p>پاسخ این سؤال هنوز در سرور تأیید نشده است.</p>}
+      <p className="candidate-save-state" role="status" aria-live="polite">
+        {waiting ? "پاسخ سرور نامشخص است؛ نتیجهٔ ذخیره را پیگیری کنید." : conflict ? "پاسخ‌برگ تغییر کرده است؛ وضعیت ثبت‌شده را بازخوانی کنید." : busy ? "در حال ارتباط با سرور…" : dirty ? "پاسخ این سؤال هنوز در سرور تأیید نشده است." : hasAnswer(view.answers[q.id]) ? "پاسخ این سؤال در سرور ثبت شده است." : "برای این سؤال پاسخی در سرور ثبت نشده است."}
+      </p>
+      <p>{answered.toLocaleString("fa")} سؤال دارای پاسخ ثبت‌شده · {unanswered.toLocaleString("fa")} سؤال بدون پاسخ ثبت‌شده</p>
       {!view.backtracking && (
         <p>
           بازگشت به سؤال قبلی مجاز نیست. با رفتن به سؤال بعد، پاسخ فعلی ذخیره و
@@ -466,10 +478,12 @@ export function Screen({
               type="button"
               aria-current={i === view.position ? "step" : undefined}
               key={q.id}
+              data-answered={hasAnswer(view.answers[q.id])}
+              aria-label={`سؤال ${(i + 1).toLocaleString("fa")}، ${hasAnswer(view.answers[q.id]) ? "دارای پاسخ ثبت‌شده" : "بدون پاسخ ثبت‌شده"}${i === view.position ? "، سؤال فعلی" : ""}`}
               disabled={busy || waiting || conflict || seconds === 0}
               onClick={() => save(i)}
             >
-              {(i + 1).toLocaleString("fa")} {view.answers[q.id] ? "✓" : ""}
+              {(i + 1).toLocaleString("fa")} {hasAnswer(view.answers[q.id]) ? "ثبت‌شده" : "بدون پاسخ"}
             </button>
           ))}
         </nav>
@@ -496,6 +510,7 @@ export function Screen({
       </details>
       <section className="stack">
         <h2>تحویل نهایی</h2>
+        <p>{unanswered > 0 ? `${unanswered.toLocaleString("fa")} سؤال بدون پاسخ ثبت‌شده باقی مانده است.` : "برای همهٔ سؤال‌ها پاسخ ثبت شده است."} ثبت پاسخ به معنای کامل یا درست بودن آن نیست.</p>
         <p>
           پس از تحویل، پاسخ‌ها قابل ویرایش نیستند. پیش از تحویل پاسخ تأییدنشده
           را ذخیره کنید.

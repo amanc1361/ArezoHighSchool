@@ -27,7 +27,7 @@ export function Navigation({
 }) {
   const path = navigationPath(usePathname()),
     current = items
-      .filter((item) => path === item.href || path.startsWith(item.href + "/"))
+      .filter((item) => path === item.href || (item.group !== undefined && path.startsWith(item.href + "/")))
       .sort((a, b) => b.href.length - a.href.length)[0],
     activeGroup = current?.group,
     [expanded, Expand] = useState<string | undefined>(activeGroup);

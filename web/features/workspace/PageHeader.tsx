@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ListBackLink } from "./ListNavigation";
 export function PageHeader({
   title,
   description,
@@ -11,10 +11,10 @@ export function PageHeader({
   return (
     <div className="workspace-page-heading">
       {back && (
-        <Link className="workspace-back" href={back.href}>
+        <ListBackLink className="workspace-back" href={back.href}>
           <span aria-hidden>→</span>
           {back.label}
-        </Link>
+        </ListBackLink>
       )}
       <div>
         <h1>{title}</h1>

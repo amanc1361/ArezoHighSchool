@@ -3,11 +3,11 @@ import { DeletionProvider } from "../../../../features/deletion/DeleteButton";
 import "../../../../features/deletion/deletion.css";
 import Link from "next/link";
 import { MobileNavigation } from "../../../../features/workspace/MobileNavigation";
-import { MobileAccount } from "../../../../features/workspace/MobileAccount";
 import { currentWorkspace } from "../../../../features/identity/server";
 import {
   Navigation,
 } from "../../../../features/workspace/Navigation";
+import { ListNavigation } from "../../../../features/workspace/ListNavigation";
 import { Logout } from "../../../../features/identity/Logout";
 import { workspaceEntries } from "../../../../features/workspace/entries";
 import "./workspace.css";
@@ -27,6 +27,7 @@ export default async function WorkspaceLayout({
   const items = workspaceEntries(center, w);
   return (
     <DeletionProvider permissions={w.grants}>
+      <ListNavigation key={center + w.name + w.role} root={"/workspace/" + encodeURIComponent(center)}>
       <div className="workspace-shell">
         <aside className="workspace-sidebar">
           <Link href="/" className="workspace-brand">
@@ -64,9 +65,9 @@ export default async function WorkspaceLayout({
         </div>
         <nav className="workspace-mobile" aria-label="دسترسی سریع">
           <MobileNavigation items={items} />
-          <MobileAccount />
         </nav>
       </div>
+      </ListNavigation>
     </DeletionProvider>
   );
 }

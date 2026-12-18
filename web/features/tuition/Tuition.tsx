@@ -317,8 +317,14 @@ function openAccount(id = "") {
 }
 
 function Directory({ items, staff }: { items: Account[]; staff: boolean }) {
-  const [search, query] = useState(""),
-    [filter, select] = useState("");
+  const params = useSearchParams();
+  const [search, query] = useState(params.get("q") || ""),
+    [filter, select] = useState(params.get("feeState") || "");
+  function remember(key: string, value: string) {
+    const url = new URL(location.href);
+    if (value) url.searchParams.set(key, value); else url.searchParams.delete(key);
+    window.history.replaceState(null, "", url);
+  }
   const rows = items.filter(
     (a) =>
       (!filter || status(a) === filter) &&
@@ -341,12 +347,12 @@ function Directory({ items, staff }: { items: Account[]; staff: boolean }) {
             aria-label="جست‌وجوی هنرجو"
             placeholder="نام هنرجو، رشته یا سال تحصیلی"
             value={search}
-            onChange={(e) => query(e.target.value)}
+            onChange={(e) => { query(e.target.value); remember("q", e.target.value); }}
           />
           <select
             aria-label="وضعیت شهریه"
             value={filter}
-            onChange={(e) => select(e.target.value)}
+            onChange={(e) => { select(e.target.value); remember("feeState", e.target.value); }}
           >
             <option value="">همهٔ وضعیت‌ها</option>
             {["معوق", "در جریان", "تسویه‌شده", "بدون سند"].map((v) => (
@@ -394,6 +400,7 @@ function Directory({ items, staff }: { items: Account[]; staff: boolean }) {
             <span className={s.end}>
               <b>{a.gross ? money(a.remaining) : "—"}</b>
               <small className={a.overdue ? s.warn : ""}>{status(a)}</small>
+              {a.nextDue && <small>قسط بعدی: {day(a.nextDue)}</small>}
             </span>
             <span aria-hidden>‹</span>
           </button>
@@ -612,6 +619,33 @@ function Ledger({
           </footer>
         </article>
       )}
+      {!!a.gross && !doc && <section className={s.box} aria-label="خلاصهٔ شهریه و سررسید بعدی">
+            <div className={s.stats}>
+              <span>
+                ماندهٔ شهریه<b>{money(a.remaining)}</b>
+              </span>
+              <span>
+                پرداخت‌شده<b>{money(a.paid)}</b>
+              </span>
+              <span>
+                معوق
+                <b className={a.overdue ? s.warn : ""}>{money(a.overdue)}</b>
+              </span>
+            </div>
+            <div className={s.nextDue}>
+              <strong>{a.nextDue ? "قسط بعدی · " + day(a.nextDue) : a.remaining ? "همهٔ مانده مربوط به اقساط گذشته است" : "شهریه تسویه شده است"}</strong>
+              {a.nextDue && <span>{money(a.installments.filter((p) => p.due === a.nextDue).reduce((sum, p) => sum + p.remaining, 0))} تومان ماندهٔ این سررسید</span>}
+            </div>
+            <progress
+              aria-label="سهم پرداخت‌شده"
+              value={a.paid}
+              max={a.gross - a.discount}
+            />
+            <small>
+              شهریه ‌ {money(a.gross)} · تخفیف ‌ {money(a.discount)} · خالص ‌{" "}
+              {money(a.gross - a.discount)}
+            </small>
+      </section>}
       {editing && (
         <Editor
           a={a}
@@ -632,27 +666,6 @@ function Ledger({
       {!!a.gross && !doc && (
         <>
           <section className={s.box}>
-            <div className={s.stats}>
-              <span>
-                ماندهٔ شهریه<b>{money(a.remaining)}</b>
-              </span>
-              <span>
-                پرداخت‌شده<b>{money(a.paid)}</b>
-              </span>
-              <span>
-                معوق
-                <b className={a.overdue ? s.warn : ""}>{money(a.overdue)}</b>
-              </span>
-            </div>
-            <progress
-              aria-label="سهم پرداخت‌شده"
-              value={a.paid}
-              max={a.gross - a.discount}
-            />
-            <small>
-              شهریه ‌ {money(a.gross)} · تخفیف ‌ {money(a.discount)} · خالص ‌{" "}
-              {money(a.gross - a.discount)}
-            </small>
             <div className={s.line}>
               <h2>اقساط</h2>
               <small>

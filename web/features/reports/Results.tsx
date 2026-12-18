@@ -52,7 +52,7 @@ export function AttendanceResults({ data }: { data: Attendance }) {
       </p>
       <div className="report-records">
         {data.rows.items.map((r) => (
-          <article className="report-record" key={r.id}>
+          <article className="report-record" key={r.id} id={"report-record-" + r.id} tabIndex={-1}>
             <div className="report-record-heading">
               <div>
                 <h3>{r.courseTitle}</h3>
@@ -150,7 +150,7 @@ export function LearningResults({
       </p>
       <div className="report-records">
         {data.rows.items.map((r) => (
-          <article className="report-record" key={r.id}>
+          <article className="report-record" key={r.id} id={"report-record-" + r.id} tabIndex={-1}>
             <div className="report-record-heading">
               <div>
                 <small>
