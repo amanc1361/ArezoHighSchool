@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { usePublicHref } from "./PublicScope";
 import { useSiteContent } from "./ContentProvider";
 
 export function Showcase() {
   const content = useSiteContent();
+  const publicHref = usePublicHref();
   const { works } = content;
   const lead = works[0];
   return (
@@ -14,14 +16,14 @@ export function Showcase() {
         <p className="school-hero-school">{content.texts.copy39.value}</p>
         <p>{content.texts.copy4.value}</p>
         <div className="actions">
-          <a className="btn primary" href="/programs">{content.texts.copy54.value}<span aria-hidden>←</span></a>
-          <a className="hero-text-link" href="/admission">{content.texts.copy42.value}<span aria-hidden>←</span></a>
+          <a className="btn primary" href={publicHref("/programs")}>{content.texts.copy54.value}<span aria-hidden>←</span></a>
+          <a className="hero-text-link" href={publicHref("/admission")}>{content.texts.copy42.value}<span aria-hidden>←</span></a>
         </div>
       </div>
       <div className="school-hero-art">
-        {lead && <a href="/art/0" aria-label={lead.title}><Image src={lead.image} alt={lead.title} width={960} height={720} sizes="(max-width: 750px) calc(100vw - 40px), 50vw" loading="eager" fetchPriority="high" unoptimized={!lead.image.startsWith("/assets/")} /></a>}
+        {lead && <a href={publicHref("/art/0")} aria-label={lead.title}><Image src={lead.image} alt={lead.title} width={960} height={720} sizes="(max-width: 750px) calc(100vw - 40px), 50vw" loading="eager" fetchPriority="high" unoptimized={!lead.image.startsWith("/assets/")} /></a>}
         <div className="school-hero-pair">
-          {[1, 3].filter((i) => works[i]).map((i) => <a key={works[i].image} href={"/art/" + i} aria-label={works[i].title}>
+          {[1, 3].filter((i) => works[i]).map((i) => <a key={works[i].image} href={publicHref("/art/" + i)} aria-label={works[i].title}>
             <Image src={works[i].image} alt={works[i].title} width={480} height={320} sizes="(max-width: 750px) calc(50vw - 26px), 25vw" unoptimized={!works[i].image.startsWith("/assets/")} />
           </a>)}
         </div>
@@ -54,6 +56,7 @@ const normalize = (s: string) =>
   s.replaceAll("ي", "ی").replaceAll("ك", "ک").trim();
 export function Gallery() {
   const content = useSiteContent();
+  const publicHref = usePublicHref();
   const { works } = content;
   const [filter, F] = useState(content.texts.copy20.value),
     [text, T] = useState(""),
@@ -102,7 +105,7 @@ export function Gallery() {
       {results.length ? (
         <div className="artgrid">
           {results.map(({ w, i }) => (
-            <a className="artcard card-link" key={i} href={"/art/" + i}>
+            <a className="artcard card-link" key={i} href={publicHref("/art/" + i)}>
               <img src={w.image} alt={w.title} width="640" height="560" loading="lazy" />
               <div className="art-info">
                 <span className="label">{w.category}</span>
@@ -119,6 +122,7 @@ export function Gallery() {
 }
 export function ArtDetail({ index }: { index: number }) {
   const content = useSiteContent();
+  const publicHref = usePublicHref();
   const { works } = content;
   const wrap = (i: number) => (i + works.length) % works.length;
   const w = works[index],
@@ -143,13 +147,13 @@ export function ArtDetail({ index }: { index: number }) {
           </button>
         </div>
         <div className="actions section">
-          <a className="btn outline" href={"/art/" + wrap(index - 1)}>
+          <a className="btn outline" href={publicHref("/art/" + wrap(index - 1))}>
             {content.texts.copy30.value}
           </a>
-          <a className="btn outline" href="/gallery">
+          <a className="btn outline" href={publicHref("/gallery")}>
             {content.texts.copy31.value}
           </a>
-          <a className="btn outline" href={"/art/" + wrap(index + 1)}>
+          <a className="btn outline" href={publicHref("/art/" + wrap(index + 1))}>
             {content.texts.copy32.value}
           </a>
         </div>

@@ -1,8 +1,8 @@
 import { cookies } from "next/headers";
-import Image from "next/image";
 import "../../features/public-site/site.css";
 import "../../features/public-site/redesign.css";
-import { Header } from "../../features/public-site/Header";
+import { PublicFrame } from "../../features/public-site/PublicFrame";
+import "../../features/public-site/brands.css";
 import { siteDocument } from "../../features/public-site/server";
 import { ContentProvider } from "../../features/public-site/ContentProvider";
 export async function generateMetadata() {
@@ -31,24 +31,7 @@ export default async function Layout({
           </div>
         )}
         <ContentProvider content={content}>
-          <Header />
-          <main id="main">{children}</main>
-          <footer className="footer">
-            <div className="inner between">
-              <a href="/" className="brand">
-                <Image src={content.branding.logo} alt="" width={52} height={52} sizes="52px" unoptimized={!content.branding.logo.startsWith("/assets/")} />
-                <span>
-                  {content.texts.copy40.value}
-                  <small>{content.texts.copy41.value}</small>
-                </span>
-              </a>
-              <div className="row">
-                <a href="/admission">{content.texts.copy42.value}</a>
-                <a href="/contact">{content.texts.copy43.value}</a>
-                <a href="/login">{content.texts.copy44.value}</a>
-              </div>
-            </div>
-          </footer>
+          <PublicFrame>{children}</PublicFrame>
         </ContentProvider>
       </body>
     </html>

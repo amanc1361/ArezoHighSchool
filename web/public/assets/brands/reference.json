@@ -1,0 +1,230 @@
+{
+  "source": "صفحات وب.pdf",
+  "referenceSizes": {
+    "desktop": [
+      1024,
+      768
+    ],
+    "mobile": [
+      450,
+      768
+    ]
+  },
+  "colors": {
+    "purple": "#90278e",
+    "blue": "#1a92d1",
+    "yellow": "#fff200",
+    "ink": "#231f20",
+    "green": "#006838"
+  },
+  "assets": {
+    "arezo-header": {
+      "page": 1,
+      "viewBox": [
+        290,
+        0,
+        690,
+        102
+      ]
+    },
+    "mahour-header": {
+      "page": 2,
+      "viewBox": [
+        140,
+        0,
+        884,
+        102
+      ]
+    },
+    "arezo-header-mobile": {
+      "page": 4,
+      "viewBox": [
+        0,
+        0,
+        450,
+        88
+      ]
+    },
+    "mahour-header-mobile": {
+      "page": 5,
+      "viewBox": [
+        0,
+        0,
+        450,
+        88.5
+      ]
+    },
+    "arezo-symbol": {
+      "page": 1,
+      "viewBox": [
+        913,
+        26,
+        56,
+        70
+      ]
+    },
+    "mahour-symbol": {
+      "page": 3,
+      "viewBox": [
+        465,
+        315,
+        160,
+        154
+      ]
+    },
+    "entry-title": {
+      "page": 3,
+      "viewBox": [
+        330,
+        60,
+        370,
+        195
+      ]
+    },
+    "arezo-entry-label": {
+      "page": 3,
+      "viewBox": [
+        672.15,
+        495,
+        190.06,
+        60
+      ]
+    },
+    "arezo-entry-label-mobile": {
+      "page": 6,
+      "viewBox": [
+        296.79,
+        476,
+        110.09,
+        35
+      ]
+    },
+    "mahour-entry-label": {
+      "page": 3,
+      "viewBox": [
+        450.11,
+        490,
+        190.06,
+        65
+      ]
+    },
+    "mahour-entry-label-mobile": {
+      "page": 6,
+      "viewBox": [
+        168.18,
+        476,
+        110.09,
+        35
+      ]
+    },
+    "arezo-footer": {
+      "page": 4,
+      "viewBox": [
+        16,
+        718,
+        32,
+        49
+      ]
+    },
+    "arezo-footer-desktop": {
+      "page": 1,
+      "viewBox": [
+        302,
+        665,
+        68,
+        99
+      ]
+    },
+    "mahour-footer": {
+      "page": 2,
+      "viewBox": [
+        20,
+        669,
+        135,
+        90
+      ]
+    },
+    "mahour-courses": {
+      "page": 2,
+      "viewBox": [
+        300,
+        568,
+        445,
+        74
+      ]
+    },
+    "mahour-footer-copy": {
+      "page": 2,
+      "viewBox": [
+        295,
+        682,
+        465,
+        58
+      ]
+    },
+    "course-tailoring": {
+      "page": 1,
+      "viewBox": [
+        934.1177,
+        571,
+        74.6,
+        75
+      ]
+    },
+    "course-computer": {
+      "page": 1,
+      "viewBox": [
+        851.25365,
+        571,
+        74.6,
+        75
+      ]
+    },
+    "course-graphics": {
+      "page": 1,
+      "viewBox": [
+        768.3896,
+        571,
+        74.6,
+        75
+      ]
+    },
+    "course-animation": {
+      "page": 1,
+      "viewBox": [
+        685.52555,
+        571,
+        74.6,
+        75
+      ]
+    },
+    "course-painting": {
+      "page": 1,
+      "viewBox": [
+        602.6615,
+        571,
+        74.6,
+        75
+      ]
+    },
+    "course-photography": {
+      "page": 1,
+      "viewBox": [
+        519.7974499999999,
+        571,
+        74.6,
+        75
+      ]
+    },
+    "course-printing": {
+      "page": 1,
+      "viewBox": [
+        436.9334,
+        571,
+        74.6,
+        75
+      ]
+    }
+  },
+  "sourceSHA256": "7100448e7214e7e6c1b8d95ebae8e6382d1777361bfa6883ed3e9e6889803346"
+}

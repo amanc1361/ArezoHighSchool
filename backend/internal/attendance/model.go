@@ -118,6 +118,7 @@ type Context struct {
 }
 type Repository interface {
 	Context(context.Context, []byte, string) (Context, error)
+	Daily(context.Context, []byte, string, DailyQuery) (DailyReport, error)
 	List(context.Context, []byte, string, Query) (Page[Session], error)
 	Detail(context.Context, []byte, string, string, string, int, int) (Detail, error)
 	Apply(context.Context, []byte, string, string, Command) (int, error)
@@ -126,6 +127,9 @@ type Service struct{ Repository Repository }
 
 func (s Service) Context(ctx context.Context, h []byte, c string) (Context, error) {
 	return s.Repository.Context(ctx, h, c)
+}
+func (s Service) Daily(ctx context.Context, h []byte, c string, q DailyQuery) (DailyReport, error) {
+	return s.Repository.Daily(ctx, h, c, q)
 }
 func page(p int) int {
 	if p < 1 {

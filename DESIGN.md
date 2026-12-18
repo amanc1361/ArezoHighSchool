@@ -168,3 +168,9 @@ Public hero and logo assets use Next.js Image with responsive sizes; externally 
 Simple operational directories use `RecordList` and `RecordRow`: one bordered collection with aligned identity, labeled metadata, status, and explicit actions. Wide individual cards with distant actions are replaced by continuous rows. At collection widths below 1000px, rows regroup; below 600px, each record stacks in reading order with a dedicated action area. Existing semantic palette and Vazir remain authoritative. Global and current-page search must be labeled distinctly, and counts must preserve their actual scope. See `docs/list-redesign.md` for the implemented routes and verification limits.
 
 Collections choose their columns from actual content: full identity/metadata/status/actions, metadata with actions, simple identity/actions, read-only identity/metadata/status, or identity/metadata alone. Do not invent repeated status or description text to fill unused columns. A read-only view omits an unavailable action column. Local search uses a 100-character input, filters immediately, and persists the phrase on blur/Enter; URL navigation restores its state. See `docs/list-design-deep-review.md` for the source-based review and remaining visual validation.
+
+## هویت عمومی بر اساس PDF کاربر — ۱۸ دسامبر ۲۰۲۶
+
+برای صفحهٔ انتخاب مجموعه و سایت‌های عمومی `/arezo` و `/mahour`، فایل «صفحات وب.pdf» مرجع صریح کاربر است. رنگ‌های مختص این سطح: بنفش `#90278E`، آبی `#1A92D1`، زرد `#FFF200`، مشکی `#231F20` و سبز `#006838`. این متغیرها با پیشوند `--brand-` تعریف می‌شوند؛ توکن‌های میزکار همان مقادیر قبلی هستند.
+
+لوگوها، نوشتهٔ خوش‌نویسی و آیکون رشته‌ها از خود PDF به SVG استخراج شده‌اند. ابعاد مرجع افقی ۱۰۲۴×۷۶۸ و عمودی ۴۵۰×۷۶۸ است. دو گزینهٔ آرزو و ماهور نمایش داده می‌شوند؛ گزینهٔ سومِ تصویر طبق درخواست کاربر حذف شده است. اندازه‌گذاری و منبع دارایی‌ها در [راهنمای تطبیق PDF](docs/public-brands-pdf.md) ثبت شده‌اند. این پیاده‌سازی هنوز در مرورگر مقایسه نشده است.
