@@ -37,10 +37,11 @@ func (s Postgres) Assemble(ctx context.Context, h []byte, center string, r assem
 	if _, e = access.Require(ctx, tx, h, center, "exams.design"); e != nil {
 		return empty, e
 	}
-	if _, e = authorBank(ctx, tx, h, center); e != nil {
+	bankActor, e := authorBank(ctx, tx, h, center)
+	if e != nil {
 		return empty, e
 	}
-	rows, e := tx.QueryContext(ctx, `SELECT q.id,v.version,v.content FROM questions q JOIN question_versions v ON v.center=q.center AND v.question_id=q.id AND v.version=q.current_version WHERE q.center=$1 AND q.deleted_at IS NULL AND v.course_id IS NOT NULL ORDER BY q.id LIMIT 5001`, center)
+	rows, e := tx.QueryContext(ctx, `SELECT q.id,v.version,v.content FROM questions q JOIN question_versions v ON v.center=q.center AND v.question_id=q.id AND v.version=q.current_version WHERE q.center=$1 AND q.deleted_at IS NULL AND question_bank_visible(q.center,q.id,$2) AND v.course_id IS NOT NULL ORDER BY q.id LIMIT 5001`, center, bankActor.ID)
 	if e != nil {
 		return empty, e
 	}
@@ -70,7 +71,7 @@ func (s Postgres) Assemble(ctx context.Context, h []byte, center string, r assem
 	}
 	for _, f := range r.Fixed {
 		var raw []byte
-		e = tx.QueryRowContext(ctx, "SELECT v.content FROM question_versions v JOIN questions q ON q.center=v.center AND q.id=v.question_id WHERE v.center=$1 AND v.question_id::text=$2 AND v.version=$3 AND v.course_id IS NOT NULL AND q.deleted_at IS NULL", center, f.ID, f.Version).Scan(&raw)
+		e = tx.QueryRowContext(ctx, "SELECT v.content FROM question_versions v JOIN questions q ON q.center=v.center AND q.id=v.question_id WHERE v.center=$1 AND v.question_id::text=$2 AND v.version=$3 AND v.course_id IS NOT NULL AND q.deleted_at IS NULL AND question_bank_visible(q.center,q.id,$4)", center, f.ID, f.Version, bankActor.ID).Scan(&raw)
 		if e == sql.ErrNoRows {
 			return empty, Invalid
 		}

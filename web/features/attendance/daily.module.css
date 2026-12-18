@@ -1,0 +1,22 @@
+.daily { display: grid; gap: 16px; }
+.daily h2 { font-size: 1.05rem; line-height: 1.9; margin-block: 0 12px; }
+.filters { margin: 0; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 16px; border: 1px solid var(--border); background: var(--surface); border-radius: 12px; }
+.filters>label,.filters>div { flex: 1 1 160px; min-inline-size: 0; display: grid; gap: 8px; }
+.quick { display: flex; gap: 8px; flex-wrap: wrap; }
+.daily button { min-block-size: 44px; padding: 8px 12px; cursor: pointer; border: 1px solid var(--control-border); background: var(--surface); color: var(--action); border-radius: 8px; }
+.daily button:disabled { opacity: .5; cursor: default; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 8px; margin-block: 16px; }
+.summary button { display: flex; justify-content: space-between; gap: 12px; align-items: center; text-align: start; font-size: .82rem; }
+.summary strong { font-size: 1.15rem; }
+.summary button[aria-pressed="true"] { background: var(--selected); border-color: var(--action); }
+.note { font-size: .85rem; line-height: 1.9; color: var(--secondary); }
+.sessions summary { min-block-size: 44px; padding-block: 10px; cursor: pointer; color: var(--action); }
+.sessions ul { list-style: none; padding: 0; margin: 0; }
+.sessions li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 12px; border-block-start: 1px solid var(--border); }
+.sessions p { margin: 4px 0; font-size: .85rem; }
+.sessions small { color: var(--secondary); }
+.sessions a { display: inline-flex; min-block-size: 44px; align-items: center; flex-shrink: 0; }
+.daily :is(button,input,select,summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.filters :is(input,select) { font-size: 1rem; min-block-size: 44px; inline-size: 100%; }
+.sessions :is(strong,small,p) { overflow-wrap: anywhere; }
+@media(max-width:600px){.sessions li{align-items:start;flex-direction:column}.filters>button{inline-size:100%}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}

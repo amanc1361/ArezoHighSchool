@@ -662,6 +662,7 @@ export interface paths {
                     kind?: components["schemas"]["QuestionKind"];
                     /** @description Only formats supported by the current exam builder; enforced again when saving an exam. */
                     examCompatible?: "1";
+                    scope?: "mine" | "shared";
                 };
                 header?: never;
                 path: {
@@ -9620,6 +9621,201 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/notifications/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotificationApprovalPage"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/notifications/approvals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotificationApprovalDetail"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NotificationApprovalDecision"];
+                };
+            };
+            responses: {
+                /** @description Authorized operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                        };
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/attendance/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    date?: string;
+                    class?: string;
+                    status?: string;
+                    q?: string;
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttendanceDailyReport"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/questions/{id}/sharing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["QuestionSharingCommand"];
+                };
+            };
+            responses: {
+                /** @description Authorized operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionVersion"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -10294,6 +10490,8 @@ export interface components {
             canEdit: boolean;
             key?: number;
             structuredKey?: components["schemas"]["QuestionStructuredKey"];
+            isPublic: boolean;
+            sharingRevision: number;
         };
         QuestionItem: {
             id: string;
@@ -10304,6 +10502,8 @@ export interface components {
             hasImage: boolean;
             needsMapping: boolean;
             kind: components["schemas"]["QuestionKind"];
+            isPublic: boolean;
+            canEdit: boolean;
         };
         QuestionPage: {
             items: components["schemas"]["QuestionItem"][];
@@ -12389,6 +12589,7 @@ export interface components {
             };
             files: components["schemas"]["AttemptFile"][];
             receipt: components["schemas"]["AttemptReceipt"] | null;
+            sources: components["schemas"]["AttemptQuestionSource"][];
         };
         AttemptSummary: {
             id: string;
@@ -13032,6 +13233,11 @@ export interface components {
             expireHours: number;
             maxAttempts: number;
             weekdays: number[];
+            /**
+             * @description Hold both channels until notifications.approve authorizes recipients.
+             * @default false
+             */
+            requiresApproval: boolean;
         };
         NotificationRule: {
             kind: string;
@@ -13235,6 +13441,110 @@ export interface components {
             action: "grade" | "release";
             reason: string;
             marks: components["schemas"]["LearningReviewMark"][];
+        };
+        QuestionSharingCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedVersion: number;
+            expectedRevision: number;
+            public: boolean;
+        };
+        AttemptQuestionSource: {
+            questionId: string;
+            source: string;
+            referenceTitle: string;
+            referenceSource: string;
+        };
+        NotificationApprovalItem: {
+            id: string;
+            title: string;
+            kind: string;
+            /** Format: date-time */
+            createdAt: string;
+            recipients: number;
+            deliveries: number;
+        };
+        NotificationApprovalPage: {
+            items: components["schemas"]["NotificationApprovalItem"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        NotificationApprovalRecipient: {
+            id: string;
+            accountId: number;
+            subjectId: number;
+            name: string;
+            subject: string;
+            audience: string;
+            channel: string;
+            title: string;
+            body: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        NotificationApprovalDetail: {
+            id: string;
+            token: string;
+            items: components["schemas"]["NotificationApprovalRecipient"][];
+        };
+        NotificationApprovalDecision: {
+            /** Format: uuid */
+            requestId: string;
+            token: string;
+            /** @enum {string} */
+            action: "approve" | "delete";
+            selectedIds: string[];
+            reason: string;
+        };
+        AttendanceDailyEntry: {
+            id: string;
+            title: string;
+            classTitle: string;
+            startMinute: number;
+            endMinute: number;
+            status: string;
+            recordedStatus: string;
+        };
+        AttendanceDailyStudent: {
+            name: string;
+            username: string;
+            classes: string;
+            status: string;
+            accountId: number;
+            present: number;
+            absent: number;
+            late: number;
+            excused: number;
+            pending: number;
+            upcoming: number;
+            entries: components["schemas"]["AttendanceDailyEntry"][];
+            draftAbsent: number;
+            draftLate: number;
+        };
+        AttendanceDailyClass: {
+            id: string;
+            title: string;
+            students: number;
+        };
+        AttendanceDailyReport: {
+            date: string;
+            today: string;
+            timezone: string;
+            /** Format: date-time */
+            checkedAt: string;
+            summary: {
+                [key: string]: number;
+            };
+            classes: components["schemas"]["AttendanceDailyClass"][];
+            rows: {
+                items: components["schemas"]["AttendanceDailyStudent"][];
+                total: number;
+                page: number;
+                pageSize: number;
+            };
         };
     };
     responses: {

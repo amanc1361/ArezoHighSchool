@@ -75,12 +75,12 @@ func readContent(ctx context.Context, tx *sql.Tx, center, id string, lock bool) 
 	}
 	return p, author, nil
 }
-func selectedQuestions(ctx context.Context, tx *sql.Tx, center string, p Content) ([]Question, error) {
+func selectedQuestions(ctx context.Context, tx *sql.Tx, center string, p Content, actorID int64) ([]Question, error) {
 	list := make([]Question, 0, len(p.Questions))
 	for _, selected := range p.Questions {
 		var q Question
 		var raw []byte
-		e := tx.QueryRowContext(ctx, "SELECT v.question_id,v.version,v.content,v.course_id IS NULL FROM question_versions v JOIN questions q ON q.center=v.center AND q.id=v.question_id WHERE v.center=$1 AND v.question_id::text=$2 AND v.version=$3 AND q.deleted_at IS NULL FOR SHARE OF q", center, selected.ID, selected.Version).Scan(&q.ID, &q.Version, &raw, &q.NeedsMapping)
+		e := tx.QueryRowContext(ctx, "SELECT v.question_id,v.version,v.content,v.course_id IS NULL FROM question_versions v JOIN questions q ON q.center=v.center AND q.id=v.question_id WHERE v.center=$1 AND v.question_id::text=$2 AND v.version=$3 AND q.deleted_at IS NULL AND (q.author_id=$4 OR q.is_public) FOR SHARE OF q", center, selected.ID, selected.Version, actorID).Scan(&q.ID, &q.Version, &raw, &q.NeedsMapping)
 		if errors.Is(e, sql.ErrNoRows) {
 			return nil, Invalid
 		}
@@ -146,7 +146,7 @@ func hydrate(ctx context.Context, tx *sql.Tx, a access.Actor, center string, p P
 		p.Warnings = append(p.Warnings, "بعضی مخاطبان قبلی دیگر در مرکز فعال نیستند.")
 	}
 	if p.PublishedAt == "" {
-		p.Questions, e = selectedQuestions(ctx, tx, center, p.Content)
+		p.Questions, e = selectedQuestions(ctx, tx, center, p.Content, a.ID)
 	} else {
 		rows, err := tx.QueryContext(ctx, "SELECT question_id,question_version,content FROM exam_questions WHERE center=$1 AND exam_id::text=$2 ORDER BY position", center, p.ID)
 		if err != nil {
@@ -253,10 +253,13 @@ func (s Postgres) Save(ctx context.Context, h []byte, center, id string, c Comma
 		if e != nil {
 			return p, e
 		}
-		if _, _, e = readContent(ctx, tx, center, p.ID, false); e != nil {
-			return Preview{}, e
+		// A receipt proves the write happened, not that its cached bank content
+		// remains visible after a teacher withdraws public sharing.
+		current, owner, err := readContent(ctx, tx, center, p.ID, false)
+		if err != nil {
+			return Preview{}, err
 		}
-		return p, nil
+		return hydrate(ctx, tx, a, center, current, owner)
 	}
 	if !errors.Is(e, sql.ErrNoRows) {
 		return Preview{}, e

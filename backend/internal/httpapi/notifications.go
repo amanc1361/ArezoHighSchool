@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 func NotificationRoutes(base http.Handler, s notifications.Store) http.Handler {
@@ -28,9 +29,17 @@ func NotificationRoutes(base http.Handler, s notifications.Store) http.Handler {
 			case errors.Is(e, access.Denied):
 				problem(w, 403, "اختیار مدیریت یا مشاهدهٔ این اعلان را ندارید.")
 			case errors.Is(e, notifications.Invalid):
-				problem(w, 422, "تنظیمات، متغیرهای متن، روزها و محدودهٔ زمان را بررسی کنید.")
+				if strings.Contains(pattern, "/approvals") {
+					problem(w, 422, "انتخاب گیرندگان یا یادداشت تصمیم معتبر نیست؛ یادداشت اختیاری باید بین ۳ تا ۵۰۰ نویسه باشد. در صورت تغییر پیام، آن را بازخوانی کنید.")
+				} else {
+					problem(w, 422, "تنظیمات، متغیرهای متن، روزها و محدودهٔ زمان را بررسی کنید.")
+				}
 			case errors.Is(e, notifications.Conflict):
-				problem(w, 409, "اطلاعات تغییر کرده است؛ ورودی شما حفظ شده، ابتدا نسخهٔ تازه را بخوانید.")
+				if strings.Contains(pattern, "/approvals") {
+					problem(w, 409, "پیام یا گیرندگان تغییر کرده‌اند، قبلاً دربارهٔ آن تصمیم گرفته شده یا مهلت پیام گذشته است. انتخاب‌های محلی حفظ شده‌اند؛ پیام را بازخوانی کنید.")
+				} else {
+					problem(w, 409, "اطلاعات تغییر کرده است؛ ورودی شما حفظ شده، ابتدا نسخهٔ تازه را بخوانید.")
+				}
 			default:
 				internal(w, e)
 			}
@@ -103,6 +112,35 @@ func NotificationRoutes(base http.Handler, s notifications.Store) http.Handler {
 		e := s.Action(r.Context(), h, r.PathValue("center"), r.PathValue("id"), p)
 		if e == nil {
 			w.WriteHeader(204)
+		}
+		return e
+	})
+	handle("GET "+root+"/approvals", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+		if page == 0 {
+			page = 1
+		}
+		v, e := s.Approvals(r.Context(), h, r.PathValue("center"), page)
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
+	handle("GET "+root+"/approvals/{id}", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		v, e := s.Approval(r.Context(), h, r.PathValue("center"), r.PathValue("id"))
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
+	handle("POST "+root+"/approvals/{id}", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var p notifications.ApprovalDecision
+		if !decodeRecordLimit(w, r, &p, 1<<20) {
+			return notifications.Invalid
+		}
+		e := s.DecideApproval(r.Context(), h, r.PathValue("center"), r.PathValue("id"), p)
+		if e == nil {
+			output(w, 200, map[string]bool{"ok": true})
 		}
 		return e
 	})

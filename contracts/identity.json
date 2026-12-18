@@ -2714,6 +2714,12 @@
           },
           "structuredKey": {
             "$ref": "#/components/schemas/QuestionStructuredKey"
+          },
+          "isPublic": {
+            "type": "boolean"
+          },
+          "sharingRevision": {
+            "type": "integer"
           }
         },
         "required": [
@@ -2722,7 +2728,9 @@
           "content",
           "author",
           "createdAt",
-          "canEdit"
+          "canEdit",
+          "isPublic",
+          "sharingRevision"
         ]
       },
       "QuestionItem": {
@@ -2751,6 +2759,12 @@
           },
           "kind": {
             "$ref": "#/components/schemas/QuestionKind"
+          },
+          "isPublic": {
+            "type": "boolean"
+          },
+          "canEdit": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2761,7 +2775,9 @@
           "author",
           "hasImage",
           "needsMapping",
-          "kind"
+          "kind",
+          "isPublic",
+          "canEdit"
         ]
       },
       "QuestionPage": {
@@ -11242,6 +11258,12 @@
                 "type": "null"
               }
             ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttemptQuestionSource"
+            }
           }
         },
         "required": [
@@ -11260,7 +11282,8 @@
           "sections",
           "answers",
           "files",
-          "receipt"
+          "receipt",
+          "sources"
         ]
       },
       "AttemptSummary": {
@@ -14011,6 +14034,11 @@
               "minimum": 0,
               "maximum": 6
             }
+          },
+          "requiresApproval": {
+            "type": "boolean",
+            "default": false,
+            "description": "Hold both channels until notifications.approve authorizes recipients."
           }
         }
       },
@@ -14770,6 +14798,407 @@
             }
           }
         }
+      },
+      "QuestionSharingCommand": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "expectedVersion",
+          "expectedRevision",
+          "public"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedVersion": {
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "type": "integer"
+          },
+          "public": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AttemptQuestionSource": {
+        "type": "object",
+        "required": [
+          "questionId",
+          "source",
+          "referenceTitle",
+          "referenceSource"
+        ],
+        "properties": {
+          "questionId": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "referenceTitle": {
+            "type": "string"
+          },
+          "referenceSource": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationApprovalItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "createdAt",
+          "recipients",
+          "deliveries"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recipients": {
+            "type": "integer"
+          },
+          "deliveries": {
+            "type": "integer"
+          }
+        }
+      },
+      "NotificationApprovalPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationApprovalItem"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          }
+        }
+      },
+      "NotificationApprovalRecipient": {
+        "type": "object",
+        "required": [
+          "id",
+          "accountId",
+          "subjectId",
+          "name",
+          "subject",
+          "audience",
+          "channel",
+          "title",
+          "body",
+          "updatedAt",
+          "expiresAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "integer"
+          },
+          "subjectId": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NotificationApprovalDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "token",
+          "items"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationApprovalRecipient"
+            }
+          }
+        }
+      },
+      "NotificationApprovalDecision": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "token",
+          "action",
+          "selectedIds",
+          "reason"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "delete"
+            ]
+          },
+          "selectedIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "AttendanceDailyEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "classTitle",
+          "startMinute",
+          "endMinute",
+          "status",
+          "recordedStatus"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "classTitle": {
+            "type": "string"
+          },
+          "startMinute": {
+            "type": "integer"
+          },
+          "endMinute": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "recordedStatus": {
+            "type": "string"
+          }
+        }
+      },
+      "AttendanceDailyStudent": {
+        "type": "object",
+        "required": [
+          "name",
+          "username",
+          "classes",
+          "status",
+          "accountId",
+          "present",
+          "absent",
+          "late",
+          "excused",
+          "pending",
+          "upcoming",
+          "entries",
+          "draftAbsent",
+          "draftLate"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "classes": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "integer"
+          },
+          "present": {
+            "type": "integer"
+          },
+          "absent": {
+            "type": "integer"
+          },
+          "late": {
+            "type": "integer"
+          },
+          "excused": {
+            "type": "integer"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "upcoming": {
+            "type": "integer"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttendanceDailyEntry"
+            }
+          },
+          "draftAbsent": {
+            "type": "integer"
+          },
+          "draftLate": {
+            "type": "integer"
+          }
+        }
+      },
+      "AttendanceDailyClass": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "students"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "students": {
+            "type": "integer"
+          }
+        }
+      },
+      "AttendanceDailyReport": {
+        "type": "object",
+        "required": [
+          "date",
+          "today",
+          "timezone",
+          "checkedAt",
+          "summary",
+          "classes",
+          "rows"
+        ],
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "today": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "summary": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttendanceDailyClass"
+            }
+          },
+          "rows": {
+            "type": "object",
+            "required": [
+              "items",
+              "total",
+              "page",
+              "pageSize"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AttendanceDailyStudent"
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              }
+            }
+          }
+        }
       }
     },
     "responses": {
@@ -15417,6 +15846,18 @@
               ]
             },
             "description": "Only formats supported by the current exam builder; enforced again when saving an exam."
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mine",
+                "shared"
+              ]
+            }
           }
         ],
         "responses": {
@@ -27567,6 +28008,274 @@
           }
         },
         "operationId": "batchReviewLearningGrades"
+      }
+    },
+    "/api/centers/{center}/notifications/approvals": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationApprovalPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/notifications/approvals/{id}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationApprovalDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationApprovalDecision"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/attendance/daily": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "class",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceDailyReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/questions/{id}/sharing": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionVersion"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionSharingCommand"
+              }
+            }
+          }
+        }
       }
     }
   }

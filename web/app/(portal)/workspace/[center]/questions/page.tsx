@@ -17,7 +17,7 @@ export default async function Questions({
   searchParams,
 }: {
   params: Promise<{ center: string }>;
-  searchParams: Promise<{ q?: string; page?: string; kind?: string }>;
+  searchParams: Promise<{ q?: string; page?: string; kind?: string; scope?: string }>;
 }) {
   const { center } = await params,
     query = await searchParams;
@@ -32,7 +32,7 @@ export default async function Questions({
     );
   const [w, data] = await Promise.all([
     currentWorkspace(center),
-    questionData<QuestionPage>(center, "?" + new URLSearchParams(query)),
+    questionData<QuestionPage>(center, "?" + new URLSearchParams({ ...query, scope: query.scope === "shared" ? "shared" : "mine" })),
   ]);
   if (!data) return <p>اختیار مشاهدهٔ بانک سؤال این مرکز را ندارید.</p>;
   const root = "/workspace/" + encodeURIComponent(center) + "/questions",
@@ -44,13 +44,18 @@ export default async function Questions({
       q: query.q || "",
       kind: query.kind || "",
       page: String(page),
+      scope: query.scope === "shared" ? "shared" : "mine",
     });
   return (
     <section className="stack">
       <PageHeader
         title="بانک سؤال"
-        description={data.total.toLocaleString("fa") + " سؤال در مرکز"}
+        description="بانک شخصی شما خصوصی است؛ سؤال عمومی را فقط صاحب آن برای دبیران مرکز به اشتراک می‌گذارد."
       />
+      <nav className="question-history" aria-label="محدودهٔ بانک سؤال">
+        <Link href={root + "?scope=mine"} aria-current={query.scope !== "shared" ? "page" : undefined}>بانک سؤال من</Link>
+        <Link href={root + "?scope=shared"} aria-current={query.scope === "shared" ? "page" : undefined}>سؤال‌های عمومی دبیران</Link>
+      </nav>
       <ListPanel>
         <ListToolbar
           actions={
@@ -66,6 +71,7 @@ export default async function Questions({
           }
         >
           <form role="search" action={root} method="get">
+            <input type="hidden" name="scope" value={query.scope === "shared" ? "shared" : "mine"} />
             <label htmlFor="question-search">جست‌وجوی سؤال</label>
             <div>
               <input
@@ -90,7 +96,7 @@ export default async function Questions({
                 </select>
               </label>
               <button>جست‌وجو</button>
-              {(query.q || query.kind) && <Link href={root}>پاک کردن</Link>}
+              {(query.q || query.kind) && <Link href={root + "?scope=" + (query.scope === "shared" ? "shared" : "mine")}>پاک کردن</Link>}
             </div>
           </form>
         </ListToolbar>
@@ -122,6 +128,7 @@ export default async function Questions({
                   <td>
                     {item.subject}
                     <small>{item.author}</small>
+                    <small>{item.isPublic ? "عمومی میان دبیران" : "خصوصی"}</small>
                   </td>
                   <td>
                     <span className="question-version">
@@ -131,11 +138,7 @@ export default async function Questions({
                   <td>
                     <RecordActions>
                       <Link href={root + "/" + item.id}>باز کردن سؤال</Link>
-                      <DeleteButton
-                        center={center}
-                        resource="questions"
-                        recordKey={item.id}
-                      />
+                      {item.canEdit && <DeleteButton center={center} resource="questions" recordKey={item.id} recordTitle={item.prompt.slice(0,100)} />}
                     </RecordActions>
                   </td>
                 </tr>

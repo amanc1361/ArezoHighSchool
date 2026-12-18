@@ -208,3 +208,8 @@
 .candidate-overview button { display: flex; flex-direction: column; min-inline-size: 64px; min-block-size: 48px; font-size: .85rem; }
 .candidate-overview button[data-answered="true"] { background: var(--selected); color: var(--action); }
 .candidate-overview button[aria-current="step"] { outline: 2px solid var(--action); outline-offset: 2px; }
+
+.attempt-sources { border-block-start: 1px solid var(--border); padding-block-start: 20px; }
+.attempt-sources ol { list-style: none; margin: 0; padding: 0; }
+.attempt-sources li { padding-block: 12px; border-block-end: 1px solid var(--border); overflow-wrap: anywhere; }
+.attempt-sources li p { margin-block: 4px; line-height: 1.9; }

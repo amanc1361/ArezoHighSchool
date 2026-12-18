@@ -73,12 +73,15 @@ func (s Service) List(ctx context.Context, h []byte, c, code, q string, deleted 
 	}
 	defer tx.Rollback()
 	allowed := map[string]bool{}
+	var ownerID int64
 	for _, sp := range Registry() {
 		if sp.Code == "site-media" && c != "school" {
 			continue
 		}
-		_, e = access.Require(ctx, tx, h, c, sp.Permission)
+		actor, authErr := access.Require(ctx, tx, h, c, sp.Permission)
+		e = authErr
 		if e == nil {
+			ownerID = actor.ID
 			out.Resources = append(out.Resources, Resource{sp.Code, sp.Label})
 			allowed[sp.Code] = true
 		} else if !errors.Is(e, access.Denied) {
@@ -98,6 +101,7 @@ func (s Service) List(ctx context.Context, h []byte, c, code, q string, deleted 
 	if !allowed[code] {
 		return out, access.Denied
 	}
+	sp = privateBankSpec(sp, ownerID)
 	filter := " FROM " + pq.QuoteIdentifier(sp.Table) + " r WHERE " + sp.Scope + " AND (r.deleted_at IS NOT NULL)=$2 AND ($3='' OR strpos(translate(" + sp.Title + "||' '||" + sp.Key + ",'يك','یک'),$3)>0)"
 	q = strings.NewReplacer("ي", "ی", "ك", "ک").Replace(strings.TrimSpace(q))
 	if len(q) > 500 {
@@ -141,7 +145,7 @@ func (s Service) Preview(ctx context.Context, h []byte, c, code, key, action str
 	if e != nil {
 		return Preview{}, e
 	}
-	return inspect(ctx, tx, sp, c, key, action, a, false)
+	return inspect(ctx, tx, privateBankSpec(sp, a.ID), c, key, action, a, false)
 }
 func (s Service) Apply(ctx context.Context, h []byte, c, code, key, action string, cmd Command) (result error) {
 	defer func() { result = dbError(result) }()
@@ -165,6 +169,7 @@ func (s Service) Apply(ctx context.Context, h []byte, c, code, key, action strin
 	if e != nil {
 		return e
 	}
+	sp = privateBankSpec(sp, a.ID)
 	if _, e = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", fmt.Sprintf("delete:%s:%d:%s", c, a.ID, cmd.RequestID)); e != nil {
 		return e
 	}
@@ -394,4 +399,15 @@ func inspect(ctx context.Context, tx *sql.Tx, sp Spec, c, key, action string, a 
 	sum := sha256.Sum256([]byte(sp.Code + ":" + key + ":" + action + ":" + version + ":" + strings.Join(v.Blockers, "|") + ":" + strings.Join(v.Effects, "|")))
 	v.Token = hex.EncodeToString(sum[:])
 	return v, nil
+}
+
+// A center administrator has no ownership bypass for another author's bank.
+func privateBankSpec(sp Spec, actor int64) Spec {
+	switch sp.Code {
+	case "questions", "question-references":
+		sp.Scope += fmt.Sprintf(" AND r.author_id=%d", actor)
+	case "question-images":
+		sp.Scope += fmt.Sprintf(" AND r.owner_id=%d", actor)
+	}
+	return sp
 }

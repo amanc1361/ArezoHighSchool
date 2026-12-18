@@ -1,0 +1,145 @@
+"use client";
+import { useEffect, useId, useState, type ReactNode, type Ref } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { normalizeDigits } from "../../lib/locale";
+import { normalizeSearch } from "./search";
+import { NavIcon } from "./NavIcon";
+import "./record-list.css";
+
+export type RecordListItem = {
+  id: string;
+  searchText: string;
+  filter?: string;
+  content: ReactNode;
+};
+export type RecordLayout = "full" | "details" | "simple" | "readonly" | "metadata";
+
+export function RecordList({
+  title, items, total = items.length, page = 1, pageSize = items.length,
+  columns = ["عنوان و مشخصات", "جزئیات", "وضعیت", "عملیات"], layout = "full",
+  search = false, filters = [], toolbar, footer, headingRef,
+  emptyTitle = "موردی برای نمایش وجود ندارد", emptyDescription,
+}: {
+  title: string;
+  headingRef?: Ref<HTMLHeadingElement>;
+  items: RecordListItem[];
+  total?: number;
+  page?: number;
+  pageSize?: number;
+  columns?: [string, string, string, string];
+  layout?: RecordLayout;
+  search?: boolean;
+  filters?: { value: string; label: string }[];
+  toolbar?: ReactNode;
+  footer?: ReactNode;
+  emptyTitle?: string;
+  emptyDescription?: string;
+}) {
+  const id = useId();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const routeQuery = search ? (params.get("listSearch") || "").slice(0, 100) : "";
+  const requestedFilter = params.get("listStatus") || "";
+  const filter = filters.some((item) => item.value === requestedFilter) ? requestedFilter : "";
+  const [query, setQuery] = useState(routeQuery);
+  useEffect(() => setQuery(routeQuery), [routeQuery, pathname, page, title]);
+
+  function sameRoute(url: URL) {
+    const current = new URLSearchParams(url.search);
+    const rendered = new URLSearchParams(params.toString());
+    for (const key of ["listSearch", "listStatus"]) { current.delete(key); rendered.delete(key); }
+    current.sort(); rendered.sort();
+    return url.pathname === pathname && current.toString() === rendered.toString();
+  }
+  function remember(key: string, value: string) {
+    const url = new URL(window.location.href);
+    if (!sameRoute(url)) return;
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+  }
+  function clear() {
+    setQuery("");
+    const url = new URL(window.location.href);
+    if (!sameRoute(url)) return;
+    if (search) url.searchParams.delete("listSearch");
+    if (filters.length) url.searchParams.delete("listStatus");
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+  }
+  const normalized = search ? normalizeSearch(normalizeDigits(query.trim())).toLowerCase() : "";
+  const visible = items.filter((item) =>
+    (!filter || item.filter === filter) &&
+    (!normalized || normalizeSearch(normalizeDigits(item.searchText)).toLowerCase().includes(normalized)),
+  );
+  const localFilter = !!normalized || !!filter;
+  const hasInput = !!query || !!filter;
+  const displayedColumns = columns.filter((_, index) =>
+    layout === "simple" ? index === 0 || index === 3 : layout === "metadata" ? index === 0 || index === 1 : layout === "details" ? index !== 2 : layout === "readonly" ? index !== 3 : true,
+  );
+  const pageStart = (Math.max(1, page) - 1) * Math.max(1, pageSize) + 1;
+  const resultSummary = localFilter
+    ? `${visible.length.toLocaleString("fa")} از ${items.length.toLocaleString("fa")} مورد این صفحه`
+    : items.length ? `نمایش ${pageStart.toLocaleString("fa")} تا ${(pageStart + items.length - 1).toLocaleString("fa")}` : "";
+
+  return (
+    <section className="record-list" data-layout={layout} aria-labelledby={id + "-title"}>
+      <header className="record-list-context">
+        <div>
+          <h2 id={id + "-title"} ref={headingRef} tabIndex={-1}>{title}</h2>
+          <span className="record-list-total">{total.toLocaleString("fa")} مورد</span>
+        </div>
+        <p id={id + "-results"} role="status" aria-atomic="true">{resultSummary}</p>
+      </header>
+      {(toolbar || search || filters.length > 0) && (
+        <div className="record-list-tools">
+          {toolbar}
+          {(search || filters.length > 0) && (
+            <div className="record-list-local-tools">
+              {search && (
+                <label className="record-list-search" htmlFor={id + "-search"}>
+                  <span>جست‌وجو در این صفحه</span>
+                  <span className="record-list-input">
+                    <NavIcon name="search" />
+                    <input
+                      id={id + "-search"} type="search" maxLength={100}
+                      value={query} onChange={(e) => setQuery(e.target.value)}
+                      onBlur={() => remember("listSearch", query.trim())}
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); remember("listSearch", query.trim()); } }}
+                      aria-describedby={id + "-results"} placeholder="عنوان یا مشخصات…"
+                    />
+                  </span>
+                </label>
+              )}
+              {filters.length > 0 && (
+                <label className="record-list-filter">
+                  <span>فیلتر در این صفحه</span>
+                  <select value={filter} onChange={(e) => remember("listStatus", e.target.value)} aria-describedby={id + "-results"}>
+                    <option value="">همهٔ موارد</option>
+                    {filters.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                  </select>
+                </label>
+              )}
+              {hasInput && <button className="record-list-clear" type="button" onClick={clear}>پاک‌کردن فیلتر</button>}
+            </div>
+          )}
+        </div>
+      )}
+      {visible.length > 0 ? (
+        <>
+          <div className="record-list-columns" aria-hidden="true">{displayedColumns.map((column, i) => <span key={i}>{column}</span>)}</div>
+          <div className="record-list-items" role="list" aria-label={title}>
+            {visible.map((item) => <div role="listitem" className="record-list-item" key={item.id}>{item.content}</div>)}
+          </div>
+        </>
+      ) : (
+        <div className="record-list-empty">
+          <span className="record-list-empty-icon" aria-hidden="true"><NavIcon name="search" /></span>
+          <h3>{localFilter ? "موردی با این مشخصات پیدا نشد" : total > 0 && !items.length ? "این صفحه دیگر موردی ندارد" : emptyTitle}</h3>
+          <p>{localFilter ? "عبارت جست‌وجو یا فیلتر را تغییر دهید. این جست‌وجو فقط موارد همین صفحه را بررسی می‌کند." : total > 0 && !items.length ? "از صفحه‌بندی پایین به صفحهٔ قبل برگردید." : emptyDescription || "موارد در دسترس شما در این بخش نمایش داده می‌شوند."}</p>
+          {hasInput && <button type="button" onClick={clear}>نمایش همهٔ موارد این صفحه</button>}
+        </div>
+      )}
+      {footer && <footer className="record-list-footer">{footer}</footer>}
+    </section>
+  );
+}

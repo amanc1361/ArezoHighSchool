@@ -1,3 +1,5 @@
+import { RecordList } from "../../../../../../features/workspace/RecordList";
+import { RecordRow, RecordStatus, RecordOpen } from "../../../../../../features/workspace/RecordRow";
 import { ListPanel } from "../../../../../../features/workspace/ListPanel";
 import { ListToolbar } from "../../../../../../features/workspace/ListToolbar";
 import { SectionHeader } from "../../../../../../features/workspace/SectionHeader";
@@ -116,59 +118,17 @@ export default async function Bells({
                 {q.q && <Link href={root + "?year=" + year.id}>پاک‌کردن</Link>}
               </form>
             </ListToolbar>
-            <div className="bell-list-summary">
-              <strong>{(data?.total || 0).toLocaleString("fa")} الگو</strong>
-              <span>الگوهای مستقل برای دوره‌ها یا شیفت‌بندی‌های متفاوت</span>
-            </div>
             {data?.items.length ? (
-              <div className="bell-cards">
-                {data.items.map((v) => (
-                  <article key={v.id} className="bell-card">
-                    <header>
-                      <span className="bell-status">
-                        {v.active ? "فعال" : "غیرفعال"}
-                      </span>
-                      <small>نسخهٔ {v.revision.toLocaleString("fa")}</small>
-                    </header>
-                    <h3>
-                      <Link href={root + "/" + v.id}>{v.title}</Link>
-                    </h3>
-                    <p>
-                      {date(v.startsOn)} تا {date(v.endsOn)}
-                    </p>
-                    <div className="bell-card-counts">
-                      <span>{v.shifts.length.toLocaleString("fa")} شیفت</span>
-                      <span>
-                        {new Set(
-                          v.slots.map((s) => s.weekday),
-                        ).size.toLocaleString("fa")}{" "}
-                        روز
-                      </span>
-                      <span>
-                        {v.slots
-                          .filter((s) => s.kind === "teaching")
-                          .length.toLocaleString("fa")}{" "}
-                        زنگ هفتگی
-                      </span>
-                    </div>
-                    <footer>
-                      <Link
-                        className="secondary button"
-                        href={root + "/" + v.id}
-                      >
-                        {manage ? "مشاهده و ویرایش" : "مشاهدهٔ ساعت‌بندی"}
-                      </Link>
-                      <RecordActions>
-                        <DeleteButton
-                          center={center}
-                          resource="bell-patterns"
-                          recordKey={v.id}
-                        />
-                      </RecordActions>
-                    </footer>
-                  </article>
-                ))}
-              </div>
+              <RecordList key={data.page + (q.q || "")} title="الگوهای ساعت‌بندی" total={data.total} page={data.page} pageSize={data.pageSize}
+                columns={["الگو و بازهٔ اعتبار", "روزها و زنگ‌ها", "وضعیت", "عملیات"]}
+                items={data.items.map((v) => ({ id: v.id, searchText: v.title,
+                  content: <RecordRow title={v.title} href={root + "/" + v.id} description={date(v.startsOn) + " تا " + date(v.endsOn)}
+                    details={[{ label: "شیفت", value: v.shifts.length.toLocaleString("fa") }, { label: "روز", value: new Set(v.slots.map((slot) => slot.weekday)).size.toLocaleString("fa") }, { label: "زنگ هفتگی", value: v.slots.filter((slot) => slot.kind === "teaching").length.toLocaleString("fa") }]}
+                    status={<><RecordStatus tone={v.active ? "info" : "neutral"}>{v.active ? "فعال" : "غیرفعال"}</RecordStatus><small>نسخهٔ {v.revision.toLocaleString("fa")}</small></>}
+                    actions={<RecordActions><RecordOpen href={root + "/" + v.id} label={"مشاهدهٔ ساعت‌بندی " + v.title}>{manage ? "مشاهده و ویرایش" : "مشاهدهٔ ساعت‌بندی"}</RecordOpen><DeleteButton center={center} resource="bell-patterns" recordKey={v.id} recordTitle={v.title} /></RecordActions>}
+                  />
+                }))}
+              />
             ) : (
               <div className="bell-empty">
                 <strong>

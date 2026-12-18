@@ -1,4 +1,5 @@
 "use client";
+import { PrintButton } from "../printing/PrintButton";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PersianDateField } from "../../components/forms/PersianDateField";
@@ -553,7 +554,7 @@ function Ledger({
         </div>
       )}
       {doc && (
-        <article className={s.receipt}>
+        <article className={s.receipt} data-print-document data-print-kind="receipt">
           <div className={s.line}>
             <h1>
               {titles[doc.action]} ‌ {digits(number)}
@@ -606,9 +607,7 @@ function Ledger({
             {doc.reason && <small>دلیل برگشت ‌ {doc.reason}</small>}
             {!editing && (
               <div className={s.actions}>
-                <button className={s.primary} onClick={() => window.print()}>
-                  چاپ سند
-                </button>
+                <PrintButton key={number} label="چاپ سند / ذخیرهٔ PDF" />
                 {!reversed &&
                   doc.action === "pay" &&
                   grants.includes("payments.correct") && (

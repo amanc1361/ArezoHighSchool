@@ -4,7 +4,7 @@ import type { Entry } from "./Navigation";
 export function workspaceEntries(center: string, w: components["schemas"]["Workspace"]): Entry[] {
   const base = "/workspace/" + encodeURIComponent(center);
   const items: Entry[] = [{ href: base, title: "پیشخوان" }];
-  const managesMessages = w.smsAdmin || w.grants.includes("notifications.manage");
+  const managesMessages = w.smsAdmin || w.grants.includes("notifications.manage") || w.grants.includes("notifications.approve");
   if (w.grants.includes("members.view"))
     items.push({
       href: base + "/members",
@@ -180,7 +180,9 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       title: "برنامهٔ من",
       group: "آموزش و برنامه‌ریزی",
     });
-  if (w.grants.some((g) => g.startsWith("attendance.")))
+  if (w.grants.includes("attendance.daily"))
+    items.push({ href: base + "/attendance/daily", title: "حضور روزانهٔ مدرسه", group: "آموزش و برنامه‌ریزی" });
+  if (w.grants.some((g) => ["attendance.view", "attendance.manage", "attendance.reopen", "attendance.record"].includes(g)))
     items.push({
       href: base + "/attendance",
       title: "حضور و غیاب",

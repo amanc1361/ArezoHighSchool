@@ -1,0 +1,70 @@
+.print-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-block-end: 20px; }
+.print-toolbar p { margin: 0; color: var(--secondary); font-size: .85rem; line-height: 1.9; }
+.print-action button { min-height: 44px; padding: 8px 16px; border-radius: 8px; background: var(--action); color: var(--surface); }
+.print-action [role="alert"] { color: var(--action); max-inline-size: 60ch; line-height: 1.9; }
+.question-paper { max-inline-size: 210mm; padding: clamp(20px,4vw,40px); margin-inline: auto; background: #fff; color: #241938; border: 1px solid var(--border); }
+.paper-header { display: flex; gap: 16px; align-items: center; padding-block-end: 16px; border-block-end: 2px solid currentColor; }
+.paper-header img { inline-size: 56px; block-size: 56px; object-fit: contain; }
+.paper-header h1 { margin: 0; font-size: 1.3rem; line-height: 1.8; }
+.paper-header p { margin: 4px 0; }
+.paper-exam-section-heading { padding-block: 14px; border-block-end: 1px solid var(--border); break-after: avoid; }
+.paper-exam-section-heading h2 { font-size: 1.05rem; margin-block: 0 8px; }
+.paper-exam-section-heading p { white-space: pre-wrap; line-height: 1.9; margin: 0; }
+.paper-candidate { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-block: 20px; border-block-end: 1px solid var(--border); font-size: .9rem; }
+.paper-question { margin-block: 20px; padding-block-end: 16px; border-block-end: 1px solid var(--border); min-inline-size: 0; }
+.paper-question>header { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; }
+.paper-question h2 { font-size: 1rem; margin: 0 0 12px; }
+.paper-question-text,.paper-reference p { white-space: pre-wrap; line-height: 2; overflow-wrap: anywhere; }
+.paper-question img { display: block; max-inline-size: 100%; max-block-size: 75mm; object-fit: contain; margin-block: 12px; }
+.paper-reference { padding: 12px; border: 1px solid var(--border); margin-block: 12px; }
+.paper-question ol { padding-inline-start: 24px; }
+.paper-question li { padding-block: 4px; }
+.paper-question li>span:first-child { display: none; }
+.paper-question li p { display: inline; line-height: 1.9; }
+.paper-answer-space p { block-size: 8mm; border-block-end: 1px dotted #aaa; }
+.print-only { display: none; }
+@page arezo-report { size: A4 portrait; margin: 14mm 12mm; @bottom-left { content: counter(page) " / " counter(pages); font-size: 8pt; } }
+@page arezo-questions { size: A4 portrait; margin: 12mm; @bottom-left { content: counter(page) " / " counter(pages); font-size: 8pt; } }
+@page arezo-education { size: A4 portrait; margin: 12mm; }
+@page arezo-education-wide { size: A4 landscape; margin: 12mm; }
+@page arezo-schedule { size: A4 landscape; margin: 12mm; }
+@page arezo-receipt { size: A4 portrait; margin: 14mm; }
+@media print {
+ html,body { background: #fff !important; color: #000 !important; min-height: 0 !important; height: auto !important; }
+ body:has(.workspace-shell)>header,body:has(.workspace-shell)>footer,.skip-link,
+ .workspace-sidebar,.workspace-topbar,.workspace-mobile,.workspace-side-end,.workspace-back,.record-notice,
+ .workspace-page-heading,.ui-pagination,.print-toolbar,.print-action,[data-no-print],dialog { display: none !important; }
+ body:has(.workspace-shell)>main,.workspace-shell,.workspace-shell .workspace-body { display: block !important; inline-size: 100% !important; max-inline-size: none !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; }
+ body:has([data-print-document]) .workspace-body *:has([data-print-document]) { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #fff !important; inline-size: 100% !important; max-inline-size: none !important; min-block-size: 0 !important; block-size: auto !important; overflow: visible !important; }
+ /* Keep only the selected document and its ancestors; remove other flow space. */
+ body:has([data-print-document]) .workspace-body *:not([data-print-document]):not([data-print-document] *):not(:has([data-print-document])) { display: none !important; }
+ .workspace-shell [data-print-document] { display: block !important; position: static !important; inline-size: 100% !important; max-inline-size: none !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #fff !important; color: #000 !important; font-size: 10pt; line-height: 1.8; }
+ [data-print-document] :is(button,input,select,textarea,nav),[data-print-document] .marking-table-hint { display: none !important; }
+ [data-print-document] :is(h1,h2,h3,h4) { break-after: avoid; }
+ [data-print-document] p { orphans: 3; widows: 3; }
+ [data-print-document] :is(img,svg) { max-inline-size: 100% !important; break-inside: avoid; }
+ [data-print-document] img { object-fit: contain; }
+ [data-print-document] table { border-collapse: collapse !important; inline-size: 100% !important; min-inline-size: 0 !important; table-layout: auto; }
+ [data-print-document] thead { display: table-header-group !important; }
+ [data-print-document] tfoot { display: table-footer-group !important; }
+ [data-print-document] tr { break-inside: avoid; }
+ [data-print-document] :is(td,th) { padding: 2.5mm !important; font-size: 9pt !important; overflow-wrap: anywhere; border-block-end: .2mm solid #bbb !important; text-align: start; min-inline-size: 0 !important; }
+ [data-print-document] :is(.marking-table-scroll,.report-table-scroll) { overflow: visible !important; max-block-size: none !important; }
+ [data-print-document] a { color: #000 !important; text-decoration: none !important; }
+ [data-print-document] .print-only { display: block !important; }
+ .print-report-document { page: arezo-report; }
+ .question-paper { page: arezo-questions; }
+ .education-report-paper { page: arezo-education; }
+ .education-report-wide { page: arezo-education-wide; }
+ .schedule-print { page: arezo-schedule; }
+ [data-print-kind="receipt"] { page: arezo-receipt; }
+ .paper-question { break-inside: avoid; font-size: 11pt; }
+ .paper-question>header { break-after: avoid; }
+ .paper-header { break-after: avoid; }
+ .paper-question img { max-block-size: 70mm; }
+ .paper-reference { break-inside: avoid; }
+ .paper-question .question-match-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+ .print-report-heading { border-block-end: .4mm solid #333; margin-block-end: 5mm; padding-block-end: 3mm; }
+ .print-report-heading img { inline-size: 16mm; float: left; }
+ .print-report-heading h1 { margin: 0; font-size: 16pt; }
+}

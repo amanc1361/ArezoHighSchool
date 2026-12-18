@@ -75,7 +75,7 @@ func referenceRecord(ctx context.Context, tx *sql.Tx, a access.Actor, c, id stri
 	var content []byte
 	var owner int64
 	var at time.Time
-	err := tx.QueryRowContext(ctx, `SELECT r.id,v.version,v.content,a.display_name,r.author_id,v.created_at FROM question_references r JOIN question_reference_versions v ON v.center=r.center AND v.reference_id=r.id JOIN accounts a ON a.id=r.author_id WHERE r.center=$1 AND r.id::text=$2 AND r.deleted_at IS NULL AND v.version=CASE WHEN $3=0 THEN r.current_version ELSE $3 END`, c, id, version).Scan(&out.ID, &out.Version, &content, &out.Author, &owner, &at)
+	err := tx.QueryRowContext(ctx, `SELECT r.id,v.version,v.content,a.display_name,r.author_id,v.created_at FROM question_references r JOIN question_reference_versions v ON v.center=r.center AND v.reference_id=r.id JOIN accounts a ON a.id=r.author_id WHERE r.center=$1 AND r.id::text=$2 AND r.deleted_at IS NULL AND v.version=CASE WHEN $3=0 THEN r.current_version ELSE $3 END AND question_reference_visible(r.center,r.id,v.version,$4)`, c, id, version, a.ID).Scan(&out.ID, &out.Version, &content, &out.Author, &owner, &at)
 	if errors.Is(err, sql.ErrNoRows) {
 		return out, Missing
 	}
@@ -209,11 +209,11 @@ func (s Postgres) ListReferences(ctx context.Context, h []byte, c, q string, pag
 	if e != nil {
 		return out, e
 	}
-	const from = ` FROM question_references r JOIN question_reference_versions v ON v.center=r.center AND v.reference_id=r.id AND v.version=r.current_version JOIN accounts a ON a.id=r.author_id WHERE r.center=$1 AND r.deleted_at IS NULL AND ($2='' OR strpos(translate(v.title||' '||(v.content->>'text'),'يك','یک'),$2)>0)`
-	if e = tx.QueryRowContext(ctx, "SELECT count(*)"+from, c, q).Scan(&out.Total); e != nil {
+	const from = ` FROM question_references r JOIN question_reference_versions v ON v.center=r.center AND v.reference_id=r.id AND v.version=r.current_version JOIN accounts a ON a.id=r.author_id WHERE r.center=$1 AND r.deleted_at IS NULL AND question_reference_visible(r.center,r.id,v.version,$3) AND ($2='' OR strpos(translate(v.title||' '||(v.content->>'text'),'يك','یک'),$2)>0)`
+	if e = tx.QueryRowContext(ctx, "SELECT count(*)"+from, c, q, a.ID).Scan(&out.Total); e != nil {
 		return out, e
 	}
-	rows, e := tx.QueryContext(ctx, "SELECT r.id,v.version,v.content,a.display_name,r.author_id,v.created_at"+from+" ORDER BY r.created_at DESC,r.id LIMIT 20 OFFSET $3", c, q, (page-1)*20)
+	rows, e := tx.QueryContext(ctx, "SELECT r.id,v.version,v.content,a.display_name,r.author_id,v.created_at"+from+" ORDER BY r.created_at DESC,r.id LIMIT 20 OFFSET $4", c, q, a.ID, (page-1)*20)
 	if e != nil {
 		return out, e
 	}

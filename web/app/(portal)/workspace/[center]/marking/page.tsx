@@ -1,3 +1,6 @@
+import { PageHeader } from "../../../../../features/workspace/PageHeader";
+import { RecordList } from "../../../../../features/workspace/RecordList";
+import { RecordRow, RecordStatus, RecordOpen } from "../../../../../features/workspace/RecordRow";
 import Link from "next/link";
 import { candidateData } from "../../../../../features/attempts/server";
 import { PageLinks } from "../../../../../components/navigation/PageLinks";
@@ -20,40 +23,23 @@ export default async function Queue({
     );
   if (!data) return <p>اختیار تصحیح یا انتشار نتیجه را ندارید.</p>;
   return (
-    <section className="stack">
-      <h1>تصحیح و کارنامه</h1>
-      <p>صف پاسخ‌برگ‌های بی‌نام · {data.total.toLocaleString("fa")} مورد</p>
-      {query.exam && <Link href={root}>همهٔ آزمون‌ها</Link>}
-      <div className="exam-list">
-        {data.items.map((v, i) => (
-          <article key={v.id}>
-            <div>
-              <h2>{v.title}</h2>
-              <p>
-                پاسخ‌برگ{" "}
-                {(data.pageSize * (data.page - 1) + i + 1).toLocaleString("fa")}{" "}
-                · کد {v.id.slice(0, 8)}
-              </p>
-              <p>
-                {v.pending < 0
-                  ? "آمادهٔ محاسبه و بررسی"
-                  : v.pending > 0
-                    ? `${v.pending.toLocaleString("fa")} سؤال در انتظار ارزیابی`
-                    : "ارزیابی کامل"}{" "}
-                · کارنامه{" "}
-                {v.publishedVersion
-                  ? "نسخهٔ " + v.publishedVersion.toLocaleString("fa")
-                  : "منتشر نشده"}
-              </p>
-            </div>
-            <Link href={root + "/" + v.id}>بررسی و ارزیابی</Link>
-          </article>
-        ))}
-      </div>
-      {!data.items.length && (
-        <p>پاسخ‌برگ تحویل‌شده‌ای برای بررسی وجود ندارد.</p>
-      )}
-      <PageLinks
+    <section className="stack record-directory-page">
+      <PageHeader title="تصحیح و کارنامه" description="پاسخ‌برگ‌های بی‌نام؛ ارزیابی، بررسی و انتشار نتیجه" />
+      {query.exam && <Link href={root}>نمایش همهٔ آزمون‌ها</Link>}
+      <RecordList key={data.page + (query.exam || "")} title="صف تصحیح" total={data.total} page={data.page} pageSize={data.pageSize}
+        search filters={[{ value: "unprepared", label: "آمادهٔ محاسبه و بررسی" }, { value: "pending", label: "نیازمند ارزیابی" }, { value: "ready", label: "ارزیابی کامل" }]}
+        columns={["آزمون و پاسخ‌برگ", "کارنامه", "ارزیابی", "عملیات"]}
+        items={data.items.map((v, i) => ({ id: v.id, searchText: [v.title, v.id, data.pageSize * (data.page - 1) + i + 1, v.pending > 0 ? v.pending : "", v.pending < 0 ? "آمادهٔ محاسبه و بررسی" : v.pending > 0 ? "منتظر ارزیابی" : "ارزیابی کامل", v.publishedVersion ? "نسخهٔ " + v.publishedVersion : "هنوز منتشر نشده"].join(" "), filter: v.pending < 0 ? "unprepared" : v.pending === 0 ? "ready" : "pending",
+          content: <RecordRow title={v.title} href={root + "/" + v.id}
+            description={<>پاسخ‌برگ {(data.pageSize * (data.page - 1) + i + 1).toLocaleString("fa")} · کد <bdi>{v.id.slice(0, 8)}</bdi></>}
+            details={[{ label: "نسخهٔ منتشرشده", value: v.publishedVersion ? v.publishedVersion.toLocaleString("fa") : "هنوز منتشر نشده" }]}
+            status={<RecordStatus tone={v.pending === 0 ? "info" : "attention"}>{v.pending < 0 ? "آمادهٔ محاسبه و بررسی" : v.pending > 0 ? `${v.pending.toLocaleString("fa")} سؤال منتظر ارزیابی` : "ارزیابی کامل"}</RecordStatus>}
+            actions={<RecordOpen href={root + "/" + v.id} label={"بررسی پاسخ‌برگ " + v.id.slice(0, 8) + "، " + v.title}>بررسی و ارزیابی</RecordOpen>}
+          />
+        }))}
+        emptyTitle="پاسخ‌برگی برای بررسی وجود ندارد"
+        emptyDescription="پاسخ‌برگ‌های تحویل‌شده در محدودهٔ دسترسی شما در این صف نمایش داده می‌شوند."
+        footer={<PageLinks
         page={data.page}
         total={data.total}
         size={data.pageSize}
@@ -66,6 +52,7 @@ export default async function Queue({
             page: String(page),
           })
         }
+      />}
       />
     </section>
   );

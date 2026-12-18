@@ -42,6 +42,7 @@ export default async function Question({
         }
         back={{ href: root, label: "بانک سؤال" }}
       />
+      <Link className="button secondary" href={root + "/" + id + "/print" + (query.version ? "?version=" + encodeURIComponent(query.version) : "")}>چاپ نسخهٔ ذخیره‌شدهٔ صورت سؤال</Link>
       <nav className="question-history" aria-label="نسخه‌های سؤال">
         <strong>تاریخچهٔ نسخه‌ها</strong>
         {Array.from({ length: latest?.version ?? data.version }, (_, i) => (

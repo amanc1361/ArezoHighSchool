@@ -76,5 +76,13 @@ func AttendanceRoutes(base http.Handler, s attendance.Service) http.Handler {
 		}
 		return e
 	})
+	handle("GET "+root+"/daily", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		q := r.URL.Query()
+		v, e := s.Daily(r.Context(), h, r.PathValue("center"), attendance.DailyQuery{Date: q.Get("date"), ClassID: q.Get("class"), Status: q.Get("status"), Search: q.Get("q"), Page: number(r, "page")})
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
 	return mux
 }

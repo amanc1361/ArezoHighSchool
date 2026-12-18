@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { components } from "../identity/schema";
 import { CatalogPicker } from "../education/CatalogPicker";
 import { ReferencePicker } from "./ReferencePicker";
+import { QuestionSharing } from "./Sharing";
 import { QuestionPreview } from "./Preview";
 import { FormatFields } from "./formats/Fields";
 import {
@@ -57,6 +58,7 @@ export function QuestionEditor({
     [dirty, setDirty] = useState(false),
     [mobile, setMobilePreview] = useState(true),
     [version, setVersion] = useState(initial),
+    [sharingPending, setSharingPending] = useState(false),
     [previewTab, setPreviewTab] = useState(false);
   const request = useRef<string | null>(null);
   const drafts = useRef<Partial<Record<Kind, Draft>>>({});
@@ -126,6 +128,7 @@ export function QuestionEditor({
   }
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy || stale || sharingPending) return;
     if (!content.courseId) {
       fail("درس را از فهرست تعاریف آموزشی انتخاب کنید.");
       return;
@@ -195,6 +198,8 @@ export function QuestionEditor({
     /* Incomplete input is not a grade. */
   }
   return (
+    <>
+    {version?.canEdit && <QuestionSharing center={center} value={version} disabled={busy||stale||dirty} onChange={setVersion} onPendingChange={setSharingPending} />}
     <div className="question-studio">
       <div className="question-studio-toolbar">
         <p>
@@ -233,7 +238,7 @@ export function QuestionEditor({
           }
           aria-label="تألیف سؤال"
         >
-          <fieldset disabled={busy || stale || !!readOnly}>
+          <fieldset disabled={busy || stale || sharingPending || !!readOnly}>
             <legend className="ui-visually-hidden">
               صورت، پاسخ و مشخصات سؤال
             </legend>
@@ -404,7 +409,7 @@ export function QuestionEditor({
               {message || "ثبت هر ویرایش، نسخهٔ تازه‌ای از سؤال می‌سازد."}
             </p>
             {!readOnly && (
-              <button type="submit" disabled={busy || stale}>
+              <button type="submit" disabled={busy || stale || sharingPending}>
                 {busy ? "در حال ذخیره…" : "ذخیرهٔ نسخه"}
               </button>
             )}
@@ -453,5 +458,6 @@ export function QuestionEditor({
         </aside>
       </div>
     </div>
+    </>
   );
 }

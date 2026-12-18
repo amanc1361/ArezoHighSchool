@@ -72,6 +72,7 @@ export function DeleteButton({
   center,
   resource,
   recordKey,
+  recordTitle,
   restore = false,
   redirectTo,
   onSuccess,
@@ -79,6 +80,7 @@ export function DeleteButton({
   center: string;
   resource: string;
   recordKey: string;
+  recordTitle?: string;
   restore?: boolean;
   redirectTo?: string;
   onSuccess?: () => void;
@@ -86,6 +88,7 @@ export function DeleteButton({
   const notify = useContext(Notice);
   const grants = useContext(Permissions),
     dialog = useRef<HTMLDialogElement>(null),
+    trigger = useRef<HTMLButtonElement>(null),
     router = useRouter();
   const [preview, setPreview] = useState<Preview | null>(null),
     [loading, setLoading] = useState(false),
@@ -134,7 +137,9 @@ export function DeleteButton({
         setStale(r.status === 409);
         throw Error(data.message || "عملیات انجام نشد.");
       }
+      const owner = trigger.current?.closest(".record-list");
       dialog.current?.close();
+      if (!onSuccess && !redirectTo) owner?.querySelector<HTMLHeadingElement>(".record-list-context h2")?.focus({ preventScroll: true });
       notify(verb + " «" + preview.title.slice(0, 100) + "» انجام شد.");
       if (onSuccess) onSuccess();
       else if (redirectTo) {
@@ -155,7 +160,9 @@ export function DeleteButton({
     <>
       <button
         type="button"
+        ref={trigger}
         className={restore ? "record-restore" : "record-delete"}
+        aria-label={recordTitle ? verb + " «" + recordTitle + "»" : undefined}
         onClick={() => {
           dialog.current?.showModal();
           void load();
@@ -187,7 +194,7 @@ export function DeleteButton({
         <dialog
           ref={dialog}
           className="record-dialog"
-          aria-label={verb + " رکورد"}
+          aria-label={verb + " «" + (preview?.label || recordTitle || "رکورد") + "»"}
           onCancel={(e) => {
             if (busy) e.preventDefault();
           }}

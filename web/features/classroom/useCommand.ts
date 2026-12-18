@@ -32,30 +32,44 @@ export function useCommand() {
   }, [uncertain]);
   async function send<T>(url: string, body: unknown): Promise<T | null> {
     if (inflight.current) return null;
+    if (pending.current && (pending.current.url !== url || JSON.stringify(pending.current.body) !== JSON.stringify(body))) {
+      E("ابتدا نتیجهٔ درخواست قبلی را با همان اطلاعات پیگیری کنید.");
+      return null;
+    }
     inflight.current = true;
     B(true);
     E("");
     U(true);
     pending.current = { url, body };
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), 30000);
     try {
       const r = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
+        signal: abort.signal,
       });
-      const d = await r.json();
+      const d = await r.json().catch(() => null);
       if (!r.ok) {
+        // A timeout or server failure may occur after the transaction commits.
+        // Keep the exact command available for an idempotent retry.
+        if (r.status >= 500 || r.status === 408) {
+          throw Error(d?.message || "نتیجهٔ ثبت دریافت نشد؛ همان درخواست را پیگیری کنید.");
+        }
         U(false);
         pending.current = null;
-        throw Error(d.message || "ثبت انجام نشد.");
+        throw Error(d?.message || "ثبت انجام نشد.");
       }
+      if (d === null) throw Error("پاسخ ثبت کامل دریافت نشد؛ همان درخواست را پیگیری کنید.");
       U(false);
       pending.current = null;
       return d;
     } catch (e) {
-      E(e instanceof Error ? e.message : "نتیجهٔ ثبت دریافت نشد.");
+      E(abort.signal.aborted ? "مهلت دریافت پاسخ تمام شد؛ همان درخواست را پیگیری کنید." : e instanceof Error ? e.message : "نتیجهٔ ثبت دریافت نشد.");
       return null;
     } finally {
+      clearTimeout(timeout);
       inflight.current = false;
       B(false);
     }

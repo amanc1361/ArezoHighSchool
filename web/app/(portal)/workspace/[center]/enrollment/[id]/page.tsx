@@ -1,3 +1,5 @@
+import { RecordList } from "../../../../../../features/workspace/RecordList";
+import { RecordRow } from "../../../../../../features/workspace/RecordRow";
 import { PageLinks } from "../../../../../../components/navigation/PageLinks";
 import { EventDetail } from "../../../../../../features/enrollment/EventDetail";
 import Link from "next/link";
@@ -48,6 +50,7 @@ export default async function StudentProfile({
     years = await enrollmentData<Page<Year>>(center, "/years?id=" + p.yearId),
     year = years?.items[0],
     manage = w.grants.includes("enrollment.manage") && !!year?.active,
+    canDelete = w.grants.includes("enrollment.delete"),
     tab =
       q.tab === "units" ? "units" : q.tab === "history" ? "history" : "classes",
     history =
@@ -130,98 +133,30 @@ export default async function StudentProfile({
           </Link>
         )}
       </nav>
-      {tab === "classes" && (
-        <>
-          <div className="enrollment-section-heading">
-            <div>
-              <h2>عضویت‌های تاریخ‌دار</h2>
-              <p>در هر تاریخ، هنرجو فقط عضو یک کلاس از این سال است.</p>
-            </div>
-            {manage && <PlacementAction center={center} profile={p} />}
-          </div>
-          {p.classes.length ? (
-            <div className="enrollment-cards">
-              {p.classes.map((m) => (
-                <article className="enrollment-membership" key={m.id}>
-                  <div>
-                    <span className="planning-eyebrow">کلاس</span>
-                    <h3>{m.title}</h3>
-                    <p>
-                      {date(m.startsOn)} تا {date(m.endsOn)}
-                    </p>
-                  </div>
-                  <RecordActions>
-                    {manage && (
-                      <TransferAction
-                        center={center}
-                        profile={p}
-                        membershipId={m.id}
-                      />
-                    )}
-                    <DeleteButton
-                      center={center}
-                      resource="class-memberships"
-                      recordKey={m.id}
-                    />
-                  </RecordActions>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="planning-empty">
-              <h3>هنرجو هنوز عضو کلاسی نشده است</h3>
-              <p>کلاسِ هم‌رشته و هم‌پایه را با بازهٔ معتبر انتخاب کنید.</p>
-            </div>
-          )}
-        </>
-      )}
-      {tab === "units" && (
-        <>
-          <div className="enrollment-section-heading">
-            <div>
-              <h2>درس‌های انتخاب‌شده</h2>
-              <p>
-                ظرفیت ارائه و عضویت کلاس در تاریخ‌های انتخاب‌شده بررسی می‌شوند.
-              </p>
-            </div>
-            {manage && p.classes.length > 0 && (
-              <SelectionAction center={center} profile={p} />
-            )}
-          </div>
-          {p.units.length ? (
-            <div className="enrollment-cards">
-              {p.units.map((u) => (
-                <article className="enrollment-membership" key={u.id}>
-                  <div>
-                    <span className="planning-eyebrow">ارائهٔ درس</span>
-                    <h3>{u.title}</h3>
-                    <p>
-                      {p.classes.find((m) => m.id === u.membershipId)?.title} ·{" "}
-                      {date(u.startsOn)} تا {date(u.endsOn)}
-                    </p>
-                  </div>
-                  <RecordActions>
-                    <DeleteButton
-                      center={center}
-                      resource="unit-selections"
-                      recordKey={u.id}
-                    />
-                  </RecordActions>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="planning-empty">
-              <h3>هنوز درسی انتخاب نشده است</h3>
-              <p>
-                {p.classes.length
-                  ? "از ارائه‌های کلاس هنرجو، درس موردنظر را انتخاب کنید."
-                  : "ابتدا عضویت در کلاس را ثبت کنید."}
-              </p>
-            </div>
-          )}
-        </>
-      )}
+      {tab === "classes" && <RecordList layout={manage || canDelete ? "details" : "metadata"} title="عضویت‌های تاریخ‌دار" total={p.classes.length}
+        columns={["کلاس", "بازهٔ عضویت", "نوع سابقه", "عملیات"]}
+        toolbar={<div className="record-directory-controls"><p>در هر تاریخ، هنرجو فقط عضو یک کلاس از این سال است.</p>{manage && <PlacementAction center={center} profile={p} />}</div>}
+        items={p.classes.map((m) => ({ id: m.id, searchText: m.title,
+          content: <RecordRow title={m.title}
+            details={[{ label: "از", value: date(m.startsOn) }, { label: "تا", value: date(m.endsOn) }]}
+            actions={manage || canDelete ? <RecordActions>{manage && <TransferAction center={center} profile={p} membershipId={m.id} />}<DeleteButton center={center} resource="class-memberships" recordKey={m.id} recordTitle={m.title} /></RecordActions> : undefined}
+          />
+        }))}
+        emptyTitle="هنرجو هنوز عضو کلاسی نشده است"
+        emptyDescription="کلاسِ هم‌رشته و هم‌پایه را با بازهٔ معتبر انتخاب کنید."
+      />}
+      {tab === "units" && <RecordList layout={canDelete ? "details" : "metadata"} title="درس‌های انتخاب‌شده" total={p.units.length}
+        columns={["درس و کلاس", "بازهٔ انتخاب واحد", "نوع سابقه", "عملیات"]}
+        toolbar={<div className="record-directory-controls"><p>ظرفیت ارائه و عضویت کلاس در تاریخ‌های انتخاب‌شده بررسی می‌شوند.</p>{manage && p.classes.length > 0 && <SelectionAction center={center} profile={p} />}</div>}
+        items={p.units.map((u) => ({ id: u.id, searchText: u.title,
+          content: <RecordRow title={u.title} description={p.classes.find((m) => m.id === u.membershipId)?.title}
+            details={[{ label: "از", value: date(u.startsOn) }, { label: "تا", value: date(u.endsOn) }]}
+            actions={canDelete ? <RecordActions><DeleteButton center={center} resource="unit-selections" recordKey={u.id} recordTitle={u.title} /></RecordActions> : undefined}
+          />
+        }))}
+        emptyTitle="هنوز درسی برای این هنرجو انتخاب نشده است"
+        emptyDescription={p.classes.length ? "از انتخاب واحد، درس‌های همین کلاس را اضافه کنید." : "ابتدا عضویت در کلاس را ثبت کنید."}
+      />}
       {tab === "history" && (
         <>
           <ol className="enrollment-history">

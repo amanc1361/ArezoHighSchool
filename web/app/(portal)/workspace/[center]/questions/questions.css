@@ -584,3 +584,9 @@
 .question-word > section > form > label { display: grid; gap: .4rem; }
 .question-word-row > .stack > label > :is(input,textarea,select) { inline-size: 100%; }
 .question-word-row textarea { min-block-size: 7rem; }
+.question-sharing { display: grid; gap: 12px; padding: 16px 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.question-sharing h2 { margin: 0; font-size: 1rem; }
+.question-sharing p { margin: 4px 0; line-height: 1.9; font-size: .85rem; color: var(--secondary); }
+.question-sharing>label { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.question-sharing input[type="checkbox"] { inline-size: 20px; block-size: 20px; flex-shrink: 0; }
+.question-sharing>button { justify-self: start; min-height: 44px; }

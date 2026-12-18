@@ -13,6 +13,7 @@ var Invalid = errors.New("invalid notification settings")
 var Conflict = errors.New("notification revision conflict")
 
 type Config struct {
+	RequiresApproval   bool     `json:"requiresApproval"`
 	AttendanceStatuses []string `json:"attendanceStatuses"`
 	Enabled            bool     `json:"enabled"`
 	Channels           []string `json:"channels"`

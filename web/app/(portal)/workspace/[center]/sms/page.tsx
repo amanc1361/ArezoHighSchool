@@ -12,7 +12,8 @@ export default async function SmsPage({
   const workspace = await currentWorkspace(center);
   if (!workspace) return <p>ابتدا وارد مرکز شوید.</p>;
   const manageEvents = workspace.grants.includes("notifications.manage");
-  const manager = manageEvents || workspace.smsAdmin;
+  const canApprove = workspace.grants.includes("notifications.approve");
+  const manager = manageEvents || workspace.smsAdmin || canApprove;
   return (
     <section>
       <PageHeader title={manager ? "مدیریت پیام" : "پیام‌های من"} />
@@ -21,6 +22,7 @@ export default async function SmsPage({
           key={center}
           center={center}
           manageEvents={manageEvents}
+          canApprove={canApprove}
           smsAdmin={workspace.smsAdmin}
         />
       ) : (

@@ -41,16 +41,20 @@ type Command struct {
 	Key             int             `json:"key"`
 }
 type Version struct {
-	StructuredKey json.RawMessage `json:"structuredKey,omitempty"`
-	ID            string          `json:"id"`
-	Version       int             `json:"version"`
-	Content       Content         `json:"content"`
-	Key           *int            `json:"key,omitempty"`
-	Author        string          `json:"author"`
-	CreatedAt     string          `json:"createdAt"`
-	CanEdit       bool            `json:"canEdit"`
+	IsPublic        bool            `json:"isPublic"`
+	SharingRevision int             `json:"sharingRevision"`
+	StructuredKey   json.RawMessage `json:"structuredKey,omitempty"`
+	ID              string          `json:"id"`
+	Version         int             `json:"version"`
+	Content         Content         `json:"content"`
+	Key             *int            `json:"key,omitempty"`
+	Author          string          `json:"author"`
+	CreatedAt       string          `json:"createdAt"`
+	CanEdit         bool            `json:"canEdit"`
 }
 type Item struct {
+	IsPublic     bool              `json:"isPublic"`
+	CanEdit      bool              `json:"canEdit"`
 	Kind         questiontype.Kind `json:"kind"`
 	NeedsMapping bool              `json:"needsMapping"`
 	ID           string            `json:"id"`
@@ -67,6 +71,7 @@ type Page struct {
 	PageSize int    `json:"pageSize"`
 }
 type Query struct {
+	Scope          string
 	ExamCompatible bool
 	Kind           questiontype.Kind
 	Search         string

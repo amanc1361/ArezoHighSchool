@@ -29,6 +29,7 @@ type Receipt struct {
 	Digest      string    `json:"digest"`
 }
 type View struct {
+	Sources      []QuestionSource           `json:"sources"`
 	ID           string                     `json:"id"`
 	ExamID       string                     `json:"examId"`
 	Title        string                     `json:"title"`

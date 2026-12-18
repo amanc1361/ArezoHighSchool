@@ -1,4 +1,7 @@
 import { PageLinks } from "../../../../../components/navigation/PageLinks";
+import { RecordList } from "../../../../../features/workspace/RecordList";
+import { RecordRow, RecordStatus, RecordOpen } from "../../../../../features/workspace/RecordRow";
+import { ListToolbar } from "../../../../../features/workspace/ListToolbar";
 import { RecordActions } from "../../../../../features/deletion/RecordActions";
 import { DeleteButton } from "../../../../../features/deletion/DeleteButton";
 import Link from "next/link";
@@ -23,80 +26,39 @@ export default async function Exams({
   const staff =
       w?.grants.includes("exams.design") || w?.grants.includes("exams.publish"),
     root = "/workspace/" + encodeURIComponent(center) + "/exams";
-  const pages = Math.max(1, Math.ceil(data.total / data.pageSize)),
-    href = (page: number) =>
+  const href = (page: number) =>
       root +
       "?" +
       new URLSearchParams({ q: query.q || "", page: String(page) });
   return (
-    <section className="stack">
+    <section className="stack record-directory-page">
       <PageHeader
         title={staff ? "مدیریت آزمون‌ها" : "آزمون‌های من"}
         description={data.total.toLocaleString("fa") + " آزمون در دسترس"}
       />
-      <div className="exam-list-toolbar">
-        <form role="search">
-          <label htmlFor="exam-search">جست‌وجوی آزمون</label>
-          <div>
-            <input
-              id="exam-search"
-              name="q"
-              defaultValue={query.q}
-              placeholder="عنوان آزمون"
-            />
-            <button>جست‌وجو</button>
-          </div>
-        </form>
-        {w?.grants.includes("exams.design") && (
-          <Link className="button" href={root + "/new"}>
-            + ساخت آزمون
-          </Link>
-        )}
-      </div>
-      <div className="exam-list">
-        {data.items.map((item) => (
-          <article key={item.id}>
-            <div>
-              <span className="exam-status">
-                {item.published ? "منتشرشده" : "پیش‌نویس"}
-              </span>
-              <h2>{item.title}</h2>
-              <p>
-                {item.count.toLocaleString("fa")} سؤال ·{" "}
-                {item.minutes.toLocaleString("fa")} دقیقه
-              </p>
-            </div>
-            {staff ? (
-              <RecordActions>
-                <Link href={root + "/" + item.id}>مشاهدهٔ آزمون</Link>
-                <DeleteButton
-                  center={center}
-                  resource="exams"
-                  recordKey={item.id}
-                />
-              </RecordActions>
-            ) : (
-              <Link href={root + "/" + item.id + "/participate"}>ورود به آزمون</Link>
-            )}
-          </article>
-        ))}
-        {!data.items.length && (
-          <div className="exam-empty">
-            <h2>هنوز آزمونی در دسترس نیست</h2>
-            <p>
-              {staff
-                ? "با انتخاب سؤال‌های بانک، اولین آزمون را بسازید."
-                : "آزمون‌های منتشرشده برای گروه یا حساب شما در این قسمت دیده می‌شوند."}
-            </p>
-          </div>
-        )}
-      </div>
-      <PageLinks
-        page={data?.page || 1}
-        total={data?.total || 0}
-        size={data?.pageSize || 20}
-        label="صفحه‌بندی آزمون‌ها"
-        href={(page) => href(page)}
+      <RecordList
+        key={(query.q || "") + data.page}
+        title={query.q ? `نتایج جست‌وجو برای «${query.q}»` : "فهرست آزمون‌ها"}
+        total={data.total} page={data.page} pageSize={data.pageSize}
+        columns={["آزمون", "سؤال و زمان", "وضعیت", "عملیات"]}
+        toolbar={<ListToolbar actions={w?.grants.includes("exams.design") ? <Link className="button" href={root + "/new"}>ساخت آزمون</Link> : undefined}>
+          <form role="search" action={root}>
+            <label htmlFor="exam-search">جست‌وجو در همهٔ آزمون‌ها</label>
+            <div><input id="exam-search" name="q" type="search" defaultValue={query.q} placeholder="عنوان آزمون…" /><button>جست‌وجو</button></div>
+            {query.q && <Link href={root}>پاک‌کردن جست‌وجو</Link>}
+          </form>
+        </ListToolbar>}
+        items={data.items.map((item) => {
+          const detail = root + "/" + item.id + (staff ? "" : "/participate");
+          return { id: item.id, searchText: item.title, content: <RecordRow title={item.title} href={detail}
+            details={[{ label: "تعداد سؤال", value: item.count.toLocaleString("fa") }, { label: "زمان پاسخ‌گویی", value: item.minutes.toLocaleString("fa") + " دقیقه" }]}
+            status={<RecordStatus tone={item.published ? "info" : "neutral"}>{item.published ? "منتشرشده" : "پیش‌نویس"}</RecordStatus>}
+            actions={<RecordActions><RecordOpen href={detail} label={(staff ? "مشاهدهٔ آزمون " : "ورود به آزمون ") + item.title}>{staff ? "مشاهدهٔ آزمون" : "ورود به آزمون"}</RecordOpen>{staff && <DeleteButton center={center} resource="exams" recordKey={item.id} recordTitle={item.title} />}</RecordActions>}
+          /> };
+        })}
+        emptyTitle={query.q ? "آزمونی با این عنوان پیدا نشد" : "هنوز آزمونی در دسترس نیست"}
+        emptyDescription={query.q ? "عبارت کوتاه‌تری را جست‌وجو کنید یا جست‌وجو را پاک کنید." : staff ? "با انتخاب سؤال‌های بانک، اولین آزمون را بسازید." : "آزمون‌های منتشرشده برای گروه یا حساب شما در این قسمت دیده می‌شوند."}
+        footer={<PageLinks page={data.page} total={data.total} size={data.pageSize} label="صفحه‌بندی آزمون‌ها" href={href} />}
       />
     </section>
   );

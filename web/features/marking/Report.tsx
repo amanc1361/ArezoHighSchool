@@ -2,9 +2,10 @@ import type { components } from "../identity/schema";
 type Report = components["schemas"]["MarkingReport"];
 export const points = (n: number | null) =>
   n === null ? "در انتظار ارزیابی" : (n / 100).toLocaleString("fa");
-export function ReportTable({ value }: { value: Report }) {
+export function ReportTable({ value, studentName, centerTitle }: { value: Report; studentName?: string; centerTitle?: string }) {
   return (
-    <section className="stack">
+    <section className="stack print-report-document" data-print-document>
+      <header className="print-report-heading print-only"><img src="/assets/logo.webp" alt="آرزو" /><h1>{value.title}</h1>{centerTitle && <p>{centerTitle}</p>}{studentName && <p>هنرجو: {studentName}</p>}<p>{value.version>0 ? "کارنامهٔ منتشرشده" : "پیش‌نویس تصحیح؛ نتیجهٔ نهایی نیست"}</p>{value.publishedAt && <p>زمان انتشار: {new Date(value.publishedAt).toLocaleString("fa-IR",{timeZone:"Asia/Tehran"})}</p>}</header>
       <h2>
         {value.version > 0
           ? "کارنامهٔ نسخهٔ " + value.version.toLocaleString("fa")

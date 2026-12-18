@@ -1,3 +1,5 @@
+import { RecordList } from "../../../../../../features/workspace/RecordList";
+import { RecordRow, RecordStatus, RecordOpen } from "../../../../../../features/workspace/RecordRow";
 import { ListPanel } from "../../../../../../features/workspace/ListPanel";
 import { ListToolbar } from "../../../../../../features/workspace/ListToolbar";
 import { SectionHeader } from "../../../../../../features/workspace/SectionHeader";
@@ -120,64 +122,18 @@ export default async function Sessions({
                 )}
               </form>
             </ListToolbar>
-            <div className="session-list-count">
-              <strong>{data?.total.toLocaleString("fa")} پیش‌نویس</strong>
-              <span>
-                بازبینی در تاریخ جلسه و بر اساس آخرین وضعیت تعاریف انجام می‌شود.
-              </span>
-            </div>
             {data?.items.length ? (
-              <div className="session-draft-list">
-                {data.items.map((draft) => (
-                  <article className="session-draft-card" key={draft.id}>
-                    <div className="session-draft-card-header">
-                      <span className="session-draft-state">
-                        پیش‌نویس منتشرنشده
-                      </span>
-                      <small>
-                        {draft.enabled
-                          ? "در بررسی طرح لحاظ می‌شود"
-                          : "از بررسی سایر پیش‌نویس‌ها کنار گذاشته شده"}
-                      </small>
-                    </div>
-                    <h3>{draft.offeringTitle}</h3>
-                    <p>
-                      {draft.classTitle} · {draft.spaceTitle}
-                    </p>
-                    <div className="session-draft-time">
-                      <strong>{date(draft.date)}</strong>
-                      <bdi>
-                        {clock(draft.startMinute)} – {clock(draft.endMinute)}
-                      </bdi>
-                      <span>
-                        {draft.lessonKind === "theory" ? "نظری" : "عملی"} ·{" "}
-                        {(draft.endMinute - draft.startMinute).toLocaleString(
-                          "fa",
-                        )}{" "}
-                        دقیقه
-                      </span>
-                    </div>
-                    <div className="session-draft-teachers">
-                      {draft.instructors.map((teacher) => (
-                        <span key={teacher.id}>{teacher.title}</span>
-                      ))}
-                    </div>
-                    <RecordActions>
-                      <Link
-                        className="education-edit"
-                        href={root + "/" + draft.id}
-                      >
-                        بازبینی و ویرایش
-                      </Link>
-                      <DeleteButton
-                        center={center}
-                        resource="session-drafts"
-                        recordKey={draft.id}
-                      />
-                    </RecordActions>
-                  </article>
-                ))}
-              </div>
+              <RecordList key={data.page + (q.q || "")} title="پیش‌نویس جلسات" total={data.total} page={data.page} pageSize={data.pageSize}
+                columns={["درس و محل برگزاری", "تاریخ و زمان", "وضعیت بررسی", "عملیات"]}
+                items={data.items.map((draft) => ({ id: draft.id, searchText: draft.offeringTitle,
+                  content: <RecordRow title={draft.offeringTitle} href={root + "/" + draft.id}
+                    description={<>{draft.classTitle} · {draft.spaceTitle}<p>{draft.instructors.map((teacher) => teacher.title).join("، ")}</p></>}
+                    details={[{ label: date(draft.date), value: <bdi>{clock(draft.startMinute)} – {clock(draft.endMinute)}</bdi> }, { label: draft.lessonKind === "theory" ? "نظری" : "عملی", value: (draft.endMinute - draft.startMinute).toLocaleString("fa") + " دقیقه" }]}
+                    status={<><RecordStatus tone="neutral">پیش‌نویس منتشرنشده</RecordStatus><small>{draft.enabled ? "در بررسی طرح لحاظ می‌شود" : "از بررسی سایر پیش‌نویس‌ها کنار گذاشته شده"}</small></>}
+                    actions={<RecordActions><RecordOpen href={root + "/" + draft.id} label={"بازبینی جلسهٔ " + draft.offeringTitle}>بازبینی و ویرایش</RecordOpen><DeleteButton center={center} resource="session-drafts" recordKey={draft.id} recordTitle={draft.offeringTitle} /></RecordActions>}
+                  />
+                }))}
+              />
             ) : (
               <div className="planning-empty">
                 <h2>

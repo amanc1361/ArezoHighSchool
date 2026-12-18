@@ -82,6 +82,7 @@ export function ExamPreview({
       : "تکمیل‌نشده";
   return (
     <div className="exam-preview">
+      <Link className="button secondary" href={`/workspace/${encodeURIComponent(center)}/exams/${value.id}/print`}>برگهٔ چاپی سؤال‌ها</Link>
       <button type="button" disabled={busy} onClick={copy}>
         ساخت کپی در پیش‌نویس جدید
       </button>

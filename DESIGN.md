@@ -162,3 +162,9 @@ Controls use 10px corners; standard surfaces use 16px. Dashboard shortcut cards 
 - **Don't** replace existing exam and report print geometry with portal layout rules.
 
 Public hero and logo assets use Next.js Image with responsive sizes; externally hosted or uploaded CMS paths retain unoptimized delivery to preserve existing source support. Original artwork files remain unchanged.
+
+## Operational collections
+
+Simple operational directories use `RecordList` and `RecordRow`: one bordered collection with aligned identity, labeled metadata, status, and explicit actions. Wide individual cards with distant actions are replaced by continuous rows. At collection widths below 1000px, rows regroup; below 600px, each record stacks in reading order with a dedicated action area. Existing semantic palette and Vazir remain authoritative. Global and current-page search must be labeled distinctly, and counts must preserve their actual scope. See `docs/list-redesign.md` for the implemented routes and verification limits.
+
+Collections choose their columns from actual content: full identity/metadata/status/actions, metadata with actions, simple identity/actions, read-only identity/metadata/status, or identity/metadata alone. Do not invent repeated status or description text to fill unused columns. A read-only view omits an unavailable action column. Local search uses a 100-character input, filters immediately, and persists the phrase on blur/Enter; URL navigation restores its state. See `docs/list-design-deep-review.md` for the source-based review and remaining visual validation.

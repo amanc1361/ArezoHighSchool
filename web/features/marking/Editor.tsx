@@ -1,4 +1,5 @@
 "use client";
+import { PrintButton } from "../printing/PrintButton";
 import {
   useCallback,
   useEffect,
@@ -526,6 +527,7 @@ export function MarkingEditor({
           )}
         </p>
       ))}
+      <div data-no-print><PrintButton key={sheet.revision} label="چاپ نتیجهٔ ذخیره‌شدهٔ تصحیح" disabled={dirty||busy||uncertain||stale} /></div>
       <ReportTable value={sheet.preview} />
       {sheet.canPublish && (
         <section className="stack">

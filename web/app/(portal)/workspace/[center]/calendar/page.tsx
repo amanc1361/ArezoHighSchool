@@ -1,3 +1,5 @@
+import { RecordList } from "../../../../../features/workspace/RecordList";
+import { RecordRow, RecordStatus } from "../../../../../features/workspace/RecordRow";
 import { ListPanel } from "../../../../../features/workspace/ListPanel";
 import { ListToolbar } from "../../../../../features/workspace/ListToolbar";
 import { SectionHeader } from "../../../../../features/workspace/SectionHeader";
@@ -164,58 +166,18 @@ export default async function Calendar({
               </p>
             )}
             {data?.items.length ? (
-              <div className="calendar-records">
-                {data.items.map((record) => (
-                  <article className="calendar-card" key={record.id}>
-                    <div className="calendar-card-heading">
-                      <div>
-                        <span className="calendar-scope-badge">
-                          {scopes[record.scope]}
-                        </span>
-                        <h3>{record.title}</h3>
-                        <p>{record.resourceTitle}</p>
-                      </div>
-                      <span
-                        className={
-                          record.active
-                            ? "calendar-status"
-                            : "calendar-status inactive"
-                        }
-                      >
-                        {record.active ? "فعال" : "غیرفعال"}
-                      </span>
-                    </div>
-                    <div className="calendar-card-dates">
-                      <div>
-                        <small>بازهٔ تاریخ</small>
-                        <strong>
-                          {date(record.startsOn)} تا {date(record.endsOn)}
-                        </strong>
-                      </div>
-                      <div>
-                        <small>ساعت در هر روز</small>
-                        <bdi>{duration(record)}</bdi>
-                      </div>
-                    </div>
-                    <p className="calendar-reason">{record.reason}</p>
-                    <div className="calendar-card-actions">
-                      {manage && (
-                        <BlackoutAction
-                          center={center}
-                          year={year}
-                          initial={record}
-                        />
-                      )}
-                    </div>
-                    <History
-                      key={record.id + ":" + record.revision}
-                      center={center}
-                      id={record.id}
-                      timezone={year.timezone}
-                    />
-                  </article>
-                ))}
-              </div>
+              <RecordList layout={manage ? "full" : "readonly"} key={data.page + (q.q || "") + (q.scope || "")} title="تعطیلات و مسدودی منابع" total={data.total} page={data.page} pageSize={data.pageSize}
+                columns={["عنوان و منبع", "بازهٔ محدودیت", "وضعیت", "عملیات"]}
+                items={data.items.map((record) => ({ id: record.id, searchText: record.title + " " + record.resourceTitle,
+                  content: <RecordRow title={record.title}
+                    description={<>{record.resourceTitle}{record.reason && <details><summary>دلیل محدودیت</summary><p>{record.reason}</p></details>}</>}
+                    details={[{ label: "بازهٔ تاریخ", value: date(record.startsOn) + " تا " + date(record.endsOn) }, { label: "ساعت در هر روز", value: <bdi>{duration(record)}</bdi> }]}
+                    status={<><RecordStatus tone={record.active ? "info" : "neutral"}>{record.active ? "فعال" : "غیرفعال"}</RecordStatus><small>{scopes[record.scope]}</small></>}
+                    actions={manage ? <BlackoutAction center={center} year={year} initial={record} /> : undefined}
+                    extra={<History key={record.id + ":" + record.revision} center={center} id={record.id} timezone={year.timezone} />}
+                  />
+                }))}
+              />
             ) : (
               <div className="planning-empty">
                 <h2>

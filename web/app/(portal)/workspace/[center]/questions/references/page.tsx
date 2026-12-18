@@ -1,3 +1,5 @@
+import { RecordList } from "../../../../../../features/workspace/RecordList";
+import { RecordRow, RecordStatus, RecordOpen } from "../../../../../../features/workspace/RecordRow";
 import Link from "next/link";
 import { PageHeader } from "../../../../../../features/workspace/PageHeader";
 import { ListToolbar } from "../../../../../../features/workspace/ListToolbar";
@@ -51,26 +53,18 @@ export default async function Page({
             <button type="submit">جست‌وجو</button>
           </form>
         </ListToolbar>
-        <div className="question-reference-list">
-          {data.items.map((r) => (
-            <article className="question-format-row" key={r.id}>
-              <h2>{r.title}</h2>
-              <p>
-                نسخهٔ {r.version.toLocaleString("fa")} · {r.author}
-              </p>
-              <div className="question-reference-actions">
-                <Link href={root + "/" + r.id}>باز کردن مرجع</Link>
-                <DeleteButton
-                  center={center}
-                  resource="question-references"
-                  recordKey={r.id}
-                />
-              </div>
-            </article>
-          ))}
-          {!data.items.length && <p>مرجعی با این جست‌وجو پیدا نشد.</p>}
-        </div>
-        <PageLinks
+        <RecordList key={data.page + (q.q || "")} title="مرجع‌های مشترک" total={data.total} page={data.page} pageSize={data.pageSize}
+          columns={["عنوان مرجع", "تألیف", "نسخه", "عملیات"]}
+          items={data.items.map((r) => ({ id: r.id, searchText: r.title + " " + r.author,
+            content: <RecordRow title={r.title} href={root + "/" + r.id}
+              details={[{ label: "نویسنده", value: r.author }]}
+              status={<RecordStatus tone="info">نسخهٔ {r.version.toLocaleString("fa")}</RecordStatus>}
+              actions={<><RecordOpen href={root + "/" + r.id} label={"بازکردن مرجع " + r.title}>بازکردن مرجع</RecordOpen><DeleteButton center={center} resource="question-references" recordKey={r.id} recordTitle={r.title} /></>}
+            />
+          }))}
+          emptyTitle="مرجعی با این جست‌وجو پیدا نشد"
+          emptyDescription="عنوان دیگری را جست‌وجو کنید یا یک مرجع مشترک بسازید."
+          footer={<PageLinks
           page={data.page}
           total={data.total}
           size={data.pageSize}
@@ -80,6 +74,7 @@ export default async function Page({
             "?" +
             new URLSearchParams({ q: q.q || "", page: String(page) })
           }
+        />}
         />
       </ListPanel>
     </section>

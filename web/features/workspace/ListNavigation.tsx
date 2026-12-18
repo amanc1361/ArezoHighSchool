@@ -25,6 +25,13 @@ export function ListNavigation({ root, children }: { root: string; children: Rea
 export function ListBackLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   const locations = useContext(Locations);
   usePathname();
-  const saved = locations?.get(href);
-  return <Link href={saved || href} className={className}>{children}</Link>;
+  // Restore filters only when all explicit scope/tab parameters still match.
+  const [path, fragment] = href.split("#", 2);
+  const [pathname, query] = path.split("?", 2);
+  const saved = locations?.get(pathname);
+  const previous = new URLSearchParams(saved?.split("?", 2)[1] || "");
+  const required = new URLSearchParams(query || "");
+  const compatible = [...required].every(([key, value]) => previous.get(key) === value);
+  const destination = saved && compatible ? saved + (fragment ? "#" + fragment : "") : href;
+  return <Link href={destination} className={className}>{children}</Link>;
 }

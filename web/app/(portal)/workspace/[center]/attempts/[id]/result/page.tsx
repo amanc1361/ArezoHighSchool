@@ -1,3 +1,5 @@
+import { PrintButton } from "../../../../../../../features/printing/PrintButton";
+import { currentWorkspace } from "../../../../../../../features/identity/server";
 import Link from "next/link";
 import { AppealPanel } from "../../../../../../../features/reviewing/AppealPanel";
 import { candidateData } from "../../../../../../../features/attempts/server";
@@ -22,13 +24,15 @@ export default async function Result({
         "/result" +
         (version ? "?version=" + encodeURIComponent(version) : ""),
     );
+  const workspace=await currentWorkspace(center);
   if (!data) return <p>نتیجه پیدا نشد یا دسترسی آن را ندارید.</p>;
   return (
     <article className="marking-card stack">
       <h1>{data.report?.title ?? "کارنامهٔ آزمون"}</h1>
       {data.available && data.report ? (
         <>
-          <ReportTable value={data.report} />
+          <PrintButton key={id+":"+data.report.version} label="چاپ کارنامه / ذخیرهٔ PDF" />
+          <ReportTable value={data.report} studentName={workspace?.name} centerTitle={workspace?.center.title} />
           <p>
             منتشرشده در{" "}
             {new Intl.DateTimeFormat("fa-IR", {

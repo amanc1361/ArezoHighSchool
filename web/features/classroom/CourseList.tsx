@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Pagination } from "../attendance/Pagination";
+import { RecordList } from "../workspace/RecordList";
 import { CourseCard } from "./CourseCard";
 import { NavIcon } from "../workspace/NavIcon";
 import { root, read, type Course, type Page } from "./types";
@@ -81,15 +82,6 @@ export function CourseList({ center }: { center: string }) {
           void load(q.trim(), 1, true);
         }}
       >
-        <div className="course-directory-search-heading">
-          <span className="course-directory-search-icon" aria-hidden>
-            <NavIcon name="education" />
-          </span>
-          <div>
-            <h2>درس موردنظرتان را پیدا کنید</h2>
-            <p>با نام درس، کلاس یا سال تحصیلی جست‌وجو کنید.</p>
-          </div>
-        </div>
         <div className="course-directory-search-fields">
           <label htmlFor={searchId}>جست‌وجوی درس، کلاس یا سال</label>
           <div className="course-directory-search-row">
@@ -116,25 +108,6 @@ export function CourseList({ center }: { center: string }) {
           </div>
         </div>
       </form>
-      <div className="course-directory-results-heading">
-        <div>
-          <h2 ref={heading} tabIndex={-1}>
-            درس‌های من
-          </h2>
-          <p>
-            {applied ? (
-              <>نتایج جست‌وجو برای «{applied}»</>
-            ) : (
-              "برای مشاهدهٔ جلسات، فعالیت‌ها و نتایج، وارد میزکار درس شوید."
-            )}
-          </p>
-        </div>
-        {data && (
-          <span className="course-directory-count">
-            <strong>{data.total.toLocaleString("fa")}</strong> ارائهٔ درس
-          </span>
-        )}
-      </div>
       {error && (
         <div role="alert" className="learning-error course-directory-error">
           <p>{error}</p>
@@ -163,62 +136,17 @@ export function CourseList({ center }: { center: string }) {
       )}
       {data && (
         <>
-          {data.items.length > 0 ? (
-            <div className="course-directory-grid">
-              {data.items.map((course) => (
-                <CourseCard key={course.id} center={center} course={course} />
-              ))}
-            </div>
-          ) : (
-            <section className="learning-empty course-directory-empty">
-              <span className="course-card-icon" aria-hidden>
-                <NavIcon name="education" />
-              </span>
-              <h2>
-                {data.total > 0
-                  ? "این صفحه دیگر رکوردی ندارد"
-                  : applied
-                    ? "درسی با این جست‌وجو پیدا نشد"
-                    : "هنوز درسی برای نمایش وجود ندارد"}
-              </h2>
-              <p>
-                {applied
-                  ? "نام کوتاه‌تر یا نام کلاس و سال تحصیلی را جست‌وجو کنید."
-                  : "درس‌های تخصیص‌یافتهٔ دبیر و انتخاب واحد هنرجو در این بخش نمایش داده می‌شوند."}
-              </p>
-              {(applied || data.total > 0) && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    data.total > 0 ? void load(applied, 1, true) : clear()
-                  }
-                >
-                  {data.total > 0 ? "بازگشت به صفحهٔ اول" : "نمایش همهٔ درس‌ها"}
-                </button>
-              )}
-            </section>
-          )}
-          <div className="course-directory-pagination">
-            {data.items.length > 0 && (
-              <small>
-                نمایش{" "}
-                {((data.page - 1) * data.pageSize + 1).toLocaleString("fa")} تا{" "}
-                {Math.min(
-                  (data.page - 1) * data.pageSize + data.items.length,
-                  data.total,
-                ).toLocaleString("fa")}{" "}
-                از {data.total.toLocaleString("fa")} ارائه
-              </small>
-            )}
-            <Pagination
-              page={data.page}
-              total={data.total}
-              size={data.pageSize}
-              disabled={busy}
-              label="صفحه‌بندی درس‌ها"
-              onChange={(page) => void load(applied, page, true)}
-            />
-          </div>
+          <RecordList headingRef={heading} key={data.page + applied} title={applied ? `درس‌های مطابق «${applied}»` : "درس‌های من"}
+            total={data.total} page={data.page} pageSize={data.pageSize}
+            columns={["درس", "کلاس و سال", "نوع درس", "عملیات"]}
+            items={data.items.map((course) => ({ id: course.id, searchText: course.title, content: <CourseCard center={center} course={course} /> }))}
+            footer={<>
+              {data.total > 0 && !data.items.length && <button type="button" disabled={busy} onClick={() => void load(applied, 1, true)}>بازگشت به صفحهٔ اول</button>}
+              <Pagination page={data.page} total={data.total} size={data.pageSize} disabled={busy} label="صفحه‌بندی درس‌ها" onChange={(page) => void load(applied, page, true)} />
+            </>}
+            emptyTitle={data.total > 0 && !data.items.length ? "این صفحه دیگر رکوردی ندارد" : applied ? "درسی با این جست‌وجو پیدا نشد" : "هنوز درسی برای نمایش وجود ندارد"}
+            emptyDescription={applied ? "نام کوتاه‌تر یا نام کلاس و سال تحصیلی را جست‌وجو کنید." : "درس‌های تخصیص‌یافتهٔ دبیر و انتخاب واحد هنرجو در این بخش نمایش داده می‌شوند."}
+          />
         </>
       )}
     </div>

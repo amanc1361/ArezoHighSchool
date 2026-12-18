@@ -238,6 +238,7 @@ func seal(ctx context.Context, tx *sql.Tx, c string, v *View, at time.Time, reas
 	e := tx.QueryRowContext(ctx, "UPDATE exam_attempts SET submitted_at=$3,receipt=gen_random_uuid(),reason=$4,digest=$5,revision=revision+1 WHERE center=$1 AND id=$2 AND submitted_at IS NULL RETURNING receipt,revision", c, v.ID, at, reason, r.Digest).Scan(&r.ID, &v.Revision)
 	if e == nil {
 		v.Receipt = &r
+		e = attachSources(ctx, tx, c, v)
 	}
 	return e
 }
@@ -286,6 +287,9 @@ func loadView(ctx context.Context, tx *sql.Tx, c, id string, a access.Actor, x e
 		return v, e
 	}
 	if e = rows.Close(); e != nil {
+		return v, e
+	}
+	if e = attachSources(ctx, tx, c, &v); e != nil {
 		return v, e
 	}
 	return v, nil

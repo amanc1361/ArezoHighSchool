@@ -11,8 +11,8 @@
 .summary {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 24px;
+  gap: 16px;
+  padding: 16px 20px;
   flex-wrap: wrap;
 }
 .identity {

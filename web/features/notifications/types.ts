@@ -1,4 +1,5 @@
 export type Config = {
+  requiresApproval?: boolean;
   attendanceStatuses: string[];
   enabled: boolean;
   channels: string[];
@@ -42,6 +43,7 @@ export type Delivery = {
 };
 export type Page = { items: Delivery[]; total: number; page: number };
 export const states: Record<string, string> = {
+  awaiting_approval: "در انتظار تأیید ارسال",
   pending: "در صف",
   sending: "در حال ارسال",
   available: "در صندوق مخاطب",

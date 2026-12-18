@@ -1,0 +1,27 @@
+.queue { display: grid; gap: 16px; min-inline-size: 0; }
+.queue h2,.queue h3,.queue p { margin: 0; line-height: 1.9; }
+.queue label { display: grid; gap: 8px; }
+.queue small { display: block; color: var(--secondary); line-height: 1.9; }
+.queue button { min-block-size: 44px; padding: 8px 12px; border: 1px solid var(--control-border); background: var(--surface); color: var(--action); border-radius: 8px; }
+.queue button:disabled { opacity: .5; cursor: default; }
+.queue [role="alert"] { color: var(--action); background: var(--attention); padding: 12px; }
+.heading,.tools,.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
+.tools label { flex: 1 1 220px; }
+.preview { padding: 16px; background: var(--selected); border-radius: 12px; overflow-wrap: anywhere; }
+.events,.recipients { list-style: none; padding: 0; margin: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.events li,.recipients li { padding: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; min-inline-size: 0; }
+.events li+li,.recipients li+li { border-block-start: 1px solid var(--border); }
+.recipients li>label,.queue .confirm { display: flex; align-items: center; gap: 12px; }
+.recipients label { flex: 1 1 220px; min-block-size: 44px; }
+.queue input[type="checkbox"] { inline-size: 20px; block-size: 20px; flex-shrink: 0; accent-color: var(--action); }
+.recipients details { flex: 1 1 220px; overflow-wrap: anywhere; }
+.recipients summary { min-block-size: 44px; cursor: pointer; padding-block: 10px; }
+.actions { justify-content: start; }
+.actions>button:first-child { background: var(--action); color: var(--surface); }
+.decision { padding: 16px; display: grid; gap: 12px; background: var(--attention); border: 1px solid var(--control-border); border-radius: 12px; }
+.decision h4 { margin: 0; }
+.queue :is(button,input,summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.queue input:not([type="checkbox"]) { min-block-size: 44px; min-inline-size: 0; inline-size: 100%; font-size: 1rem; }
+.queue :is(strong,p,small) { overflow-wrap: anywhere; }
+.recipients details p,.preview p { white-space: pre-wrap; }
+@media(max-width:600px){.events li{align-items:stretch;flex-direction:column}.recipients li>button{inline-size:100%}.actions>button{inline-size:100%}}

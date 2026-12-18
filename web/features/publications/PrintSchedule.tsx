@@ -1,4 +1,5 @@
 "use client";
+import { PrintButton } from "../printing/PrintButton";
 import { PersianDateField } from "../../components/forms/PersianDateField";
 import { useState } from "react";
 import { date, clock } from "./types";
@@ -38,8 +39,8 @@ export function PrintSchedule({ document }: { document: PrintDocument }) {
   );
   const days = Array.from(new Set(items.map((s) => s.date)));
   return (
-    <section className="schedule-print">
-      <div className="print-controls">
+    <section className="schedule-print" data-print-document>
+      <div className="print-controls" data-no-print>
         <div>
           <h2>آماده‌سازی چاپ</h2>
           <p>
@@ -126,13 +127,7 @@ export function PrintSchedule({ document }: { document: PrintDocument }) {
             >
               بازنشانی فیلترها
             </button>
-            <button
-              type="button"
-              disabled={!items.length}
-              onClick={() => window.print()}
-            >
-              چاپ / ذخیرهٔ PDF
-            </button>
+            <PrintButton key={[document.publication.id,mode,resource,start,end,cancelled].join(":")} disabled={!items.length} />
           </div>
         </div>
       </div>

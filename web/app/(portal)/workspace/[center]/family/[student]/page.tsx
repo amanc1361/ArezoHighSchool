@@ -1,3 +1,5 @@
+import { RecordList } from "../../../../../../features/workspace/RecordList";
+import { RecordRow, RecordOpen } from "../../../../../../features/workspace/RecordRow";
 import { PageLinks } from "../../../../../../components/navigation/PageLinks";
 import Link from "next/link";
 import { PageHeader } from "../../../../../../features/workspace/PageHeader";
@@ -57,41 +59,23 @@ export default async function ChildYears({
           گزارش حضور، فعالیت‌ها و نتایج ←
         </Link>
       )}
-      {data.items.length ? (
-        <div className="family-grid">
-          {data.items.map((annual) => (
-            <article className="family-child" key={annual.id}>
-              <span className="planning-eyebrow">سال تحصیلی</span>
-              <h2>{annual.yearTitle}</h2>
-              <p className="family-dates">
-                بازهٔ قابل مشاهده: {date(annual.startsOn)} تا{" "}
-                {date(annual.endsOn)}
-              </p>
-              <Link
-                prefetch={false}
-                className="family-open"
-                href={root + part + "/" + annual.id}
-              >
-                مشاهدهٔ سال تحصیلی <span aria-hidden>←</span>
-              </Link>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <div className="planning-empty">
-          <h3>ثبت‌نامی در محدودهٔ این ارتباط پیدا نشد</h3>
-          <p>
-            ممکن است هنوز پروندهٔ سالانه ثبت نشده یا تاریخ آن بیرون از محدودهٔ
-            ارتباط باشد.
-          </p>
-        </div>
-      )}
-      <PageLinks
+      <RecordList layout="details" key={data.page} title="سال‌های تحصیلی فرزند" total={data.total} page={data.page} pageSize={data.pageSize}
+        columns={["سال تحصیلی", "بازهٔ قابل مشاهده", "دسترسی", "عملیات"]}
+        items={data.items.map((annual) => ({ id: annual.id, searchText: annual.yearTitle,
+          content: <RecordRow title={annual.yearTitle} href={root + part + "/" + annual.id}
+            details={[{ label: "از", value: date(annual.startsOn) }, { label: "تا", value: date(annual.endsOn) }]}
+            actions={<RecordOpen href={root + part + "/" + annual.id} label={"مشاهدهٔ " + annual.yearTitle + "، " + child.name}>مشاهدهٔ سال</RecordOpen>}
+          />
+        }))}
+        emptyTitle="ثبت‌نامی در محدودهٔ این ارتباط پیدا نشد"
+        emptyDescription="ممکن است هنوز پروندهٔ سالانه ثبت نشده یا تاریخ آن بیرون از محدودهٔ ارتباط باشد."
+        footer={<PageLinks
         page={data?.page || 1}
         total={data?.total || 0}
         size={20}
         label="صفحه‌بندی سال‌های فرزند"
         href={(page) => root + part + "?page=" + page}
+      />}
       />
     </section>
   );

@@ -46,7 +46,7 @@ func QuestionRoutes(base http.Handler, s questions.Service, images questions.Ima
 	root := "/api/centers/{center}/questions"
 	handle("GET "+root, func(w http.ResponseWriter, r *http.Request, hash []byte) error {
 		page, _ := strconv.Atoi(r.URL.Query().Get("page"))
-		p, e := s.List(r.Context(), hash, r.PathValue("center"), questions.Query{Search: r.URL.Query().Get("q"), Page: page, Kind: questiontype.Kind(r.URL.Query().Get("kind")), ExamCompatible: r.URL.Query().Get("examCompatible") == "1"})
+		p, e := s.List(r.Context(), hash, r.PathValue("center"), questions.Query{Scope: r.URL.Query().Get("scope"), Search: r.URL.Query().Get("q"), Page: page, Kind: questiontype.Kind(r.URL.Query().Get("kind")), ExamCompatible: r.URL.Query().Get("examCompatible") == "1"})
 		if e == nil {
 			output(w, 200, p)
 		}
@@ -147,6 +147,17 @@ func QuestionRoutes(base http.Handler, s questions.Service, images questions.Ima
 		if e == nil {
 			w.Header().Set("Content-Type", typ)
 			w.Write(data)
+		}
+		return e
+	})
+	handle("POST "+root+"/{id}/sharing", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var p questions.SharingCommand
+		if !decodeRecord(w, r, &p) {
+			return questions.Invalid
+		}
+		v, e := s.Share(r.Context(), h, r.PathValue("center"), r.PathValue("id"), p)
+		if e == nil {
+			output(w, 200, v)
 		}
 		return e
 	})

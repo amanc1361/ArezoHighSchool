@@ -1,4 +1,5 @@
 "use client";
+import { ApprovalQueue } from "./ApprovalQueue";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { SmsSettings } from "../identity/SmsSettings";
@@ -29,10 +30,12 @@ export function NotificationCenter({
   center,
   smsAdmin,
   manageEvents,
+  canApprove = false,
 }: {
   center: string;
   smsAdmin: boolean;
   manageEvents: boolean;
+  canApprove?: boolean;
 }) {
   const root = `/api/centers/${encodeURIComponent(center)}/notifications`;
   const [rules, R] = useState<Rule[]>([]),
@@ -259,6 +262,7 @@ export function NotificationCenter({
   });
   const filtering = filter !== "all" || !!search;
   const sections = [
+    ...(canApprove ? [["approvals", "در انتظار تأیید"]] : []),
     ...(manageEvents
       ? [
           ["rules", "رویدادها"],
@@ -298,6 +302,7 @@ export function NotificationCenter({
           <SmsSettings />
         </div>
       )}
+      {canApprove && <div hidden={view !== "approvals"}><ApprovalQueue center={center} /></div>}
       {view === "inbox" && <DeliveryList center={center} />}
       {view === "deliveries" && (
         <DeliveryList
@@ -506,6 +511,10 @@ export function NotificationCenter({
                         onChange={(e) => change("enabled", e.target.checked)}
                       />
                       <strong>ارسال خودکار برای این رویداد</strong>
+                    </label>
+                    <label className={styles.check}>
+                      <input type="checkbox" checked={!!cfg.requiresApproval} onChange={(e) => change("requiresApproval", e.target.checked)} />
+                      ارسال پیام نیازمند تأیید کاربر دارای اختیار «تأیید پیام» باشد.
                     </label>
                     <p className={styles.muted}>
                       تغییرات برای رویدادهای بعدی اعمال می‌شود. با ذخیره،

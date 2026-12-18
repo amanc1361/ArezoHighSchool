@@ -197,6 +197,7 @@ export function ReportPrintScreen({
             "education-report-paper" +
             (data.kind === "individual" ? "" : " education-report-wide")
           }
+          data-print-document
           aria-label="سند آمادهٔ چاپ"
         >
           <div className="education-print-heading">

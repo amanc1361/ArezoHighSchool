@@ -14,6 +14,7 @@ import "./workspace.css";
 import "../../../../features/workspace/sidebar.css";
 import "../../../../features/workspace/workspace-ui.css";
 import "../../../../features/workspace/portal-design.css";
+import "../../../../features/printing/printing.css";
 export default async function WorkspaceLayout({
   children,
   params,

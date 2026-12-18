@@ -33,9 +33,9 @@ func read(ctx context.Context, tx *sql.Tx, a access.Actor, center, id string, ve
 	var key sql.NullInt64
 	var structured []byte
 	var at time.Time
-	e := tx.QueryRowContext(ctx, `SELECT q.id,v.version,v.content,v.answer_key,v.structured_key,a.display_name,q.author_id,v.created_at FROM questions q
+	e := tx.QueryRowContext(ctx, `SELECT q.id,v.version,v.content,v.answer_key,v.structured_key,a.display_name,q.author_id,v.created_at,q.is_public,q.sharing_revision FROM questions q
  JOIN question_versions v ON v.center=q.center AND v.question_id=q.id JOIN accounts a ON a.id=q.author_id
- WHERE q.deleted_at IS NULL AND q.center=$1 AND q.id::text=$2 AND v.version=CASE WHEN $3=0 THEN q.current_version ELSE $3 END`, center, id, version).Scan(&v.ID, &v.Version, &raw, &key, &structured, &v.Author, &owner, &at)
+ WHERE q.deleted_at IS NULL AND q.center=$1 AND q.id::text=$2 AND v.version=CASE WHEN $3=0 THEN q.current_version ELSE $3 END AND question_bank_visible(q.center,q.id,$4)`, center, id, version, a.ID).Scan(&v.ID, &v.Version, &raw, &key, &structured, &v.Author, &owner, &at, &v.IsPublic, &v.SharingRevision)
 	if errors.Is(e, sql.ErrNoRows) {
 		return v, Missing
 	}
@@ -196,22 +196,26 @@ func (s Postgres) List(ctx context.Context, hash []byte, center string, q Query)
 		return p, e
 	}
 	defer tx.Rollback()
-	if _, e = author(ctx, tx, hash, center); e != nil {
+	a, e := author(ctx, tx, hash, center)
+	if e != nil {
 		return p, e
+	}
+	if q.Scope != "" && q.Scope != "mine" && q.Scope != "shared" {
+		return p, Invalid
 	}
 	const filter = ` FROM questions q JOIN question_versions v ON v.center=q.center AND v.question_id=q.id AND v.version=q.current_version
- JOIN accounts a ON a.id=q.author_id WHERE q.deleted_at IS NULL AND q.center=$1 AND (NOT $3 OR coalesce(v.content->>'kind','single_choice')='single_choice') AND ($4='' OR coalesce(v.content->>'kind','single_choice')=$4) AND ($2='' OR strpos(translate((v.content->>'prompt')||' '||(v.content->>'subject'),'يك','یک'),$2)>0)`
-	if e = tx.QueryRowContext(ctx, "SELECT count(*)"+filter, center, q.Search, q.ExamCompatible, q.Kind).Scan(&p.Total); e != nil {
+ JOIN accounts a ON a.id=q.author_id WHERE q.deleted_at IS NULL AND q.center=$1 AND question_bank_visible(q.center,q.id,$5) AND ($6='' OR ($6='mine' AND q.author_id=$5) OR ($6='shared' AND q.is_public)) AND (NOT $3 OR coalesce(v.content->>'kind','single_choice')='single_choice') AND ($4='' OR coalesce(v.content->>'kind','single_choice')=$4) AND ($2='' OR strpos(translate((v.content->>'prompt')||' '||(v.content->>'subject'),'يك','یک'),$2)>0)`
+	if e = tx.QueryRowContext(ctx, "SELECT count(*)"+filter, center, q.Search, q.ExamCompatible, q.Kind, a.ID, q.Scope).Scan(&p.Total); e != nil {
 		return p, e
 	}
-	rows, e := tx.QueryContext(ctx, "SELECT q.id,q.current_version,v.content->>'prompt',v.content->>'subject',a.display_name,coalesce(v.content->>'imageId','')<>'',v.course_id IS NULL,coalesce(v.content->>'kind','single_choice')"+filter+" ORDER BY q.created_at DESC,q.id LIMIT 10 OFFSET $5", center, q.Search, q.ExamCompatible, q.Kind, (q.Page-1)*10)
+	rows, e := tx.QueryContext(ctx, "SELECT q.id,q.current_version,v.content->>'prompt',v.content->>'subject',a.display_name,coalesce(v.content->>'imageId','')<>'',v.course_id IS NULL,coalesce(v.content->>'kind','single_choice'),q.is_public,q.author_id=$5"+filter+" ORDER BY q.created_at DESC,q.id LIMIT 10 OFFSET $7", center, q.Search, q.ExamCompatible, q.Kind, a.ID, q.Scope, (q.Page-1)*10)
 	if e != nil {
 		return p, e
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var item Item
-		if e = rows.Scan(&item.ID, &item.Version, &item.Prompt, &item.Subject, &item.Author, &item.HasImage, &item.NeedsMapping, &item.Kind); e != nil {
+		if e = rows.Scan(&item.ID, &item.Version, &item.Prompt, &item.Subject, &item.Author, &item.HasImage, &item.NeedsMapping, &item.Kind, &item.IsPublic, &item.CanEdit); e != nil {
 			return p, e
 		}
 		p.Items = append(p.Items, item)

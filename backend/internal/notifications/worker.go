@@ -85,7 +85,11 @@ func (s Store) Expand(ctx context.Context) error {
 			if channel == "sms" {
 				body = cfg.SMS
 			}
-			_, e = tx.ExecContext(ctx, `INSERT INTO notification_deliveries(event_id,account_id,audience,subject_id,channel,title,body,due_at,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING`, id, r.id, r.aud, r.subject, channel, render(cfg.Title, title, center, created.In(loc)), render(body, title, center, created.In(loc)), due, expires)
+			state := "pending"
+			if cfg.RequiresApproval {
+				state = "awaiting_approval"
+			}
+			_, e = tx.ExecContext(ctx, `INSERT INTO notification_deliveries(event_id,account_id,audience,subject_id,channel,title,body,due_at,expires_at,state,requires_approval) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT DO NOTHING`, id, r.id, r.aud, r.subject, channel, render(cfg.Title, title, center, created.In(loc)), render(body, title, center, created.In(loc)), due, expires, state, cfg.RequiresApproval)
 			if e != nil {
 				return e
 			}
@@ -109,6 +113,16 @@ func (s Store) Dispatch(ctx context.Context) error {
 		return e
 	}
 	defer tx.Rollback()
+	// Unapproved messages expire or become stale without ever entering dispatch.
+	_, e = tx.ExecContext(ctx, `WITH cancelled AS (
+ UPDATE notification_deliveries d SET state='cancelled',detail='مهلت یا نسخهٔ پیام در انتظار تأیید معتبر نیست.',updated_at=now()
+ FROM notification_events e LEFT JOIN notification_rules r ON r.center=e.center AND r.kind=e.kind
+ WHERE d.event_id=e.id AND d.state='awaiting_approval' AND ($1='' OR e.center=$1)
+ AND (d.expires_at<=now() OR NOT notification_event_current(e.id) OR NOT COALESCE(r.revision=e.rule_revision AND (r.config->>'enabled')::boolean,false)) RETURNING d.id,d.state,d.detail)
+ INSERT INTO notification_delivery_history(delivery_id,state,detail) SELECT id,state,detail FROM cancelled`, s.Center)
+	if e != nil {
+		return e
+	}
 	// A process lost after a provider call is uncertain, never blindly retried.
 	_, e = tx.ExecContext(ctx, `WITH lost AS(UPDATE notification_deliveries SET state='uncertain',detail='نتیجهٔ ارسال پس از توقف پردازش مشخص نیست؛ بررسی دستی لازم است.',updated_at=now() WHERE state='sending' AND updated_at<now()-interval '10 minutes' RETURNING id,state,detail) INSERT INTO notification_delivery_history(delivery_id,state,detail) SELECT id,state,detail FROM lost`)
 	if e != nil {
@@ -120,7 +134,7 @@ func (s Store) Dispatch(ctx context.Context) error {
 	var attempts int
 	var expires time.Time
 	e = tx.QueryRowContext(ctx, `SELECT d.id,e.id,d.channel,d.body,COALESCE(a.mobile,''),d.attempts,d.expires_at,e.config,c.timezone,notification_recipient_allowed(e.id,d.account_id,d.audience,d.subject_id),notification_event_current(e.id),COALESCE(r.revision=e.rule_revision AND (r.config->>'enabled')::boolean,false)
- FROM notification_deliveries d JOIN notification_events e ON e.id=d.event_id JOIN accounts a ON a.id=d.account_id JOIN centers c ON c.slug=e.center LEFT JOIN notification_rules r ON r.center=e.center AND r.kind=e.kind WHERE d.state='pending' AND (d.due_at<=now() OR d.expires_at<=now()) AND ($1='' OR e.center=$1) ORDER BY d.due_at,d.id LIMIT 1 FOR UPDATE OF d SKIP LOCKED`, s.Center).Scan(&id, &event, &channel, &body, &phone, &attempts, &expires, &cfgraw, &tz, &allowed, &current, &ruleCurrent)
+ FROM notification_deliveries d JOIN notification_events e ON e.id=d.event_id JOIN accounts a ON a.id=d.account_id JOIN centers c ON c.slug=e.center LEFT JOIN notification_rules r ON r.center=e.center AND r.kind=e.kind WHERE d.state='pending' AND (NOT d.requires_approval OR (d.approved_at IS NOT NULL AND d.approved_by IS NOT NULL)) AND (d.due_at<=now() OR d.expires_at<=now()) AND ($1='' OR e.center=$1) ORDER BY d.due_at,d.id LIMIT 1 FOR UPDATE OF d SKIP LOCKED`, s.Center).Scan(&id, &event, &channel, &body, &phone, &attempts, &expires, &cfgraw, &tz, &allowed, &current, &ruleCurrent)
 	if errors.Is(e, sql.ErrNoRows) {
 		return tx.Commit()
 	}

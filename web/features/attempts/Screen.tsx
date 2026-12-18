@@ -378,6 +378,7 @@ export function Screen({
             <code>{view.receipt.digest}</code>
           </details>
         </div>
+        {!!view.sources?.length && <section className="attempt-sources"><h2>منبع طراحی سؤال‌ها</h2><p>منبع بر اساس نسخهٔ ثابت همین آزمون نمایش داده می‌شود.</p><ol>{view.questions.map((question,index)=>{const source=view.sources.find((s)=>s.questionId===question.id);return source?<li key={question.id}><strong>سؤال {(index+1).toLocaleString("fa")}</strong><p>{source.source || source.referenceSource}</p>{source.source&&source.referenceSource&&source.source!==source.referenceSource&&<small>منبع مرجع مشترک: {source.referenceSource}</small>}</li>:null})}</ol></section>}
         <div>
           <p>نتیجه پس از تکمیل تصحیح و انتشار اعلام می‌شود.</p>
           <div className="receipt-links">

@@ -1,5 +1,6 @@
+import { RecordList } from "../workspace/RecordList";
+import { RecordRow, RecordStatus, RecordOpen } from "../workspace/RecordRow";
 import { PageLinks } from "../../components/navigation/PageLinks";
-import Link from "next/link";
 import { publicationData } from "./server";
 import { date, type Publication, type Page } from "./types";
 export async function Versions({
@@ -19,43 +20,25 @@ export async function Versions({
   const root = "/workspace/" + encodeURIComponent(center) + "/calendar/";
   return (
     <section className="publication-versions">
-      <h2>نسخه‌های منتشرشدهٔ این طرح</h2>
-      {data.items.length ? (
-        <div className="publication-version-cards">
-          {data.items.map((v) => (
-            <article key={v.id}>
-              <header>
-                <span className="weekly-badge">
-                  {v.status === "published" ? "منتشرشده" : "آینده لغوشده"}
-                </span>
-                <small>از نسخهٔ طرح {v.planRevision.toLocaleString("fa")}</small>
-              </header>
-              <h3>{v.title}</h3>
-              <p>
-                {date(v.startsOn)} تا {date(v.endsOn)}
-              </p>
-              <p>
-                {v.sessions.toLocaleString("fa")} جلسه ·{" "}
-                {v.cancelled.toLocaleString("fa")} لغوشده
-              </p>
-              <Link
-                className="button secondary"
-                href={root + "publications/" + v.id}
-              >
-                مشاهدهٔ نسخه و جلسات
-              </Link>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p>هنوز نسخه‌ای از این طرح منتشر نشده است.</p>
-      )}
-      <PageLinks
+      <RecordList key={data.page} title="نسخه‌های منتشرشدهٔ این طرح" total={data.total} page={data.page} pageSize={data.pageSize}
+        columns={["نسخه و بازهٔ برنامه", "جلسات", "انتشار", "عملیات"]}
+        items={data.items.map((v) => ({ id: v.id, searchText: v.title,
+          content: <RecordRow title={v.title} href={root + "publications/" + v.id}
+            description={date(v.startsOn) + " تا " + date(v.endsOn)}
+            details={[{ label: "جلسه", value: v.sessions.toLocaleString("fa") }, { label: "لغوشده", value: v.cancelled.toLocaleString("fa") }]}
+            status={<><RecordStatus tone={v.status === "published" ? "info" : "attention"}>{v.status === "published" ? "منتشرشده" : "آینده لغوشده"}</RecordStatus><small>از نسخهٔ طرح {v.planRevision.toLocaleString("fa")}</small></>}
+            actions={<RecordOpen href={root + "publications/" + v.id}>نسخه و جلسات</RecordOpen>}
+          />
+        }))}
+        emptyTitle="هنوز نسخه‌ای از این طرح منتشر نشده است"
+        emptyDescription="پس از انتشار برنامه، نسخه و جلسات آن در این بخش قرار می‌گیرند."
+        footer={<PageLinks
         page={data?.page || 1}
         total={data?.total || 0}
         size={data?.pageSize || 20}
         label="صفحه‌بندی نسخه‌های منتشرشده"
         href={(page) => root + "weekly/" + planId + "?publicationsPage=" + page}
+      />}
       />
     </section>
   );
