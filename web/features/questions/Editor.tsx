@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCommand } from "../classroom/useCommand";
+import { CommandStatus } from "../classroom/CommandStatus";
+import { useUnsavedChanges } from "../classroom/useUnsavedChanges";
 import { useRouter } from "next/navigation";
 import type { components } from "../identity/schema";
 import { CatalogPicker } from "../education/CatalogPicker";
@@ -60,7 +63,7 @@ export function QuestionEditor({
     [version, setVersion] = useState(initial),
     [sharingPending, setSharingPending] = useState(false),
     [previewTab, setPreviewTab] = useState(false);
-  const request = useRef<string | null>(null);
+  const command = useCommand();
   const drafts = useRef<Partial<Record<Kind, Draft>>>({});
   const messageRef = useRef<HTMLParagraphElement>(null);
   function fail(text: string) {
@@ -69,7 +72,6 @@ export function QuestionEditor({
   }
   function editFormat(patch: Partial<Draft>) {
     setFormat((d) => ({ ...d, ...patch }));
-    request.current = null;
     setDirty(true);
     setMessage("");
   }
@@ -82,24 +84,14 @@ export function QuestionEditor({
       /* Keep unfinished total unchanged. */
     }
     setFormat(drafts.current[kind] || defaults(kind, total));
-    request.current = null;
     setDirty(true);
     setMessage("");
   }
   const root = "/api/centers/" + encodeURIComponent(center) + "/questions";
-  useEffect(() => {
-    const warn = (e: BeforeUnloadEvent) => {
-      if (dirty) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsavedChanges(dirty || command.uncertain || busy || command.busy, fail);
+  useEffect(() => { if (command.status === 409) setStale(true); }, [command.status]);
   function edit(patch: Partial<Content>) {
     setContent((c) => ({ ...c, ...patch }));
-    request.current = null;
     setDirty(true);
     setMessage("");
   }
@@ -128,7 +120,7 @@ export function QuestionEditor({
   }
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy || stale || sharingPending) return;
+    if (busy || command.busy || command.uncertain || stale || sharingPending) return;
     if (!content.courseId) {
       fail("درس را از فهرست تعاریف آموزشی انتخاب کنید.");
       return;
@@ -142,8 +134,7 @@ export function QuestionEditor({
       fail(e instanceof Error ? e.message : "ساختار سؤال را بررسی کنید.");
       return;
     }
-    if (!request.current) request.current = crypto.randomUUID();
-    const command: components["schemas"]["QuestionCommand"] = {
+    const payloadCommand: components["schemas"]["QuestionCommand"] = {
       content: {
         ...content,
         kind: format.kind,
@@ -154,41 +145,27 @@ export function QuestionEditor({
       },
       structuredKey: payload.key,
       expectedVersion: version?.version ?? 0,
-      requestId: request.current,
+      requestId: crypto.randomUUID(),
     };
-    setBusy(true);
-    try {
-      const r = await fetch(root + (version ? "/" + version.id : ""), {
-        method: version ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(command),
-      });
-      if (!r.ok) {
-        fail((await r.json()).message);
-        setStale(r.status === 409);
-        return;
-      }
-      const saved: Version = await r.json();
-      setVersion(saved);
-      setContent(saved.content);
-      setFormat(fromVersion(saved.content, saved.key, saved.structuredKey));
-      setDirty(false);
-      request.current = null;
-      setMessage(
-        "نسخهٔ " + saved.version.toLocaleString("fa") + " در سرور ذخیره شد.",
-      );
-      if (!version) {
-        router.replace(
-          "/workspace/" + encodeURIComponent(center) + "/questions/" + saved.id,
-        );
-      } else {
-        router.refresh();
-      }
-    } catch {
-      setMessage("تأیید ذخیره دریافت نشد. برای تلاش مجدد همان دکمه را بزنید.");
-    } finally {
-      setBusy(false);
-    }
+    const saved=await command.send<Version>(root+(version?"/"+version.id:""),payloadCommand,version?"PUT":"POST");
+    if(saved)accepted(saved);
+  }
+  function accepted(saved:Version){
+    const isNew=!version;
+    drafts.current={};
+    setVersion(saved);setContent(saved.content);
+    setFormat(fromVersion(saved.content,saved.key,saved.structuredKey));
+    setPoints(String(saved.content.points100/100));setDirty(false);
+    setMessage("نسخهٔ "+saved.version.toLocaleString("fa")+" در سرور ذخیره شد.");
+    if(isNew)router.replace("/workspace/"+encodeURIComponent(center)+"/questions/"+saved.id);
+    else router.refresh();
+  }
+  function discard(){
+    if(!window.confirm("تغییرات ذخیره‌نشده کنار گذاشته شوند؟"))return;
+    drafts.current={};
+    setContent(version?.content??empty);
+    setFormat(version?fromVersion(version.content,version.key,version.structuredKey):defaults("single_choice"));
+    setPoints(String((version?.content.points100??100)/100));setDirty(false);setMessage("");
   }
   const readOnly = initial && !initial.canEdit;
   let previewPoints = 0;
@@ -199,7 +176,7 @@ export function QuestionEditor({
   }
   return (
     <>
-    {version?.canEdit && <QuestionSharing center={center} value={version} disabled={busy||stale||dirty} onChange={setVersion} onPendingChange={setSharingPending} />}
+    {version?.canEdit && <QuestionSharing center={center} value={version} disabled={busy||command.busy||command.uncertain||stale||dirty} onChange={setVersion} onPendingChange={setSharingPending} />}
     <div className="question-studio">
       <div className="question-studio-toolbar">
         <p>
@@ -238,7 +215,7 @@ export function QuestionEditor({
           }
           aria-label="تألیف سؤال"
         >
-          <fieldset disabled={busy || stale || sharingPending || !!readOnly}>
+          <fieldset disabled={busy || command.busy || command.uncertain || stale || sharingPending || !!readOnly}>
             <legend className="ui-visually-hidden">
               صورت، پاسخ و مشخصات سؤال
             </legend>
@@ -388,7 +365,6 @@ export function QuestionEditor({
                     required
                     onChange={(e) => {
                       setPoints(e.target.value);
-                      request.current = null;
                       setDirty(true);
                     }}
                   />
@@ -405,12 +381,14 @@ export function QuestionEditor({
             </section>
           </fieldset>
           <div className="question-save">
+            <CommandStatus {...command} onRetry={async()=>{const saved=await command.retry<Version>();if(saved)accepted(saved)}}/>
+            {dirty&&<button type="button" disabled={busy||command.busy||command.uncertain||sharingPending} onClick={discard}>کنارگذاشتن تغییرات محلی</button>}
             <p role="status" ref={messageRef} tabIndex={-1}>
               {message || "ثبت هر ویرایش، نسخهٔ تازه‌ای از سؤال می‌سازد."}
             </p>
             {!readOnly && (
-              <button type="submit" disabled={busy || stale || sharingPending}>
-                {busy ? "در حال ذخیره…" : "ذخیرهٔ نسخه"}
+              <button type="submit" disabled={busy || command.busy || command.uncertain || stale || sharingPending}>
+                {busy || command.busy ? "در حال ذخیره…" : "ذخیرهٔ نسخه"}
               </button>
             )}
             {stale && (

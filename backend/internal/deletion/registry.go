@@ -47,7 +47,7 @@ func Registry() []Spec {
 		{Code: "invitations", Label: "دعوت و حساب فعال‌نشده", Table: "mobile_invitations", Key: "r.mobile", Title: "r.display_name||' ('||r.username||')'", Permission: "members.delete", Scope: "r.center=$1"},
 		{Code: "roles", Label: "نقش سفارشی", Table: "roles", Key: "r.code", Title: "r.title", Permission: "roles.delete", Scope: "(r.center=$1 OR r.center IS NULL)", Ignore: ignored("role_history", "role_permissions")},
 		{Code: "groups", Label: "گروه داوطلبان", Table: "candidate_groups", Key: "r.id::text", Title: "r.title", Permission: "groups.delete", Scope: "r.center=$1", Ignore: ignored("candidate_group_members", "candidate_group_features")},
-		{Code: "site-media", Label: "رسانهٔ سایت مشترک", Table: "site_media", Key: "r.id::text", Title: "'رسانهٔ سایت · '||left(r.id::text,8)", Permission: "site.delete", Scope: "$1::text='school'"},
+		{Code: "site-media", Label: "رسانهٔ سایت مرکز", Table: "site_media", Key: "r.id::text", Title: "'رسانهٔ سایت · '||left(r.id::text,8)", Permission: "site.delete", Scope: "r.center=$1"},
 	}
 	for i := range v {
 		switch v[i].Code {

@@ -40,6 +40,9 @@ func main() {
 		log.Fatal(err)
 	}
 	defer db.Close()
+	db.SetMaxOpenConns(16)
+	db.SetMaxIdleConns(8)
+	db.SetConnMaxIdleTime(5 * time.Minute)
 	ttl, err := time.ParseDuration(os.Getenv("SESSION_TTL"))
 	if err != nil || ttl <= 0 {
 		log.Fatal("set a positive SESSION_TTL")

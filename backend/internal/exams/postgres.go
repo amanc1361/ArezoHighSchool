@@ -80,7 +80,7 @@ func selectedQuestions(ctx context.Context, tx *sql.Tx, center string, p Content
 	for _, selected := range p.Questions {
 		var q Question
 		var raw []byte
-		e := tx.QueryRowContext(ctx, "SELECT v.question_id,v.version,v.content,v.course_id IS NULL FROM question_versions v JOIN questions q ON q.center=v.center AND q.id=v.question_id WHERE v.center=$1 AND v.question_id::text=$2 AND v.version=$3 AND q.deleted_at IS NULL AND (q.author_id=$4 OR q.is_public) FOR SHARE OF q", center, selected.ID, selected.Version, actorID).Scan(&q.ID, &q.Version, &raw, &q.NeedsMapping)
+		e := tx.QueryRowContext(ctx, "SELECT v.question_id,v.version,v.content,v.course_id IS NULL FROM question_versions v JOIN questions q ON q.center=v.center AND q.id=v.question_id WHERE v.center=$1 AND v.question_id::text=$2 AND v.version=$3 AND q.deleted_at IS NULL AND question_version_visible(q.center,q.id,v.version,$4) FOR SHARE OF q", center, selected.ID, selected.Version, actorID).Scan(&q.ID, &q.Version, &raw, &q.NeedsMapping)
 		if errors.Is(e, sql.ErrNoRows) {
 			return nil, Invalid
 		}

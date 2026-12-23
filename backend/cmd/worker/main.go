@@ -26,6 +26,9 @@ func main() {
 		log.Fatal(err)
 	}
 	defer db.Close()
+	db.SetMaxOpenConns(4)
+	db.SetMaxIdleConns(2)
+	db.SetConnMaxIdleTime(5 * time.Minute)
 	interval, err := time.ParseDuration(os.Getenv("SESSION_CLEANUP_INTERVAL"))
 	if err != nil || interval <= 0 {
 		log.Fatal("invalid SESSION_CLEANUP_INTERVAL")

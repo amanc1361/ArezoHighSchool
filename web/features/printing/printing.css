@@ -68,3 +68,5 @@
  .print-report-heading img { inline-size: 16mm; float: left; }
  .print-report-heading h1 { margin: 0; font-size: 16pt; }
 }
+.print-brand-logo { display: block; inline-size: 64px; block-size: 64px; object-fit: contain; }
+@media print { .print-brand-logo { inline-size: 18mm; block-size: 18mm; object-fit: contain; } }

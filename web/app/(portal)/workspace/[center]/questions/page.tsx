@@ -137,7 +137,7 @@ export default async function Questions({
                   </td>
                   <td>
                     <RecordActions>
-                      <Link href={root + "/" + item.id}>باز کردن سؤال</Link>
+                      <Link href={root + "/" + item.id + (query.scope==="shared"?"?version="+item.version:"")}>باز کردن سؤال</Link>
                       {item.canEdit && <DeleteButton center={center} resource="questions" recordKey={item.id} recordTitle={item.prompt.slice(0,100)} />}
                     </RecordActions>
                   </td>

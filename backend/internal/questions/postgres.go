@@ -33,9 +33,9 @@ func read(ctx context.Context, tx *sql.Tx, a access.Actor, center, id string, ve
 	var key sql.NullInt64
 	var structured []byte
 	var at time.Time
-	e := tx.QueryRowContext(ctx, `SELECT q.id,v.version,v.content,v.answer_key,v.structured_key,a.display_name,q.author_id,v.created_at,q.is_public,q.sharing_revision FROM questions q
+	e := tx.QueryRowContext(ctx, `SELECT q.id,v.version,v.content,v.answer_key,v.structured_key,a.display_name,q.author_id,v.created_at,question_version_public(q.center,q.id,v.version),q.sharing_revision FROM questions q
  JOIN question_versions v ON v.center=q.center AND v.question_id=q.id JOIN accounts a ON a.id=q.author_id
- WHERE q.deleted_at IS NULL AND q.center=$1 AND q.id::text=$2 AND v.version=CASE WHEN $3=0 THEN q.current_version ELSE $3 END AND question_bank_visible(q.center,q.id,$4)`, center, id, version, a.ID).Scan(&v.ID, &v.Version, &raw, &key, &structured, &v.Author, &owner, &at, &v.IsPublic, &v.SharingRevision)
+ WHERE q.deleted_at IS NULL AND q.center=$1 AND q.id::text=$2 AND v.version=CASE WHEN $3=0 THEN CASE WHEN q.author_id=$4 THEN q.current_version ELSE (SELECT max(version) FROM question_publications WHERE center=q.center AND question_id=q.id) END ELSE $3 END AND question_version_visible(q.center,q.id,v.version,$4)`, center, id, version, a.ID).Scan(&v.ID, &v.Version, &raw, &key, &structured, &v.Author, &owner, &at, &v.IsPublic, &v.SharingRevision)
 	if errors.Is(e, sql.ErrNoRows) {
 		return v, Missing
 	}
@@ -59,8 +59,23 @@ func read(ctx context.Context, tx *sql.Tx, a access.Actor, center, id string, ve
 		v.StructuredKey = structured
 	}
 	v.CreatedAt = at.UTC().Format(time.RFC3339)
-	e = json.Unmarshal(raw, &v.Content)
-	return v, e
+	if e = json.Unmarshal(raw, &v.Content); e != nil {
+		return v, e
+	}
+	v.VisibleVersions = []int{}
+	rows, e := tx.QueryContext(ctx, "SELECT version FROM question_versions WHERE center=$1 AND question_id=$2 AND question_version_visible(center,question_id,version,$3) ORDER BY version", center, id, a.ID)
+	if e != nil {
+		return v, e
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var n int
+		if e = rows.Scan(&n); e != nil {
+			return v, e
+		}
+		v.VisibleVersions = append(v.VisibleVersions, n)
+	}
+	return v, rows.Err()
 }
 func (s Postgres) Read(ctx context.Context, hash []byte, center, id string, version int) (Version, error) {
 	tx, e := s.DB.BeginTx(ctx, nil)
@@ -167,7 +182,7 @@ func (s Postgres) SaveInTransaction(ctx context.Context, tx *sql.Tx, hash []byte
 			return Version{}, Conflict
 		}
 		version++
-		_, e = tx.ExecContext(ctx, "UPDATE questions SET current_version=$3 WHERE center=$1 AND id::text=$2", center, id, version)
+		_, e = tx.ExecContext(ctx, "UPDATE questions SET current_version=$3,is_public=false,sharing_revision=sharing_revision+1 WHERE center=$1 AND id::text=$2", center, id, version)
 	}
 	if e != nil {
 		return Version{}, e
@@ -203,12 +218,12 @@ func (s Postgres) List(ctx context.Context, hash []byte, center string, q Query)
 	if q.Scope != "" && q.Scope != "mine" && q.Scope != "shared" {
 		return p, Invalid
 	}
-	const filter = ` FROM questions q JOIN question_versions v ON v.center=q.center AND v.question_id=q.id AND v.version=q.current_version
- JOIN accounts a ON a.id=q.author_id WHERE q.deleted_at IS NULL AND q.center=$1 AND question_bank_visible(q.center,q.id,$5) AND ($6='' OR ($6='mine' AND q.author_id=$5) OR ($6='shared' AND q.is_public)) AND (NOT $3 OR coalesce(v.content->>'kind','single_choice')='single_choice') AND ($4='' OR coalesce(v.content->>'kind','single_choice')=$4) AND ($2='' OR strpos(translate((v.content->>'prompt')||' '||(v.content->>'subject'),'يك','یک'),$2)>0)`
+	const filter = ` FROM questions q JOIN question_versions v ON v.center=q.center AND v.question_id=q.id AND v.version=CASE WHEN $6='mine' OR ($6<>'shared' AND q.author_id=$5) THEN q.current_version ELSE (SELECT max(version) FROM question_publications WHERE center=q.center AND question_id=q.id) END
+ JOIN accounts a ON a.id=q.author_id WHERE q.deleted_at IS NULL AND q.center=$1 AND question_version_visible(q.center,q.id,v.version,$5) AND ($6='' OR ($6='mine' AND q.author_id=$5) OR ($6='shared' AND question_version_public(q.center,q.id,v.version))) AND (NOT $3 OR coalesce(v.content->>'kind','single_choice')='single_choice') AND ($4='' OR coalesce(v.content->>'kind','single_choice')=$4) AND ($2='' OR strpos(translate((v.content->>'prompt')||' '||(v.content->>'subject'),'يك','یک'),$2)>0)`
 	if e = tx.QueryRowContext(ctx, "SELECT count(*)"+filter, center, q.Search, q.ExamCompatible, q.Kind, a.ID, q.Scope).Scan(&p.Total); e != nil {
 		return p, e
 	}
-	rows, e := tx.QueryContext(ctx, "SELECT q.id,q.current_version,v.content->>'prompt',v.content->>'subject',a.display_name,coalesce(v.content->>'imageId','')<>'',v.course_id IS NULL,coalesce(v.content->>'kind','single_choice'),q.is_public,q.author_id=$5"+filter+" ORDER BY q.created_at DESC,q.id LIMIT 10 OFFSET $7", center, q.Search, q.ExamCompatible, q.Kind, a.ID, q.Scope, (q.Page-1)*10)
+	rows, e := tx.QueryContext(ctx, "SELECT q.id,v.version,v.content->>'prompt',v.content->>'subject',a.display_name,coalesce(v.content->>'imageId','')<>'',v.course_id IS NULL,coalesce(v.content->>'kind','single_choice'),question_version_public(q.center,q.id,v.version),q.author_id=$5"+filter+" ORDER BY q.created_at DESC,q.id LIMIT 10 OFFSET $7", center, q.Search, q.ExamCompatible, q.Kind, a.ID, q.Scope, (q.Page-1)*10)
 	if e != nil {
 		return p, e
 	}

@@ -75,7 +75,7 @@ func (s Service) List(ctx context.Context, h []byte, c, code, q string, deleted 
 	allowed := map[string]bool{}
 	var ownerID int64
 	for _, sp := range Registry() {
-		if sp.Code == "site-media" && c != "school" {
+		if sp.Code == "site-media" && c != "school" && c != "academy" {
 			continue
 		}
 		actor, authErr := access.Require(ctx, tx, h, c, sp.Permission)
@@ -330,7 +330,7 @@ func inspect(ctx context.Context, tx *sql.Tx, sp Spec, c, key, action string, a 
 			if sp.Code == "question-images" {
 				e = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM question_versions WHERE center=$1 AND content->>'imageId'=$2) OR EXISTS(SELECT FROM exam_questions WHERE center=$1 AND (content->>'imageId'=$2 OR content->'reference'->>'imageId'=$2)) OR EXISTS(SELECT FROM question_reference_versions WHERE center=$1 AND image_id::text=$2)`, c, key).Scan(&used)
 			} else {
-				e = tx.QueryRowContext(ctx, `SELECT $1::text='school' AND (EXISTS(SELECT FROM site_content WHERE strpos(draft::text,$2)>0 OR strpos(published::text,$2)>0) OR EXISTS(SELECT FROM site_content_history WHERE strpos(payload::text,$2)>0))`, c, key).Scan(&used)
+				e = tx.QueryRowContext(ctx, `SELECT ($1::text='school' AND (EXISTS(SELECT FROM site_content WHERE strpos(draft::text,$2)>0 OR strpos(published::text,$2)>0) OR EXISTS(SELECT FROM site_content_history WHERE strpos(payload::text,$2)>0))) OR EXISTS(SELECT FROM site_center_content WHERE center=$1 AND (strpos(draft::text,$2)>0 OR strpos(published::text,$2)>0)) OR EXISTS(SELECT FROM site_center_content_history WHERE center=$1 AND strpos(payload::text,$2)>0)`, c, key).Scan(&used)
 			}
 			if e != nil {
 				return v, e

@@ -1,22 +1,21 @@
 import Link from "next/link";
-import { academySubjects, brandAssets, schoolSubjects, type Brand } from "./brands";
+import type { SiteContent } from "./content";
+import { academySubjects, brandAssets, brands, type Brand } from "./brands";
 export function BrandQuickLinks({brand,className=""}:{brand:Brand;className?:string}) {
   return <nav className={"brand-quick-links "+className} aria-label={"دسترسی‌های پرکاربرد "+brand.title}>
     <Link href={brand.root+"/admission"}>ثبت‌نام</Link><Link href={brand.root+"/contact"}>تماس با ما</Link><Link href={"/login/"+brand.center}>ورود به سامانه</Link>
   </nav>;
 }
-export function BrandHome({brand}:{brand:Brand}) {
+export function BrandHome({brand,content}:{brand:typeof brands.mahour;content:SiteContent}) {
   return <div className={"brand-home brand-home-"+brand.key}>
-    <h1 className="brand-sr-only">{brand.title}</h1>
-    <section className="brand-banner" aria-label={"بخش معرفی "+brand.title}/>
-    {brand.key==="arezo"?<>
-      <BrandQuickLinks brand={brand} className="brand-mobile-quick"/>
-      <nav className="brand-school-subjects" aria-label="رشته‌های هنرستان">
-        {schoolSubjects.map((subject,index)=><Link key={subject.key+index} href={brand.root+"/programs?subject="+encodeURIComponent(subject.title)} aria-label={subject.title}><img src={brandAssets+"course-"+subject.key+".svg"} alt={subject.title} width="75" height="75"/></Link>)}
-      </nav>
-    </>:<nav className="brand-academy-subjects" aria-label="دوره‌های آموزشگاه">
-      <img src={brandAssets+"mahour-courses.svg"} alt="کنکور، تیزهوشان، تقویتی؛ تجربی، ریاضی، انسانی، هنر، زبان، فنی حرفه‌ای" width="445" height="74"/>
+    <section className="brand-banner brand-academy-hero" aria-labelledby="academy-home-title">
+      <div><p>{brand.title}</p><h1 id="academy-home-title">{content.texts.copy3.value}</h1><p>{content.texts.copy4.value}</p><Link href={brand.root+"/programs"}>{content.texts.copy54.value}</Link></div>
+      <img src={content.hero.image||content.works[0]?.image||brandAssets+"mahour-symbol.svg"} alt={content.hero.alt||content.works[0]?.title||brand.title} width="320" height="280" fetchPriority="high"/>
+    </section>
+    <nav className="brand-academy-subjects" aria-label="دوره‌های آموزشگاه">
+      {academySubjects.every((subject)=>content.programs.some((p)=>p.title===subject))?<><img src={brandAssets+"mahour-courses.svg"} alt="کنکور، تیزهوشان، تقویتی؛ تجربی، ریاضی، انسانی، هنر، زبان، فنی حرفه‌ای" width="445" height="74"/>
       <div className="brand-course-hitboxes">{academySubjects.map((subject,index)=><Link key={subject} style={{flex:[68,72,69,48,54,134][index]}} href={brand.root+"/programs?subject="+encodeURIComponent(subject)} aria-label={"دوره‌های "+subject}><span className="brand-sr-only">{subject}</span></Link>)}</div>
-    </nav>}
+      </>:<div className="brand-course-text-links">{content.programs.map((program,index)=><Link key={index} href={brand.root+"/program/"+index}>{program.title}</Link>)}</div>}
+    </nav>
   </div>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import { PrintBrandLogo, PrintCenterTitle } from "../printing/PrintBrand";
 import { PrintButton } from "../printing/PrintButton";
 import { PersianDateField } from "../../components/forms/PersianDateField";
 import { useState } from "react";
@@ -131,7 +132,7 @@ export function PrintSchedule({ document }: { document: PrintDocument }) {
           </div>
         </div>
       </div>
-      <header className="print-heading">
+      <header className="print-heading"><PrintBrandLogo/><p><PrintCenterTitle/></p>
         <span>برنامهٔ قطعی آموزشی</span>
         <h1>{document.publication.title}</h1>
         <p>

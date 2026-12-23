@@ -102,6 +102,22 @@ func (s Store) Expand(ctx context.Context) error {
 	return tx.Commit()
 }
 func (s Store) Tick(ctx context.Context) error {
+	// Avoid planning joined dispatch queries on idle polls. Never cache this
+	// answer: new events, approvals and stale sends are checked every tick.
+	var ready bool
+	if e := s.DB.QueryRowContext(ctx, `SELECT
+ EXISTS(SELECT FROM notification_events WHERE NOT expanded)
+ OR EXISTS(SELECT FROM notification_deliveries
+  WHERE state IN ('pending','awaiting_approval','sending') AND (
+   state='awaiting_approval'
+   OR (state='pending' AND (due_at<=now() OR expires_at<=now()))
+   OR (state='sending' AND updated_at<now()-interval '10 minutes')
+  ))`).Scan(&ready); e != nil {
+		return e
+	}
+	if !ready {
+		return nil
+	}
 	if e := s.Expand(ctx); e != nil {
 		return e
 	}

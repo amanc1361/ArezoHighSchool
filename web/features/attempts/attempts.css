@@ -213,3 +213,32 @@
 .attempt-sources ol { list-style: none; margin: 0; padding: 0; }
 .attempt-sources li { padding-block: 12px; border-block-end: 1px solid var(--border); overflow-wrap: anywhere; }
 .attempt-sources li p { margin-block: 4px; line-height: 1.9; }
+
+.candidate-lobby{max-inline-size:60rem;margin-inline:auto}
+.candidate-lobby .candidate-facts{margin:0;padding-block:20px;border-block:1px solid var(--border);gap:20px 32px}
+.candidate-lobby .exam-flow-note>p{margin:4px 0}
+.candidate-lobby .exam-flow-details a{display:inline-flex;min-block-size:44px;align-items:center}
+.candidate-card>.candidate-exam-header{display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;inset-block-start:0;background:var(--surface);z-index:5;padding-block:12px;border-block-end:1px solid var(--border)}
+.candidate-exam-header h1{font-size:1.15rem;margin:0}
+.candidate-exam-header p{margin-block:4px 0;color:var(--secondary);font-size:.875rem}
+.candidate-timer{display:grid;gap:2px;white-space:nowrap;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-variant-numeric:tabular-nums;text-align:center}
+.candidate-timer>span{font-size:.8rem;color:var(--secondary)}
+.candidate-timer>strong{font-size:1.35rem}
+.candidate-timer[data-urgent="true"]{background:var(--attention);border-color:var(--control-border)}
+.candidate-question-stage{display:grid;gap:20px;min-inline-size:0}
+.candidate-question-stage[hidden],.candidate-final-review[hidden]{display:none!important}
+.candidate-question-stage h2{scroll-margin-block-start:130px}
+.candidate-actions{margin-block-start:20px}
+.candidate-actions .exam-flow-secondary{font-size:.875rem}
+.candidate-final-review{padding-block:24px;border-block-start:1px solid var(--border)}
+.candidate-final-review>button{align-self:start}
+.candidate-final-review h2{scroll-margin-block-start:130px}
+.candidate-overview button{gap:2px;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.candidate-card>.candidate-exam-header{gap:12px;align-items:start}.candidate-exam-header h1{font-size:1rem}.candidate-exam-header p{font-size:.8rem}.candidate-timer{padding:6px 10px}.candidate-timer>strong{font-size:1.15rem}.candidate-actions>button{flex:1 1 160px}.candidate-final-review>button{inline-size:100%}}
+@media print{.candidate-exam-header,.candidate-question-stage,.candidate-final-review{display:none!important}}
+
+.candidate-choice label{min-block-size:44px;display:flex;align-items:center;padding-block:4px;line-height:1.9}
+.candidate-choice:has(input:checked){background:var(--selected);border-color:var(--action)}
+.candidate-choice:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.candidate-prompt{line-height:2}
+.candidate-prose{line-height:1.95}

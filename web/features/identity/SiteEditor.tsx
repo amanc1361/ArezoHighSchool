@@ -4,6 +4,8 @@ import type { SiteContent, SiteDocument } from "../public-site/content";
 type Work = SiteContent["works"][number];
 const tabs = [
   ["branding", "نشان و هویت"],
+  ["hero", "معرفی صفحهٔ اصلی"],
+  ["contact", "اطلاعات تماس"],
   ["texts", "متن صفحات"],
   ["navigation", "منو"],
   ["works", "نگارخانه"],
@@ -13,9 +15,11 @@ const tabs = [
 export function SiteEditor({
   initial,
   canPublish,
+  center="school",
 }: {
   initial: SiteDocument;
   canPublish: boolean;
+  center?:string;
 }) {
   const [doc, D] = useState(initial),
     [tab, T] = useState<(typeof tabs)[number][0]>("texts"),
@@ -25,6 +29,7 @@ export function SiteEditor({
     [message, M] = useState(""),
     [stale, X] = useState(false);
   const c = doc.content;
+  const api="/api/sites/"+encodeURIComponent(center);
   function edit(update: (copy: SiteContent) => void) {
     const copy = structuredClone(c);
     update(copy);
@@ -34,14 +39,14 @@ export function SiteEditor({
   async function save(publish: boolean) {
     B(true);
     try {
-      const r = await fetch(publish ? "/api/site/publish" : "/api/site/draft", {
+      const r = await fetch(api+(publish?"/publish":"/draft"), {
         method: publish ? "POST" : "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(doc),
       });
       if (!r.ok) {
         M((await r.json()).message);
-        X(r.status === 409);
+        X(r.status === 409 || r.status === 408 || r.status >= 500);
         return;
       }
       D({ ...doc, revision: doc.revision + 1 });
@@ -89,8 +94,8 @@ export function SiteEditor({
     )
     .filter(([, t]) => t.label.includes(search) || t.section.includes(search));
   const items =
-    tab === "branding"
-      ? [{ id: "identity", title: "نشان اصلی و نشان پاورقی", subtitle: "" }]
+    (tab === "branding" || tab === "hero" || tab === "contact")
+      ? [{ id: "identity", title: tab==="branding"?"نشان اصلی و نشان پاورقی":tab==="hero"?"تصویر معرفی صفحهٔ اصلی":"راه‌های تماس با مجموعه", subtitle: "" }]
       : tab === "texts"
         ? textEntries.map(([id, t]) => ({
             id,
@@ -137,7 +142,7 @@ export function SiteEditor({
       <div className="cms-actions">
         <p>محتوای عمومی سایت · نسخهٔ {doc.revision.toLocaleString("fa")}</p>
         <div>
-          <a href="/site-preview" target="_blank" rel="noreferrer">
+          <a href={"/site-preview?center="+encodeURIComponent(center)} target="_blank" rel="noreferrer">
             پیش‌نمایش پیش‌نویس ذخیره‌شده ↗
           </a>
           <button
@@ -189,7 +194,7 @@ export function SiteEditor({
                 placeholder="عنوان یا متن صفحه"
               />
             </label>
-          ) : tab !== "branding" ? (
+          ) : !(tab === "branding" || tab === "hero" || tab === "contact") ? (
             <button type="button" onClick={add}>
               افزودن {tabs.find((t) => t[0] === tab)?.[1]}
             </button>
@@ -212,6 +217,17 @@ export function SiteEditor({
           ) : (
             <>
               <h2>{item.title}</h2>
+              {tab==="contact"&&<>
+                {field("شمارهٔ تماس",c.contact.phone,(v)=>edit((copy)=>{copy.contact.phone=v}))}
+                {field("ایمیل دفتر",c.contact.email,(v)=>edit((copy)=>{copy.contact.email=v}))}
+                {field("نشانی",c.contact.address,(v)=>edit((copy)=>{copy.contact.address=v}),true)}
+                {field("ساعت مراجعه",c.contact.hours,(v)=>edit((copy)=>{copy.contact.hours=v}))}
+              </>}
+              {tab==="hero"&&<>
+                <p>تصویر را از نگارخانه بارگذاری و نشانی آن را اینجا قرار دهید. خالی‌بودن این مقدار، تصویر پیش‌فرض مجموعه را نگه می‌دارد.</p>
+                {field("نشانی تصویر معرفی",c.hero.image,(v)=>edit((copy)=>{copy.hero.image=v}))}
+                {field("توضیح تصویر",c.hero.alt,(v)=>edit((copy)=>{copy.hero.alt=v}))}
+              </>}
               {tab === "branding" && (
                 <>
                   {field("نشان اصلی", c.branding.identity, (v) =>
@@ -301,7 +317,7 @@ export function SiteEditor({
                         data.set("image", file);
                         B(true);
                         try {
-                          const r = await fetch("/api/site/media", {
+                          const r = await fetch(api+"/media", {
                             method: "POST",
                             body: data,
                           });
@@ -381,7 +397,7 @@ export function SiteEditor({
                   )}
                 </>
               )}
-              {tab !== "texts" && tab !== "branding" && (
+              {!["texts","branding","hero","contact"].includes(tab) && (
                 <button
                   type="button"
                   className="secondary-action"

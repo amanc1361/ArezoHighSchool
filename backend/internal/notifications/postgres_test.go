@@ -109,12 +109,15 @@ func TestNotificationCenterPostgres(t *testing.T) {
 		}
 		return id
 	}
+	if e = s.Tick(ctx); e != nil {
+		t.Fatal("idle tick", e)
+	}
 	first := capture()
-	if e = s.Expand(ctx); e != nil {
+	if e = s.Tick(ctx); e != nil {
 		t.Fatal(e)
 	}
 	for n := 0; n < 6; n++ {
-		if e = s.Dispatch(ctx); e != nil {
+		if e = s.Tick(ctx); e != nil {
 			t.Fatal(e)
 		}
 	}
@@ -154,7 +157,7 @@ func TestNotificationCenterPostgres(t *testing.T) {
 		t.Fatal(e)
 	}
 	for i := 0; i < 6; i++ {
-		if e = s.Dispatch(ctx); e != nil {
+		if e = s.Tick(ctx); e != nil {
 			t.Fatal(e)
 		}
 	}
@@ -163,7 +166,7 @@ func TestNotificationCenterPostgres(t *testing.T) {
 		t.Fatal("uncertain send count", calls)
 	}
 	for i := 0; i < 3; i++ {
-		if e = s.Dispatch(ctx); e != nil {
+		if e = s.Tick(ctx); e != nil {
 			t.Fatal(e)
 		}
 	}
@@ -186,7 +189,7 @@ func TestNotificationCenterPostgres(t *testing.T) {
 		t.Fatal("retry replay", e)
 	}
 	sender.state = "accepted"
-	if e = s.Dispatch(ctx); e != nil {
+	if e = s.Tick(ctx); e != nil {
 		t.Fatal(e)
 	}
 	if sender.calls != calls+1 {
@@ -203,7 +206,7 @@ func TestNotificationCenterPostgres(t *testing.T) {
 		t.Fatal(e)
 	}
 	for i := 0; i < 5; i++ {
-		if e = s.Dispatch(ctx); e != nil {
+		if e = s.Tick(ctx); e != nil {
 			t.Fatal(e)
 		}
 	}

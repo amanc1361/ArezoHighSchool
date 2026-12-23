@@ -22,12 +22,12 @@ func (s Service) Upload(ctx context.Context, token string, data []byte) (string,
 		return "", e
 	}
 	defer tx.Rollback()
-	actor, e := authorize(ctx, tx, token, "site.edit")
+	actor, e := authorizeCenter(ctx, tx, token, "site.edit", s.center())
 	if e != nil {
 		return "", e
 	}
 	var id string
-	e = tx.QueryRowContext(ctx, "INSERT INTO site_media(mime,data,actor) VALUES($1,$2,$3) RETURNING id", "image/"+kind, data, actor).Scan(&id)
+	e = tx.QueryRowContext(ctx, "INSERT INTO site_media(mime,data,actor,center) VALUES($1,$2,$3,$4) RETURNING id", "image/"+kind, data, actor, s.center()).Scan(&id)
 	if e != nil {
 		return "", e
 	}

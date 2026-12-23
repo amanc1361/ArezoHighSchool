@@ -8,7 +8,7 @@ export function Showcase() {
   const content = useSiteContent();
   const publicHref = usePublicHref();
   const { works } = content;
-  const lead = works[0];
+  const lead = content.hero.image?{...works[0],image:content.hero.image,title:content.hero.alt||works[0]?.title||"تصویر معرفی"}:works[0];
   return (
     <section className="school-hero" aria-labelledby="school-hero-title" data-enter>
       <div className="school-hero-copy">
@@ -31,23 +31,23 @@ export function Showcase() {
     </section>
   );
 }
-function useFavorites() {
+function useFavorites(scope:string) {
   const [items, set] = useState<number[]>([]);
   useEffect(() => {
     try {
       const v: unknown = JSON.parse(
-        localStorage.getItem("arezo.public.favorites") || "[]",
+        localStorage.getItem(scope==="/arezo"?"arezo.public.favorites":"arezo.public.favorites."+scope) || "[]",
       );
       if (Array.isArray(v)) set(v.filter(Number.isInteger));
     } catch {}
-  }, []);
+  }, [scope]);
   function toggle(i: number) {
     const next = items.includes(i)
       ? items.filter((j) => j !== i)
       : [...items, i];
     set(next);
     try {
-      localStorage.setItem("arezo.public.favorites", JSON.stringify(next));
+      localStorage.setItem(scope==="/arezo"?"arezo.public.favorites":"arezo.public.favorites."+scope, JSON.stringify(next));
     } catch {}
   }
   return { items, toggle };
@@ -61,7 +61,7 @@ export function Gallery() {
   const [filter, F] = useState(content.texts.copy20.value),
     [text, T] = useState(""),
     [saved, S] = useState(false);
-  const { items } = useFavorites();
+  const { items } = useFavorites(publicHref("/"));
   const results = works
     .map((w, i) => ({ w, i }))
     .filter(
@@ -126,7 +126,7 @@ export function ArtDetail({ index }: { index: number }) {
   const { works } = content;
   const wrap = (i: number) => (i + works.length) % works.length;
   const w = works[index],
-    { items, toggle } = useFavorites(),
+    { items, toggle } = useFavorites(publicHref("/")),
     dialog = useRef<HTMLDialogElement>(null);
   return (
     <div className="split">

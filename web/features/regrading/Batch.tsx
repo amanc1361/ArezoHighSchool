@@ -1,4 +1,5 @@
 "use client";
+import { ExamSteps } from "../exam-flow/Steps";
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { components } from "../identity/schema";
@@ -24,6 +25,7 @@ export function RegradeBatch({ center, initial, canOpenMarking }: { center: stri
   }
   if (lost) return <p role="alert">دسترسی به این پیش‌نمایش قطع شده است. برای بررسی دسترسی، دوباره وارد مرکز شوید.</p>;
   return <div className="stack">
+    <ExamSteps steps={["اصلاح کلید سؤال","بررسی اثر بر نمره‌ها","تأیید بازتصحیح"]} current={batch.appliedAt?2:1}/>
     <section className="regrade-notice" aria-label="خلاصهٔ اثر بازتصحیح">
       <p>نسخهٔ مبنا: {batch.baseVersion.toLocaleString("fa")} · {batch.total.toLocaleString("fa")} پاسخ‌برگ · {batch.changed.toLocaleString("fa")} پاسخ‌برگ با تغییر نمره</p>
       <p>محدودهٔ اصلاح: {batch.changes.length.toLocaleString("fa")} کلید سؤال</p>
@@ -49,6 +51,7 @@ export function RegradeBatch({ center, initial, canOpenMarking }: { center: stri
       <button type="submit" disabled={busy || stale || !batch.canApply}>{busy ? "در حال ثبت بازتصحیح…" : "اعمال بازتصحیح گروهی"}</button>
     </form>}
     <p ref={feedback} role="status" tabIndex={-1}>{message}</p>
+    {batch.appliedAt&&canOpenMarking&&<Link className="button" href={`${root}/marking?exam=${encodeURIComponent(batch.examId)}`}>بررسی نمره‌ها و صدور کارنامهٔ جدید</Link>}
     {batch.appliedAt && <p role="status">نسخهٔ جدید کلید ثبت شده است. نمره‌های دستی و کارنامه‌های قبلی حفظ شدند. انتشار نتیجهٔ تازه از بخش تصحیح و کارنامه انجام می‌شود.</p>}
     <Link href={`${root}/regrading/${batch.examId}`}>{stale || !batch.canApply && !batch.appliedAt ? "ساخت پیش‌نمایش تازه" : "بازگشت به کلید آزمون"}</Link>
   </div>;

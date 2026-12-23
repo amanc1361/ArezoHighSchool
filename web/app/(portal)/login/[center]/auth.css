@@ -172,3 +172,55 @@
     font-size: 1rem;
   }
 }
+
+/* Login keeps the public identity of the selected center. */
+body:has(.auth-page) { background: var(--paper); }
+body:has(.auth-page) > header { display: none; }
+body:has(.auth-page) > main { max-width: none; padding: 0; }
+.auth-page {
+  --auth-brand-line: #1a92d1;
+  --auth-art-background: #eaf5fb;
+  min-height: 100svh;
+  padding-bottom: 24px;
+}
+.auth-page[data-brand="mahour"] {
+  --auth-brand-line: #fff200;
+  --auth-art-background: #fffbe3;
+  --action: #126d9c;
+  --action-hover: #0e577d;
+  --focus: #126d9c;
+  --selected: #eaf5fb;
+}
+.auth-brand-header {
+  display: flex;
+  justify-content: center;
+  padding: 12px 24px;
+  border-bottom: 4px solid var(--auth-brand-line);
+  background: var(--surface);
+}
+.auth-brand-header a { display: block; width: min(884px,100%); }
+.auth-brand-header img { display: block; width: 100%; height: auto; max-height: 102px; }
+.auth-page .auth-layout { width: min(1072px,calc(100% - 48px)); }
+.auth-page .auth-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  min-height: 28rem;
+  background: var(--auth-art-background);
+}
+.auth-page .auth-art img {
+  position: static;
+  inset: auto;
+  width: min(62%,280px);
+  height: auto;
+  max-height: 300px;
+  object-fit: contain;
+}
+.auth-page a:focus-visible { outline-color: var(--action); }
+@media (max-width: 750px) {
+  .auth-brand-header { padding: 12px 20px; }
+  .auth-page .auth-layout { width: calc(100% - 40px); margin-block: 20px; }
+  .auth-page .auth-art { min-height: 10rem; }
+  .auth-page .auth-art img { width: auto; height: 120px; }
+}

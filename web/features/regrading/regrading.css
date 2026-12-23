@@ -16,3 +16,11 @@
  .regrade-notice { padding: 16px; }
  .regrade-actions > button { width: 100%; }
 }
+
+.regrade-question[hidden]{display:none!important}
+.regrade-question-picker{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.regrade-question-picker>label{display:grid;gap:8px;flex:1 1 300px;min-inline-size:0}
+.regrade-question-picker select{min-block-size:48px;inline-size:100%;max-inline-size:100%;font:inherit}
+.regrade-question-picker>p{font-size:.875rem;color:var(--secondary)}
+.regrade-selected-summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-block:16px;border-block:1px solid var(--border)}
+.regrade-selected-summary button{min-block-size:44px}

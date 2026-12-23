@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import type { components } from "./schema";
 
@@ -10,16 +11,16 @@ function origin() {
   if (!value) throw new Error("API_ORIGIN is required");
   return value;
 }
-export async function listCenters(): Promise<Center[]> {
+export const listCenters = cache(async (): Promise<Center[]> => {
   const result = await fetch(new URL("/api/centers", origin()), {
     cache: "no-store",
   });
   if (!result.ok) throw new Error("Centers unavailable");
   return result.json();
-}
-export async function currentWorkspace(
+});
+export const currentWorkspace = cache(async (
   center: string,
-): Promise<Workspace | null> {
+): Promise<Workspace | null> => {
   const session = (await cookies()).get("arezo_session");
   if (!session) return null;
   const path = "/api/centers/" + encodeURIComponent(center) + "/workspace";
@@ -30,7 +31,7 @@ export async function currentWorkspace(
   if ([401, 403].includes(result.status)) return null;
   if (!result.ok) throw new Error("Workspace unavailable");
   return result.json();
-}
+});
 
 export async function membershipDirectory(
   center: string,

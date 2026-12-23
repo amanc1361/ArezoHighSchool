@@ -111,7 +111,12 @@ func TestDraftAndPublication(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	selected, err := selectedQuestions(ctx, tx, center, Content{Questions: []Selection{{ID: typedQuestion.ID, Version: 1}}})
+	actor, err := access.Require(ctx, tx, designer, center, "exams.design")
+	if err != nil {
+		tx.Rollback()
+		t.Fatal(err)
+	}
+	selected, err := selectedQuestions(ctx, tx, center, Content{Questions: []Selection{{ID: typedQuestion.ID, Version: 1}}}, actor.ID)
 	tx.Rollback()
 	if err != nil || len(selected) != 1 || selected[0].Choices[1] != "درست" {
 		t.Fatal("typed single-choice not compatible", selected, err)

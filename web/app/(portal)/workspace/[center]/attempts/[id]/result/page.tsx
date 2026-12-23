@@ -1,3 +1,4 @@
+import { RefreshResult } from "../../../../../../../features/exam-flow/RefreshResult";
 import { PrintButton } from "../../../../../../../features/printing/PrintButton";
 import { currentWorkspace } from "../../../../../../../features/identity/server";
 import Link from "next/link";
@@ -28,9 +29,11 @@ export default async function Result({
   if (!data) return <p>نتیجه پیدا نشد یا دسترسی آن را ندارید.</p>;
   return (
     <article className="marking-card stack">
-      <h1>{data.report?.title ?? "کارنامهٔ آزمون"}</h1>
+      <div className="exam-flow-heading"><div><h1>{data.report?.title ?? "کارنامهٔ آزمون"}</h1><p>{data.available?"نتیجهٔ منتشرشدهٔ آزمون شما":"نتیجه در انتظار انتشار است"}</p></div><Link href={root}>رسید تحویل آزمون</Link></div>
       {data.available && data.report ? (
         <>
+          <p>کارنامهٔ نسخهٔ {data.report.version.toLocaleString("fa")}</p>
+          {data.versions.some((v)=>v>(data.report?.version??0))&&<p className="exam-flow-note">این نسخهٔ قدیمی کارنامه است. <Link href={root+"/result"}>مشاهدهٔ آخرین کارنامه</Link></p>}
           <PrintButton key={id+":"+data.report.version} label="چاپ کارنامه / ذخیرهٔ PDF" />
           <ReportTable value={data.report} studentName={workspace?.name} centerTitle={workspace?.center.title} />
           <p>
@@ -41,7 +44,7 @@ export default async function Result({
               timeStyle: "short",
             }).format(new Date(data.report.publishedAt))}
           </p>
-          <nav className="marking-task-tabs" aria-label="نسخه‌های کارنامه">
+          <details className="exam-flow-details"><summary>نسخه‌های کارنامه</summary><nav className="marking-task-tabs" aria-label="نسخه‌های کارنامه">
             {data.versions.map((v) => (
               <Link
                 key={v}
@@ -51,8 +54,8 @@ export default async function Result({
                 نسخهٔ {v.toLocaleString("fa")}
               </Link>
             ))}
-          </nav>
-          <AppealPanel
+          </nav></details>
+          <details className="exam-flow-details"><summary>درخواست بررسی نمره و پیگیری اعتراض</summary><AppealPanel
             key={
               data.report.version +
               ":" +
@@ -63,15 +66,14 @@ export default async function Result({
             report={data.report}
             versions={data.versions}
             initial={data.appeals}
-          />
+          /></details>
         </>
       ) : (
-        <p>
+        <div className="exam-flow-empty"><h2>کارنامه در انتظار انتشار است</h2><p>
           کارنامه هنوز منتشر نشده است. پس از تکمیل تصحیح و رسیدن زمان انتشار،
           نتیجه در این صفحه نمایش داده می‌شود.
-        </p>
+        </p><RefreshResult/></div>
       )}
-      <Link href={root}>بازگشت به رسید تحویل</Link>
     </article>
   );
 }

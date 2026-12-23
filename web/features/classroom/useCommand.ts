@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react";
 export function useCommand() {
   const [busy, B] = useState(false),
     [uncertain, U] = useState(false),
-    [error, E] = useState("");
+    [error, E] = useState(""),
+    [status, S] = useState<number | null>(null);
   const inflight = useRef(false);
-  const pending = useRef<{ url: string; body: unknown } | null>(null);
+  const pending = useRef<{ url: string; body: unknown; method: "POST" | "PUT" } | null>(null);
   useEffect(() => {
     if (!uncertain) return;
     const unload = (e: BeforeUnloadEvent) => {
@@ -30,26 +31,28 @@ export function useCommand() {
       document.removeEventListener("click", click, true);
     };
   }, [uncertain]);
-  async function send<T>(url: string, body: unknown): Promise<T | null> {
+  async function send<T>(url: string, body: unknown, method: "POST" | "PUT" = "POST"): Promise<T | null> {
     if (inflight.current) return null;
-    if (pending.current && (pending.current.url !== url || JSON.stringify(pending.current.body) !== JSON.stringify(body))) {
+    if (pending.current && (pending.current.url !== url || pending.current.method !== method || JSON.stringify(pending.current.body) !== JSON.stringify(body))) {
       E("ابتدا نتیجهٔ درخواست قبلی را با همان اطلاعات پیگیری کنید.");
       return null;
     }
     inflight.current = true;
     B(true);
     E("");
+    S(null);
     U(true);
-    pending.current = { url, body };
+    pending.current = { url, body: JSON.parse(JSON.stringify(body)), method };
     const abort = new AbortController();
     const timeout = setTimeout(() => abort.abort(), 30000);
     try {
       const r = await fetch(url, {
-        method: "POST",
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
         signal: abort.signal,
       });
+      S(r.status);
       const d = await r.json().catch(() => null);
       if (!r.ok) {
         // A timeout or server failure may occur after the transaction commits.
@@ -79,10 +82,11 @@ export function useCommand() {
     uncertain,
     error,
     setError: E,
+    status,
     send,
     retry: <T>() =>
       pending.current
-        ? send<T>(pending.current.url, pending.current.body)
+        ? send<T>(pending.current.url, pending.current.body, pending.current.method)
         : Promise.resolve(null),
   };
 }

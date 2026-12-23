@@ -92,12 +92,14 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       title: w.grants.includes("tasks.manage") ? "مدیریت کارها" : "کارهای من",
       group: "آموزش و برنامه‌ریزی",
     });
-  if (center === "school" && w.grants.includes("site.edit"))
+  if (["school","academy"].includes(center) && w.grants.includes("site.edit"))
     items.push({
       href: base + "/site",
       group: "مدیریت سامانه",
       title: "محتوای سایت",
     });
+  if (["school","academy"].includes(center)&&w.grants.includes("site.messages"))
+    items.push({href:base+"/site/messages",group:"مدیریت سامانه",title:"پیام‌های سایت"});
   if (
     w.grants.includes("questions.design") ||
     w.grants.includes("questions.view")

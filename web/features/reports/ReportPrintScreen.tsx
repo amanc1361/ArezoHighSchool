@@ -1,4 +1,5 @@
 "use client";
+import { PrintBrandLogo, PrintCenterTitle } from "../printing/PrintBrand";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { PrintContent, PrintScope, type PrintPayload } from "./PrintContent";
@@ -200,8 +201,8 @@ export function ReportPrintScreen({
           data-print-document
           aria-label="سند آمادهٔ چاپ"
         >
-          <div className="education-print-heading">
-            <p>{centerTitle}</p>
+          <div className="education-print-heading"><PrintBrandLogo/>
+            <p><PrintCenterTitle fallback={centerTitle}/></p>
             <h1>{title}</h1>
             {data.kind === "individual" && (
               <p>

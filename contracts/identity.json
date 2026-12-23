@@ -571,7 +571,9 @@
           "programs",
           "events",
           "texts",
-          "branding"
+          "branding",
+          "hero",
+          "contact"
         ],
         "properties": {
           "navigation": {
@@ -2558,6 +2560,12 @@
                 "type": "string"
               }
             }
+          },
+          "hero": {
+            "$ref": "#/components/schemas/SiteHero"
+          },
+          "contact": {
+            "$ref": "#/components/schemas/SiteContactInfo"
           }
         }
       },
@@ -2720,6 +2728,14 @@
           },
           "sharingRevision": {
             "type": "integer"
+          },
+          "visibleVersions": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Only versions readable by this actor, in ascending order."
           }
         },
         "required": [
@@ -2730,7 +2746,8 @@
           "createdAt",
           "canEdit",
           "isPublic",
-          "sharingRevision"
+          "sharingRevision",
+          "visibleVersions"
         ]
       },
       "QuestionItem": {
@@ -14813,7 +14830,8 @@
             "format": "uuid"
           },
           "expectedVersion": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Exact saved snapshot to publish or withdraw; other past and future versions remain unchanged."
           },
           "expectedRevision": {
             "type": "integer"
@@ -15197,6 +15215,211 @@
                 "type": "integer"
               }
             }
+          }
+        }
+      },
+      "SiteContactInfo": {
+        "type": "object",
+        "required": [
+          "phone",
+          "email",
+          "address",
+          "hours"
+        ],
+        "properties": {
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "string"
+          }
+        }
+      },
+      "SiteHero": {
+        "type": "object",
+        "required": [
+          "image",
+          "alt"
+        ],
+        "properties": {
+          "image": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        }
+      },
+      "SiteMessageInput": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "name",
+          "email",
+          "phone",
+          "body",
+          "website"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "body": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 5000
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 0
+          }
+        }
+      },
+      "SiteMessageReceipt": {
+        "type": "object",
+        "required": [
+          "id",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SiteMessage": {
+        "type": "object",
+        "required": [
+          "id",
+          "createdAt",
+          "name",
+          "email",
+          "phone",
+          "body",
+          "state",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "new",
+              "read",
+              "closed"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "SiteMessagePage": {
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteMessage"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          }
+        }
+      },
+      "SiteMessageAction": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "expectedRevision",
+          "state"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "new",
+              "read",
+              "closed"
+            ]
+          }
+        }
+      },
+      "SiteMessageActionResult": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
           }
         }
       }
@@ -28274,6 +28497,442 @@
                 "$ref": "#/components/schemas/QuestionSharingCommand"
               }
             }
+          }
+        }
+      }
+    },
+    "/api/sites/{center}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteDocument"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "school",
+                "academy"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/sites/{center}/draft": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteDocument"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "school",
+                "academy"
+              ]
+            }
+          }
+        ]
+      },
+      "put": {
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "school",
+                "academy"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/sites/{center}/publish": {
+      "post": {
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteDocument"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "school",
+                "academy"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/site/media": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Uploaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "url"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "image"
+                ],
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sites/{center}/media": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Uploaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "url"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "image"
+                ],
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "school",
+                "academy"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/sites/{center}/messages": {
+      "post": {
+        "description": "Stores a contact message in this center office inbox. Idempotent by requestId; limits return 429. Does not send email or SMS.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "school",
+                "academy"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteMessageInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteMessageReceipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/site-messages": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "description": "Requires site.messages in this center.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "school",
+                "academy"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new",
+                "read",
+                "closed"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteMessagePage"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/site-messages/{id}": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "description": "Requires site.messages. Revision-checked, idempotent and audited.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "school",
+                "academy"
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteMessageAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteMessageActionResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
           }
         }
       }

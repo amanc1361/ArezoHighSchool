@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { ExamSteps } from "../exam-flow/Steps";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { components } from "../identity/schema";
 import { useUnsavedChanges } from "../classroom/useUnsavedChanges";
@@ -39,6 +40,8 @@ export function Screen({
     [confirm, F] = useState(false),
     [discard, G] = useState(false),
     [waiting, W] = useState(false),
+    [reviewing, setReviewing] = useState(false),
+    [finalizing, setFinalizing] = useState(false),
     [seconds, N] = useState(
       Math.max(
         0,
@@ -53,12 +56,13 @@ export function Screen({
     heading = useRef<HTMLHeadingElement>(null),
     clock = useRef({ server: Date.parse(initial.serverNow), local: 0 }),
     expiredSync = useRef(false),
-    inFlight = useRef(false);
+    inFlight = useRef(false),
+    submission = useRef<{revision:number}|null>(null);
   const q = view.questions[view.position];
   const answered = view.questions.filter((question) => hasAnswer(view.answers[question.id])).length;
   const unanswered = view.questions.length - answered;
   const announce = useCallback((text: string) => M(text), []);
-  useUnsavedChanges((dirty || waiting) && !lost, announce);
+  useUnsavedChanges((dirty || waiting || finalizing) && !lost, announce);
   function remember(
     answer: Answer,
     command: S["AttemptCommand"] | null = null,
@@ -84,6 +88,8 @@ export function Screen({
     D((next.answers[next.questions[next.position].id] ?? null) as Answer);
     H(false);
     W(false);
+    setFinalizing(false);
+    submission.current=null;
     C(false);
     F(false);
     G(false);
@@ -142,9 +148,9 @@ export function Screen({
   }, [key]);
   useEffect(() => {
     heading.current?.focus();
-  }, [view.position]);
+  }, [view.position, reviewing, Boolean(view.receipt)]);
   async function request(url: string, init?: RequestInit) {
-    const r = await fetch(url, { cache: "no-store", ...init });
+    const r = await fetch(url, { cache: "no-store", signal:AbortSignal.timeout(30000), ...init });
     if (!r.ok) {
       if ([401, 403, 404].includes(r.status)) L(true);
       if (r.status === 409) C(true);
@@ -209,7 +215,7 @@ export function Screen({
     M("");
   }
   async function save(nextPosition?: number) {
-    if (inFlight.current || conflict || view.receipt) return;
+    if (inFlight.current || conflict || view.receipt || finalizing) return false;
     inFlight.current = true;
     B(true);
     M("");
@@ -232,7 +238,8 @@ export function Screen({
         })
       ).json();
       accept(next);
-      M(next.receipt ? "پاسخ‌برگ تحویل شده است." : "پاسخ در سرور ذخیره شد.");
+      M(next.receipt ? "پاسخ‌برگ تحویل شده است." : "پاسخ ذخیره شد.");
+      return true;
     } catch (e) {
       const status = (e as Error & { status?: number }).status;
       if (status === 422) {
@@ -245,6 +252,7 @@ export function Screen({
           "تأیید ذخیره دریافت نشد؛ برای ارسال دوبارهٔ همین پاسخ تلاش دوباره را بزنید.",
       );
       if (status === 410) await refreshReceipt();
+      return false;
     } finally {
       B(false);
       inFlight.current = false;
@@ -265,20 +273,30 @@ export function Screen({
       inFlight.current = false;
     }
   }
+  async function prepareReview() {
+    if (busy || waiting || conflict || finalizing || seconds === 0) return;
+    if (dirty && !await save()) return;
+    setReviewing(true);
+    F(false);
+  }
   async function submit() {
     if (inFlight.current || dirty || waiting || !confirm) return;
     inFlight.current = true;
     B(true);
+    setFinalizing(true);
+    submission.current ??= { revision: view.revision };
     try {
       const next: S["AttemptView"] = await (
         await request(api + "/submit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ revision: view.revision }),
+          body: JSON.stringify(submission.current),
         })
       ).json();
       accept(next);
     } catch (e) {
+      const status=(e as Error & {status?:number}).status;
+      if(status && status<500 && status!==408){setFinalizing(false);submission.current=null;}
       M(
         (e as Error).message ||
           "تأیید تحویل دریافت نشد. دوباره تلاش کنید؛ رسید تکراری ساخته نمی‌شود.",
@@ -345,7 +363,7 @@ export function Screen({
     return (
       <article className="candidate-card candidate-receipt">
         <div className="receipt-title">
-          <h1>رسید تحویل آزمون</h1>
+          <ExamSteps steps={["آمادگی", "پاسخ به سؤال‌ها", "تحویل آزمون"]} current={2}/><h1 ref={heading} tabIndex={-1}>آزمون شما تحویل شد</h1>
           <h2>{view.title}</h2>
           <p>
             {view.receipt.reason === "timeout"
@@ -395,30 +413,24 @@ export function Screen({
   const section = view.sections?.find((s) => s.questions.includes(q.id));
   return (
     <article className="candidate-card stack">
-      <header>
-        <h1>{view.title}</h1>
-        <p>
-          تلاش {view.number.toLocaleString("fa")} ·{" "}
-          {answered.toLocaleString("fa")} پاسخ ذخیره‌شده
-        </p>
-        <p role="timer" aria-live="off">
-          زمان باقی‌مانده: {Math.floor(seconds / 60).toLocaleString("fa")}:
-          {String(seconds % 60).padStart(2, "0")}
-        </p>
-        <p>پایان پاسخ‌گویی شما: {date(view.dueAt)}</p>
+      <header className="candidate-exam-header">
+        <div><h1>{view.title}</h1><p>{answered.toLocaleString("fa")} از {view.questions.length.toLocaleString("fa")} سؤال دارای پاسخ ثبت‌شده</p></div>
+        <div className="candidate-timer" data-urgent={seconds<=300 || undefined}><span>زمان باقی‌مانده</span><strong role="timer" aria-live="off"><bdi>{Math.floor(seconds/60).toLocaleString("fa")}:{String(seconds%60).padStart(2,"0").replace(/\d/g,(d)=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)])}</bdi></strong></div>
       </header>
-      <p role="status">{message}</p>
+      <p className="visually-hidden" role="status">{seconds<=300?(seconds>0?"کمتر از پنج دقیقه برای پاسخ‌گویی باقی مانده است.":"زمان پاسخ‌گویی پایان یافته است."):""}</p>
+      <ExamSteps steps={["پاسخ به سؤال‌ها", "بررسی و تحویل"]} current={reviewing?1:0}/>
+      {message && <p className="exam-flow-note" role="status">{message}</p>}
       <p className="candidate-save-state" role="status" aria-live="polite">
-        {waiting ? "پاسخ سرور نامشخص است؛ نتیجهٔ ذخیره را پیگیری کنید." : conflict ? "پاسخ‌برگ تغییر کرده است؛ وضعیت ثبت‌شده را بازخوانی کنید." : busy ? "در حال ارتباط با سرور…" : dirty ? "پاسخ این سؤال هنوز در سرور تأیید نشده است." : hasAnswer(view.answers[q.id]) ? "پاسخ این سؤال در سرور ثبت شده است." : "برای این سؤال پاسخی در سرور ثبت نشده است."}
+        {busy ? "در حال ثبت…" : finalizing ? "نتیجهٔ تحویل مشخص نیست؛ همان تحویل را پیگیری کنید یا وضعیت را بازخوانی کنید." : conflict ? "پاسخ‌برگ تغییر کرده است؛ وضعیت ثبت‌شده را بازخوانی کنید." : waiting ? "ذخیره تأیید نشده است؛ «پیگیری ذخیره» را بزنید." : dirty ? "پاسخ فعلی ذخیره نشده است؛ با رفتن به سؤال بعد ذخیره می‌شود." : hasAnswer(view.answers[q.id]) ? "پاسخ این سؤال ذخیره شده است." : "پاسخی برای این سؤال ثبت نشده است."}
       </p>
-      <p>{answered.toLocaleString("fa")} سؤال دارای پاسخ ثبت‌شده · {unanswered.toLocaleString("fa")} سؤال بدون پاسخ ثبت‌شده</p>
+      <div hidden={reviewing} className="candidate-question-stage">
       {!view.backtracking && (
         <p>
           بازگشت به سؤال قبلی مجاز نیست. با رفتن به سؤال بعد، پاسخ فعلی ذخیره و
           قفل می‌شود.
         </p>
       )}
-      <h2 tabIndex={-1} ref={heading}>
+      <h2 tabIndex={-1} ref={reviewing?undefined:heading}>
         سؤال {(view.position + 1).toLocaleString("fa")} از{" "}
         {view.questions.length.toLocaleString("fa")} ·{" "}
         {(q.points100 / 100).toLocaleString("fa")} نمره
@@ -433,7 +445,9 @@ export function Screen({
         aria-label="ثبت پاسخ سؤال"
         onSubmit={(e) => {
           e.preventDefault();
-          void save();
+          if (waiting) void save();
+          else if (view.position < view.questions.length-1) void save(view.position+1);
+          else void prepareReview();
         }}
       >
         <AnswerFields
@@ -441,7 +455,7 @@ export function Screen({
           q={q}
           answer={draft}
           change={change}
-          busy={busy || waiting || conflict || seconds === 0}
+          busy={busy || waiting || conflict || finalizing || seconds === 0}
           files={view.files.filter((f) => f.questionId === q.id)}
           upload={upload}
           center={center}
@@ -449,31 +463,26 @@ export function Screen({
           fileBase={api + "/files/"}
         />
         <div className="candidate-actions">
-          <button type="submit" disabled={busy || conflict || seconds === 0}>
-            {waiting ? "تلاش دوبارهٔ ذخیره" : "ذخیرهٔ پاسخ"}
+          <button type="submit" disabled={busy || conflict || finalizing || seconds === 0}>
+            {busy ? "در حال ذخیره…" : waiting ? "پیگیری ذخیره" : view.position < view.questions.length-1 ? "ذخیره و سؤال بعدی" : "ذخیره و بررسی نهایی"}
           </button>
+          <button type="button" className="exam-flow-secondary" disabled={busy || waiting || conflict || finalizing || seconds === 0} onClick={()=>void save()}>فقط ذخیرهٔ پاسخ</button>
           {view.backtracking && view.position > 0 && (
             <button
               type="button"
-              disabled={busy || waiting || conflict || seconds === 0}
+              disabled={busy || waiting || conflict || finalizing || seconds === 0}
               onClick={() => save(view.position - 1)}
             >
               ذخیره و سؤال قبلی
             </button>
           )}
-          {view.position < view.questions.length - 1 && (
-            <button
-              type="button"
-              disabled={busy || waiting || conflict || seconds === 0}
-              onClick={() => save(view.position + 1)}
-            >
-              ذخیره و سؤال بعدی
-            </button>
-          )}
+
         </div>
       </form>
+      <div className="exam-flow-actions"><button type="button" className="exam-flow-secondary" disabled={busy||waiting||conflict||finalizing||seconds===0} onClick={()=>void prepareReview()}>بررسی پاسخ‌ها و تحویل آزمون</button></div>
+      </div>
       {view.backtracking && (
-        <nav aria-label="انتخاب سؤال" className="candidate-overview">
+        <details className="exam-flow-details" open={reviewing}><summary>فهرست سؤال‌ها · {unanswered.toLocaleString("fa")} بدون پاسخ ثبت‌شده</summary><nav aria-label="انتخاب سؤال" className="candidate-overview">
           {view.questions.map((q, i) => (
             <button
               type="button"
@@ -481,17 +490,17 @@ export function Screen({
               key={q.id}
               data-answered={hasAnswer(view.answers[q.id])}
               aria-label={`سؤال ${(i + 1).toLocaleString("fa")}، ${hasAnswer(view.answers[q.id]) ? "دارای پاسخ ثبت‌شده" : "بدون پاسخ ثبت‌شده"}${i === view.position ? "، سؤال فعلی" : ""}`}
-              disabled={busy || waiting || conflict || seconds === 0}
-              onClick={() => save(i)}
+              disabled={busy || waiting || conflict || finalizing || seconds === 0}
+              onClick={async() => {if(await save(i))setReviewing(false)}}
             >
               {(i + 1).toLocaleString("fa")} {hasAnswer(view.answers[q.id]) ? "ثبت‌شده" : "بدون پاسخ"}
             </button>
           ))}
-        </nav>
+        </nav></details>
       )}
-      <details>
-        <summary>بازخوانی پاسخ‌برگ</summary>
-        {(dirty || waiting) && (
+      <details className="exam-flow-details" open={conflict||finalizing||seconds===0 ? true : undefined}>
+        <summary>دریافت وضعیت ذخیره‌شده و رفع مشکل ارتباط</summary>
+        {(dirty || waiting || finalizing) && (
           <label>
             <input
               type="checkbox"
@@ -503,14 +512,15 @@ export function Screen({
         )}
         <button
           type="button"
-          disabled={busy || ((dirty || waiting) && !discard)}
+          disabled={busy || ((dirty || waiting || finalizing) && !discard)}
           onClick={reload}
         >
           بازخوانی وضعیت ثبت‌شده
         </button>
       </details>
-      <section className="stack">
-        <h2>تحویل نهایی</h2>
+      <section className="stack candidate-final-review" hidden={!reviewing}>
+        <h2 tabIndex={-1} ref={reviewing?heading:undefined}>بررسی و تحویل آزمون</h2>
+        <p><strong>{answered.toLocaleString("fa")}</strong> سؤال دارای پاسخ ثبت‌شده از {view.questions.length.toLocaleString("fa")} سؤال</p>
         <p>{unanswered > 0 ? `${unanswered.toLocaleString("fa")} سؤال بدون پاسخ ثبت‌شده باقی مانده است.` : "برای همهٔ سؤال‌ها پاسخ ثبت شده است."} ثبت پاسخ به معنای کامل یا درست بودن آن نیست.</p>
         <p>
           پس از تحویل، پاسخ‌ها قابل ویرایش نیستند. پیش از تحویل پاسخ تأییدنشده
@@ -520,7 +530,7 @@ export function Screen({
           <input
             type="checkbox"
             checked={confirm}
-            disabled={dirty || waiting || busy}
+            disabled={dirty || waiting || busy || finalizing}
             onChange={(e) => F(e.target.checked)}
           />{" "}
           پاسخ‌های ذخیره‌شده را بررسی کردم و آزمون را تحویل می‌دهم.
@@ -530,8 +540,9 @@ export function Screen({
           disabled={dirty || waiting || busy || conflict || !confirm}
           onClick={submit}
         >
-          تأیید و تحویل نهایی
+          {busy ? "در حال تحویل…" : finalizing ? "پیگیری تحویل آزمون" : "تأیید و تحویل نهایی"}
         </button>
+        <button type="button" className="exam-flow-secondary" disabled={busy||finalizing} onClick={()=>{setReviewing(false);F(false)}}>بازگشت به سؤال‌ها</button>
       </section>
     </article>
   );

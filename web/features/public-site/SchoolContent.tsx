@@ -1,18 +1,21 @@
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import type { SiteContent } from "./content";
-import { brands, scopedHref } from "./brands";
+import { brands, scopedHref, type Brand } from "./brands";
 import {
+  Showcase,
   Gallery,
   ArtDetail,
 } from "./Gallery";
+import { ContactDetails } from "./ContactDetails";
 import { Contact } from "./Contact";
 import { Icon, type IconName } from "./Icon";
 type Card = [string, string, string, string?, IconName?];
-function Cards({ rows }: { rows: Card[] }) {
+function Cards({ rows,brand }: { rows: Card[];brand:Brand }) {
   return (
     <div className="grid">
       {rows.map(([t, d, href, tint, icon]) => (
-        <a key={href} href={href} className={"card card-link " + (tint || "")}>
+        <a key={href} href={scopedHref(brand,href.replace(/^\/arezo(?=\/|$)/,"").replace(/^\/login\/school$/,"/login")||"/")} className={"card card-link " + (tint || "")}>
           <span className="feature-icon" aria-hidden>
             <Icon name={icon || "book"} />
           </span>
@@ -56,8 +59,9 @@ function Panel({
     </section>
   );
 }
-export function SchoolContent({path,content}:{path:string[];content:SiteContent}) {
+export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];content:SiteContent;brand?:Brand}) {
   const {works,programs,events}=content;
+  const featured=works[2]??works[0],aboutImage=works[4]??works[0];
   if (path.length === 2) {
     const [kind, id] = path;
     if (!/^\d+$/.test(id) || String(Number(id)) !== id) notFound();
@@ -84,7 +88,7 @@ export function SchoolContent({path,content}:{path:string[];content:SiteContent}
             <Panel title={content.texts.copy47.value}>
               <p>{p.description}</p>
               <p>{content.texts.copy48.value}</p>
-              <a className="btn primary" href="/arezo/admission">
+              <a className="btn primary" href={brand.root+"/admission"}>
                 {content.texts.copy49.value}
               </a>
             </Panel>
@@ -98,7 +102,7 @@ export function SchoolContent({path,content}:{path:string[];content:SiteContent}
         <Page title={e.title} description={content.texts.copy50.value}>
           <Panel title={content.texts.copy51.value}>
             <p>{e.description}</p>
-            <a className="btn primary" href={scopedHref(brands.arezo,e.href)}>
+            <a className="btn primary" href={scopedHref(brand,e.href)}>
               {content.texts.copy52.value}
             </a>
           </Panel>
@@ -109,6 +113,60 @@ export function SchoolContent({path,content}:{path:string[];content:SiteContent}
   }
   if (path.length > 1) notFound();
   switch (path[0]) {
+    case undefined:
+      return (
+        <>
+          <div className="wrap">
+            <Showcase />
+          </div>
+          <section className="inner section">
+            <h2>{content.texts.copy53.value}</h2>
+            <Cards brand={brand}
+              rows={[
+                [
+                  content.texts.copy54.value,
+                  content.texts.copy55.value,
+                  "/arezo/programs",
+                  "tint",
+                  "gallery",
+                ],
+                [
+                  content.texts.copy56.value,
+                  content.texts.copy57.value,
+                  "/login/school",
+                  "blue-tint",
+                  "exam",
+                ],
+                [
+                  content.texts.copy58.value,
+                  content.texts.copy59.value,
+                  "/arezo/admission",
+                  "yellow-tint",
+                  "user",
+                ],
+              ]}
+            />
+          </section>
+          <section className="band">
+            <div className="inner split">
+              <div>
+                <h2>{content.texts.copy60.value}</h2>
+                <p className="muted">{content.texts.copy61.value}</p>
+                <a className="btn primary" href={brand.root+"/about"}>
+                  {content.texts.copy62.value}
+                </a>
+              </div>
+              {featured&&<Image
+                className="cover"
+                src={featured.image}
+                alt={featured.title}
+                width={720} height={576} sizes="(max-width: 750px) calc(100vw - 40px), 50vw"
+                unoptimized={!featured.image.startsWith("/assets/")}
+              />}
+            </div>
+          </section>
+        </>
+      );
     case "gallery":
       return (
         <Page
@@ -124,7 +182,7 @@ export function SchoolContent({path,content}:{path:string[];content:SiteContent}
           title={content.texts.copy65.value}
           description={content.texts.copy66.value}
         >
-          <Cards
+          <Cards brand={brand}
             rows={events.map((e, i) => [
               e.title,
               e.description,
@@ -144,7 +202,7 @@ export function SchoolContent({path,content}:{path:string[];content:SiteContent}
             {programs.map((p, i) => (
               <a
                 key={p.title}
-                href={"/arezo/program/" + i}
+                href={brand.root+"/program/"+i}
                 className="artcard card-link"
               >
                 <img src={works[p.art].image} alt={works[p.art].title} width="640" height="560" loading="lazy" />
@@ -167,14 +225,14 @@ export function SchoolContent({path,content}:{path:string[];content:SiteContent}
             <div className="card tint">
               <h2>{content.texts.copy71.value}</h2>
               <p>{content.texts.copy72.value}</p>
-              <a className="btn primary" href="/arezo/programs">
+              <a className="btn primary" href={brand.root+"/programs"}>
                 {content.texts.copy73.value}
               </a>
             </div>
-            <img className="cover" src={works[4].image} alt={works[4].title} />
+            {aboutImage&&<img className="cover" src={aboutImage.image} alt={aboutImage.title} />}
           </div>
           <div className="section">
-            <Cards
+            <Cards brand={brand}
               rows={[
                 [
                   content.texts.copy74.value,
@@ -214,7 +272,7 @@ export function SchoolContent({path,content}:{path:string[];content:SiteContent}
             ))}
           </div>
           <div className="section">
-            <a className="btn primary" href="/arezo/contact">
+            <a className="btn primary" href={brand.root+"/contact"}>
               {content.texts.copy88.value}
             </a>
           </div>
@@ -231,8 +289,8 @@ export function SchoolContent({path,content}:{path:string[];content:SiteContent}
               <Contact />
             </Panel>
             <Panel title={content.texts.copy92.value}>
-              <p className="muted">{content.texts.copy93.value}</p>
-              <a className="btn outline" href="/arezo/admission">
+              <ContactDetails/>
+              <a className="btn outline" href={brand.root+"/admission"}>
                 {content.texts.copy94.value}
               </a>
             </Panel>

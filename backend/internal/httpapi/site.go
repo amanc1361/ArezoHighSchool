@@ -7,6 +7,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"strings"
 )
 
 func SiteRoutes(base http.Handler, s sitecontent.Service) http.Handler {
@@ -23,7 +24,7 @@ func SiteRoutes(base http.Handler, s sitecontent.Service) http.Handler {
 		w.Header().Set("Cache-Control", "public,max-age=31536000,immutable")
 		w.Write(data)
 	})
-	mux.HandleFunc("POST /api/site/media", func(w http.ResponseWriter, r *http.Request) {
+	upload := func(w http.ResponseWriter, r *http.Request) {
 		c, e := r.Cookie(cookieName)
 		if e != nil {
 			problem(w, 403, "وارد حساب مجاز شوید.")
@@ -46,14 +47,20 @@ func SiteRoutes(base http.Handler, s sitecontent.Service) http.Handler {
 			problem(w, 422, "فایل خوانده نشد.")
 			return
 		}
-		path, e := s.Upload(r.Context(), c.Value, data)
+		store := s
+		store.Center = r.PathValue("center")
+		path, e := store.Upload(r.Context(), c.Value, data)
 		if e != nil {
 			problem(w, 422, "تصویر یا دسترسی معتبر نیست.")
 			return
 		}
 		output(w, 201, map[string]string{"url": path})
-	})
+	}
+	mux.HandleFunc("POST /api/site/media", upload)
+	mux.HandleFunc("POST /api/sites/{center}/media", upload)
 	handler := func(w http.ResponseWriter, r *http.Request) {
+		store := s
+		store.Center = r.PathValue("center")
 		w.Header().Set("Cache-Control", "no-store")
 		token := ""
 		if c, e := r.Cookie(cookieName); e == nil {
@@ -62,7 +69,7 @@ func SiteRoutes(base http.Handler, s sitecontent.Service) http.Handler {
 		var err error
 		if r.Method == "GET" {
 			var d sitecontent.Document
-			d, err = s.Read(r.Context(), token, r.URL.Path != "/api/site")
+			d, err = store.Read(r.Context(), token, strings.HasSuffix(r.URL.Path, "/draft"))
 			if err == nil {
 				output(w, 200, d)
 				return
@@ -80,7 +87,7 @@ func SiteRoutes(base http.Handler, s sitecontent.Service) http.Handler {
 				problem(w, 422, "اطلاعات محتوا معتبر نیست.")
 				return
 			}
-			err = s.Save(r.Context(), token, d, r.URL.Path == "/api/site/publish")
+			err = store.Save(r.Context(), token, d, strings.HasSuffix(r.URL.Path, "/publish"))
 			if err == nil {
 				w.WriteHeader(204)
 				return
@@ -101,5 +108,10 @@ func SiteRoutes(base http.Handler, s sitecontent.Service) http.Handler {
 	mux.HandleFunc("GET /api/site/draft", handler)
 	mux.HandleFunc("PUT /api/site/draft", handler)
 	mux.HandleFunc("POST /api/site/publish", handler)
+	mux.HandleFunc("GET /api/sites/{center}", handler)
+	mux.HandleFunc("GET /api/sites/{center}/draft", handler)
+	mux.HandleFunc("PUT /api/sites/{center}/draft", handler)
+	mux.HandleFunc("POST /api/sites/{center}/publish", handler)
+	siteMessageRoutes(mux, s)
 	return mux
 }

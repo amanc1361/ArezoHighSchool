@@ -1,3 +1,4 @@
+import { SavedQuestionSharing } from "../../../../../../features/questions/Sharing";
 import Link from "next/link";
 import { PageHeader } from "../../../../../../features/workspace/PageHeader";
 import {
@@ -42,22 +43,23 @@ export default async function Question({
         }
         back={{ href: root, label: "بانک سؤال" }}
       />
-      <Link className="button secondary" href={root + "/" + id + "/print" + (query.version ? "?version=" + encodeURIComponent(query.version) : "")}>چاپ نسخهٔ ذخیره‌شدهٔ صورت سؤال</Link>
+      <Link className="button secondary" href={root + "/" + id + "/print" + ("?version="+data.version)}>چاپ نسخهٔ ذخیره‌شدهٔ صورت سؤال</Link>
       <nav className="question-history" aria-label="نسخه‌های سؤال">
         <strong>تاریخچهٔ نسخه‌ها</strong>
-        {Array.from({ length: latest?.version ?? data.version }, (_, i) => (
+        {(latest?.visibleVersions ?? data.visibleVersions ?? [data.version]).map((version) => (
           <Link
-            key={i}
-            href={root + "/" + id + "?version=" + (i + 1)}
-            aria-current={i + 1 === data.version ? "page" : undefined}
+            key={version}
+            href={root + "/" + id + "?version=" + version}
+            aria-current={version === data.version ? "page" : undefined}
           >
-            {(i + 1).toLocaleString("fa")}
+            {version.toLocaleString("fa")}
           </Link>
         ))}
         {query.version && (
-          <Link href={root + "/" + id}>باز کردن آخرین نسخه</Link>
+          <Link href={root + "/" + id}>باز کردن آخرین نسخهٔ دردسترس</Link>
         )}
       </nav>
+      {data.canEdit&&query.version&&<SavedQuestionSharing key={id+":"+data.version} center={center} value={data}/>}
       {data.canEdit && !query.version ? (
         <QuestionEditor key={id} center={center} initial={data} />
       ) : (

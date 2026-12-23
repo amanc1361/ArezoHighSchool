@@ -62,7 +62,7 @@ func (s Postgres) Load(ctx context.Context, hash []byte, center, id string) (str
 	}
 	var mime string
 	var data []byte
-	e = tx.QueryRowContext(ctx, `SELECT mime,data FROM question_images i WHERE i.deleted_at IS NULL AND center=$1 AND id::text=$2 AND (owner_id=$3 OR EXISTS(SELECT FROM question_versions v JOIN questions q ON q.center=v.center AND q.id=v.question_id WHERE v.center=i.center AND question_bank_visible(q.center,q.id,$3) AND (v.content->>'imageId'=i.id::text OR v.content->'reference'->>'imageId'=i.id::text)) OR EXISTS(SELECT FROM question_reference_versions rv JOIN question_references r ON r.center=rv.center AND r.id=rv.reference_id WHERE rv.center=i.center AND rv.image_id=i.id AND r.deleted_at IS NULL AND question_reference_visible(r.center,r.id,rv.version,$3)))`, center, id, a.ID).Scan(&mime, &data)
+	e = tx.QueryRowContext(ctx, `SELECT mime,data FROM question_images i WHERE i.deleted_at IS NULL AND center=$1 AND id::text=$2 AND (owner_id=$3 OR EXISTS(SELECT FROM question_versions v JOIN questions q ON q.center=v.center AND q.id=v.question_id WHERE v.center=i.center AND question_version_visible(q.center,q.id,v.version,$3) AND (v.content->>'imageId'=i.id::text OR v.content->'reference'->>'imageId'=i.id::text)) OR EXISTS(SELECT FROM question_reference_versions rv JOIN question_references r ON r.center=rv.center AND r.id=rv.reference_id WHERE rv.center=i.center AND rv.image_id=i.id AND r.deleted_at IS NULL AND question_reference_visible(r.center,r.id,rv.version,$3)))`, center, id, a.ID).Scan(&mime, &data)
 	if e == sql.ErrNoRows {
 		e = Missing
 	}

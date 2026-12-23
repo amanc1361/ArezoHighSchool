@@ -1,4 +1,5 @@
 .env
+arezo-private-backups/
 web/node_modules/
 web/.next/
 *.tsbuildinfo

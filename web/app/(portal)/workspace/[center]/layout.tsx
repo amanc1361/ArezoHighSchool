@@ -1,3 +1,6 @@
+import "../../../../features/exam-flow/flow.css";
+import { PrintBrandProvider } from "../../../../features/printing/PrintBrand";
+import { printBrand } from "../../../../features/printing/brand-server";
 import "../../../../components/overlays/dialogs.css";
 import { DeletionProvider } from "../../../../features/deletion/DeleteButton";
 import "../../../../features/deletion/deletion.css";
@@ -26,8 +29,9 @@ export default async function WorkspaceLayout({
   const w = await currentWorkspace(center);
   if (!w) return children;
   const items = workspaceEntries(center, w);
+  const branding=await printBrand(center,w.center.title);
   return (
-    <DeletionProvider permissions={w.grants}>
+    <PrintBrandProvider value={branding}><DeletionProvider permissions={w.grants}>
       <ListNavigation key={center + w.name + w.role} root={"/workspace/" + encodeURIComponent(center)}>
       <div className="workspace-shell">
         <aside className="workspace-sidebar">
@@ -69,6 +73,6 @@ export default async function WorkspaceLayout({
         </nav>
       </div>
       </ListNavigation>
-    </DeletionProvider>
+    </DeletionProvider></PrintBrandProvider>
   );
 }

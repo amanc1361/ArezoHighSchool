@@ -9,9 +9,9 @@ export default async function SitePage({
 }) {
   const { center } = await params;
   const w = await currentWorkspace(center);
-  if (center !== "school" || !w?.grants.includes("site.edit"))
-    return <p>اختیار ویرایش سایت هنرستان را ندارید.</p>;
-  const doc = await siteDocument(true);
+  if (! ["school","academy"].includes(center) || !w?.grants.includes("site.edit"))
+    return <p>اختیار ویرایش سایت این مجموعه را ندارید.</p>;
+  const doc = await siteDocument(true,center);
   return (
     <section className="stack">
       <PageHeader
@@ -21,6 +21,7 @@ export default async function SitePage({
       />
       <SiteEditor
         initial={doc}
+        center={center}
         canPublish={w.grants.includes("site.publish")}
       />
     </section>

@@ -1,4 +1,5 @@
 "use client";
+import { PrintBrandLogo, PrintCenterTitle } from "../printing/PrintBrand";
 import { PrintButton } from "../printing/PrintButton";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -554,7 +555,7 @@ function Ledger({
         </div>
       )}
       {doc && (
-        <article className={s.receipt} data-print-document data-print-kind="receipt">
+        <article className={s.receipt} data-print-document data-print-kind="receipt"><PrintBrandLogo/>
           <div className={s.line}>
             <h1>
               {titles[doc.action]} ‌ {digits(number)}
@@ -562,7 +563,7 @@ function Ledger({
             <small>{date(doc.createdAt)}</small>
           </div>
           <p>
-            {data.center} · {a.student} · {a.year} · {a.track}
+            <PrintCenterTitle fallback={data.center}/> · {a.student} · {a.year} · {a.track}
           </p>
           {reversed && (
             <strong className={s.warn}>

@@ -36,6 +36,8 @@ export default async function Exams({
         title={staff ? "مدیریت آزمون‌ها" : "آزمون‌های من"}
         description={data.total.toLocaleString("fa") + " آزمون در دسترس"}
       />
+      {staff&&w?.grants.some((g)=>g==="answers.grade"||g==="results.publish")&&<div className="exam-flow-actions"><Link className="button secondary" href={`/workspace/${encodeURIComponent(center)}/marking`}>تصحیح پاسخ‌ها و صدور کارنامه</Link></div>}
+      {!staff&&<p className="exam-flow-note">آزمون را انتخاب کنید؛ اگر قبلاً شروع کرده‌اید، از صفحهٔ آن ادامه دهید. کارنامه از همان صفحه در دسترس است.</p>}
       <RecordList
         key={(query.q || "") + data.page}
         title={query.q ? `نتایج جست‌وجو برای «${query.q}»` : "فهرست آزمون‌ها"}

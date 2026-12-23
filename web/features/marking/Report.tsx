@@ -1,3 +1,4 @@
+import { PrintBrandLogo, PrintCenterTitle } from "../printing/PrintBrand";
 import type { components } from "../identity/schema";
 type Report = components["schemas"]["MarkingReport"];
 export const points = (n: number | null) =>
@@ -5,46 +6,39 @@ export const points = (n: number | null) =>
 export function ReportTable({ value, studentName, centerTitle }: { value: Report; studentName?: string; centerTitle?: string }) {
   return (
     <section className="stack print-report-document" data-print-document>
-      <header className="print-report-heading print-only"><img src="/assets/logo.webp" alt="آرزو" /><h1>{value.title}</h1>{centerTitle && <p>{centerTitle}</p>}{studentName && <p>هنرجو: {studentName}</p>}<p>{value.version>0 ? "کارنامهٔ منتشرشده" : "پیش‌نویس تصحیح؛ نتیجهٔ نهایی نیست"}</p>{value.publishedAt && <p>زمان انتشار: {new Date(value.publishedAt).toLocaleString("fa-IR",{timeZone:"Asia/Tehran"})}</p>}</header>
-      <h2>
-        {value.version > 0
-          ? "کارنامهٔ نسخهٔ " + value.version.toLocaleString("fa")
-          : "نتیجهٔ موقت تصحیح"}
-      </h2>
+      <header className="print-report-heading print-only"><PrintBrandLogo/><h1>{value.title}</h1><p><PrintCenterTitle fallback={centerTitle}/></p>{studentName && <p>هنرجو: {studentName}</p>}<p>{value.version>0 ? "کارنامهٔ منتشرشده" : "پیش‌نویس تصحیح؛ نتیجهٔ نهایی نیست"}</p>{value.publishedAt && <p>زمان انتشار: {new Date(value.publishedAt).toLocaleString("fa-IR",{timeZone:"Asia/Tehran"})}</p>}</header>
+      <h2>{value.version>0?"نمره‌ها و بازخورد":"پیش‌نمایش نمره‌های ثبت‌شده"}</h2>
       {value.keyVersion > 0 && <p>مبنای تصحیح: نسخهٔ کلید {value.keyVersion.toLocaleString("fa")}</p>}
-      <p>
+      <p className="marking-result-score">
         {value.pending > 0
           ? `${value.pending.toLocaleString("fa")} سؤال در انتظار ارزیابی است؛ مجموع نهایی هنوز مشخص نیست.`
           : `نمرهٔ کل: ${points(value.score100)} از ${points(value.points100)}`}
       </p>
-      <p className="marking-table-hint">
-        برای دیدن بازخورد کامل، جدول را به طرفین حرکت دهید.
-      </p>
       <div
-        className="marking-table-scroll"
+        className="marking-table-scroll marking-report-scroll"
         tabIndex={0}
         role="region"
         aria-label="جدول نمره‌ها و بازخورد"
       >
-        <table>
+        <table role="table">
           <caption>نمره و بازخورد هر سؤال</caption>
-          <thead>
-            <tr>
-              <th scope="col">سؤال</th>
-              <th scope="col">نمره</th>
-              <th scope="col">بارم</th>
-              <th scope="col">بازخورد</th>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">سؤال</th>
+              <th role="columnheader" scope="col">نمره</th>
+              <th role="columnheader" scope="col">بارم</th>
+              <th role="columnheader" scope="col">بازخورد</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {value.rows.map((r, i) => (
-              <tr key={r.questionId}>
-                <th scope="row">
+              <tr role="row" key={r.questionId}>
+                <th role="rowheader" scope="row">
                   {(i + 1).toLocaleString("fa")} · {r.prompt}
                 </th>
-                <td>{points(r.score100)}</td>
-                <td>{points(r.points100)}</td>
-                <td>{r.feedback || "—"}</td>
+                <td role="cell" data-label="نمره">{points(r.score100)}</td>
+                <td role="cell" data-label="بارم">{points(r.points100)}</td>
+                <td role="cell" data-label="بازخورد">{r.feedback || "بازخوردی ثبت نشده است."}</td>
               </tr>
             ))}
           </tbody>

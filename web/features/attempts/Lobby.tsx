@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { ExamSteps } from "../exam-flow/Steps";
 import {SelectedResult} from "./SelectedResult";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -46,57 +47,26 @@ export function Lobby({
       B(false);
     }
   }
-  return (
-    <article className="candidate-card stack">
-      <h1>{value.title}</h1>
-      <p className="candidate-prose">{value.instructions}</p>
-      <dl className="candidate-facts">
-        <div>
-          <dt>آغاز دسترسی</dt>
-          <dd>{date(value.opensAt)}</dd>
-        </div>
-        <div>
-          <dt>پایان دسترسی شما</dt>
-          <dd>{date(value.closesAt)}</dd>
-        </div>
-        <div>
-          <dt>مدت پاسخ‌گویی</dt>
-          <dd>{value.minutes.toLocaleString("fa")} دقیقه</dd>
-        </div>
-        <div>
-          <dt>تلاش مجاز</dt>
-          <dd>{value.maxAttempts.toLocaleString("fa")}</dd>
-        </div>
-      </dl>
-      {value.canStart && <p className="candidate-start-summary">در زمان دریافت این صفحه، حداکثر {(Math.max(0, Math.min(value.minutes, Math.floor((Date.parse(value.closesAt) - Date.parse(value.serverNow)) / 60000)))).toLocaleString("fa")} دقیقه برای شروع و پاسخ‌گویی در دسترس بوده است. زمان دقیق پایان پس از شروع نمایش داده می‌شود.</p>}
-      <p>
-        زمان از لحظهٔ شروع محاسبه می‌شود و با بستن صفحه متوقف نمی‌شود. پایان
-        پنجرهٔ دسترسی، مدت باقی‌مانده را محدود می‌کند.
-      </p>
-      {!selection&&<p>مبنای نتیجهٔ شما: <strong>{value.resultSelection==="best"?"بهترین نمرهٔ منتشرشده":"آخرین تلاش تحویل‌شده"}</strong></p>}
-      <SelectedResult value={selection} center={center}/>
-      <p role="alert">{error}</p>
-      {value.attempts.map((a) => (
-        <Link
-          className="button"
-          key={a.id}
-          href={`/workspace/${encodeURIComponent(center)}/attempts/${a.id}`}
-        >
-          {a.submitted ? "مشاهدهٔ رسید تلاش" : "ادامهٔ تلاش"}{" "}
-          {a.number.toLocaleString("fa")}
-        </Link>
-      ))}
-      {value.canStart && (
-        <button type="button" disabled={busy} onClick={start}>
-          {busy ? "در حال شروع…" : "شروع آزمون"}
-        </button>
-      )}
-      {!value.canStart && (
-        <p>
-          شروع تلاش جدید اکنون در دسترس نیست. زمان دسترسی و تعداد تلاش‌های
-          مصرف‌شده را بررسی کنید.
-        </p>
-      )}
-    </article>
-  );
+  const root = `/workspace/${encodeURIComponent(center)}`;
+  const active = value.attempts.find((attempt) => !attempt.submitted);
+  return <article className="candidate-card candidate-lobby stack">
+    <Link href={root + "/exams"}>بازگشت به آزمون‌های من</Link>
+    <ExamSteps steps={["آمادگی", "پاسخ به سؤال‌ها", "تحویل آزمون"]} current={0}/>
+    <div className="exam-flow-heading"><div><h1>{value.title}</h1><p>{active ? "آزمون شما شروع شده است؛ برای پاسخ‌گویی ادامه دهید." : "زمان و راهنمای آزمون را بررسی کنید و سپس شروع کنید."}</p></div></div>
+    <dl className="candidate-facts">
+      <div><dt>مدت آزمون</dt><dd>{value.minutes.toLocaleString("fa")} دقیقه</dd></div>
+      <div><dt>شروع دسترسی</dt><dd>{date(value.opensAt)}</dd></div>
+      <div><dt>آخرین مهلت</dt><dd>{date(value.closesAt)}</dd></div>
+    </dl>
+    {value.instructions && <section className="candidate-prose"><h2>پیش از شروع بخوانید</h2><p>{value.instructions}</p></section>}
+    <div className="exam-flow-note"><p>با شروع آزمون، زمان محاسبه می‌شود و با بستن صفحه متوقف نمی‌شود.</p><p>پاسخ‌ها با دکمهٔ «ذخیره و سؤال بعدی» ثبت می‌شوند. در پایان، آزمون را تحویل دهید.</p>{value.canStart && !active && <p>در زمان دریافت این صفحه، حداکثر {Math.max(0, Math.min(value.minutes, Math.floor((Date.parse(value.closesAt)-Date.parse(value.serverNow))/60000))).toLocaleString("fa")} دقیقه تا پایان فرصت شما باقی بوده است. زمان دقیق پس از شروع نمایش داده می‌شود.</p>}</div>
+    {error && <p role="alert">{error}</p>}
+    <div className="exam-flow-actions">
+      {active ? <Link className="button" href={`${root}/attempts/${active.id}`}>ادامهٔ آزمون</Link> : value.canStart ? <button type="button" disabled={busy} onClick={start}>{busy ? "در حال شروع…" : "شروع آزمون"}</button> : <p role="status">شروع آزمون اکنون ممکن نیست؛ مهلت دسترسی یا تعداد نوبت‌های مجاز پایان یافته است.</p>}
+    </div>
+    <details className="exam-flow-details"><summary>نوبت‌های شرکت و قوانین نتیجه</summary><p>حداکثر {value.maxAttempts.toLocaleString("fa")} نوبت شرکت · مبنای نتیجه: {value.resultSelection === "best" ? "بهترین نمرهٔ منتشرشده" : "آخرین نوبت تحویل‌شده"}</p>
+      {value.attempts.map((attempt) => <p key={attempt.id}><Link href={`${root}/attempts/${attempt.id}`}>{attempt.submitted ? "رسید تحویل" : "ادامهٔ آزمون"} · نوبت {attempt.number.toLocaleString("fa")}</Link></p>)}
+    </details>
+    {(value.attempts.some((attempt)=>attempt.submitted)||!selection) && <SelectedResult value={selection} center={center}/>}
+  </article>;
 }

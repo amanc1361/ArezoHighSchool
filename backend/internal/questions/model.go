@@ -41,6 +41,7 @@ type Command struct {
 	Key             int             `json:"key"`
 }
 type Version struct {
+	VisibleVersions []int           `json:"visibleVersions"`
 	IsPublic        bool            `json:"isPublic"`
 	SharingRevision int             `json:"sharingRevision"`
 	StructuredKey   json.RawMessage `json:"structuredKey,omitempty"`

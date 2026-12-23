@@ -118,3 +118,47 @@
   min-inline-size: 0;
   font: inherit;
 }
+
+/* The daily path is score entry, then report issuance. */
+.marking-studio>p:empty{display:none}
+.marking-state{font-size:.875rem;padding:8px 12px;border-radius:8px;background:var(--selected);color:var(--action)}
+.marking-stage-tabs{display:flex;flex-wrap:wrap;gap:8px;border-block-end:1px solid var(--border);padding-block-end:16px}
+.marking-stage-tabs [aria-pressed="true"]{background:var(--selected);border-color:var(--action);color:var(--action)}
+.marking-question-bar{display:flex;flex-wrap:wrap;align-items:end;gap:16px}
+.marking-question-bar>label:first-child{display:grid;gap:8px;flex:1 1 240px;max-inline-size:480px}
+.marking-question-bar>span{font-size:.875rem;color:var(--secondary);padding-block:12px}
+.marking-answer-panel,.marking-score-panel{min-inline-size:0}
+.marking-student-answer{padding-block:16px;border-block:1px solid var(--border);line-height:2}
+.marking-student-answer>p{min-block-size:60px}
+.marking-score-panel .marking-fields{border:0;border-radius:0;padding:0;gap:20px}
+.marking-criterion{display:grid;gap:8px;border-block-end:1px solid var(--border);padding-block-end:16px}
+.marking-criterion>label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700}
+.marking-criterion>label>span{color:var(--secondary);font-weight:400;white-space:nowrap}
+.marking-criterion>p{font-size:.875rem;line-height:1.9;margin:0}
+.marking-score-input{display:flex;align-items:center;gap:8px}
+.marking-score-input>input{flex:1;inline-size:100px!important;min-inline-size:64px;max-inline-size:140px;font-size:1.25rem!important;text-align:center;font-variant-numeric:tabular-nums;min-block-size:48px}
+.marking-score-input>button{padding-inline:12px;white-space:nowrap;font-size:.875rem}
+.marking-score-total{font-variant-numeric:tabular-nums;margin:0}
+.marking-score-total strong{font-size:1.25rem;color:var(--action)}
+.marking-input-hint{color:var(--secondary);font-size:.875rem;line-height:1.9;margin:0}
+.marking-report-stage{min-inline-size:0}
+.marking-release{padding-block:24px;border-block-start:1px solid var(--border)}
+.marking-release>button{align-self:start}
+.marking-result-score{padding-block:16px;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.marking-result-score strong{font-size:1.5rem;color:var(--action)}
+.marking-work{gap:32px}
+@media(min-width:1000px){.marking-score-panel{position:sticky;inset-block-start:16px}}
+@media(max-width:600px){.marking-score-input{flex-wrap:wrap}.marking-score-input>input{flex-basis:100%}.marking-criterion>label{flex-wrap:wrap}.marking-release>button{inline-size:100%}.marking-work{gap:24px}}
+@media print{.marking-stage-tabs,.marking-question-bar,.marking-state,.marking-score-panel,.marking-release{display:none!important}.marking-work{display:block}}
+
+@media screen and (max-width:640px){
+ .marking-report-scroll{overflow:visible}
+ .marking-report-scroll table{display:block;min-inline-size:0}
+ .marking-report-scroll caption{display:block;text-align:start;font-size:.875rem;color:var(--secondary);margin-block-end:12px}
+ .marking-report-scroll thead{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+ .marking-report-scroll tbody{display:grid;gap:16px}
+ .marking-report-scroll tbody tr{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:10px;padding:12px;gap:12px}
+ .marking-report-scroll tbody :is(th,td){min-inline-size:0;border:0;padding:0;line-height:1.9}
+ .marking-report-scroll tbody th,.marking-report-scroll tbody td:last-child{grid-column:1/-1}
+ .marking-report-scroll tbody td::before{content:attr(data-label);display:block;font-size:.8rem;color:var(--secondary);font-weight:400}
+}

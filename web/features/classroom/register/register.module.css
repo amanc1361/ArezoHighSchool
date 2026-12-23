@@ -154,3 +154,12 @@
 }
 
 .register.register .ledger th { color: var(--text); }
+
+.register .viewOptions{position:relative;min-inline-size:160px}
+.register .viewOptions>summary{cursor:pointer;min-block-size:44px;align-content:center;color:var(--action);padding-inline:8px}
+.register .viewOptions[open]{flex-basis:100%}
+.register .viewOptions .layoutChoice{display:inline-flex;margin-inline-end:16px;margin-block:8px}
+.register .viewOptions .density{display:inline-flex}
+.register .gradeGuide{border-block:1px solid var(--border);padding-block:12px;min-inline-size:0}
+.register .gradeGuide p{margin-block:8px 0;color:var(--secondary);font-size:.875rem;line-height:1.9}
+@media(max-width:750px){.register .toolbar .viewOptions{flex-basis:100%}.register .toolbar .fieldLabel{position:static;width:auto;height:auto;clip-path:none;white-space:normal;font-size:.8rem}.register .gradeGuide p{font-size:.8rem}.register .activeSummary>div:first-child{display:flex}}

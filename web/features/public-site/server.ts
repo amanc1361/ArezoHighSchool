@@ -1,10 +1,10 @@
 import "server-only";
 import { cache } from "react";
-import { cookies, draftMode } from "next/headers";
+import { cookies } from "next/headers";
 import type { SiteDocument } from "./content";
 export const siteDocument = cache(
-  async (draft = false): Promise<SiteDocument> => {
-    draft = draft || (await cookies()).get("arezo_preview")?.value==="1";
+  async (draft = false, center = "school"): Promise<SiteDocument> => {
+    if(!["school","academy"].includes(center))throw Error("Unknown public center");
     const origin = process.env.API_ORIGIN;
     if (!origin) throw Error("API_ORIGIN is required");
     const headers: Record<string, string> = {};
@@ -14,10 +14,20 @@ export const siteDocument = cache(
         headers.Cookie = "arezo_session=" + encodeURIComponent(token.value);
     }
     const response = await fetch(
-      new URL(draft ? "/api/site/draft" : "/api/site", origin),
+      new URL("/api/sites/"+encodeURIComponent(center)+(draft?"/draft":""),origin),
       { cache: "no-store", headers },
     );
-    if (!response.ok) throw Error("Site content unavailable");
+    if (!response.ok) throw Object.assign(Error("Site content unavailable"),{status:response.status});
     return response.json();
   },
 );
+
+export const publicSiteDocument=cache(async(center:string)=>{
+ const cookie=(await cookies()).get("arezo_preview")?.value;
+ if(cookie===center||(center==="school"&&cookie==="1")){
+  try{return {document:await siteDocument(true,center),preview:true}}catch(error){
+   if(![401,403].includes((error as {status?:number}).status||0))throw error;
+  }
+ }
+ return {document:await siteDocument(false,center),preview:false};
+});
