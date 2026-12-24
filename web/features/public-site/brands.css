@@ -16,21 +16,15 @@ body:has(.brand-entry),body:has(.public-branded) { background: #fff; color: var(
 .brand-entry-label img { inline-size: 100%; block-size: 100%; object-fit: contain; }
 .brand-entry a:hover .brand-entry-tile { outline: 2px solid #fff; outline-offset: 5px; }
 .brand-entry a:focus-visible { outline: 3px solid #fff; outline-offset: 8px; }
-.public-branded { max-inline-size: 1024px; margin-inline: auto; background: #fff; --brand-line: var(--brand-blue); }
-.public-branded-mahour { --brand-line: var(--brand-yellow); }
+.public-branded { --brand-grid-max: 1280px; --brand-grid-gutter: 96px; max-inline-size: 1024px; margin-inline: auto; background: #fff; --brand-line: var(--brand-blue); }
+.public-branded-mahour { --brand-line: var(--brand-yellow); --brand-grid-max: 1024px; --brand-grid-gutter: 52px; }
 .public-branded :is(a,button,input,summary):focus-visible { outline: 2px solid var(--brand-purple); outline-offset: 4px; }
 .brand-skip { position: absolute; inset-block-start: -100px; z-index: 60; background: #fff; padding: 8px 16px; }
 .brand-skip:focus { inset-block-start: 4px; }
-.brand-masthead { block-size: 109.02px; border-block-end: 6.11px solid var(--brand-line); position: relative; }
-.brand-masthead-art { position: absolute; inset-block-start: 0; inset-inline-start: 4.296875%; inline-size: 67.3828125%; block-size: 102px; }
-.brand-masthead-mahour .brand-masthead-art { inset-inline-start: 0; inline-size: 86.328125%; }
-.brand-masthead-arezo .brand-masthead-art { inset-inline-start: 0; inline-size: 86.328125%; }
-.brand-masthead-art :is(picture,img) { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
-.brand-login { position: absolute; inset-inline-end: 44.95px; inset-block-end: 3px; min-block-size: 44px; display: flex; align-items: end; padding-block-end: 5px; color: #000; font-size: 12px; }
-.brand-menu-bar { block-size: 63.96px; position: relative; z-index: 5; }
-.brand-menu-toggle { position: absolute; inset-inline-start: 5px; inset-block-start: 6px; min-inline-size: 86px; min-block-size: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; background: transparent; padding: 0; border: 0; color: var(--brand-ink); }
+.brand-menu-bar { inline-size: min(var(--brand-grid-max), calc(100% - var(--brand-grid-gutter))); margin-inline: auto; block-size: 56px; position: relative; z-index: 5; }
+.brand-menu-toggle { position: absolute; inset-inline-start: 0; inset-block-start: 6px; min-inline-size: 86px; min-block-size: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; background: transparent; padding: 0; border: 0; color: var(--brand-ink); }
 .brand-menu-toggle img { inline-size: 27px; block-size: 35px; object-fit: contain; }
-.brand-menu-panel { position: absolute; inset-inline-start: 8px; inset-block-start: 50px; inline-size: min(310px,calc(100vw - 32px)); padding: 8px; border: 1px solid var(--brand-line); background: #fff; border-radius: 8px; }
+.brand-menu-panel { position: absolute; inset-inline-start: 0; inset-block-start: 50px; inline-size: min(310px,100%); padding: 8px; border: 1px solid var(--brand-line); background: #fff; border-radius: 8px; }
 .brand-menu-panel[hidden] { display: none; }
 .brand-menu-panel a { display: flex; align-items: center; min-block-size: 44px; padding: 8px 16px; color: var(--brand-ink); font-size: .95rem; }
 .brand-menu-panel a:hover { background: var(--brand-purple); color: #fff; }
@@ -75,9 +69,6 @@ body:has(.brand-entry),body:has(.public-branded) { background: #fff; color: var(
  .brand-entry-option { gap: 8.22px; }
  .brand-entry-option.mahour { margin-block-start: 1.45px; gap: 6.77px; }
  .brand-entry-label,.brand-entry-option.mahour .brand-entry-label { inline-size: 110.09px; block-size: 35px; }
- .brand-masthead { block-size: 92.8px; border-block-end-width: 4.7px; }
- .brand-masthead .brand-masthead-art { inset-inline-start: 0; inset-inline-end: auto; inline-size: calc(100% - 64px); block-size: 88.1px; }
- .brand-login { display: inline-flex; inset-inline-end: 12px; align-items: center; min-inline-size: 44px; justify-content: center; font-size: 14px; }
  .brand-menu-bar { block-size: 53.46px; }
  .brand-menu-toggle { inset-block-start: 5px; }
  .brand-banner { margin-inline: 5.02865%; }
@@ -122,7 +113,19 @@ body:has(.public-branded-arezo) { background: var(--paper); color: var(--ink); }
 .public-contact-details { font-style: normal; }
 .public-contact-details p { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Only one horizontal gutter surrounds inner school pages. */
-.public-branded-arezo .brand-document { inline-size: min(1280px,calc(100% - 96px)); margin-inline: auto; padding-inline: 0; }
+.public-branded-arezo .brand-document { inline-size: min(var(--brand-grid-max),calc(100% - var(--brand-grid-gutter))); margin-inline: auto; padding-inline: 0; }
 .brand-document-content { min-inline-size: 0; padding-block-end: 48px; }
-@media(max-width:1200px) and (min-width:751px){.public-branded-arezo .brand-document{inline-size:calc(100% - 64px)}}
-@media(max-width:750px){.public-branded-arezo .brand-document{inline-size:calc(100% - 40px)}}
+
+/* Header, menu and page content share the same two horizontal edges. */
+.public-branded-mahour :is(.inner,.wrap) { width: calc(100% - var(--brand-grid-gutter)); }
+.public-branded-mahour .brand-banner { margin-inline: calc(var(--brand-grid-gutter) / 2); }
+.public-branded-mahour .brand-document { padding-inline: calc(var(--brand-grid-gutter) / 2); }
+@media (max-width: 1200px) and (min-width: 751px) {
+ .public-branded-arezo { --brand-grid-gutter: 64px; }
+}
+@media (max-width: 750px) {
+ .public-branded { --brand-grid-gutter: 40px; }
+}
+@media (max-width: 360px) {
+ .public-branded-arezo { --brand-grid-gutter: 32px; }
+}

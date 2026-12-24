@@ -6,6 +6,7 @@ import { BrandQuickLinks } from "./BrandHome";
 import { brandAssets, brands, scopedHref, type Brand } from "./brands";
 import { useSiteContent } from "./ContentProvider";
 import { PublicScope } from "./PublicScope";
+import { BrandMasthead } from "./BrandMasthead";
 
 function BrandHeader({brand}:{brand:Brand}) {
   const content=useSiteContent();
@@ -19,12 +20,7 @@ function BrandHeader({brand}:{brand:Brand}) {
   },[open]);
   const links=[...content.navigation.map(([href,title])=>[scopedHref(brand,href),title]),["/login/"+brand.center,"ورود به سامانه"],["/","تغییر مجموعه"]];
   return <>
-    <header className={"brand-masthead brand-masthead-"+brand.key}>
-      <Link href={brand.root} className="brand-masthead-art" aria-label={"صفحهٔ اصلی "+brand.title}>
-        <picture>{content.branding.identity===brandAssets+brand.key+"-header.svg"&&<source media="(max-width: 700px)" srcSet={brandAssets+brand.key+"-header-mobile.svg"}/>}<img src={content.branding.identity} alt={brand.title} width={brand.key==="arezo"?690:884} height="102" fetchPriority="high"/></picture>
-      </Link>
-      <Link className="brand-login" href={"/login/"+brand.center}>ورود</Link>
-    </header>
+    <BrandMasthead brand={brand} identity={content.branding.identity} actionHref={"/login/"+brand.center}/>
     <div className="brand-menu-bar" ref={menu} onKeyDown={(e)=>{if(e.key==="Escape"&&open){setOpen(false);toggle.current?.focus()}}}>
       <button ref={toggle} type="button" className="brand-menu-toggle" aria-label={"فهرست صفحه‌های "+brand.title} aria-expanded={open} aria-controls={"brand-menu-"+brand.key} onClick={()=>setOpen(!open)}>
         <img src={brandAssets+brand.key+"-symbol.svg"} alt="" width="27" height="35"/>

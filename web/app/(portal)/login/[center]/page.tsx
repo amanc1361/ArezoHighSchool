@@ -5,6 +5,7 @@ import { LoginForm } from "../../../../features/identity/LoginForm";
 import { PhoneFlow } from "../../../../features/identity/PhoneFlow";
 import { brands, brandAssets } from "../../../../features/public-site/brands";
 import { siteDocument } from "../../../../features/public-site/server";
+import { BrandMasthead } from "../../../../features/public-site/BrandMasthead";
 import "./auth.css";
 
 const modes = {
@@ -43,11 +44,8 @@ export default async function LoginPage({
   const path = "/login/" + encodeURIComponent(center);
   return (
     <div className="auth-page" data-brand={brand?.key || "arezo"}>
-      <header className="auth-brand-header">
-        <Link href={brand?.root || "/"} aria-label={"بازگشت به سایت " + (brand?.title || selected.title)}>
-          <img src={document?.content.branding.identity || brandAssets + "arezo-header.svg"} alt={brand?.title || selected.title} width="884" height="102" fetchPriority="high" />
-        </Link>
-      </header>
+      <BrandMasthead brand={brand || brands.arezo} identity={document?.content.branding.identity || brandAssets + "arezo-header.svg"}
+        actionHref={brand?.root || "/"} actionLabel="بازگشت به سایت" className="auth-brand-header" />
     <section className="auth-layout">
       <div className="auth-content">
         <div className="auth-inner">
