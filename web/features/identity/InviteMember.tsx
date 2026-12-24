@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { PasswordInput } from "./PasswordInput";
 export function InviteMember({
   center,
@@ -9,11 +9,11 @@ export function InviteMember({
 }: {
   center: string;
   roles: { code: string; title: string }[];
-  initial?: { username: string; name: string; role: string };
+  initial?: { username: string; name: string; role: string; mobile: string };
 }) {
-  const router = useRouter();
   const [message, set] = useState(""),
-    [busy, B] = useState(false);
+    [busy, B] = useState(false),
+    [created, setCreated] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget,
@@ -24,15 +24,14 @@ export function InviteMember({
       const r = await fetch("/api/centers/" + encodeURIComponent(center) + "/members", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...fields, center }),
+        body: JSON.stringify(fields),
       });
       if (!r.ok) {
         set((await r.json()).message);
         return;
       }
       form.reset();
-      set("حساب فعال شد. کاربر می‌تواند با نام کاربری و رمز تعیین‌شده وارد شود.");
-      router.refresh();
+      setCreated(String(fields.username));
     } catch {
       set("ثبت انجام نشد. دوباره تلاش کنید.");
     } finally {
@@ -41,6 +40,11 @@ export function InviteMember({
   }
   return (
     <section className="card create-account">
+      {created ? <div role="status" className="stack">
+        <h2>حساب فعال شد</h2>
+        <p>کاربر می‌تواند با نام کاربری و رمز تعیین‌شده وارد شود.</p>
+        <Link className="button" href={"/workspace/" + encodeURIComponent(center) + "/members?user=" + encodeURIComponent(created)}>مشاهدهٔ کاربر</Link>
+      </div> :
       <form onSubmit={submit} className="create-account-grid">
         <label>
           نقش کاربر
@@ -57,6 +61,11 @@ export function InviteMember({
           <input name="name" defaultValue={initial?.name} required />
         </label>
         <label>
+          شماره موبایل
+          <input name="mobile" type="tel" dir="ltr" inputMode="tel" autoComplete="off" defaultValue={initial?.mobile} required />
+          <small>این شماره برای ورود و بازیابی رمز استفاده می‌شود؛ پیش از ثبت آن را بررسی کنید.</small>
+        </label>
+        <label>
           نام کاربری اولیه
           <input name="username" defaultValue={initial?.username} dir="ltr" autoComplete="off" pattern="[a-zA-Z][a-zA-Z0-9_.\-]{2,39}" title="۳ تا ۴۰ نویسهٔ لاتین؛ آغاز با حرف" required />
         </label>
@@ -65,6 +74,7 @@ export function InviteMember({
         <button disabled={busy}>ثبت و فعال‌سازی حساب</button>
         {message && <p role="status">{message}</p>}
       </form>
+      }
     </section>
   );
 }

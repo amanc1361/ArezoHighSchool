@@ -3,12 +3,10 @@ package httpapi_test
 import (
 	"arezo/internal/httpapi"
 	"arezo/internal/identity"
-	"arezo/internal/mobile"
 	"arezo/internal/postgres"
 	"arezo/migrations"
 	"context"
 	"database/sql"
-	"encoding/base64"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -33,7 +31,6 @@ func TestPasswordAndDirectMemberAdministration(t *testing.T) {
 	const user = "credential.test"
 	defer func() {
 		db.Exec(`DELETE FROM mobile_invitations WHERE username=$1`, user)
-		db.Exec(`DELETE FROM mobile_invitations WHERE username='credential.next'`)
 		db.Exec(`DELETE FROM sessions WHERE account_id=(SELECT id FROM accounts WHERE username=$1)`, user)
 		db.Exec(`DELETE FROM memberships WHERE account_id=(SELECT id FROM accounts WHERE username=$1)`, user)
 		db.Exec(`DELETE FROM accounts WHERE username=$1`, user)
@@ -63,13 +60,16 @@ func TestPasswordAndDirectMemberAdministration(t *testing.T) {
 	admin := login("manager", "Arezo-demo-1405", 204)
 	teacher := login("roya", "Arezo-demo-1405", 204)
 	const path = "/api/centers/school/members"
-	const create = `{"name":"حساب آزمایشی","username":"credential.test","role":"student","password":"First-secret-1405","confirmation":"First-secret-1405"}`
+	const create = `{"name":"حساب آزمایشی","username":"credential.test","mobile":"09999999999","role":"admin","password":"First-secret-1405","confirmation":"First-secret-1405"}`
 	if _, err = db.Exec(`INSERT INTO mobile_invitations(mobile,center,username,display_name,password_hash,issued_by) VALUES('09999999999','school',$1,'حساب آزمایشی','unused','manager')`, user); err != nil {
 		t.Fatal(err)
 	}
-	if body := call("GET", path, "", admin, 200).Body.String(); !strings.Contains(body, `"pending":[{"username":"credential.test"`) {
+	if body := call("GET", path, "", admin, 200).Body.String(); !strings.Contains(body, `"pending":[{"username":"credential.test"`) || !strings.Contains(body, `"mobile":"09999999999"`) {
 		t.Fatalf("pending invitation missing: %s", body)
 	}
+	call("POST", path, strings.Replace(create, `,"mobile":"09999999999"`, "", 1), admin, 422)
+	call("POST", path, strings.Replace(create, `"mobile":"09999999999"`, `"mobile":"invalid"`, 1), admin, 422)
+	call("POST", path, strings.TrimSuffix(create, "}")+`,"center":"school"}`, admin, 400)
 	call("POST", path, create, teacher, 403)
 	call("POST", path, strings.Replace(create, `"confirmation":"First-secret-1405"`, `"confirmation":"different"`, 1), admin, 422)
 	call("POST", path, create, admin, 204)
@@ -77,20 +77,15 @@ func TestPasswordAndDirectMemberAdministration(t *testing.T) {
 	if err = db.QueryRow(`SELECT deleted_at IS NOT NULL FROM mobile_invitations WHERE username=$1`, user).Scan(&consumed); err != nil || !consumed {
 		t.Fatalf("invitation not consumed: %v", err)
 	}
-	mobileService, err := mobile.New(db, base64.StdEncoding.EncodeToString(make([]byte, 32)), "manager", true)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = mobileService.Invite(context.Background(), admin.Value, mobile.Invitation{Center: "school", Role: "student", Mobile: "09999999999", Name: "دعوت تازه", Username: "credential.next", Password: "Another-demo-1405"}); err != nil {
-		t.Fatalf("reuse of consumed invitation mobile: %v", err)
-	}
 	call("POST", path, create, admin, 409)
 	var active bool
+	var role string
 	var mobile sql.NullString
-	if err = db.QueryRow(`SELECT m.active,a.mobile FROM accounts a JOIN memberships m ON m.account_id=a.id WHERE a.username=$1 AND m.center='school'`, user).Scan(&active, &mobile); err != nil || !active || mobile.Valid {
-		t.Fatalf("direct account state: %v %v %v", active, mobile, err)
+	if err = db.QueryRow(`SELECT m.active,m.role,a.mobile FROM accounts a JOIN memberships m ON m.account_id=a.id WHERE a.username=$1 AND m.center='school'`, user).Scan(&active, &role, &mobile); err != nil || !active || role != "admin" || !mobile.Valid || mobile.String != "09999999999" {
+		t.Fatalf("direct account state: %v %v %v %v", active, role, mobile, err)
 	}
 	member := login(user, "First-secret-1405", 204)
+	login("09999999999", "First-secret-1405", 204)
 	previous := login(user, "First-secret-1405", 204)
 	const own = "/api/centers/school/password"
 	call("PUT", own, `{"currentPassword":"wrong","password":"Second-secret-1405","confirmation":"Second-secret-1405"}`, member, 403)

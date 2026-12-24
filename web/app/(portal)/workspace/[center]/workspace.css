@@ -312,6 +312,7 @@ body:has(.workspace-shell) > main {
   font-size: 0.9rem;
   font-weight: 600;
 }
+.create-account-grid label small { display: block; margin-top: 4px; font-size: .75rem; font-weight: 400; color: var(--secondary); }
 .create-account-grid input,
 .create-account-grid select {
   margin-top: 7px;

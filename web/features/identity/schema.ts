@@ -14083,6 +14083,8 @@ export interface components {
             username: string;
             password: string;
             confirmation: string;
+            /** @description Manager-provided mobile number */
+            mobile: string;
         };
         PasswordReset: {
             password: string;
@@ -14097,6 +14099,8 @@ export interface components {
             username: string;
             name: string;
             role: string;
+            /** @description Manager-provided mobile number */
+            mobile: string;
         };
     };
     responses: {

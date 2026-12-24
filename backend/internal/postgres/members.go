@@ -64,13 +64,13 @@ func (s Identity) Directory(ctx context.Context, hash []byte, center string, q i
 	if d.Permissions, err = permissionCatalog(ctx, tx); err != nil {
 		return d, err
 	}
-	pendingRows, err := tx.QueryContext(ctx, `SELECT username,display_name,role FROM mobile_invitations WHERE center=$1 AND deleted_at IS NULL AND expires>now() ORDER BY display_name,username`, center)
+	pendingRows, err := tx.QueryContext(ctx, `SELECT username,display_name,role,mobile FROM mobile_invitations WHERE center=$1 AND deleted_at IS NULL AND expires>now() ORDER BY display_name,username`, center)
 	if err != nil {
 		return d, err
 	}
 	for pendingRows.Next() {
 		var pending identity.PendingInvitation
-		if err = pendingRows.Scan(&pending.Username, &pending.Name, &pending.Role); err != nil {
+		if err = pendingRows.Scan(&pending.Username, &pending.Name, &pending.Role, &pending.Mobile); err != nil {
 			pendingRows.Close()
 			return d, err
 		}
@@ -185,7 +185,7 @@ func (s Identity) CreateMember(ctx context.Context, hash []byte, center string, 
 		return identity.ErrDenied
 	}
 	var reservedElsewhere bool
-	if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM mobile_invitations WHERE username=$1 AND center<>$2 AND deleted_at IS NULL AND expires>now())`, p.Username, center).Scan(&reservedElsewhere); err != nil {
+	if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM mobile_invitations WHERE (username=$1 OR mobile=$3) AND (center<>$2 OR username<>$1) AND deleted_at IS NULL AND expires>now())`, p.Username, center, p.Mobile).Scan(&reservedElsewhere); err != nil {
 		return err
 	}
 	if reservedElsewhere {
@@ -195,7 +195,7 @@ func (s Identity) CreateMember(ctx context.Context, hash []byte, center string, 
 		return err
 	}
 	var id int64
-	err = tx.QueryRowContext(ctx, `INSERT INTO accounts(username,display_name,password_hash) VALUES($1,$2,crypt($3,gen_salt('bf',12))) RETURNING id`, p.Username, p.Name, p.Password).Scan(&id)
+	err = tx.QueryRowContext(ctx, `INSERT INTO accounts(username,display_name,mobile,password_hash) VALUES($1,$2,$3,crypt($4,gen_salt('bf',12))) RETURNING id`, p.Username, p.Name, p.Mobile, p.Password).Scan(&id)
 	var pg *pq.Error
 	if errors.As(err, &pg) && pg.Code == "23505" {
 		return identity.ErrConflict

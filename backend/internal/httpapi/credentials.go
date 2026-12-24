@@ -32,7 +32,7 @@ func credentialResult(w http.ResponseWriter, err error) {
 	case errors.Is(err, identity.ErrInvalid):
 		problem(w, 422, "اطلاعات، رمز یا تکرار رمز را بررسی کنید.")
 	case errors.Is(err, identity.ErrConflict):
-		problem(w, 409, "نام کاربری قبلاً ثبت شده است.")
+		problem(w, 409, "نام کاربری یا شماره موبایل قبلاً ثبت شده است.")
 	case errors.Is(err, identity.ErrMissing):
 		problem(w, 404, "کاربر در این مرکز پیدا نشد.")
 	default:

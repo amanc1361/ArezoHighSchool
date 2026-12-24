@@ -1,6 +1,7 @@
 package identity
 
 import (
+	"arezo/internal/mobile"
 	"context"
 	"errors"
 	"regexp"
@@ -45,6 +46,7 @@ type PendingInvitation struct {
 	Username string `json:"username"`
 	Name     string `json:"name"`
 	Role     string `json:"role"`
+	Mobile   string `json:"mobile"`
 }
 type AccessChange struct {
 	Role     string   `json:"role"`
@@ -56,6 +58,7 @@ type NewMember struct {
 	Role         string `json:"role"`
 	Name         string `json:"name"`
 	Username     string `json:"username"`
+	Mobile       string `json:"mobile"`
 	Password     string `json:"password"`
 	Confirmation string `json:"confirmation"`
 }
@@ -96,7 +99,8 @@ func (s *Service) ChangeMember(ctx context.Context, token, center, user string, 
 func (s *Service) CreateMember(ctx context.Context, token, center string, p NewMember) error {
 	p.Name = strings.TrimSpace(p.Name)
 	p.Username = strings.TrimSpace(p.Username)
-	if center == "" || p.Role == "" || p.Name == "" || len([]rune(p.Name)) > 120 || !memberUsername.MatchString(p.Username) || !(PasswordReset{p.Password, p.Confirmation}).valid() {
+	p.Mobile = mobile.Phone(p.Mobile)
+	if center == "" || p.Role == "" || p.Name == "" || p.Mobile == "" || len([]rune(p.Name)) > 120 || !memberUsername.MatchString(p.Username) || !(PasswordReset{p.Password, p.Confirmation}).valid() {
 		return ErrInvalid
 	}
 	return s.store.CreateMember(ctx, digest(token), center, p)

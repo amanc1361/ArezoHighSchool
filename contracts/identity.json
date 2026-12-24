@@ -15447,6 +15447,10 @@
           },
           "confirmation": {
             "type": "string"
+          },
+          "mobile": {
+            "type": "string",
+            "description": "Manager-provided mobile number"
           }
         },
         "required": [
@@ -15454,7 +15458,8 @@
           "name",
           "username",
           "password",
-          "confirmation"
+          "confirmation",
+          "mobile"
         ]
       },
       "PasswordReset": {
@@ -15502,12 +15507,17 @@
           },
           "role": {
             "type": "string"
+          },
+          "mobile": {
+            "type": "string",
+            "description": "Manager-provided mobile number"
           }
         },
         "required": [
           "username",
           "name",
-          "role"
+          "role",
+          "mobile"
         ]
       }
     },
