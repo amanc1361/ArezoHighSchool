@@ -133,14 +133,14 @@ export default async function MembersPage({
                 <tbody>
                   {directory.members.map((m) => (
                     <tr key={m.username}>
-                      <td>
+                      <td data-label="نام و نام کاربری">
                         <strong>{m.name}</strong>
                         <bdi>{m.username}</bdi>
                       </td>
-                      <td>
+                      <td data-label="نقش">
                         {directory.roles.find((r) => r.code === m.role)?.title}
                       </td>
-                      <td>
+                      <td data-label="وضعیت">
                         <span
                           className={
                             m.active ? "member-state enabled" : "member-state"
@@ -149,7 +149,7 @@ export default async function MembersPage({
                           {m.active ? "فعال" : "غیرفعال"}
                         </span>
                       </td>
-                      <td>
+                      <td data-label="دسترسی‌ها">
                         <RecordActions>
                           <Link
                             href={
