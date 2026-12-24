@@ -89,7 +89,7 @@
   font-weight: normal;
 }
 .auth-password-field { display: block; position: relative; }
-.auth-password-field input { padding-inline-start: 3.5rem; }
+.auth-content .auth-password-field input { padding-inline-start: 3.5rem; }
 .auth-content button.auth-password-toggle[type="button"] {
   position: absolute;
   inset-inline-end: 0.25rem;
