@@ -5,6 +5,7 @@ import { RecordActions } from "../../../../../features/deletion/RecordActions";
 import { DeleteButton } from "../../../../../features/deletion/DeleteButton";
 import { PageHeader } from "../../../../../features/workspace/PageHeader";
 import { InviteMember } from "../../../../../features/identity/InviteMember";
+import { PasswordForm } from "../../../../../features/identity/PasswordForm";
 import Link from "next/link";
 import {
   membershipDirectory,
@@ -21,6 +22,7 @@ export default async function MembersPage({
     page?: string;
     user?: string;
     create?: string;
+    invite?: string;
   }>;
 }) {
   const { center } = await params;
@@ -39,14 +41,14 @@ export default async function MembersPage({
       <PageHeader
         title={
           query.create
-            ? "تعریف کاربر جدید"
+            ? query.invite ? "فعال‌سازی دعوت بدون پیامک" : "تعریف کاربر جدید"
             : query.user
               ? "دسترسی عضو"
               : "کاربران و دسترسی‌ها"
         }
         description={
           query.create
-            ? "مشخصات حساب و نقش کاربر را تعیین کنید."
+            ? "مشخصات و رمز حساب را تعیین کنید؛ حساب بلافاصله فعال می‌شود."
             : query.user
               ? undefined
               : directory.total.toLocaleString("fa") + " عضو در مرکز"
@@ -63,7 +65,12 @@ export default async function MembersPage({
       {query.create ? (
         <>
           {workspace?.grants.includes("members.invite") ? (
-            <InviteMember center={center} roles={directory.roles} />
+            <InviteMember
+              key={query.invite || "new"}
+              center={center}
+              roles={directory.roles}
+              initial={(directory.pending || []).find((item) => item.username === query.invite)}
+            />
           ) : (
             <p>دسترسی تعریف حساب ندارید.</p>
           )}
@@ -72,14 +79,18 @@ export default async function MembersPage({
         <>
           {directory.members.length ? (
             directory.members.map((member) => (
-              <MemberForm
-                key={member.username + "-" + member.revision}
-                canEdit={!!workspace?.grants.includes("members.manage")}
-                center={center}
-                member={member}
-                roles={directory.roles}
-                permissions={directory.permissions}
-              />
+              <div className="member-detail" key={member.username + "-" + member.revision}>
+                {workspace?.grants.includes("members.manage") && (
+                  <PasswordForm center={center} username={member.username} />
+                )}
+                <MemberForm
+                  canEdit={!!workspace?.grants.includes("members.manage")}
+                  center={center}
+                  member={member}
+                  roles={directory.roles}
+                  permissions={directory.permissions}
+                />
+              </div>
             ))
           ) : (
             <p className="card">عضو پیدا نشد.</p>
@@ -187,6 +198,14 @@ export default async function MembersPage({
               href={(page) => address(page)}
             />
           </ListPanel>
+          {!!directory.pending?.length && workspace?.grants.includes("members.invite") && <section className="card pending-invitations">
+            <h2>دعوت‌های منتظر تأیید موبایل</h2>
+            <p>می‌توانید برای هر دعوت رمز تعیین کنید و حساب را مستقیم فعال کنید.</p>
+            <ul>{directory.pending.map((item) => <li key={item.username}>
+              <span><strong>{item.name}</strong> <bdi>@{item.username}</bdi></span>
+              <Link className="button" href={base + "?create=1&invite=" + encodeURIComponent(item.username)}>تعیین رمز و فعال‌سازی</Link>
+            </li>)}</ul>
+          </section>}
         </>
       )}
     </section>

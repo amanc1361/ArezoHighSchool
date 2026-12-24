@@ -44,6 +44,7 @@ export function MobileNavigation({ items }: { items: Entry[] }) {
             <Navigation items={others} onNavigate={() => setOpen(false)} />
             <div className="workspace-mobile-account-links">
               <strong>حساب</strong>
+              {home && <Link href={home.href + "/account"} onClick={() => setOpen(false)}>تغییر رمز عبور</Link>}
               <Link href="/login" onClick={() => setOpen(false)}>انتخاب مرکز دیگر</Link>
               <Link href="/" onClick={() => setOpen(false)}>بازگشت به سایت</Link>
               <Logout />

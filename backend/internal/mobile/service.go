@@ -319,7 +319,7 @@ func (s *Service) Invite(ctx context.Context, token string, p Invitation) error 
 	if err != nil {
 		return err
 	}
-	_, err = tx.ExecContext(ctx, "DELETE FROM mobile_invitations WHERE expires<=now() AND (username=$1 OR mobile=$2)", p.Username, p.Mobile)
+	_, err = tx.ExecContext(ctx, "DELETE FROM mobile_invitations WHERE (expires<=now() OR deleted_at IS NOT NULL) AND (username=$1 OR mobile=$2)", p.Username, p.Mobile)
 	if err != nil {
 		return err
 	}

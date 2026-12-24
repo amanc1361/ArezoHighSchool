@@ -176,7 +176,32 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** Create active member without phone verification */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NewMember"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -10178,6 +10203,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/members/{username}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reset member password */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    username: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PasswordReset"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change own password */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PasswordChange"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -10236,6 +10344,7 @@ export interface components {
             total: number;
             page: number;
             pageSize: number;
+            pending: components["schemas"]["PendingInvitation"][];
         };
         Group: {
             /** Format: uuid */
@@ -13967,6 +14076,27 @@ export interface components {
         };
         SiteMessageActionResult: {
             ok: boolean;
+        };
+        NewMember: {
+            role: string;
+            name: string;
+            username: string;
+            password: string;
+            confirmation: string;
+        };
+        PasswordReset: {
+            password: string;
+            confirmation: string;
+        };
+        PasswordChange: {
+            currentPassword: string;
+            password: string;
+            confirmation: string;
+        };
+        PendingInvitation: {
+            username: string;
+            name: string;
+            role: string;
         };
     };
     responses: {

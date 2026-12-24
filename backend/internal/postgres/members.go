@@ -42,7 +42,7 @@ func (s Identity) Directory(ctx context.Context, hash []byte, center string, q i
 	if q.Username != "" {
 		q.Page = 1
 	}
-	d := identity.Directory{Members: []identity.Member{}, Page: q.Page, PageSize: 10}
+	d := identity.Directory{Members: []identity.Member{}, Pending: []identity.PendingInvitation{}, Page: q.Page, PageSize: 10}
 	search := strings.NewReplacer("ي", "ی", "ك", "ک").Replace(strings.TrimSpace(q.Search))
 	if q.Username != "" {
 		search = ""
@@ -64,6 +64,23 @@ func (s Identity) Directory(ctx context.Context, hash []byte, center string, q i
 	if d.Permissions, err = permissionCatalog(ctx, tx); err != nil {
 		return d, err
 	}
+	pendingRows, err := tx.QueryContext(ctx, `SELECT username,display_name,role FROM mobile_invitations WHERE center=$1 AND deleted_at IS NULL AND expires>now() ORDER BY display_name,username`, center)
+	if err != nil {
+		return d, err
+	}
+	for pendingRows.Next() {
+		var pending identity.PendingInvitation
+		if err = pendingRows.Scan(&pending.Username, &pending.Name, &pending.Role); err != nil {
+			pendingRows.Close()
+			return d, err
+		}
+		d.Pending = append(d.Pending, pending)
+	}
+	if err = pendingRows.Err(); err != nil {
+		pendingRows.Close()
+		return d, err
+	}
+	pendingRows.Close()
 
 	const filter = " FROM memberships m JOIN accounts a ON a.id=m.account_id WHERE m.deleted_at IS NULL AND m.center=$1 AND ($2='' OR strpos(translate(a.display_name||' '||a.username||' '||coalesce(a.mobile,''),'يك','یک'),$2)>0) AND ($3='' OR a.username=$3)"
 	if err = tx.QueryRowContext(ctx, "SELECT count(*)"+filter, center, search, q.Username).Scan(&d.Total); err != nil {
@@ -137,6 +154,109 @@ func (s Identity) ChangeMember(ctx context.Context, hash []byte, center, user st
 		return identity.ErrInvalid
 	}
 	if err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (s Identity) CreateMember(ctx context.Context, hash []byte, center string, p identity.NewMember) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	actor, err := authorizePermission(ctx, tx, hash, center, "members.invite")
+	if err != nil {
+		return err
+	}
+	var allowed bool
+	err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM roles WHERE code=$1 AND deleted_at IS NULL AND (center IS NULL OR center=$2))`, p.Role, center).Scan(&allowed)
+	if err != nil {
+		return err
+	}
+	if !allowed {
+		return identity.ErrInvalid
+	}
+	err = tx.QueryRowContext(ctx, `SELECT m.role='admin' OR ($3<>'admin' AND NOT EXISTS(SELECT FROM role_permissions rp WHERE rp.role=$3 AND NOT EXISTS(SELECT FROM effective_permissions ep WHERE ep.center=m.center AND ep.account_id=m.account_id AND ep.code=rp.permission))) FROM memberships m JOIN accounts a ON a.id=m.account_id WHERE a.username=$1 AND m.center=$2`, actor, center, p.Role).Scan(&allowed)
+	if err != nil {
+		return err
+	}
+	if !allowed {
+		return identity.ErrDenied
+	}
+	var reservedElsewhere bool
+	if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM mobile_invitations WHERE username=$1 AND center<>$2 AND deleted_at IS NULL AND expires>now())`, p.Username, center).Scan(&reservedElsewhere); err != nil {
+		return err
+	}
+	if reservedElsewhere {
+		return identity.ErrConflict
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE mobile_invitations SET deleted_at=now() WHERE center=$1 AND username=$2 AND deleted_at IS NULL`, center, p.Username); err != nil {
+		return err
+	}
+	var id int64
+	err = tx.QueryRowContext(ctx, `INSERT INTO accounts(username,display_name,password_hash) VALUES($1,$2,crypt($3,gen_salt('bf',12))) RETURNING id`, p.Username, p.Name, p.Password).Scan(&id)
+	var pg *pq.Error
+	if errors.As(err, &pg) && pg.Code == "23505" {
+		return identity.ErrConflict
+	}
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, `INSERT INTO memberships(account_id,center,role,active) VALUES($1,$2,$3,true)`, id, center, p.Role)
+	if errors.As(err, &pg) && (pg.Code == "23503" || pg.Code == "23514") {
+		return identity.ErrInvalid
+	}
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (s Identity) ResetMemberPassword(ctx context.Context, hash []byte, center, user string, p identity.PasswordReset) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err = authorizePermission(ctx, tx, hash, center, "members.manage"); err != nil {
+		return err
+	}
+	var id int64
+	err = tx.QueryRowContext(ctx, `SELECT a.id FROM accounts a JOIN memberships m ON m.account_id=a.id WHERE a.username=$1 AND m.center=$2 AND m.deleted_at IS NULL FOR UPDATE OF a`, user, center).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return identity.ErrMissing
+	}
+	if err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE accounts SET password_hash=crypt($1,gen_salt('bf',12)) WHERE id=$2`, p.Password, id); err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE account_id=$1`, id); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (s Identity) ChangePassword(ctx context.Context, hash []byte, center string, p identity.PasswordChange) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var id int64
+	err = tx.QueryRowContext(ctx, `SELECT a.id FROM sessions s JOIN memberships m USING(account_id,center) JOIN accounts a ON a.id=m.account_id WHERE s.token_hash=$1 AND s.center=$2 AND s.expires_at>now() AND m.active AND m.deleted_at IS NULL AND a.password_hash=crypt($3,a.password_hash) FOR UPDATE OF a`, hash, center, p.CurrentPassword).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return identity.ErrDenied
+	}
+	if err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE accounts SET password_hash=crypt($1,gen_salt('bf',12)) WHERE id=$2`, p.Password, id); err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE account_id=$1 AND token_hash<>$2`, id, hash); err != nil {
 		return err
 	}
 	return tx.Commit()

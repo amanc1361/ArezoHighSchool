@@ -241,6 +241,12 @@
           },
           "pageSize": {
             "type": "integer"
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingInvitation"
+            }
           }
         },
         "required": [
@@ -250,7 +256,8 @@
           "features",
           "total",
           "page",
-          "pageSize"
+          "pageSize",
+          "pending"
         ]
       },
       "Group": {
@@ -15422,6 +15429,86 @@
             "type": "boolean"
           }
         }
+      },
+      "NewMember": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "confirmation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "name",
+          "username",
+          "password",
+          "confirmation"
+        ]
+      },
+      "PasswordReset": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string"
+          },
+          "confirmation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "password",
+          "confirmation"
+        ]
+      },
+      "PasswordChange": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "confirmation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "password",
+          "confirmation"
+        ]
+      },
+      "PendingInvitation": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "name",
+          "role"
+        ]
       }
     },
     "responses": {
@@ -15599,6 +15686,42 @@
             "$ref": "#/components/responses/Failure"
           },
           "500": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create active member without phone verification",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMember"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "default": {
             "$ref": "#/components/responses/Failure"
           }
         }
@@ -28930,6 +29053,90 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/members/{username}/password": {
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Reset member password",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordReset"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/password": {
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change own password",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
           },
           "default": {
             "$ref": "#/components/responses/Failure"

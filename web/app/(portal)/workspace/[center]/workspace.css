@@ -873,6 +873,46 @@ body:has(.workspace-shell) > main {
 .workspace-mobile-account > div button {
   width: 100%;
 }
+.member-detail { display: grid; gap: 18px; min-width: 0; }
+.pending-invitations { margin-block: 18px; }
+.pending-invitations > p { margin-block: 4px 14px; }
+.pending-invitations ul { list-style: none; padding: 0; margin: 0; }
+.pending-invitations li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; border-top: 1px solid var(--border); }
+.pending-invitations li span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.pending-invitations li bdi { color: var(--secondary); font-size: .8rem; }
+@media (max-width: 750px) { .pending-invitations li { align-items: stretch; flex-direction: column; } }
+.password-settings { width: 100%; max-width: 780px; margin-inline: auto; }
+.password-settings h2 { margin: 0 0 6px; }
+.password-settings > p { margin: 0 0 18px; }
+.password-settings-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.password-settings-form > button,
+.password-settings-form > p { grid-column: 1 / -1; }
+.password-control { min-width: 0; font-size: .9rem; font-weight: 600; }
+.password-control > label { display: block; margin-bottom: 7px; }
+.password-control-field { position: relative; }
+.workspace-shell .password-control-field input {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 12px 10px 56px;
+  padding-left: 56px !important;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--identity-white);
+}
+.workspace-shell .password-control-field button.password-control-toggle {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--secondary);
+}
+.workspace-shell .password-control-field button.password-control-toggle:hover { background: var(--selected); color: var(--action); }
+@media (max-width: 750px) { .password-settings-form { grid-template-columns: 1fr; } }
 @media (max-width: 750px) {
   .workspace-mobile {
     display: grid;

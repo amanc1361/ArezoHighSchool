@@ -1,12 +1,17 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { PasswordInput } from "./PasswordInput";
 export function InviteMember({
   center,
   roles,
+  initial,
 }: {
   center: string;
   roles: { code: string; title: string }[];
+  initial?: { username: string; name: string; role: string };
 }) {
+  const router = useRouter();
   const [message, set] = useState(""),
     [busy, B] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -15,7 +20,8 @@ export function InviteMember({
       fields = Object.fromEntries(new FormData(form));
     B(true);
     try {
-      const r = await fetch("/api/mobile/invite", {
+      if (fields.password !== fields.confirmation) { set("رمز عبور و تکرار آن یکسان نیستند."); return; }
+      const r = await fetch("/api/centers/" + encodeURIComponent(center) + "/members", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...fields, center }),
@@ -25,9 +31,8 @@ export function InviteMember({
         return;
       }
       form.reset();
-      set(
-        "حساب اولیه ثبت شد. کاربر تا هفت روز فرصت دارد از صفحهٔ ورود، شمارهٔ خود را تأیید کند.",
-      );
+      set("حساب فعال شد. کاربر می‌تواند با نام کاربری و رمز تعیین‌شده وارد شود.");
+      router.refresh();
     } catch {
       set("ثبت انجام نشد. دوباره تلاش کنید.");
     } finally {
@@ -39,7 +44,7 @@ export function InviteMember({
       <form onSubmit={submit} className="create-account-grid">
         <label>
           نقش کاربر
-          <select name="role" defaultValue="student">
+          <select name="role" defaultValue={initial?.role || "student"}>
             {roles.map((r) => (
               <option value={r.code} key={r.code}>
                 {r.title}
@@ -49,27 +54,15 @@ export function InviteMember({
         </label>
         <label>
           نام و نام خانوادگی
-          <input name="name" required />
-        </label>
-        <label>
-          شماره موبایل
-          <input name="mobile" type="tel" required />
+          <input name="name" defaultValue={initial?.name} required />
         </label>
         <label>
           نام کاربری اولیه
-          <input name="username" required />
+          <input name="username" defaultValue={initial?.username} dir="ltr" autoComplete="off" pattern="[a-zA-Z][a-zA-Z0-9_.\-]{2,39}" title="۳ تا ۴۰ نویسهٔ لاتین؛ آغاز با حرف" required />
         </label>
-        <label>
-          رمز عبور اولیه
-          <input
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            required
-          />
-        </label>
-        <button disabled={busy}>ثبت حساب اولیه</button>
+        <PasswordInput name="password" label="رمز عبور اولیه" />
+        <PasswordInput name="confirmation" label="تکرار رمز عبور" />
+        <button disabled={busy}>ثبت و فعال‌سازی حساب</button>
         {message && <p role="status">{message}</p>}
       </form>
     </section>
