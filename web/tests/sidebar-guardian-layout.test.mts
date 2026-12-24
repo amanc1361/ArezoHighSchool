@@ -149,7 +149,16 @@ test(
         JSON.stringify(geometry),
       );
       assert.ok(geometry.bodyOverflow <= 8, JSON.stringify(geometry));
-      assert.equal(await dialog.getByRole("checkbox").count(), 4);
+      for (const name of [
+        "ارتباط فعال باشد",
+        "پروندهٔ تحصیلی",
+        "کلاس‌ها",
+        "درس‌ها",
+        "گزارش حضور",
+        "فعالیت‌ها و نتایج",
+      ]) {
+        assert.equal(await dialog.getByRole("checkbox", { name }).count(), 1, name);
+      }
       await page.screenshot({
         path: "/tmp/arezo-layout-regression/guardian-desktop.png",
       });

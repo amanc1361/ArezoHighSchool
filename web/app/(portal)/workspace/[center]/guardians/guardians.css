@@ -487,7 +487,7 @@
 }
 .guardian-scope-fields {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
 }
 .guardian-permissions-heading {
   grid-column: 1/-1;
@@ -505,9 +505,13 @@
   white-space: nowrap;
 }
 .guardian-scope-fields > label {
-  padding: 12px;
-  gap: 9px;
-  min-height: 92px;
+  padding: 8px 10px;
+  gap: 8px;
+  min-height: 76px;
+}
+.guardian-scope-fields > label > span { gap: 2px; }
+body > dialog.education-dialog.record-dialog-wide .education-fields:has(> .guardian-scope-fields) {
+  gap: 10px;
 }
 .guardian-scope-fields > label:has(input:checked) {
   background: var(--selected);

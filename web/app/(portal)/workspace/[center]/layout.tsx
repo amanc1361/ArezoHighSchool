@@ -54,7 +54,10 @@ export default async function WorkspaceLayout({
         <div className="workspace-body">
           <div className="workspace-topbar">
             <div className="workspace-center">
-              <img src="/assets/logo.webp" alt="" />
+              <img
+                src={center === "academy" ? "/assets/brands/mahour-symbol.svg" : "/assets/brands/arezo-symbol.svg"}
+                alt=""
+              />
               <strong>{w.center.title}</strong>
             </div>
             <div className="workspace-account">

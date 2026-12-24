@@ -27,8 +27,6 @@
   }
   .workspace-shell .workspace-body > .record-directory-page { display: grid; gap: 20px; }
   .workspace-shell .workspace-body > .record-directory-page > .workspace-page-heading { margin: 0; padding: 0; }
-  .workspace-shell .workspace-body > .record-directory-page > .workspace-page-heading h1 { font-size: clamp(1.3rem, 1rem + .55vw, 1.65rem); }
-  .workspace-shell .workspace-body:has(> .record-directory-page) .workspace-topbar { min-block-size: 64px; margin-block-end: 24px; padding-block: 12px; }
   .record-directory-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .record-directory-controls p { font-size: .85rem; color: var(--secondary); margin: 0; line-height: 1.9; }
   .record-list-context, .record-list-tools, .record-list-footer { padding: 16px 20px; }

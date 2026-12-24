@@ -63,30 +63,32 @@ export default async function Resources({
         title="فضا و تجهیزات"
         description="ظرفیت و امکانات واقعی محیط‌های آموزشی مرکز"
       />
-      <nav className="planning-tabs" aria-label="بخش‌های منابع آموزشی">
-        {Object.entries(tabs).map(([key, title]) => (
-          <Link
-            key={key}
-            href={root + "?tab=" + key}
-            aria-current={tab === key ? "page" : undefined}
-          >
-            {title}
-          </Link>
-        ))}
-      </nav>
-      <SectionHeader
-        title={<>{tabs[tab]}</>}
-        description={
-          <>
-            {tab === "spaces"
-              ? "برای هر کلاس، کارگاه یا سالن، نوع فضا، ظرفیت و تجهیزات موجود را ثبت کنید."
-              : tab === "equipment"
-                ? "تجهیزات را یک‌بار تعریف کنید و تعداد موجود در هر فضا را جدا تعیین کنید."
-                : "نوع‌های فضا مبنای مقایسهٔ نیاز درس با محل برگزاری هستند."}
-          </>
-        }
-        count={data?.total}
-      />
+      <div className="resource-navigation">
+        <nav className="planning-tabs" aria-label="بخش‌های منابع آموزشی">
+          {Object.entries(tabs).map(([key, title]) => (
+            <Link
+              key={key}
+              href={root + "?tab=" + key}
+              aria-current={tab === key ? "page" : undefined}
+            >
+              {title}
+            </Link>
+          ))}
+        </nav>
+        <SectionHeader
+          title={<span className="sr-only">{tabs[tab]}</span>}
+          description={
+            <>
+              {tab === "spaces"
+                ? "برای هر کلاس، کارگاه یا سالن، نوع فضا، ظرفیت و تجهیزات موجود را ثبت کنید."
+                : tab === "equipment"
+                  ? "تجهیزات را یک‌بار تعریف کنید و تعداد موجود در هر فضا را جدا تعیین کنید."
+                  : "نوع‌های فضا مبنای مقایسهٔ نیاز درس با محل برگزاری هستند."}
+            </>
+          }
+          count={data?.total}
+        />
+      </div>
       <ListPanel>
         <ListToolbar
           actions={

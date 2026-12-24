@@ -721,3 +721,23 @@
 .planning-space-chooser > .planning-section-heading {
   flex-wrap: wrap;
 }
+
+@media screen {
+  .resource-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 16px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+  .workspace-shell .workspace-body .resource-navigation .planning-tabs {
+    border-bottom: 0;
+    margin: 0;
+  }
+  .resource-navigation .ui-section-header:has(details[open]) {
+    flex-basis: 100%;
+    padding-bottom: 8px;
+  }
+  .resource-navigation .ui-section-main h2 { position: absolute; }
+}
