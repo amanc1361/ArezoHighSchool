@@ -22,9 +22,9 @@ export function PasswordForm({ center, username }: { center: string; username?: 
     finally { setBusy(false); }
   }
   return <section className="card password-settings">
-    <h2>{username ? "تعیین رمز جدید برای کاربر" : "تغییر رمز عبور من"}</h2>
-    <p>{username ? "رمز فعلی قابل مشاهده نیست. رمز جدید برای ورود این حساب در همهٔ مراکز اعمال می‌شود و نشست‌های قبلی بسته می‌شوند." : "برای تغییر رمز، رمز فعلی خود را وارد کنید."}</p>
-    <form className="password-settings-form" onSubmit={submit}>
+    {!username && <h2>تغییر رمز عبور من</h2>}
+    <p>{username ? "با ثبت رمز جدید، کاربر از همهٔ دستگاه‌ها خارج می‌شود و برای ورود به همهٔ مراکز به این رمز نیاز دارد." : "برای تغییر رمز، رمز فعلی خود را وارد کنید."}</p>
+    <form aria-label={username ? "تغییر رمز " + username : "تغییر رمز عبور من"} className="password-settings-form" onSubmit={submit}>
       {!username && <PasswordInput name="currentPassword" label="رمز عبور فعلی" autoComplete="current-password" />}
       <PasswordInput name="password" label="رمز عبور جدید" />
       <PasswordInput name="confirmation" label="تکرار رمز عبور جدید" />

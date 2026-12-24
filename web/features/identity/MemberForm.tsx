@@ -1,7 +1,9 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { components } from "./schema";
+import { PasswordForm } from "./PasswordForm";
+
 type Models = components["schemas"];
 type Props = {
   canEdit: boolean;
@@ -18,6 +20,8 @@ export function MemberForm({
   canEdit,
 }: Props) {
   const router = useRouter();
+  const passwordId = useId();
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [active, setActive] = useState(member.active);
   const [grants, setGrants] = useState(member.grants);
   const [category, setCategory] = useState(permissions[0]?.category || "");
@@ -72,155 +76,174 @@ export function MemberForm({
       : p.category === category,
   );
   return (
-    <form className="access-panel" aria-label={member.name} onSubmit={save}>
+    <section className="access-panel">
       <div className="access-identity">
         <div className="access-avatar" aria-hidden>
           {member.name.charAt(0)}
         </div>
-        <div>
+        <div className="access-name">
           <h2>{member.name}</h2>
-          <bdi>@{member.username}</bdi>
+          <bdi dir="ltr">@{member.username}</bdi>
         </div>
-        <span className="access-status">
+        <span className="access-status" data-active={active}>
           {active ? "عضویت فعال" : "عضویت غیرفعال"}
         </span>
-      </div>
-      <fieldset
-        className="access-settings"
-        disabled={!canEdit || busy || stale}
-      >
-        <label className="access-role">
-          نقش در این مرکز
-          <select
-            name="role"
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
+        {canEdit && (
+          <button
+            type="button"
+            className="access-password-action"
+            aria-expanded={showPasswordForm}
+            aria-controls={passwordId}
+            onClick={() => setShowPasswordForm(!showPasswordForm)}
           >
-            {roles.map((r) => (
-              <option key={r.code} value={r.code}>
-                {r.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="access-activation">
-          <input
-            type="checkbox"
-            name="active"
-            checked={active}
-            onChange={(e) => setActive(e.target.checked)}
-          />
-          <span>
-            <strong>اجازهٔ ورود به مرکز</strong>
-            <small>با غیرفعال کردن، نشست این عضو بسته می‌شود.</small>
-          </span>
-        </label>
-      </fieldset>
-      <div className="access-permission-heading">
-        <div>
-          <h3>اختیارهای کاربر</h3>
-          <p>اختیارهای نقش به‌صورت خودکار اعمال می‌شوند.</p>
-        </div>
-        <span>
-          {new Set([...inherited, ...grants]).size.toLocaleString("fa")} اختیار
-          منتخب
-        </span>
+            تغییر رمز عبور
+            <span aria-hidden="true" />
+          </button>
+        )}
       </div>
-      <label className="access-search">
-        <span>جست‌وجوی مجوز</span>
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="جست‌وجو در عنوان اختیارها…"
-        />
-      </label>
-      <div className="access-browser">
-        <nav className="access-categories" aria-label="حوزه‌های دسترسی">
-          {categories.map((c) => (
-            <button
-              type="button"
-              className={category === c && !search ? "selected" : ""}
-              aria-pressed={category === c && !search}
-              key={c}
-              onClick={() => {
-                setCategory(c);
-                setSearch("");
-              }}
-            >
-              <span>{c}</span>
-              <small>
-                {permissions
-                  .filter((p) => p.category === c)
-                  .length.toLocaleString("fa")}
-              </small>
-            </button>
-          ))}
-        </nav>
+      <div id={passwordId} hidden={!showPasswordForm}>
+        {canEdit && showPasswordForm && (
+          <PasswordForm center={center} username={member.username} />
+        )}
+      </div>
+      <form aria-label={member.name} onSubmit={save}>
         <fieldset
-          className="access-options"
+          className="access-settings"
           disabled={!canEdit || busy || stale}
         >
-          <legend>{search ? "نتیجهٔ جست‌وجو" : category}</legend>
-          {visible.length ? (
-            visible.map((p) => {
-              const fromRole = inherited.includes(p.code);
-              return (
-                <label
-                  key={p.code}
-                  className={
-                    "access-option " +
-                    (fromRole || grants.includes(p.code) ? "checked" : "")
-                  }
-                >
-                  <input
-                    type="checkbox"
-                    checked={fromRole || grants.includes(p.code)}
-                    disabled={fromRole || p.scope === "system"}
-                    onChange={() =>
-                      setGrants((values) =>
-                        values.includes(p.code)
-                          ? values.filter((v) => v !== p.code)
-                          : [...values, p.code],
-                      )
-                    }
-                  />
-                  <span>
-                    <strong>{p.title}</strong>
-                    <small>
-                      {fromRole
-                        ? "دریافت‌شده از نقش"
-                        : p.scope === "assigned"
-                          ? "محدود به رکوردهای مرتبط"
-                          : p.scope === "system"
-                            ? "ویژهٔ مدیر سامانه"
-                            : "در محدودهٔ این مرکز"}
-                    </small>
-                  </span>
-                  <em>{p.implemented ? "آماده" : "فاز آینده"}</em>
-                </label>
-              );
-            })
-          ) : (
-            <p>اختیاری با این عبارت پیدا نشد.</p>
-          )}
+          <label className="access-role">
+            نقش در این مرکز
+            <select
+              name="role"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+            >
+              {roles.map((r) => (
+                <option key={r.code} value={r.code}>
+                  {r.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="access-activation">
+            <input
+              type="checkbox"
+              name="active"
+              checked={active}
+              onChange={(e) => setActive(e.target.checked)}
+            />
+            <span>
+              <strong>اجازهٔ ورود به مرکز</strong>
+              <small>با غیرفعال کردن، نشست این عضو بسته می‌شود.</small>
+            </span>
+          </label>
         </fieldset>
-      </div>
-      <div className="access-footer">
-        <p role="status">
-          {message || "تغییرات پس از ثبت روی دسترسی عضو اعمال می‌شوند."}
-        </p>
-        {canEdit && (
-          <button disabled={busy || stale}>
-            {busy ? "در حال ثبت…" : "ثبت تغییرات"}
-          </button>
-        )}
-        {stale && (
-          <button type="button" onClick={() => location.reload()}>
-            بازخوانی اطلاعات
-          </button>
-        )}
-      </div>
-    </form>
+        <div className="access-permission-heading">
+          <div>
+            <h3>اختیارهای کاربر</h3>
+            <p>اختیارهای نقش به‌صورت خودکار اعمال می‌شوند.</p>
+          </div>
+          <span>
+            {new Set([...inherited, ...grants]).size.toLocaleString("fa")} اختیار
+            منتخب
+          </span>
+        </div>
+        <label className="access-search">
+          <span>جست‌وجوی مجوز</span>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="جست‌وجو در عنوان اختیارها…"
+          />
+        </label>
+        <div className="access-browser">
+          <nav className="access-categories" aria-label="حوزه‌های دسترسی">
+            {categories.map((c) => (
+              <button
+                type="button"
+                className={category === c && !search ? "selected" : ""}
+                aria-pressed={category === c && !search}
+                key={c}
+                onClick={() => {
+                  setCategory(c);
+                  setSearch("");
+                }}
+              >
+                <span>{c}</span>
+                <small>
+                  {permissions
+                    .filter((p) => p.category === c)
+                    .length.toLocaleString("fa")}
+                </small>
+              </button>
+            ))}
+          </nav>
+          <fieldset
+            className="access-options"
+            disabled={!canEdit || busy || stale}
+          >
+            <legend>{search ? "نتیجهٔ جست‌وجو" : category}</legend>
+            {visible.length ? (
+              visible.map((p) => {
+                const fromRole = inherited.includes(p.code);
+                return (
+                  <label
+                    key={p.code}
+                    className={
+                      "access-option " +
+                      (fromRole || grants.includes(p.code) ? "checked" : "")
+                    }
+                  >
+                    <input
+                      type="checkbox"
+                      checked={fromRole || grants.includes(p.code)}
+                      disabled={fromRole || p.scope === "system"}
+                      onChange={() =>
+                        setGrants((values) =>
+                          values.includes(p.code)
+                            ? values.filter((v) => v !== p.code)
+                            : [...values, p.code],
+                        )
+                      }
+                    />
+                    <span>
+                      <strong>{p.title}</strong>
+                      <small>
+                        {fromRole
+                          ? "دریافت‌شده از نقش"
+                          : p.scope === "assigned"
+                            ? "محدود به رکوردهای مرتبط"
+                            : p.scope === "system"
+                              ? "ویژهٔ مدیر سامانه"
+                              : "در محدودهٔ این مرکز"}
+                      </small>
+                    </span>
+                    <em>{p.implemented ? "آماده" : "فاز آینده"}</em>
+                  </label>
+                );
+              })
+            ) : (
+              <p>اختیاری با این عبارت پیدا نشد.</p>
+            )}
+          </fieldset>
+        </div>
+        <div className="access-footer">
+          <p role="status">
+            {message || "تغییرات پس از ثبت روی دسترسی عضو اعمال می‌شوند."}
+          </p>
+          {canEdit && (
+            <button disabled={busy || stale}>
+              {busy ? "در حال ثبت…" : "ثبت تغییرات"}
+            </button>
+          )}
+          {stale && (
+            <button type="button" onClick={() => location.reload()}>
+              بازخوانی اطلاعات
+            </button>
+          )}
+        </div>
+      </form>
+    </section>
   );
 }

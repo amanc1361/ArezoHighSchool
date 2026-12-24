@@ -5,7 +5,6 @@ import { RecordActions } from "../../../../../features/deletion/RecordActions";
 import { DeleteButton } from "../../../../../features/deletion/DeleteButton";
 import { PageHeader } from "../../../../../features/workspace/PageHeader";
 import { InviteMember } from "../../../../../features/identity/InviteMember";
-import { PasswordForm } from "../../../../../features/identity/PasswordForm";
 import Link from "next/link";
 import {
   membershipDirectory,
@@ -37,7 +36,7 @@ export default async function MembersPage({
   if (!directory) return <p>دسترسی مشاهدهٔ اعضای این مرکز را ندارید.</p>;
   const pages = Math.max(1, Math.ceil(directory.total / directory.pageSize));
   return (
-    <section className="stack">
+    <section className={query.user && !query.create ? "stack member-page" : "stack"}>
       <PageHeader
         title={
           query.create
@@ -79,18 +78,14 @@ export default async function MembersPage({
         <>
           {directory.members.length ? (
             directory.members.map((member) => (
-              <div className="member-detail" key={member.username + "-" + member.revision}>
-                {workspace?.grants.includes("members.manage") && (
-                  <PasswordForm center={center} username={member.username} />
-                )}
                 <MemberForm
+                  key={member.username + "-" + member.revision}
                   canEdit={!!workspace?.grants.includes("members.manage")}
                   center={center}
                   member={member}
                   roles={directory.roles}
                   permissions={directory.permissions}
                 />
-              </div>
             ))
           ) : (
             <p className="card">عضو پیدا نشد.</p>
