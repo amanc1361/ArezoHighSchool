@@ -36,14 +36,55 @@
   .record-list-total { padding: 2px 9px; border-radius: 6px; background: var(--selected); color: var(--action); font-size: .78rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .record-list-context p { margin: 0; color: var(--secondary); font-size: .8rem; }
   .record-list-tools { border-block-start: 1px solid var(--border); background: var(--surface); }
-  .record-list-local-tools { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+  .record-list-local-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .record-list-local-tools label { display: grid; gap: 6px; font-size: .8rem; color: var(--secondary); min-inline-size: 0; }
   .record-list-search { flex: 1 1 240px; max-inline-size: 460px; }
   .record-list-filter { flex: 0 1 220px; }
   .record-list-filter select { max-inline-size: 100%; }
-  .record-list-input { position: relative; display: flex; align-items: center; min-inline-size: 0; }
-  .record-list-input > svg { position: absolute; inset-inline-start: 12px; inline-size: 18px; block-size: 18px; color: var(--secondary); pointer-events: none; }
-  .workspace-shell .workspace-body .record-list-input input { padding-inline-start: 38px; inline-size: 100%; min-inline-size: 0; }
+  .record-list-input {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    background: var(--surface);
+    border: 1px solid var(--control-border);
+    border-radius: var(--control-radius);
+  }
+  .record-list-input > svg {
+    flex: none;
+    inline-size: 18px;
+    block-size: 18px;
+    margin-inline: 12px 8px;
+    color: var(--secondary);
+    pointer-events: none;
+  }
+  .workspace-shell .workspace-body .record-list .record-list-input > input[type="search"] {
+    flex: 1;
+    inline-size: 0;
+    min-inline-size: 0;
+    min-block-size: 42px;
+    padding-block: 4px;
+    padding-inline: 0 12px;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+  }
+  .record-list-input > input::-webkit-search-cancel-button { display: none; }
+  .record-list-input:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .workspace-shell .workspace-body .record-list .record-search-clear {
+    flex: none;
+    inline-size: 44px;
+    min-block-size: 42px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: var(--action);
+    font-size: 1.25rem;
+  }
+  .workspace-shell .workspace-body .record-list .record-search-clear:hover { background: var(--selected); }
   .workspace-shell .workspace-body .record-list-clear { background: transparent; color: var(--action); border: 1px solid var(--border); }
   .record-list-columns, .record-row { display: grid; grid-template-columns: var(--record-columns); align-items: center; gap: 12px 20px; }
   .record-list-columns { padding: 11px 20px; color: var(--secondary); background: var(--canvas); border-block: 1px solid var(--border); font-size: .78rem; }

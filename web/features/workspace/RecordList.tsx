@@ -39,6 +39,7 @@ export function RecordList({
 }) {
   const id = useId();
   const sheet = useRef<HTMLDialogElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const pathname = usePathname();
   const params = useSearchParams();
   const routeQuery = search ? (params.get("listSearch") || "").slice(0, 100) : "";
@@ -76,6 +77,13 @@ export function RecordList({
   );
   const localFilter = !!normalized || !!filter;
   const hasInput = !!query || !!filter;
+  const showSearch = search && (items.length > 0 || !!query);
+
+  function clearSearch() {
+    setQuery("");
+    remember("listSearch", "");
+    searchInput.current?.focus();
+  }
   const displayedColumns = columns.filter((_, index) =>
     layout === "simple" ? index === 0 || index === 3 : layout === "metadata" ? index === 0 || index === 1 : layout === "details" ? index !== 2 : layout === "readonly" ? index !== 3 : true,
   );
@@ -93,25 +101,31 @@ export function RecordList({
         </div>
         <p id={id + "-results"} role="status" aria-atomic="true">{resultSummary}</p>
       </header>
-      {(toolbar || search || filters.length > 0) && (
+      {(toolbar || showSearch || filters.length > 0) && (
         <div className="record-list-tools">
           {toolbar}
-          {(search || filters.length > 0) && (
+          {(showSearch || filters.length > 0) && (
             <div className="record-list-local-tools">
-              {search && (
-                <label className="record-list-search" htmlFor={id + "-search"}>
-                  <span>جست‌وجو در این صفحه</span>
-                  <span className="record-list-input">
+              {showSearch && (
+                <div className="record-list-search">
+                  <div className="record-list-input">
                     <NavIcon name="search" />
                     <input
-                      id={id + "-search"} type="search" maxLength={100}
+                      ref={searchInput}
+                      id={id + "-search"} type="search" maxLength={100} data-record-search
+                      aria-label="جست‌وجو در این صفحه"
                       value={query} onChange={(e) => setQuery(e.target.value)}
                       onBlur={() => remember("listSearch", query.trim())}
-                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); remember("listSearch", query.trim()); } }}
-                      aria-describedby={id + "-results"} placeholder="عنوان یا مشخصات…"
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape" && query) { e.preventDefault(); clearSearch(); }
+                        if (e.key === "Enter") { e.preventDefault(); remember("listSearch", query.trim()); }
+                      }}
+                      aria-describedby={id + "-results"} placeholder="جست‌وجو در این صفحه…"
                     />
-                  </span>
-                </label>
+                    {query && <button type="button" className="record-search-clear" aria-label="پاک‌کردن جست‌وجو"
+                      onClick={clearSearch}><span aria-hidden="true">×</span></button>}
+                  </div>
+                </div>
               )}
               {filters.length > 0 && (
                 <>
@@ -147,7 +161,7 @@ export function RecordList({
                   </DialogPortal>
                 </>
               )}
-              {hasInput && <button className="record-list-clear" type="button" onClick={clear}>پاک‌کردن فیلتر</button>}
+              {filter && <button className="record-list-clear" type="button" onClick={clear}>پاک‌کردن فیلتر</button>}
             </div>
           )}
         </div>

@@ -15,7 +15,7 @@ export default async function Regrading({ params, searchParams }: {
   const root = `/workspace/${encodeURIComponent(center)}/regrading`;
   const data = await candidateData<components["schemas"]["RegradeCatalog"]>(center, "/regrading?" + new URLSearchParams(query));
   if (!data) return <p>برای بازتصحیح، هر دو اختیار «بازتصحیح نتایج» و «مشاهدهٔ کلید» لازم است.</p>;
-  return <section className="stack record-directory-page">
+  return <section className="stack record-directory-page regrade-directory">
     <PageHeader title="اصلاح کلید و بازتصحیح" description="پیش‌نمایش اثر تغییر کلید، تأیید مستقل و حفظ کارنامه‌های منتشرشده" />
     <RecordList key={data.page} title="آزمون‌های قابل بازتصحیح" total={data.total} page={data.page} pageSize={data.pageSize}
       search columns={["آزمون", "پاسخ‌برگ تحویل‌شده", "کلید فعلی", "عملیات"]}

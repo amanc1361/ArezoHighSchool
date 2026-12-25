@@ -164,3 +164,26 @@
 }
 
 .marking-progress { display: grid; gap: .35rem; }
+
+.workspace-shell .workspace-body > .regrade-directory { gap: 12px; }
+.regrade-directory .record-list-context,
+.regrade-directory .record-list-tools { padding: 10px 12px; }
+.regrade-directory .record-list-context { background: transparent; border: 0; }
+.regrade-directory .record-list-context p:empty { display: none; }
+.regrade-directory .record-list-empty {
+  justify-items: start;
+  text-align: start;
+  gap: 4px;
+  padding: 12px;
+}
+.regrade-directory .record-list-empty-icon { display: none; }
+.regrade-directory .record-list-search { max-inline-size: 360px; }
+@media (min-width: 900px) {
+  .regrade-directory .record-list:has(.record-list-tools) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(230px, 360px);
+    align-items: center;
+  }
+  .regrade-directory .record-list > :not(.record-list-context, .record-list-tools) { grid-column: 1 / -1; }
+  .regrade-directory .record-list-tools { border-block-start: 0; border-radius: var(--control-radius); }
+}
