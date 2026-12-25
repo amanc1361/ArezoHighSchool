@@ -174,9 +174,9 @@ export function AppealPanel({
               value={question}
               onChange={(e) => Q(e.target.value)}
             >
-              {eligible.map((r, i) => (
+              {eligible.map((r) => (
                 <option key={r.questionId} value={r.questionId}>
-                  {(i + 1).toLocaleString("fa")} · {r.prompt}
+                  {(report.rows.indexOf(r) + 1).toLocaleString("fa")} · {r.prompt}
                 </option>
               ))}
             </select>

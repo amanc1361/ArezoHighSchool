@@ -619,3 +619,5 @@
 .exam-editor h2[tabindex="-1"]:focus { outline: none; }
 .exam-tabs { flex-wrap: wrap; }
 .exam-assembly > fieldset { display: grid; gap: 1rem; }
+
+.exam-queue-link { display: inline-flex; align-items: center; min-block-size: var(--control); }

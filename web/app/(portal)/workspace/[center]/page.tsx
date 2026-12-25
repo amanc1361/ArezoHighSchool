@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { SchoolDay } from "../../../../features/workspace/SchoolDay";
 import Link from "next/link";
 import { PageHeader } from "../../../../features/workspace/PageHeader";
 import { workspaceShortcuts } from "../../../../features/workspace/shortcuts";
@@ -49,6 +51,7 @@ export default async function WorkspacePage({ params }: {
   const primary = quick[0] ?? entries.find((item) => !item.href.endsWith("/sms")) ?? entries[0];
   const welcome = welcomeText(primary?.href, workspace.hasFamilyLinks);
 
+  const showSchoolDay = ["admin", "deputy"].includes(workspace.role) && entries.some((item) => item.href.endsWith("/attendance/daily"));
   const dailyStaff = workspace.role !== "student" && workspace.role !== "guardian" && (entries.some((e) => e.href.endsWith("/attendance")) || entries.some((e) => e.href.endsWith("/classroom")));
   const dailyStudent = workspace.role === "student";
   return (
@@ -57,9 +60,12 @@ export default async function WorkspacePage({ params }: {
         title={workspace.role === "admin" ? "پیشخوان مدیریت" : "میز کار " + workspace.roleTitle}
         description={"سلام " + workspace.name + "، به " + workspace.center.title + " خوش آمدید."}
       />
+      {showSchoolDay && <Suspense fallback={<p role="status">دریافت گزارش امروز مدرسه…</p>}>
+        <SchoolDay center={center} deputy={workspace.role === "deputy"} />
+      </Suspense>}
       {dailyStaff && <Today center={center} attendance={entries.some((e) => e.href.endsWith("/attendance"))} classroom={entries.some((e) => e.href.endsWith("/classroom"))} />}
       {dailyStudent && <LearnerToday center={center} classroom={entries.some((e) => e.href.endsWith("/classroom"))} exams={entries.some((e) => e.href.endsWith("/exams"))} />}
-      {!dailyStaff && !dailyStudent && <section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
+      {!dailyStaff && !dailyStudent && !showSchoolDay && <section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
         <div className="dashboard-welcome-copy">
           <h2 id="dashboard-welcome-title">{welcome[0]}</h2>
           <p>{welcome[1]}</p>
@@ -68,8 +74,8 @@ export default async function WorkspacePage({ params }: {
           </Link>}
         </div>
       </section>}
-      {(dailyStaff || dailyStudent ? quick.length > 0 : quick.length > 1) && <nav className="dashboard-shortcuts" aria-label="دسترسی‌های پرکاربرد">
-        {quick.slice(dailyStaff || dailyStudent ? 0 : 1).map((item) => <Link href={item.href} key={item.href}>
+      {(dailyStaff || dailyStudent || showSchoolDay ? quick.length > 0 : quick.length > 1) && <nav className="dashboard-shortcuts" aria-label="دسترسی‌های پرکاربرد">
+        {quick.slice(dailyStaff || dailyStudent || showSchoolDay ? 0 : 1).map((item) => <Link href={item.href} key={item.href}>
           <strong>{item.title}</strong><span aria-hidden>←</span>
         </Link>)}
       </nav>}

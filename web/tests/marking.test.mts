@@ -203,7 +203,7 @@ test(
         .waitFor();
       await p.goto(`/workspace/school/marking?exam=${draft.id}`);
       await p
-        .getByRole("link", { name: "بررسی و ارزیابی", exact: true })
+        .getByRole("link", { name: /^بررسی پاسخ‌برگ / })
         .click();
       await p.waitForURL("**/marking/*");
       const sheetID = p.url().split("/").at(-1)!,
@@ -227,17 +227,19 @@ test(
         (await p.request.get(markAPI + "/images/" + imageID)).status(),
         200,
       );
-      const criterion = p.getByRole("textbox", { name: /روش — از/ });
+      const criterion = p.getByRole("textbox", { name: /روش.*از/ });
       await criterion.fill("۰٫۵۰");
+      await p.getByText("افزودن بازخورد برای هنرجو").click();
       await p
-        .getByLabel("بازخورد قابل مشاهده در کارنامه", { exact: true })
+        .getByLabel("بازخورد در کارنامه", { exact: true })
         .fill("شرح روش نیاز به تکمیل دارد.");
+      if (!await p.getByLabel("توضیح تکمیلی (اختیاری)").isVisible()) await p.getByText("دلیل ثبت در سابقه").click();
       await p
-        .getByLabel("دلیل ارزیابی یا اصلاح (الزامی)", { exact: true })
+        .getByLabel("توضیح تکمیلی (اختیاری)", { exact: true })
         .fill("ارزیابی نخست");
       assert.equal(
         await p
-          .getByRole("button", { name: "انتشار نسخهٔ کارنامه", exact: true })
+          .getByRole("button", { name: "بررسی نمره‌ها و کارنامه", exact: true })
           .isEnabled(),
         false,
       );
@@ -251,14 +253,14 @@ test(
         } else await route.continue();
       });
       await p
-        .getByRole("button", { name: "ذخیرهٔ ارزیابی", exact: true })
+        .getByRole("button", { name: "فقط ذخیرهٔ نمره", exact: true })
         .click();
       await p
-        .getByRole("button", { name: "تلاش دوبارهٔ ارزیابی", exact: true })
+        .getByRole("button", { name: "پیگیری ثبت نمره", exact: true })
         .waitFor();
       assert.equal(await criterion.inputValue(), "۰٫۵۰");
       await p
-        .getByRole("button", { name: "تلاش دوبارهٔ ارزیابی", exact: true })
+        .getByRole("button", { name: "پیگیری ثبت نمره", exact: true })
         .click();
       await p
         .getByRole("status")
@@ -267,66 +269,66 @@ test(
       await p.unroute("**/marking/" + sheetID + "/assess/*");
       const tab = await p.context().newPage();
       await tab.goto(p.url());
+      await tab.getByLabel("سؤال برای تصحیح").selectOption({index: 0});
       await tab.waitForFunction(
         () =>
           (document.getElementById("criterion-p") as HTMLInputElement)
             ?.value === "0.5",
       );
-      const tasks = p
-        .getByRole("navigation", { name: "سؤال‌های ارزیابی دستی" })
-        .getByRole("button");
-      await tasks.nth(1).click();
-      await p.getByRole("textbox", { name: /روش — از/ }).fill("۰");
+      const tasks = p.getByLabel("سؤال برای تصحیح");
+      await tasks.selectOption({index: 1});
+      await p.getByRole("textbox", { name: /روش.*از/ }).fill("۰");
+      if (!await p.getByLabel("توضیح تکمیلی (اختیاری)").isVisible()) await p.getByText("دلیل ثبت در سابقه").click();
       await p
-        .getByLabel("دلیل ارزیابی یا اصلاح (الزامی)", { exact: true })
+        .getByLabel("توضیح تکمیلی (اختیاری)", { exact: true })
         .fill("فایل فاقد شرح کافی است");
       await p
-        .getByRole("button", { name: "ذخیرهٔ ارزیابی", exact: true })
+        .getByRole("button", { name: "فقط ذخیرهٔ نمره", exact: true })
         .click();
       await p
         .getByRole("status")
         .filter({ hasText: "ارزیابی ذخیره شد" })
         .waitFor();
-      await tab.getByRole("textbox", { name: /روش — از/ }).fill("۰٫۴۰");
+      await tab.getByRole("textbox", { name: /روش.*از/ }).fill("۰٫۴۰");
       await tab
-        .getByLabel("دلیل ارزیابی یا اصلاح (الزامی)", { exact: true })
+        .getByLabel("دلیل اصلاح نمره (الزامی)", { exact: true })
         .fill("ارزیابی هم‌زمان");
       const waitConflict = tab.waitForResponse(
         (r) => r.url().includes("/assess/") && r.request().method() === "POST",
       );
       await tab
-        .getByRole("button", { name: "ذخیرهٔ ارزیابی", exact: true })
+        .getByRole("button", { name: "فقط ذخیرهٔ نمره", exact: true })
         .click();
       assert.equal((await waitConflict).status(), 409);
       assert.equal(
-        await tab.getByRole("textbox", { name: /روش — از/ }).inputValue(),
+        await tab.getByRole("textbox", { name: /روش.*از/ }).inputValue(),
         "۰٫۴۰",
       );
-      await tab.getByText("بازخوانی ارزیابی", { exact: true }).click();
       await tab
         .getByRole("checkbox", {
-          name: "از پیش‌نویس این پنجره صرف‌نظر می‌کنم.",
+          name: "از تغییرات تأییدنشدهٔ این پنجره صرف‌نظر می‌کنم.",
         })
         .check();
       await tab
-        .getByRole("button", { name: "بازخوانی وضعیت ثبت‌شده", exact: true })
+        .getByRole("button", { name: "دریافت وضعیت ذخیره‌شده", exact: true })
         .click();
       await tab
         .getByRole("status")
         .filter({ hasText: "وضعیت ثبت‌شده بازخوانی شد" })
         .waitFor();
       assert.equal(
-        await tab.getByRole("textbox", { name: /روش — از/ }).inputValue(),
+        await tab.getByRole("textbox", { name: /روش.*از/ }).inputValue(),
         "0.5",
       );
       await tab.close();
-      await tasks.nth(2).click();
-      await p.getByRole("textbox", { name: /خلاقیت — از/ }).fill("۱");
+      await tasks.selectOption({index: 2});
+      await p.getByRole("textbox", { name: /خلاقیت.*از/ }).fill("۱");
+      if (!await p.getByLabel("توضیح تکمیلی (اختیاری)").isVisible()) await p.getByText("دلیل ثبت در سابقه").click();
       await p
-        .getByLabel("دلیل ارزیابی یا اصلاح (الزامی)", { exact: true })
+        .getByLabel("توضیح تکمیلی (اختیاری)", { exact: true })
         .fill("ارزیابی اثر");
       await p
-        .getByRole("button", { name: "ذخیرهٔ ارزیابی", exact: true })
+        .getByRole("button", { name: "فقط ذخیرهٔ نمره", exact: true })
         .click();
       await p
         .getByRole("status")
@@ -345,12 +347,14 @@ test(
         });
       }
       async function release(reason: string) {
+        await p.getByRole("button", { name: "بررسی نمره‌ها و کارنامه", exact: true }).click();
+        await p.getByText("زمان انتشار و توضیح سابقه", { exact: true }).click();
         await p
-          .getByLabel("دلیل انتشار (الزامی)", { exact: true })
+          .getByLabel("توضیح صدور (اختیاری)", { exact: true })
           .fill(reason);
         await p
           .getByRole("checkbox", {
-            name: "نمره‌ها را بررسی کردم و انتشار این نسخه را تأیید می‌کنم.",
+            name: "نمره‌ها را بررسی کردم و نمایش این کارنامه به دانش‌آموز را تأیید می‌کنم.",
           })
           .check();
         const wait = p.waitForResponse(
@@ -358,7 +362,7 @@ test(
             r.url().endsWith("/publish") && r.request().method() === "POST",
         );
         await p
-          .getByRole("button", { name: "انتشار نسخهٔ کارنامه", exact: true })
+          .getByRole("button", { name: "تأیید و صدور کارنامه", exact: true })
           .click();
         const r = await wait;
         assert.equal(r.status(), 200, await r.text());
@@ -368,18 +372,19 @@ test(
       assert.equal(first.score100, 850);
       await learner.reload();
       await learner
-        .getByRole("heading", { name: "کارنامهٔ نسخهٔ ۱", exact: true })
+        .getByText("کارنامهٔ نسخهٔ ۱", { exact: true })
         .waitFor();
       let result = await (await learner.request.get(api + "/result")).json();
       assert.ok(!JSON.stringify(result).includes("PRIVATE"));
       assert.equal(result.report.score100, 850);
-      await tasks.nth(0).click();
-      await p.getByRole("textbox", { name: /روش — از/ }).fill("۰٫۴۰");
+      await p.getByRole("button", { name: "تصحیح پاسخ‌ها", exact: true }).click();
+      await tasks.selectOption({index: 0});
+      await p.getByRole("textbox", { name: /روش.*از/ }).fill("۰٫۴۰");
       await p
-        .getByLabel("دلیل ارزیابی یا اصلاح (الزامی)", { exact: true })
+        .getByLabel("دلیل اصلاح نمره (الزامی)", { exact: true })
         .fill("اصلاح مستند روش");
       await p
-        .getByRole("button", { name: "ذخیرهٔ ارزیابی", exact: true })
+        .getByRole("button", { name: "فقط ذخیرهٔ نمره", exact: true })
         .click();
       await p
         .getByRole("status")
@@ -392,15 +397,16 @@ test(
       assert.equal(second.score100, 840);
       await learner.reload();
       await learner
-        .getByRole("heading", { name: "کارنامهٔ نسخهٔ ۲", exact: true })
+        .getByText("کارنامهٔ نسخهٔ ۲", { exact: true })
         .waitFor();
       await learner.screenshot({
         path: dir + "/result-390.png",
         fullPage: true,
       });
+      await learner.getByText("نسخه‌های کارنامه", {exact: true}).click();
       await learner.getByRole("link", { name: "نسخهٔ ۱", exact: true }).click();
       await learner
-        .getByRole("heading", { name: "کارنامهٔ نسخهٔ ۱", exact: true })
+        .getByText("کارنامهٔ نسخهٔ ۱", { exact: true })
         .waitFor();
       const old = await (
         await learner.request.get(api + "/result?version=1")
