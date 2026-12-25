@@ -64,7 +64,7 @@ export default async function WorkspacePage({ params }: {
         <SchoolDay center={center} deputy={workspace.role === "deputy"} />
       </Suspense>}
       {dailyStaff && <Today center={center} attendance={entries.some((e) => e.href.endsWith("/attendance"))} classroom={entries.some((e) => e.href.endsWith("/classroom"))} />}
-      {dailyStudent && <LearnerToday center={center} classroom={entries.some((e) => e.href.endsWith("/classroom"))} exams={entries.some((e) => e.href.endsWith("/exams"))} />}
+      {dailyStudent && <LearnerToday center={center} agenda={entries.some((e) => e.href.endsWith("/calendar/agenda"))} classroom={entries.some((e) => e.href.endsWith("/classroom"))} exams={entries.some((e) => e.href.endsWith("/exams"))} />}
       {!dailyStaff && !dailyStudent && !showSchoolDay && <section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
         <div className="dashboard-welcome-copy">
           <h2 id="dashboard-welcome-title">{welcome[0]}</h2>

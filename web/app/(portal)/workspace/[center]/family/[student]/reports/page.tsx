@@ -11,7 +11,7 @@ export default async function Page({
   const { center, student } = await params;
   const query = await searchParams;
   const section = query.section === "learning" ? "learning" : "attendance";
-  const status = (section === "learning" ? ["overdue", "scored"] : ["absent"]).includes(query.status || "") ? query.status || "" : "";
+  const status = (section === "learning" ? ["overdue", "scored", "all_submitted", "not_submitted"] : ["absent", "late"]).includes(query.status || "") ? query.status || "" : "";
   const startsOn = safeDate(query.startsOn, ""), endsOn = safeDate(query.endsOn, "");
   const dates = startsOn && endsOn && startsOn <= endsOn ? { startsOn, endsOn } : {};
   return (
