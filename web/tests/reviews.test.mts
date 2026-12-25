@@ -186,32 +186,36 @@ test(
       );
       await p.goto(`/workspace/school/marking?exam=${draft.id}`);
       await p
-        .getByRole("link", { name: "بررسی و ارزیابی", exact: true })
+        .getByRole("link", { name: /^بررسی پاسخ‌برگ / })
         .click();
       await p.waitForURL("**/marking/*");
       const sheetID = p.url().split("/").at(-1)!,
         markAPI = `/api/centers/school/marking/${sheetID}`;
-      await p.getByRole("textbox", { name: /روش — از/ }).fill("۰٫۴۰");
+      await p.getByRole("textbox", { name: /روش.*از/ }).fill("۰٫۴۰");
+      await p.getByText("افزودن بازخورد برای هنرجو").click();
       await p
-        .getByLabel("بازخورد قابل مشاهده در کارنامه", { exact: true })
+        .getByLabel("بازخورد در کارنامه", { exact: true })
         .fill("ارزیابی اولیه");
+      if (!await p.getByLabel("توضیح تکمیلی (اختیاری)").isVisible()) await p.getByText("دلیل ثبت در سابقه").click();
       await p
-        .getByLabel("دلیل ارزیابی یا اصلاح (الزامی)", { exact: true })
+        .getByLabel("توضیح تکمیلی (اختیاری)", { exact: true })
         .fill("ثبت اولیه");
       await p
-        .getByRole("button", { name: "ذخیرهٔ ارزیابی", exact: true })
+        .getByRole("button", { name: "فقط ذخیرهٔ نمره", exact: true })
         .click();
       await p
         .getByRole("status")
         .filter({ hasText: "ارزیابی ذخیره شد" })
         .waitFor();
       async function publish(reason: string) {
+        await p.getByRole("button", { name: "بررسی نمره‌ها و کارنامه", exact: true }).click();
+        await p.getByText("زمان انتشار و توضیح سابقه", { exact: true }).click();
         await p
-          .getByLabel("دلیل انتشار (الزامی)", { exact: true })
+          .getByLabel("توضیح صدور (اختیاری)", { exact: true })
           .fill(reason);
         await p
           .getByRole("checkbox", {
-            name: "نمره‌ها را بررسی کردم و انتشار این نسخه را تأیید می‌کنم.",
+            name: "نمره‌ها را بررسی کردم و نمایش این کارنامه به دانش‌آموز را تأیید می‌کنم.",
           })
           .check();
         const wait = p.waitForResponse(
@@ -219,7 +223,7 @@ test(
             r.url().endsWith("/publish") && r.request().method() === "POST",
         );
         await p
-          .getByRole("button", { name: "انتشار نسخهٔ کارنامه", exact: true })
+          .getByRole("button", { name: "تأیید و صدور کارنامه", exact: true })
           .click();
         const response = await wait;
         assert.equal(response.status(), 200, await response.text());
@@ -227,14 +231,16 @@ test(
       }
       const first = await publish("انتشار اولیه");
       assert.equal(first.score100, 40);
+      await p.getByRole("button", { name: "تصحیح پاسخ‌ها", exact: true }).click();
+      await p.getByText("ارجاع سؤال به بازبین مستقل").click();
       await p
-        .getByLabel("دلیل ارزیابی یا اصلاح (الزامی)", { exact: true })
+        .getByLabel("دلیل بازبینی", { exact: true })
         .fill("بازبینی مستقل مورد نیاز است");
       const waitRequest = p.waitForResponse((r) =>
         r.url().endsWith("/review/" + question.id),
       );
       await p
-        .getByRole("button", { name: "درخواست بازبینی مستقل", exact: true })
+        .getByRole("button", { name: "ارسال به بازبین مستقل", exact: true })
         .click();
       const req = await waitRequest;
       assert.equal(req.status(), 200);
@@ -249,7 +255,7 @@ test(
         .filter({ hasText: "درخواست بازبینی مستقل ثبت شد" })
         .waitFor();
       assert.equal(
-        await p.getByRole("textbox", { name: /روش — از/ }).isEnabled(),
+        await p.getByRole("textbox", { name: /روش.*از/ }).isEnabled(),
         false,
       );
       const reviewAPI = `/api/centers/school/reviews/${round.id}`;
@@ -343,8 +349,9 @@ test(
       assert.equal(second.score100, 50);
       await learner.goto(`/workspace/school/attempts/${attempt.id}/result`);
       await learner
-        .getByRole("heading", { name: "کارنامهٔ نسخهٔ ۲", exact: true })
+        .getByText("کارنامهٔ نسخهٔ ۲", { exact: true })
         .waitFor();
+      await learner.locator("summary").filter({hasText:"درخواست بررسی نمره"}).click();
       await learner
         .getByLabel("توضیح اعتراض (الزامی)", { exact: true })
         .fill("درخواست بررسی دوبارهٔ بارم روش");
@@ -409,7 +416,7 @@ test(
       assert.equal(third.score100, 70);
       await learner.reload();
       await learner
-        .getByRole("heading", { name: "کارنامهٔ نسخهٔ ۳", exact: true })
+        .getByText("کارنامهٔ نسخهٔ ۳", { exact: true })
         .waitFor();
       await learner.screenshot({
         path: dir + "/result-390.png",

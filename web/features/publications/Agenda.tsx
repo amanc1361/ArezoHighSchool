@@ -127,8 +127,8 @@ export function Agenda({ center, canAttend = false }: { center: string; canAtten
     setBusy(false);
   }
   function step(direction: number) {
-    if (!start || !end) return;
-    const days = end <= addDays(start, 6) && end !== start ? 7 : 1;
+    if (!start || !end || end < start) return;
+    const days = 1 + (Date.parse(end) - Date.parse(start)) / 86400000;
     const from = addDays(start, direction * days), to = addDays(end, direction * days);
     range(from, to); void load(from, to);
   }
@@ -188,8 +188,8 @@ export function Agenda({ center, canAttend = false }: { center: string; canAtten
               {option.title}
             </button>
           ))}
-          <button type="button" disabled={!context || busy} onClick={() => step(-1)}>بازهٔ قبل</button>
-          <button type="button" disabled={!context || busy} onClick={() => step(1)}>بازهٔ بعد</button>
+          <button type="button" disabled={!context || busy || !start || !end || end < start} onClick={() => step(-1)}>بازهٔ قبل</button>
+          <button type="button" disabled={!context || busy || !start || !end || end < start} onClick={() => step(1)}>بازهٔ بعد</button>
           <span>تاریخ‌ها بر اساس زمان مرکز هستند.</span>
         </div>
       </div>
@@ -242,6 +242,10 @@ export function Agenda({ center, canAttend = false }: { center: string; canAtten
               end <= addDays(start, 6) && start !== end ? <div className={styles.week} aria-label="نمای هفتگی برنامه">
                 {Array.from({ length: 7 }, (_, i) => addDays(start, i)).filter((day) => day <= end).map((day) => <section key={day} className={styles.day}>
                   <h3>{new Date(day + "T12:00:00Z").toLocaleDateString("fa-IR", { weekday: "long", timeZone: "UTC" })} · {date(day)}</h3>
+                  <button type="button" className={styles.openDay} onClick={() => {
+                    range(day, day);
+                    void load(day, day);
+                  }}>نمای روزانهٔ {date(day)}</button>
                   <SessionCards items={data.items.filter((item) => item.date === day)} attendanceRoot={canAttend ? `/workspace/${encodeURIComponent(center)}/attendance/` : undefined} />
                 </section>)}
               </div> : <SessionCards items={data.items} attendanceRoot={canAttend ? `/workspace/${encodeURIComponent(center)}/attendance/` : undefined} />

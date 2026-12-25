@@ -6,11 +6,13 @@ import type { components } from "../identity/schema";
 type M = components["schemas"];
 export function QuestionPicker({
   center,
+  canAuthor,
   selected,
   change,
   disabled,
 }: {
   center: string;
+  canAuthor: boolean;
   selected: M["ExamSelection"][];
   change: (selected: M["ExamSelection"][]) => void;
   disabled: boolean;
@@ -20,6 +22,7 @@ export function QuestionPicker({
     [results, R] = useState<M["QuestionPage"] | null>(null),
     [error, E] = useState(""),
     [loading, L] = useState(false);
+  const [refresh, reload] = useState(0);
   useEffect(() => {
     const abort = new AbortController();
     L(true);
@@ -42,13 +45,17 @@ export function QuestionPicker({
         if (!abort.signal.aborted) L(false);
       });
     return () => abort.abort();
-  }, [center, search, page]);
+  }, [center, search, page, refresh]);
   return (
     <section className="exam-section">
       <div className="exam-section-heading">
         <h2>انتخاب سؤال از بانک</h2>
         <span>{selected.length.toLocaleString("fa")} انتخاب‌شده</span>
       </div>
+      {canAuthor && <div className="exam-builder-actions">
+        <a href={"/workspace/" + encodeURIComponent(center) + "/questions/new"} target="_blank" rel="noopener noreferrer">تألیف سؤال در زبانهٔ جدید</a>
+        <button type="button" disabled={loading} onClick={() => reload((n) => n + 1)}>بازخوانی بانک سؤال</button>
+      </div>}
       <label>
         جست‌وجوی سؤال
         <input

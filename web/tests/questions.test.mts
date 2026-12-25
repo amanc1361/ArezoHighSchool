@@ -51,6 +51,7 @@ test("تألیف سؤال تصویری، پیش‌نمایش، نسخهٔ تاز
           exact: true,
         })
         .fill(text);
+    await page.getByLabel("گزینهٔ صحیح ۱", { exact: true }).check();
     await chooseCatalog(page, "درس", refs.course.title);
     await page.getByLabel("مهارت", { exact: true }).fill("تحلیل تصویر");
     await page

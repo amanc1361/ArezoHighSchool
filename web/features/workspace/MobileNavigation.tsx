@@ -4,14 +4,15 @@ import Link from "next/link";
 import { Navigation, type Entry } from "./Navigation";
 import { Logout } from "../identity/Logout";
 
-export function MobileNavigation({ items }: { items: Entry[] }) {
+import { workspaceShortcuts } from "./shortcuts";
+
+export function MobileNavigation({ items, role }: { items: Entry[]; role: string }) {
   const [open, setOpen] = useState(false);
   const home = items[0];
-  const destinations = ["/classroom", "/attendance", "/tasks", "/family", "/exams", "/calendar/agenda"];
-  const primary = [
-    ...(home ? [{ ...home, title: "امروز" }] : []),
-    ...destinations.flatMap((suffix) => items.filter((item) => item.href.endsWith(suffix))).slice(0, 3).map((item) => ({ ...item, title: item.href.endsWith("/classroom") ? "درس‌ها" : item.href.endsWith("/attendance") ? "حضور" : item.href.endsWith("/tasks") ? "کارها" : item.href.endsWith("/family") ? "فرزندان" : item.href.endsWith("/exams") ? "آزمون‌ها" : "برنامه" })),
-  ];
+  const primary = home ? [
+    { ...home, title: "امروز" },
+    ...workspaceShortcuts(items, role, home.href).map((item) => ({ ...item, title: item.shortTitle })),
+  ] : [];
   const others = items.filter((item) => !primary.some((p) => p.href === item.href));
   return (
     <>

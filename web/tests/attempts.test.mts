@@ -123,7 +123,7 @@ test(
         p = await context.newPage();
       await login(p, "sara");
       await p.goto("/workspace/school/exams?q=" + encodeURIComponent(title));
-      await p.getByRole("link", { name: "ورود به آزمون", exact: true }).click();
+      await p.getByRole("link", { name: "ورود به آزمون " + title, exact: true }).click();
       await p.getByRole("button", { name: "شروع آزمون", exact: true }).click();
       await p.waitForURL("**/attempts/*");
       const id = p.url().split("/").at(-1)!,
@@ -142,20 +142,20 @@ test(
         } else await route.continue();
       });
       await p.getByRole("radio", { name: "ب", exact: true }).check();
-      await p.getByRole("button", { name: "ذخیرهٔ پاسخ", exact: true }).click();
+      await p.getByRole("button", { name: "فقط ذخیرهٔ پاسخ", exact: true }).click();
       await p
-        .getByRole("button", { name: "تلاش دوبارهٔ ذخیره", exact: true })
+        .getByRole("button", { name: "پیگیری ذخیره", exact: true })
         .waitFor();
       await p.reload();
       await p
-        .getByRole("button", { name: "تلاش دوبارهٔ ذخیره", exact: true })
+        .getByRole("button", { name: "پیگیری ذخیره", exact: true })
         .click();
       await p
         .getByRole("status")
-        .filter({ hasText: "پاسخ در سرور ذخیره شد" })
+        .filter({ hasText: "پاسخ ذخیره شد." })
         .waitFor();
       await p.unroute("**/api/centers/school/attempts/" + id);
-      const save = async (name = "ذخیرهٔ پاسخ") => {
+      const save = async (name = "فقط ذخیرهٔ پاسخ") => {
         const wait = p.waitForResponse(
           (r) => r.url().endsWith(api) && r.request().method() === "PUT",
         );
@@ -163,28 +163,28 @@ test(
         const r = await wait;
         assert.equal(r.status(), 200, await r.text());
         await p
-          .getByRole("button", { name: "ذخیرهٔ پاسخ", exact: true })
+          .getByRole("button", { name: "فقط ذخیرهٔ پاسخ", exact: true })
           .waitFor({ state: "visible" });
         await p
           .getByRole("status")
-          .filter({ hasText: "پاسخ در سرور ذخیره شد" })
+          .filter({ hasText: "پاسخ ذخیره شد." })
           .waitFor();
       };
       await save("ذخیره و سؤال بعدی");
       await p.getByRole("checkbox", { name: "الف", exact: true }).check();
       await context.setOffline(true);
-      await p.getByRole("button", { name: "ذخیرهٔ پاسخ", exact: true }).click();
+      await p.getByRole("button", { name: "فقط ذخیرهٔ پاسخ", exact: true }).click();
       await p
-        .getByRole("button", { name: "تلاش دوبارهٔ ذخیره", exact: true })
+        .getByRole("button", { name: "پیگیری ذخیره", exact: true })
         .waitFor();
       await context.setOffline(false);
       await p.reload();
       await p
-        .getByRole("button", { name: "تلاش دوبارهٔ ذخیره", exact: true })
+        .getByRole("button", { name: "پیگیری ذخیره", exact: true })
         .click();
       await p
         .getByRole("status")
-        .filter({ hasText: "پاسخ در سرور ذخیره شد" })
+        .filter({ hasText: "پاسخ ذخیره شد." })
         .waitFor();
       const tab = await context.newPage();
       await tab.goto(p.url());
@@ -195,7 +195,7 @@ test(
         (r) => r.url().endsWith(api) && r.request().method() === "PUT",
       );
       await tab
-        .getByRole("button", { name: "ذخیرهٔ پاسخ", exact: true })
+        .getByRole("button", { name: "فقط ذخیرهٔ پاسخ", exact: true })
         .click();
       assert.equal((await conflict).status(), 409);
       assert.equal(
@@ -204,7 +204,6 @@ test(
           .isChecked(),
         false,
       );
-      await tab.getByText("بازخوانی پاسخ‌برگ", { exact: true }).click();
       await tab
         .getByRole("checkbox", {
           name: "از پاسخ تأییدنشدهٔ این پنجره صرف‌نظر می‌کنم.",
@@ -293,6 +292,7 @@ test(
       assert.equal(Object.keys(state.answers).length, 10);
       assert.ok(!JSON.stringify(state).includes("PRIVATE"));
       assert.equal(state.files.length, 2);
+      await p.getByRole("button", { name: "بررسی پاسخ‌ها و تحویل آزمون", exact: true }).click();
       await p
         .getByRole("checkbox", {
           name: "پاسخ‌های ذخیره‌شده را بررسی کردم و آزمون را تحویل می‌دهم.",
@@ -302,7 +302,7 @@ test(
         .getByRole("button", { name: "تأیید و تحویل نهایی", exact: true })
         .click();
       await p
-        .getByRole("heading", { name: "رسید تحویل آزمون", exact: true })
+        .getByRole("heading", { name: "آزمون شما تحویل شد", exact: true })
         .waitFor();
       await p.screenshot({ path: dir + "/receipt-390.png", fullPage: true });
       const receipt = await (await p.request.get(api)).json();
@@ -314,7 +314,7 @@ test(
       assert.equal((await repeat.json()).receipt.id, receipt.receipt.id);
       await p.reload();
       await p
-        .getByRole("heading", { name: "رسید تحویل آزمون", exact: true })
+        .getByRole("heading", { name: "آزمون شما تحویل شد", exact: true })
         .waitFor();
       assert.deepEqual(errors, []);
       await fs.writeFile(

@@ -1,9 +1,12 @@
+import { QuickStatus } from "./QuickStatus";
 import { statuses, statusTitle, type Student, type Mark } from "./types";
 import styles from "./register.module.css";
 
 export function StudentRow({
   student,
   number,
+  selected,
+  onSelect,
   editable,
   readOnly,
   duration,
@@ -11,6 +14,8 @@ export function StudentRow({
 }: {
   student: Student;
   number: number;
+  selected: boolean;
+  onSelect: (checked: boolean) => void;
   editable: boolean;
   readOnly: boolean;
   duration: number;
@@ -21,6 +26,7 @@ export function StudentRow({
       <div className={styles.name}>
         <span aria-hidden="true">{number.toLocaleString("fa")}</span>
         <strong>{student.name}</strong>
+        {!readOnly && <input type="checkbox" aria-label={"انتخاب " + student.name} checked={selected} disabled={!editable} onChange={(e) => onSelect(e.target.checked)} />}
       </div>
       {readOnly ? (
         <span className={styles.readonly}>
@@ -30,10 +36,8 @@ export function StudentRow({
         </span>
       ) : (
         <div className={styles.status}>
-          <div className={styles.quickStatus} role="group" aria-label={"ثبت سریع حضور " + student.name}>
-            {statuses.filter((s) => ["present", "absent", "late"].includes(s.value)).map((s) => <button key={s.value} type="button" disabled={!editable} aria-pressed={student.status === s.value}
-              onClick={() => onChange({ status: s.value, lateMinutes: s.value === "late" ? (student.status === "late" ? student.lateMinutes : 1) : 0 })}>{s.value === "late" ? "تأخیر" : s.title}</button>)}
-          </div>
+          <QuickStatus name={student.name} value={student.status} disabled={!editable}
+            choose={(status) => onChange({ status, lateMinutes: status === "late" ? (student.status === "late" ? student.lateMinutes : 1) : 0 })} />
         <label>
           <span>وضعیت {student.name}</span>
           <select
@@ -57,8 +61,9 @@ export function StudentRow({
       )}
       {!readOnly && student.status === "late" && (
         <label className={styles.late}>
-          دقایق تأخیر {student.name}
+          دقیقه
           <input
+            aria-label={"دقایق تأخیر " + student.name}
             type="number"
             inputMode="numeric"
             required
@@ -73,7 +78,7 @@ export function StudentRow({
       )}
       {(!readOnly || student.note) && (
         <details className={styles.note}>
-          <summary>یادداشت {student.note ? "ثبت‌شده" : "اختیاری"}</summary>
+          <summary aria-label={"یادداشت " + student.name}>{student.note ? "دارای یادداشت" : "یادداشت"}</summary>
           {readOnly ? (
             <p>{student.note}</p>
           ) : (

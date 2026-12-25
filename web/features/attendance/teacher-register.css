@@ -1,0 +1,75 @@
+.teacher-register {
+  --unit: 4px;
+  --space: 8px;
+  --row-control: 36px;
+  --control-radius: 8px;
+  --radius: 8px;
+  --register-caption: .75rem;
+  --register-text: .875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+  min-inline-size: 0;
+}
+.teacher-register .teacher-status {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  min-inline-size: 0;
+  gap: var(--unit);
+}
+.teacher-register.teacher-register .teacher-status button {
+  min-inline-size: 0;
+  min-block-size: var(--row-control);
+  padding: var(--unit);
+  font-size: .8125rem;
+  background: var(--surface);
+  color: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  white-space: nowrap;
+}
+.teacher-register.teacher-register .teacher-status button[aria-pressed=true] {
+  background: var(--selected);
+  border-color: var(--action);
+  color: var(--action);
+  font-weight: 700;
+}
+.teacher-register.teacher-register .teacher-status button[aria-pressed=true]:not(:first-child) {
+  background: var(--attention);
+  color: var(--text);
+  border-color: var(--text);
+}
+.teacher-register :is(summary, button, input, select, textarea) { scroll-margin-block: 72px 160px; }
+.teacher-register .teacher-status button:focus-visible { z-index: 1; }
+@media (pointer: coarse), (max-width: 800px) {
+  .teacher-register { --row-control: 44px; }
+}
+.workspace-shell .workspace-body .teacher-session > .workspace-page-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 8px;
+  gap: 8px;
+}
+.teacher-session .workspace-page-heading .workspace-back { margin: 0; min-height: 36px; }
+.teacher-session .workspace-page-heading h1 { font-size: 1rem; }
+.teacher-register progress {
+  appearance: none;
+  border: none;
+  background: var(--border);
+  border-radius: var(--unit);
+  overflow: hidden;
+}
+.teacher-register progress::-webkit-progress-bar { background: var(--border); }
+.teacher-register progress::-webkit-progress-value { background: var(--action); }
+.teacher-register progress::-moz-progress-bar { background: var(--action); }
+.teacher-register.teacher-register .teacher-status button:not([aria-pressed=true]) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--action);
+}
+.teacher-register .teacher-status { background: var(--canvas); border-radius: var(--control-radius); }
+@media (hover:hover) {
+  .teacher-register.teacher-register .teacher-status button:not([aria-pressed=true]):hover { background: var(--selected); }
+}

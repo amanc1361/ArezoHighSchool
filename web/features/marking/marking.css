@@ -162,3 +162,5 @@
  .marking-report-scroll tbody th,.marking-report-scroll tbody td:last-child{grid-column:1/-1}
  .marking-report-scroll tbody td::before{content:attr(data-label);display:block;font-size:.8rem;color:var(--secondary);font-weight:400}
 }
+
+.marking-progress { display: grid; gap: .35rem; }

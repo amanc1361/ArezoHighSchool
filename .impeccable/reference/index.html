@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دفتر دبیر آرزو | مقایسهٔ قبل و بعد</title>
+<link rel="stylesheet" href="../../design/tokens.css">
+<style>
+body{margin:0 auto;padding:16px;background:var(--canvas);color:var(--text);font:15px/1.8 Tahoma,sans-serif}
+header,section,nav,figure{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:20px;margin:0}
+select{font:inherit;padding:8px;color:var(--action);border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+section{align-items:flex-start}figure{flex:1;flex-direction:column;min-width:0;margin:0}
+img{max-width:100%;display:block;box-shadow:0 0 0 1px var(--border)}
+figcaption{font-weight:bold}a{color:var(--action)}output{display:block;margin:12px auto;text-align:center}
+@media(max-width:720px){section{flex-direction:column-reverse}figure{width:100%}}
+</style>
+<header><h1>دفتر دبیر آرزو</h1>
+<nav><select id="view" aria-label="صفحه"><option value="session">حضور و غیاب جلسه</option><option value="grades">ورود نمره</option><option value="attendance">حضور در دفتر کلاس</option></select>
+<select id="size" aria-label="عرض صفحه"><option>390</option><option>768</option><option>1024</option><option>1440</option><option>1920</option></select>
+</nav></header>
+<output aria-live="polite"></output>
+<section><figure><figcaption>قبل از بازطراحی</figcaption><a target="_blank"><img alt="نمای قبلی"></a></figure>
+<figure><figcaption>بعد از بازطراحی</figcaption><a target="_blank"><img alt="نمای پیشنهادی"></a></figure></section>
+<p>برای دیدن تصویر با اندازهٔ اصلی، روی آن بزنید. تصاویر از اجرای محلی با کلاس آزمایشی ۳۶ نفره تهیه شده‌اند.</p>
+<script>
+const data={"session-390": "شروع فهرست از ۹۰۰ به ۳۵۴ پیکسل · ردیف کامل از ۰ به ۴ · ارتفاع نخستین ردیف از ۲۳۲ به ۱۰۱ پیکسل", "session-768": "شروع فهرست از ۷۵۱ به ۳۵۲ پیکسل · ردیف کامل از ۰ به ۶ · ارتفاع نخستین ردیف از ۲۲۴ به ۹۷ پیکسل", "session-1024": "شروع فهرست از ۶۰۴ به ۲۹۶ پیکسل · ردیف کامل از ۲ به ۱۲ · ارتفاع نخستین ردیف از ۱۰۷ به ۴۹ پیکسل", "session-1440": "شروع فهرست از ۶۰۴ به ۲۹۶ پیکسل · ردیف کامل از ۲ به ۱۲ · ارتفاع نخستین ردیف از ۱۰۷ به ۴۹ پیکسل", "session-1920": "شروع فهرست از ۶۰۴ به ۲۹۶ پیکسل · ردیف کامل از ۴ به ۱۶ · ارتفاع نخستین ردیف از ۱۰۷ به ۴۹ پیکسل", "grades-390": "شروع فهرست از ۹۸۱ به ۴۲۹ پیکسل · ردیف کامل از ۰ به ۵ · ارتفاع نخستین ردیف از ۱۰۷ به ۵۳ پیکسل", "grades-768": "شروع فهرست از ۸۹۹ به ۴۱۷ پیکسل · ردیف کامل از ۰ به ۱۰ · ارتفاع نخستین ردیف از ۹۳ به ۵۳ پیکسل", "grades-1024": "شروع فهرست از ۷۳۵ به ۴۰۵ پیکسل · ردیف کامل از ۱ به ۱۰ · ارتفاع نخستین ردیف از ۹۳ به ۴۹ پیکسل", "grades-1440": "شروع فهرست از ۷۳۵ به ۳۹۰ پیکسل · ردیف کامل از ۱ به ۱۰ · ارتفاع نخستین ردیف از ۹۳ به ۴۹ پیکسل", "grades-1920": "شروع فهرست از ۷۳۵ به ۳۹۰ پیکسل · ردیف کامل از ۳ به ۱۳ · ارتفاع نخستین ردیف از ۹۳ به ۴۹ پیکسل", "attendance-390": "شروع فهرست از ۸۰۲ به ۴۷۷ پیکسل · ردیف کامل از ۰ به ۵ · ارتفاع نخستین ردیف از ۶۰ به ۵۳ پیکسل", "attendance-768": "شروع فهرست از ۷۷۸ به ۴۶۵ پیکسل · ردیف کامل از ۲ به ۹ · ارتفاع نخستین ردیف از ۶۱ به ۵۳ پیکسل", "attendance-1024": "شروع فهرست از ۶۴۱ به ۴۰۵ پیکسل · ردیف کامل از ۴ به ۱۰ · ارتفاع نخستین ردیف از ۶۱ به ۴۹ پیکسل", "attendance-1440": "شروع فهرست از ۶۲۲ به ۳۹۰ پیکسل · ردیف کامل از ۴ به ۱۰ · ارتفاع نخستین ردیف از ۶۱ به ۴۹ پیکسل", "attendance-1920": "شروع فهرست از ۶۲۲ به ۳۷۲ پیکسل · ردیف کامل از ۷ به ۱۴ · ارتفاع نخستین ردیف از ۶۱ به ۴۹ پیکسل"};
+const view=document.querySelector('#view'),size=document.querySelector('#size');
+function render(){
+const id=view.value+'-'+size.value;
+document.querySelectorAll('figure a').forEach((a,i)=>{a.href=(i?'after':'before')+'-'+id+'.png';a.firstChild.src=a.href});
+document.querySelector('output').textContent=data[id]||'';
+}
+view.onchange=size.onchange=render;render()
+</script>
+</html>

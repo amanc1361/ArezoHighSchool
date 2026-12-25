@@ -1,8 +1,10 @@
 "use client";
-import { useEffect, useId, useState, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { normalizeDigits } from "../../lib/locale";
 import { normalizeSearch } from "./search";
+import { DialogPortal } from "../../components/overlays/DialogPortal";
+import "../../components/overlays/dialogs.css";
 import { NavIcon } from "./NavIcon";
 import "./record-list.css";
 
@@ -36,6 +38,7 @@ export function RecordList({
   emptyDescription?: string;
 }) {
   const id = useId();
+  const sheet = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
   const params = useSearchParams();
   const routeQuery = search ? (params.get("listSearch") || "").slice(0, 100) : "";
@@ -111,13 +114,38 @@ export function RecordList({
                 </label>
               )}
               {filters.length > 0 && (
-                <label className="record-list-filter">
-                  <span>فیلتر در این صفحه</span>
-                  <select value={filter} onChange={(e) => remember("listStatus", e.target.value)} aria-describedby={id + "-results"}>
-                    <option value="">همهٔ موارد</option>
-                    {filters.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-                  </select>
-                </label>
+                <>
+                  <label className="record-list-filter">
+                    <span>فیلتر در این صفحه</span>
+                    <select value={filter} onChange={(e) => remember("listStatus", e.target.value)} aria-describedby={id + "-results"}>
+                      <option value="">همهٔ موارد</option>
+                      {filters.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                    </select>
+                  </label>
+                  <button type="button" className="record-filter-open" aria-haspopup="dialog"
+                    onClick={() => sheet.current?.showModal()}>
+                    فیلتر این صفحه · {filters.find((option) => option.value === filter)?.label ?? "همهٔ موارد"}
+                  </button>
+                  <DialogPortal>
+                    <dialog className="record-dialog record-filter-sheet" ref={sheet} aria-labelledby={id + "-filter-title"}>
+                      <header>
+                        <h2 id={id + "-filter-title"}>فیلتر در این صفحه</h2>
+                        <button type="button" onClick={() => sheet.current?.close()}>بستن</button>
+                      </header>
+                      <div className="record-dialog-body">
+                        {[{ value: "", label: "همهٔ موارد" }, ...filters].map((option) => (
+                          <button key={option.value} type="button" aria-pressed={option.value === filter}
+                            onClick={() => {
+                              remember("listStatus", option.value);
+                              sheet.current?.close();
+                            }}>
+                            {option.label}
+                          </button>
+                        ))}
+                      </div>
+                    </dialog>
+                  </DialogPortal>
+                </>
               )}
               {hasInput && <button className="record-list-clear" type="button" onClick={clear}>پاک‌کردن فیلتر</button>}
             </div>

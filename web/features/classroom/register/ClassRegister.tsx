@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ExamSteps } from "../../exam-flow/Steps";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, type ClipboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { normalizeSearch } from "../../workspace/search";
 import { useUnsavedChanges } from "../useUnsavedChanges";
 import { root, base, number, score, date, clock, type Course } from "../types";
-import { api, statusTitle, outcomeTitle, type Student } from "../../attendance/types";
+import { api, statuses, statusTitle, outcomeTitle, type Student } from "../../attendance/types";
 import { AttendanceControl } from "./AttendanceControl";
 import { registerColumns, original, sameEdit, key, type Mode, type Column, type Edit, type Learner, type Batch } from "./model";
 import styles from "./register.module.css";
@@ -31,7 +30,16 @@ export function ClassRegister({ center, course, initialMode = "attendance", init
 }) {
   const [mode, setMode] = useState<Mode>(() => savedParam("registerMode") === "grades" ? "grades" : initialMode), [page, setPage] = useState(1), [offset, setOffset] = useState(0);
   const [columns, setColumns] = useState<Column[]>([]), [meta, setMeta] = useState({ total: 0, size: 20, available: 0 });
-  const [selected, select] = useState(() => savedParam("registerSelected") ?? ""), [layout, setLayout] = useState<"auto" | "ledger" | "day">(()=>savedParam("registerMode")==="grades"||initialMode==="grades"?"day":"auto"), [compact, setCompact] = useState(false);
+  const [selected, select] = useState(() => savedParam("registerSelected") ?? ""), [layout, setLayout] = useState<"auto" | "ledger" | "day">("auto"), [compact, setCompact] = useState(false);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const media = matchMedia("(min-width: 1200px)");
+    const update = () => setWide(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  const display = layout === "auto" ? (wide ? "ledger" : "day") : layout;
   const [focusActivity] = useState(() => initialActivity ?? savedParam("activity") ?? undefined);
   const [query, setQuery] = useState(""), [edits, setEdits] = useState<Record<string, Edit>>({}), [reason, setReason] = useState("");
   const [loading, setLoading] = useState(true), [saving, setSaving] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
@@ -61,15 +69,53 @@ export function ClassRegister({ center, course, initialMode = "attendance", init
     for (const column of columns) for (const person of column.people) items.set(person.accountId, person.name);
     return [...items].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, "fa"));
   }, [columns]);
-  const visible = people.filter((p) => normalizeSearch(p.name).includes(normalizeSearch(query)));
   const active = columns.find((c) => c.id === selected);
+  const displayed = display === "day" && active ? [active] : columns;
+  const [pasteError, setPasteError] = useState("");
+  const [filter, setFilter] = useState("");
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [picked, setPicked] = useState<number[]>([]);
+  const [bulkGrade, setBulkGrade] = useState("");
+  const [bulkNote, setBulkNote] = useState("");
+  useEffect(() => { setPicked([]); setBulkGrade(""); setBulkNote(""); setFilter(""); setPasteError(""); }, [selected, mode, page, offset]);
+  const activeMarks = new Map(active?.people.map((person) => {
+    const draft = edits[key(active.id, person.accountId)];
+    const mark = draft ?? ("status" in person ? person : person.review?.submissionVersion === person.submissionVersion ? person.review : null);
+    const status = active.attendance ? mark?.status : mark && (!draft || !problem(draft, active)) ? "entered" : "missing";
+    return [person.accountId, status];
+  }));
+  const counts = new Map<string, number>();
+  for (const status of activeMarks.values()) if (status) counts.set(status, (counts.get(status) ?? 0) + 1);
+  const remaining = counts.get(mode === "attendance" ? "unmarked" : "missing") ?? 0;
+  const options = mode === "attendance" ? statuses : [{value: "entered", title: "دارای نمره یا معافیت"}, {value: "missing", title: "نیازمند ثبت"}];
+  const needle = normalizeSearch(query);
+  const visible = people.filter((p) => normalizeSearch(p.name).includes(needle) && (!filter || activeMarks.get(p.id) === filter || (active && edits[key(active.id, p.id)])));
+  const eligible = visible.filter((p) => mode === "attendance" ? activeMarks.get(p.id) === "unmarked" : activeMarks.has(p.id));
+  const eligibleIds = new Set(eligible.map((p) => p.id));
+  const chosen = eligible.filter((p) => picked.includes(p.id));
+  const bulkPatch: Partial<Edit> = mode === "attendance"
+    ? { status: "present", value: "0" }
+    : {
+        ...(bulkGrade.trim() && { status: "scored", value: bulkGrade }),
+        ...(bulkNote.trim() && { note: bulkNote }),
+      };
+  function validateBulkGrade() {
+    if (!active || mode !== "grades" || !Object.keys(bulkPatch).length) return "";
+    for (const { id, name } of chosen) {
+      const current = edits[key(active.id, id)] ?? original(active, id)!;
+      const message = problem({ ...current, ...bulkPatch }, active);
+      if (message) return name + " · " + message;
+    }
+    return "";
+  }
+  const bulkError = validateBulkGrade();
   const changed = Object.values(edits);
   const invalid = changed.some((e) => problem(e, columns.find((c) => c.id === e.column)!));
   const needsReason = mode === "grades" && changed.some((e) => (columns.find((c) => c.id === e.column)!.people.find((p) => p.accountId === e.account) as Learner).review);
   const locked = loading || saving || uncertain || conflict;
   const releasePeople = active?.activity?.state === "published" ? (active.people as Learner[]).filter((p) => p.review && !p.review.releasedAt && p.review.submissionVersion === p.submissionVersion) : [];
 
-  function edit(column: Column, account: number, patch: Partial<Edit>) {
+  const edit = useCallback((column: Column, account: number, patch: Partial<Edit>) => {
     const before = original(column, account);
     if (!before || locked || publishing) return;
     const id = key(column.id, account);
@@ -79,17 +125,36 @@ export function ClassRegister({ center, course, initialMode = "attendance", init
       if (sameEdit(before, value)) delete next[id]; else next[id] = value;
       return next;
     });
-    setNotice(""); setError("");
+    setPasteError(""); setNotice(""); setError("");
+  }, [locked, publishing]);
+  function applyBulk(column: Column, recipients = chosen) {
+    if (!editable(column) || !recipients.length || bulkError || !Object.keys(bulkPatch).length) return;
+    setEdits((old) => {
+      const next = { ...old };
+      for (const person of recipients) {
+        const id = key(column.id, person.id);
+        const before = original(column, person.id)!;
+        const value = { ...(old[id] ?? before), ...bulkPatch };
+        if (sameEdit(before, value)) delete next[id];
+        else next[id] = value;
+      }
+      return next;
+    });
+    setPicked([]);
+    setBulkGrade("");
+    setBulkNote("");
+    setNotice("");
+    setError("");
   }
   function editable(column: Column) {
     return !locked && !publishing && (column.attendance ? column.attendance.canRecord : course.canGrade && column.activity?.state === "published" && column.activity.opensAt.slice(0, 10) <= course.today);
   }
-  function move(account: number, column: string, backwards = false) {
+  const move = useCallback((account: number, column: string, backwards = false) => {
     const fields = [...(table.current?.querySelectorAll<HTMLInputElement>('input[data-grade="true"]') ?? [])].filter((el) => el.dataset.column === column && !el.disabled && el.getClientRects().length > 0);
     const index = fields.findIndex((el) => el.dataset.account === String(account) && el.dataset.column === column);
     const next = fields[index + (backwards ? -1 : 1)];
     next?.focus(); next?.select();
-  }
+  }, []);
 
   // Successful attendance sessions are removed from the queue individually.
   // A lost response keeps the exact request ID; retry cannot duplicate a write.
@@ -126,7 +191,7 @@ export function ClassRegister({ center, course, initialMode = "attendance", init
             }) };
         }));
       }
-      setReason(""); setPublishing(false); confirm(false);
+      setReason(""); setPublishing(false); setBulkOpen(false); confirm(false);
       setNotice("همهٔ تغییرات با موفقیت ثبت شد."); reload((v) => v + 1);
     } catch (e) {
       setError((completed ? completed.toLocaleString("fa") + " تغییر ثبت شد؛ بقیه ثبت نشدند. " : "") + (pending.current.length ? "پاسخ سرور دریافت نشد؛ نتیجهٔ ثبت را پیگیری کنید." : e instanceof Error ? e.message : "پاسخ ثبت دریافت نشد."));
@@ -155,25 +220,146 @@ export function ClassRegister({ center, course, initialMode = "attendance", init
     void execute();
   }
 
-  function renderCell(column: Column, account: number, name: string) {
+  function pasteColumn(event: ClipboardEvent<HTMLTableElement>) {
+    const field = event.target;
+    if (!(field instanceof HTMLInputElement) || !field.dataset.grade || field.disabled) return;
+    const text = event.clipboardData.getData("text/plain").replace(/\r\n?/g, "\n").replace(/\n$/, "");
+    if (!/[\n\t]/.test(text)) return;
+    event.preventDefault();
+    const column = columns.find((col) => col.id === field.dataset.column);
+    if (!column || !editable(column)) return;
+    const start = visible.findIndex((person) => person.id === Number(field.dataset.account));
+    const values = text.split("\n");
+    if (start < 0 || start + values.length > visible.length || text.includes("\t")) {
+      setPasteError("فقط یک ستون، به تعداد ردیف‌های قابل مشاهده از این خانه به بعد، وارد کنید.");
+      return;
+    }
+    const next = { ...edits };
+    for (const [index, raw] of values.entries()) {
+      const { id, name } = visible[start + index];
+      const before = original(column, id);
+      const cell = key(column.id, id);
+      const current = edits[cell] ?? before;
+      const value = raw.trim();
+      if (!current || !before || current.status === "exempt" || !/^[0-9۰-۹٠-٩]+([.٫][0-9۰-۹٠-٩]{1,2})?$/.test(value)) {
+        setPasteError(name + " · ردیف خالی، معاف یا نامعتبر است. هیچ نمره‌ای جای‌گذاری نشد.");
+        return;
+      }
+      const updated = { ...current, value };
+      const message = problem(updated, column);
+      if (message) { setPasteError(name + " · " + message + " هیچ نمره‌ای جای‌گذاری نشد."); return; }
+      if (sameEdit(before, updated)) delete next[cell];
+      else next[cell] = updated;
+    }
+    if (Object.keys(next).length > 500) { setPasteError("حداکثر ۵۰۰ خانه در یک نوبت قابل ثبت است."); return; }
+    setEdits(next);
+    setPasteError("");
+    setNotice(values.length.toLocaleString("fa") + " نمره جای‌گذاری شد. پیش از ذخیره ردیف‌ها را بررسی کنید.");
+  }
+
+  return <section className={`teacher-register ${styles.register}`} data-mode={mode} data-dirty={dirty || uncertain || saving || undefined} aria-label="دفتر کلاس">
+    <h2 className={styles.srOnly}>دفتر کلاس</h2>
+    <div className={styles.tabs} role="group" aria-label="نوع دفتر">{([['attendance', 'حضور و غیاب'], ['grades', 'نمره‌ها']] as const).map(([v, title]) => <button key={v} type="button" aria-pressed={mode === v} disabled={blocked || loading} onClick={() => { setMode(v); setLayout("auto"); setPage(1); setOffset(0); select(""); setNotice(""); }}>{title}</button>)}</div>
+    <div className={styles.toolbar}>
+      <label className={styles.search}><span className={styles.fieldLabel}>پیدا کردن هنرجو</span><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="جست‌وجوی هنرجو" /></label>
+      <label className={styles.columnSelect}><span className={styles.fieldLabel}>{mode === "attendance" ? "جلسهٔ منتخب" : "ارزیابی منتخب"}</span><select value={selected} disabled={loading || publishing || saving || uncertain || (mode==="grades"&&dirty)} onChange={(e) => select(e.target.value)}>{columns.length ? columns.map((col) => <option key={col.id} value={col.id}>{date(col.date)} · {col.attendance ? clock(col.attendance.startMinute) : col.title}</option>) : <option value="">موردی نیست</option>}</select></label>
+      <details className={styles.viewOptions}><summary>نمایش دفتر</summary><div className={styles.layoutChoice} role="group" aria-label="نمای دفتر"><button type="button" aria-pressed={display === "day"} onClick={() => setLayout("day")}>ثبت سریع</button><button type="button" aria-pressed={display === "ledger"} onClick={() => setLayout("ledger")}>نمای دفتر</button></div>
+      <label className={styles.density}><input type="checkbox" checked={compact} onChange={(e) => setCompact(e.target.checked)} />نمای فشرده</label>
+    <div className={styles.range}><small className={styles.count}>{people.length.toLocaleString("fa")} هنرجو</small>
+      <button type="button" disabled={blocked || loading || (page === 1 && offset === 0)} onClick={() => offset ? setOffset(Math.max(0, offset - 5)) : (setPage(page - 1), setOffset(0))}>بازهٔ قبل</button>
+      <span>{columns.length ? date(columns[0].date) + " تا " + date(columns.at(-1)!.date) : "تاریخ‌های دفتر"}</span>
+      <button type="button" disabled={blocked || loading || (offset + 5 >= meta.available && page * meta.size >= meta.total)} onClick={() => offset + 5 < meta.available ? setOffset(offset + 5) : (setPage(page + 1), setOffset(0))}>بازهٔ بعد</button>
+      {mode === "attendance" && <button type="button" disabled={blocked || loading} onClick={() => { setPage(1); setOffset(0); select(""); reload((v) => v + 1); }}>نزدیک امروز</button>}
+    </div>
+      <details className={styles.help}><summary>راهنمای ثبت</summary><p>{mode === "attendance" ? "هر ستون یک جلسه است. «حاضر» گروهی فقط ثبت‌نشده‌های همین فهرست و جلسهٔ منتخب را تغییر می‌دهد؛ وضعیت‌های قبلی حفظ می‌شوند." : "هر ستون یک فعالیت است. Enter: هنرجوی بعدی · Shift+Enter: قبلی · Escape: بازگرداندن خانه. یک ستون نمره را از صفحه‌گسترده در اولین خانه بچسبانید. ترتیب ردیف‌های فیلترشده را بررسی کنید. ذخیرهٔ پیش‌نویس با انتشار نتیجه متفاوت است."}</p></details>
+      </details>
+    </div>
+    {pasteError && <p className={styles.error} role="alert">{pasteError} <button type="button" onClick={() => setPasteError("")}>بستن</button></p>}
+    {notice && <p className={styles.notice} role="status">{notice}</p>}
+    {error && <div className={styles.error} role="alert"><p>{error}</p>{uncertain ? <><p>نتیجهٔ درخواست مشخص نیست؛ برای پیگیری، همان درخواست دوباره بررسی می‌شود.</p><button disabled={saving} onClick={() => void execute()}>پیگیری نتیجهٔ ثبت</button></> : conflict ? <button disabled={saving} onClick={() => { setEdits({}); setReason(""); setPublishing(false); reload((v) => v + 1); }}>صرف‌نظر از تغییرات باقی‌مانده و دریافت نسخهٔ تازه</button> : <button disabled={blocked} onClick={() => reload((v) => v + 1)}>دریافت دوبارهٔ دفتر</button>}</div>}
+    {loading ? <div className={styles.loading} role="status"><progress aria-label="دریافت دفتر کلاس" /><span>در حال دریافت تاریخ‌ها و فهرست کامل هنرجویان…</span></div> : !columns.length ? <div className={styles.empty}><h3>{mode === "attendance" ? "جلسهٔ قابل مشاهده‌ای در این بخش نیست" : "ارزیابی منتشرشده‌ای در این بخش نیست"}</h3><p>{mode === "attendance" ? "جلسات باید منتشر شده باشند و اختیار مشاهدهٔ دفتر را داشته باشید." : "برای ثبت نمره، ابتدا یک تکلیف یا ارزیابی کلاسی تعریف و منتشر کنید."}</p>{mode === "grades" && (course.canAssign || course.canGrade) && <Link className="learning-link" href={base(center) + "/" + course.id + "/activities/new"}>تعریف فعالیت جدید</Link>}</div> : <>
+      <div className={styles.actions}>
+      {active && <div className={styles.activeSummary}><div><strong>{mode === "attendance" ? date(active.date) + " · " + clock(active.attendance!.startMinute) : active.title}</strong><small>{active.attendance ? outcomeTitle(active.attendance) : "سقف نمره " + score(active.activity!.maxScore) + (active.activity!.moduleTitle ? " · " + active.activity!.moduleTitle : "")}</small></div><div>
+        {active.attendance ? <><button type="button" disabled={!editable(active) || !eligible.length} onClick={() => applyBulk(active, eligible)} aria-label="ثبت‌نشده‌های فهرست فعلی: حاضر">ثبت‌نشده‌ها: حاضر</button><Link href={`/workspace/${encodeURIComponent(center)}/attendance/${active.id}`}>جزئیات جلسه</Link></> : <>{course.canRelease && releasePeople.length > 0 && <button type="button" disabled={blocked || !releasePeople.length} onClick={() => { setPublishing(true); setReason("انتشار نمره‌های بررسی‌شده"); confirm(false); }}>نمایش {releasePeople.length.toLocaleString("fa")} نمره به هنرجویان</button>}<Link href={base(center) + "/" + course.id + "/activities/" + active.id}>جزئیات فعالیت</Link></>}
+      </div></div>}
+      {active && <div className={styles.bulkTools}>
+        <label><span className={styles.srOnly}>فیلتر وضعیت {mode === "attendance" ? "حضور" : "نمره"}</span>
+          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+            <option value="">همهٔ وضعیت‌ها</option>
+            {options.map((option) => <option key={option.value} value={option.value}>{option.title} ({(counts.get(option.value) ?? 0).toLocaleString("fa")})</option>)}
+          </select>
+        </label>
+        {editable(active) && <details open={bulkOpen} onToggle={(e) => { setBulkOpen(e.currentTarget.open); if (!e.currentTarget.open) setPicked([]); }}><summary>ویرایش گروهی</summary>
+          <label><input type="checkbox" checked={chosen.length > 0 && chosen.length === eligible.length}
+            onChange={(e) => setPicked(e.target.checked ? eligible.map((p) => p.id) : [])} /> انتخاب فهرست فعلی</label>
+          {mode === "grades" && <>
+            <label>نمرهٔ مشترک<input inputMode="decimal" value={bulkGrade} onChange={(e) => setBulkGrade(e.target.value)} /></label>
+            <label>بازخورد مشترک<textarea rows={2} maxLength={4000} value={bulkNote} onChange={(e) => setBulkNote(e.target.value)} /></label>
+            <small>فقط فیلدهای پرشده جایگزین می‌شوند. برای ثبت بازخورد، نمره یا معافیت لازم است.</small>
+            {bulkError && <small role="alert">{bulkError}</small>}
+          </>}
+          <button type="button" disabled={!chosen.length || !!bulkError || !Object.keys(bulkPatch).length}
+            onClick={() => applyBulk(active)}>{mode === "grades" ? bulkNote.trim() ? "اعمال تغییرات" : "اعمال نمره" : "علامت‌زدن به‌عنوان حاضر"} برای {chosen.length.toLocaleString("fa")} نفر</button>
+        </details>}
+      </div>}
+      </div>
+      {active && <div className={styles.meter}>
+        <span>{mode === "grades" ? "نیازمند نمره" : "ثبت‌نشده"} · {remaining.toLocaleString("fa")} از {active.people.length.toLocaleString("fa")}</span>
+        <progress value={active.people.length - remaining} max={active.people.length || 1} aria-label="پیشرفت ثبت" />
+        <span>{mode === "grades" ? "ذخیره بدون انتشار" : outcomeTitle(active.attendance!)}</span>
+      </div>}
+      <div ref={table} className={styles.tableWrap} data-layout={display} data-compact={compact || undefined} tabIndex={0} role="region" aria-label="دفتر قابل پیمایش؛ نام‌ها در سمت راست ثابت هستند">
+        <table className={styles.ledger} onPaste={pasteColumn}><caption className={styles.srOnly}>{course.title}، {mode === "attendance" ? "حضور و غیاب" : "نمره‌های فعالیت‌ها"}</caption><thead><tr><th scope="col">هنرجو <small>{visible.length.toLocaleString("fa")} نفر</small></th>{displayed.map((col) => <th scope="col" key={col.id} data-selected={col.id === selected || undefined} data-current={col.date === course.today || undefined}><button type="button" disabled={saving||uncertain||publishing||(mode==="grades"&&dirty)} onClick={() => select(col.id)} aria-pressed={selected === col.id}><span>{new Intl.DateTimeFormat("fa-IR", { weekday: "short", timeZone: "UTC" }).format(new Date(col.date + "T12:00:00Z"))} {date(col.date)}</span><strong>{col.attendance ? clock(col.attendance.startMinute) + "–" + clock(col.attendance.endMinute) : col.title}</strong><small>{col.date === course.today ? "امروز · " : ""}{col.attendance ? outcomeTitle(col.attendance) : "از " + score(col.activity!.maxScore)}</small></button></th>)}</tr></thead>
+          <tbody>{visible.map((person, i) => <tr key={person.id}><th scope="row"><span>{(i + 1).toLocaleString("fa")}</span><strong>{person.name}</strong>{bulkOpen && active && editable(active) && eligibleIds.has(person.id) && <input type="checkbox" aria-label={"انتخاب " + person.name} checked={picked.includes(person.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, person.id] : picked.filter((id) => id !== person.id))} />}</th>{displayed.map((col) => <td key={col.id} data-selected={col.id === selected || undefined}><RegisterCell
+            column={col} account={person.id} name={person.name} center={center} courseId={course.id}
+            draft={edits[key(col.id, person.id)]} allowed={!!editable(col)} selected={col.id === selected}
+            select={select} edit={edit} move={move}
+          /></td>)}</tr>)}</tbody>
+        </table>{!visible.length && <p className={styles.empty}>هنرجویی برای این جست‌وجو پیدا نشد.</p>}
+      </div>
+    </>}
+    {publishing && active && <section className={styles.publish} aria-label="پیش‌نمایش انتشار نمره"><h3>انتشار نتیجهٔ «{active.title}»</h3><p>این {releasePeople.length.toLocaleString("fa")} نتیجه برای هنرجویان قابل مشاهده می‌شود. جست‌وجوی نام، محدودهٔ انتشار را تغییر نمی‌دهد.</p><ul>{releasePeople.map((p) => <li key={p.accountId}>{p.name}<strong>{p.review!.status === "exempt" ? "معاف" : score(p.review!.score)}</strong></li>)}</ul><label>دلیل انتشار<textarea value={reason} maxLength={1000} disabled={saving || uncertain} onChange={(e) => setReason(e.target.value)} /></label><label className={styles.check}><input type="checkbox" checked={confirmed} disabled={saving || uncertain} onChange={(e) => confirm(e.target.checked)} />انتشار این نتایج را تأیید می‌کنم.</label><div><button type="button" disabled={!confirmed || !reason.trim() || locked} onClick={() => save(true)}>تأیید انتشار نتایج</button><button type="button" disabled={saving || uncertain} onClick={() => { setPublishing(false); setReason(""); confirm(false); }}>انصراف از انتشار</button></div></section>}
+    {dirty && mode === "grades" && needsReason && <label className={styles.reason}>دلیل اصلاح نمره‌های قبلی<textarea maxLength={1000} disabled={saving || uncertain} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="دلیل اصلاح برای تاریخچهٔ نمره‌ها" /></label>}
+    {invalid && <div className={styles.error} role="alert">یک یا چند خانه مقدار نامعتبر دارند. <button type="button" onClick={() => { const bad = changed.find((e) => problem(e, columns.find((c) => c.id === e.column)!)); if (bad) { setQuery(""); setFilter(""); select(bad.column); setLayout("day");
+        requestAnimationFrame(() => table.current?.querySelector<HTMLElement>('[aria-invalid="true"], input[type=number]:invalid')?.focus()); } }}>نمایش خانهٔ نامعتبر</button></div>}
+    {(dirty || uncertain || saving) && <footer className={styles.savebar}><div aria-live="polite"><strong>{saving ? "در حال ثبت…" : uncertain ? "نتیجهٔ ثبت نیازمند پیگیری است" : dirty ? changed.length.toLocaleString("fa") + " خانهٔ ذخیره‌نشده" : "تغییر ذخیره‌نشده‌ای ندارید"}</strong><small>{mode === "grades" ? "ذخیرهٔ گروهی پیش‌نویس؛ بدون انتشار برای هنرجویان" : "ثبت هر جلسه مستقل است؛ نهایی‌سازی از جزئیات جلسه"}{query && dirty ? " · تغییرات خارج از جست‌وجو هم ذخیره می‌شوند" : ""}</small></div><button type="button" className={styles.save} disabled={!dirty || locked || publishing || invalid || (needsReason && !reason.trim())} onClick={() => save()}>ذخیرهٔ {mode === "grades" ? "نمره‌ها" : "حضور و غیاب"}</button>{dirty && <button type="button" disabled={saving || uncertain} onClick={() => { setEdits({}); setError(""); setNotice(""); setPasteError(""); setReason(""); }}>بازگرداندن تغییرات</button>}</footer>}
+  </section>;
+}
+
+const RegisterCell = memo(function RegisterCell({
+  column, account, name, draft, allowed, selected, select, edit, move, center, courseId,
+}: {
+  column: Column; account: number; name: string; draft?: Edit; allowed: boolean;
+  selected: boolean; select: (id: string) => void; center: string; courseId: string;
+  edit: (column: Column, account: number, patch: Partial<Edit>) => void;
+  move: (account: number, column: string, backwards?: boolean) => void;
+}) {
     const before = original(column, account);
     if (!before) return <span className={styles.notEnrolled}>عضو این فهرست نیست</span>;
-    const value = edits[key(column.id, account)] ?? before, changed = !!edits[key(column.id, account)];
+    const value = draft ?? before, changed = !!draft;
     const message = changed ? problem(value, column) : "";
-    const allowed = editable(column);
     const person = column.people.find((p) => p.accountId === account)!;
     const errorId = "register-error-" + column.id + "-" + account;
     return <div className={styles.cell} data-dirty={changed || undefined}>
       {column.attendance ? <>
-        {allowed && column.id !== selected ? <button className={styles.historyStatus} type="button" onClick={() => select(column.id)} aria-label={"ویرایش حضور " + name + "، " + date(column.date)}>{statusTitle(value.status)}{value.status === "late" ? " · " + value.value + "′" : ""}</button> : allowed ? <AttendanceControl value={value} name={name + "، " + date(column.date)} disabled={false} duration={column.attendance.endMinute - column.attendance.startMinute} onChange={(patch) => edit(column, account, patch)} /> : <span>{statusTitle(value.status)}{value.status === "late" ? " · " + value.value + " دقیقه" : ""}{value.note ? " · " + value.note : ""}</span>}
+        {allowed && !selected ? <button className={styles.historyStatus} type="button" onClick={() => select(column.id)} aria-label={"ویرایش حضور " + name + "، " + date(column.date)}>{statusTitle(value.status)}{value.status === "late" ? " · " + value.value + "′" : ""}</button> : allowed ? <AttendanceControl value={value} name={name + "، " + date(column.date)} disabled={false} duration={column.attendance.endMinute - column.attendance.startMinute} onChange={(patch) => edit(column, account, patch)} /> : <span>{statusTitle(value.status)}{value.status === "late" ? " · " + value.value + " دقیقه" : ""}{value.note ? " · " + value.note : ""}</span>}
       </> : <>
         <div className={styles.gradeInput}>
           <input data-grade="true" data-column={column.id} data-account={account} aria-label={"نمرهٔ " + name + "، " + column.title} aria-invalid={!!message} aria-describedby={message ? errorId : undefined}
-            inputMode="decimal" autoComplete="off" placeholder={value.status === "exempt" ? "معاف" : "ثبت‌نشده"} value={value.status === "exempt" ? "" : value.value} disabled={!allowed || value.status === "exempt"}
+            inputMode="decimal" autoComplete="off" placeholder={value.status === "exempt" ? "معاف" : "—"} value={value.status === "exempt" ? "" : value.value} disabled={!allowed || value.status === "exempt"}
             onFocus={(e) => e.currentTarget.select()}
             onChange={(e) => edit(column, account, { value: e.target.value })}
             onKeyDown={(e) => {
-              if (e.key === "Enter") { e.preventDefault(); if (!problem(value, column)) move(account, column.id, e.shiftKey); }
+              if (["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) {
+                e.preventDefault();
+                if (!message) move(account, column.id, e.key === "ArrowUp" || (e.key === "Enter" && e.shiftKey));
+              }
+              if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !message) {
+                const row = e.currentTarget.closest("tr");
+                const fields = [...(row?.querySelectorAll<HTMLInputElement>("input[data-grade]:enabled") ?? [])].filter((input) => input.getClientRects().length);
+                const next = fields[fields.indexOf(e.currentTarget) + (e.key === "ArrowLeft" ? 1 : -1)];
+                if (next) { e.preventDefault(); next.focus(); next.select(); }
+              }
               if (e.key === "Escape") { e.preventDefault(); edit(column, account, before); }
             }} />
           <span>از {score(column.activity!.maxScore)}</span><div className={styles.mobileNext}><button type="button" disabled={!allowed || !!message} onClick={() => move(account, column.id)}>بعدی</button></div>
@@ -182,47 +368,11 @@ export function ClassRegister({ center, course, initialMode = "attendance", init
           <summary>{value.status === "exempt" ? "معاف" : value.note ? "بازخورد دارد" : "جزئیات"}</summary>
           <label>وضعیت<select aria-label={"نوع نمرهٔ " + name + "، " + column.title} disabled={!allowed} value={value.status} onChange={(e) => edit(column, account, { status: e.target.value, value: e.target.value === "exempt" ? "0" : before.value })}><option value="scored">نمره</option><option value="exempt">معاف</option></select></label>
           <label>بازخورد<textarea aria-label={"بازخورد " + name + "، " + column.title} disabled={!allowed} maxLength={4000} value={value.note} onChange={(e) => edit(column, account, { note: e.target.value })} /></label>
-          <Link href={base(center) + "/" + course.id + "/activities/" + column.id + "/work?account=" + account}>تحویل و سابقه</Link>
+          <Link href={base(center) + "/" + courseId + "/activities/" + column.id + "/work?account=" + account}>تحویل و سابقه</Link>
         </details>
         {"review" in person && <small className={styles.reviewState}>{person.review && person.review.submissionVersion !== person.submissionVersion ? "تحویل تازه؛ ارزیابی قبلی" : person.review?.releasedAt ? "منتشرشده" : person.review ? "پیش‌نویس؛ منتشر نشده" : ""}</small>}
       </>}
       {message && <small className={styles.cellError} id={errorId}>{message}</small>}
       {changed && <span className={styles.changeLabel}>ویرایش‌شده</span>}
     </div>;
-  }
-
-  return <section className={styles.register} data-dirty={dirty || uncertain || saving || undefined} aria-label="دفتر کلاس">
-    <h2 className={styles.srOnly}>دفتر کلاس</h2>
-    <div className={styles.tabs} role="group" aria-label="نوع دفتر">{([['attendance', 'حضور و غیاب'], ['grades', 'نمره‌ها']] as const).map(([v, title]) => <button key={v} type="button" aria-pressed={mode === v} disabled={blocked || loading} onClick={() => { setMode(v); setLayout(v==="grades"?"day":"auto"); setPage(1); setOffset(0); select(""); setNotice(""); }}>{title}</button>)}</div>
-    <div className={styles.toolbar}>
-      <label className={styles.search}><span className={styles.fieldLabel}>پیدا کردن هنرجو</span><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="نام هنرجو" /></label>
-      <label className={styles.columnSelect}><span className={styles.fieldLabel}>{mode === "attendance" ? "جلسهٔ منتخب" : "ارزیابی منتخب"}</span><select value={selected} disabled={loading || publishing || saving || uncertain || (mode==="grades"&&dirty)} onChange={(e) => select(e.target.value)}>{columns.length ? columns.map((col) => <option key={col.id} value={col.id}>{date(col.date)} · {col.attendance ? clock(col.attendance.startMinute) : col.title}</option>) : <option value="">موردی نیست</option>}</select></label>
-      <details className={styles.viewOptions}><summary>نمایش دفتر</summary><div className={styles.layoutChoice} role="group" aria-label="نمای دفتر"><button type="button" aria-pressed={layout === "day"} onClick={() => setLayout("day")}>ثبت سریع</button><button type="button" aria-pressed={layout === "ledger"} onClick={() => setLayout("ledger")}>نمای دفتر</button></div>
-      <label className={styles.density}><input type="checkbox" checked={compact} onChange={(e) => setCompact(e.target.checked)} />نمای فشرده</label></details>
-    </div>
-    <div className={styles.range}><small className={styles.count}>{people.length.toLocaleString("fa")} هنرجو</small>
-      <button type="button" disabled={blocked || loading || (page === 1 && offset === 0)} onClick={() => offset ? setOffset(Math.max(0, offset - 5)) : (setPage(page - 1), setOffset(0))}>بازهٔ قبل</button>
-      <span>{columns.length ? date(columns[0].date) + " تا " + date(columns.at(-1)!.date) : "تاریخ‌های دفتر"}</span>
-      <button type="button" disabled={blocked || loading || (offset + 5 >= meta.available && page * meta.size >= meta.total)} onClick={() => offset + 5 < meta.available ? setOffset(offset + 5) : (setPage(page + 1), setOffset(0))}>بازهٔ بعد</button>
-      {mode === "attendance" && <button type="button" disabled={blocked || loading} onClick={() => { setPage(1); setOffset(0); select(""); }}>نزدیک امروز</button>}
-    </div>
-    {mode==="grades"&&<div className={styles.gradeGuide}><ExamSteps steps={["واردکردن نمره‌ها","ذخیرهٔ نمره‌ها","انتشار برای هنرجویان"]} current={publishing?2:dirty?1:releasePeople.length?2:0}/><p>فعالیت را انتخاب کنید، نمره را کنار نام هنرجو بنویسید و Enter بزنید. پس از ذخیره، نمره‌ها را برای هنرجویان منتشر کنید.</p></div>}
-    {notice && <p className={styles.notice} role="status">{notice}</p>}
-    {error && <div className={styles.error} role="alert"><p>{error}</p>{uncertain ? <><p>نتیجهٔ درخواست مشخص نیست؛ برای پیگیری، همان درخواست دوباره بررسی می‌شود.</p><button disabled={saving} onClick={() => void execute()}>پیگیری نتیجهٔ ثبت</button></> : conflict ? <button disabled={saving} onClick={() => { setEdits({}); setReason(""); setPublishing(false); reload((v) => v + 1); }}>صرف‌نظر از تغییرات باقی‌مانده و دریافت نسخهٔ تازه</button> : <button disabled={blocked} onClick={() => reload((v) => v + 1)}>دریافت دوبارهٔ دفتر</button>}</div>}
-    {loading ? <div className={styles.loading} role="status"><progress aria-label="دریافت دفتر کلاس" /><span>در حال دریافت تاریخ‌ها و فهرست کامل هنرجویان…</span></div> : !columns.length ? <div className={styles.empty}><h3>{mode === "attendance" ? "جلسهٔ قابل مشاهده‌ای در این بخش نیست" : "ارزیابی منتشرشده‌ای در این بخش نیست"}</h3><p>{mode === "attendance" ? "جلسات باید منتشر شده باشند و اختیار مشاهدهٔ دفتر را داشته باشید." : "برای ثبت نمره، ابتدا یک تکلیف یا ارزیابی کلاسی تعریف و منتشر کنید."}</p>{mode === "grades" && (course.canAssign || course.canGrade) && <Link className="learning-link" href={base(center) + "/" + course.id + "/activities/new"}>تعریف فعالیت جدید</Link>}</div> : <>
-      {active && <div className={styles.activeSummary}><div><strong>{mode === "attendance" ? date(active.date) + " · " + clock(active.attendance!.startMinute) : active.title}</strong><small>{active.attendance ? outcomeTitle(active.attendance) : "سقف نمره " + score(active.activity!.maxScore) + (active.activity!.moduleTitle ? " · " + active.activity!.moduleTitle : "")}</small></div><div>
-        {active.attendance ? <><button type="button" disabled={!editable(active) || !visible.some((p) => active.people.some((s) => s.accountId === p.id))} onClick={() => { for (const p of visible) { const before = original(active, p.id); if (before && (edits[key(active.id, p.id)] ?? before).status === "unmarked") edit(active, p.id, { status: "present", value: "0" }); } }} aria-label="ثبت‌نشده‌های فهرست فعلی: حاضر">ثبت‌نشده‌ها: حاضر</button><Link href={`/workspace/${encodeURIComponent(center)}/attendance/${active.id}`}>جزئیات جلسه</Link></> : <>{course.canRelease && <button type="button" disabled={blocked || !releasePeople.length} onClick={() => { setPublishing(true); setReason("انتشار نمره‌های بررسی‌شده"); confirm(false); }}>نمایش {releasePeople.length.toLocaleString("fa")} نمره به هنرجویان</button>}<Link href={base(center) + "/" + course.id + "/activities/" + active.id}>جزئیات فعالیت</Link></>}
-      </div></div>}
-      <details className={styles.help}><summary>راهنمای ثبت</summary><p>{mode === "attendance" ? "هر ستون یک جلسه است. «حاضر» گروهی فقط ثبت‌نشده‌های همین فهرست و جلسهٔ منتخب را تغییر می‌دهد؛ وضعیت‌های قبلی حفظ می‌شوند." : "هر ستون یک فعالیت است. Enter: هنرجوی بعدی · Shift+Enter: قبلی · Escape: بازگرداندن خانه. ذخیرهٔ پیش‌نویس با انتشار نتیجه متفاوت است."}</p></details>
-      <div ref={table} className={styles.tableWrap} data-layout={layout} data-compact={compact || undefined} tabIndex={0} role="region" aria-label="دفتر قابل پیمایش؛ نام‌ها در سمت راست ثابت هستند">
-        <table className={styles.ledger}><caption className={styles.srOnly}>{course.title}، {mode === "attendance" ? "حضور و غیاب" : "نمره‌های فعالیت‌ها"}</caption><thead><tr><th scope="col">هنرجو <small>{visible.length.toLocaleString("fa")} نفر</small></th>{columns.map((col) => <th scope="col" key={col.id} data-selected={col.id === selected || undefined} data-current={col.date === course.today || undefined}><button type="button" disabled={saving||uncertain||publishing||(mode==="grades"&&dirty)} onClick={() => select(col.id)} aria-pressed={selected === col.id}><span>{new Intl.DateTimeFormat("fa-IR", { weekday: "short", timeZone: "UTC" }).format(new Date(col.date + "T12:00:00Z"))} {date(col.date)}</span><strong>{col.attendance ? clock(col.attendance.startMinute) + "–" + clock(col.attendance.endMinute) : col.title}</strong><small>{col.date === course.today ? "امروز · " : ""}{col.attendance ? outcomeTitle(col.attendance) : "از " + score(col.activity!.maxScore)}</small></button></th>)}</tr></thead>
-          <tbody>{visible.map((person, i) => <tr key={person.id}><th scope="row"><span>{(i + 1).toLocaleString("fa")}</span><strong>{person.name}</strong></th>{columns.map((col) => <td key={col.id} data-selected={col.id === selected || undefined}>{renderCell(col, person.id, person.name)}</td>)}</tr>)}</tbody>
-        </table>{!visible.length && <p className={styles.empty}>هنرجویی برای این جست‌وجو پیدا نشد.</p>}
-      </div>
-    </>}
-    {publishing && active && <section className={styles.publish} aria-label="پیش‌نمایش انتشار نمره"><h3>انتشار نتیجهٔ «{active.title}»</h3><p>این {releasePeople.length.toLocaleString("fa")} نتیجه برای هنرجویان قابل مشاهده می‌شود. جست‌وجوی نام، محدودهٔ انتشار را تغییر نمی‌دهد.</p><ul>{releasePeople.map((p) => <li key={p.accountId}>{p.name}<strong>{p.review!.status === "exempt" ? "معاف" : score(p.review!.score)}</strong></li>)}</ul><label>دلیل انتشار<textarea value={reason} maxLength={1000} disabled={saving || uncertain} onChange={(e) => setReason(e.target.value)} /></label><label className={styles.check}><input type="checkbox" checked={confirmed} disabled={saving || uncertain} onChange={(e) => confirm(e.target.checked)} />انتشار این نتایج را تأیید می‌کنم.</label><div><button type="button" disabled={!confirmed || !reason.trim() || locked} onClick={() => save(true)}>تأیید انتشار نتایج</button><button type="button" disabled={saving || uncertain} onClick={() => { setPublishing(false); setReason(""); confirm(false); }}>انصراف از انتشار</button></div></section>}
-    {dirty && mode === "grades" && needsReason && <label className={styles.reason}>دلیل اصلاح نمره‌های قبلی<textarea maxLength={1000} disabled={saving || uncertain} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="دلیل اصلاح برای تاریخچهٔ نمره‌ها" /></label>}
-    {invalid && <div className={styles.error} role="alert">یک یا چند خانه مقدار نامعتبر دارند. <button type="button" onClick={() => { const bad = changed.find((e) => problem(e, columns.find((c) => c.id === e.column)!)); if (bad) { setQuery(""); select(bad.column); setLayout("day"); } }}>نمایش خانهٔ نامعتبر</button></div>}
-    {(dirty || uncertain || saving) && <footer className={styles.savebar}><div aria-live="polite"><strong>{saving ? "در حال ثبت…" : uncertain ? "نتیجهٔ ثبت نیازمند پیگیری است" : dirty ? changed.length.toLocaleString("fa") + " خانهٔ ذخیره‌نشده" : "تغییر ذخیره‌نشده‌ای ندارید"}</strong><small>{mode === "grades" ? "ذخیرهٔ گروهی پیش‌نویس؛ بدون انتشار برای هنرجویان" : "ثبت هر جلسه مستقل است؛ نهایی‌سازی از جزئیات جلسه"}{query && dirty ? " · تغییرات خارج از جست‌وجو هم ذخیره می‌شوند" : ""}</small></div><button type="button" className={styles.save} disabled={!dirty || locked || publishing || invalid || (needsReason && !reason.trim())} onClick={() => save()}>ذخیرهٔ {mode === "grades" ? "نمره‌ها" : "حضور و غیاب"}</button>{dirty && <button type="button" disabled={saving || uncertain} onClick={() => { setEdits({}); setError(""); setReason(""); }}>بازگرداندن تغییرات</button>}</footer>}
-  </section>;
-}
+});

@@ -14,3 +14,19 @@
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 16px; }
 .filters button { min-block-size: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--surface); color: var(--text); }
 .filters button[aria-pressed="true"] { background: var(--selected); color: var(--action); border-color: var(--action); }
+
+.courseActions { margin-block: 1rem; }
+.courseActions summary { min-block-size: var(--control); align-content: center; cursor: pointer; }
+.courseActions li > div { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+.indicators {
+  margin-block-start: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  border-block-start: 1px solid var(--border);
+  gap: .75rem;
+}
+.indicators a { display: flex; gap: .75rem; align-items: center; padding-block: .75rem; text-decoration: none; }
+.indicators a:hover span { text-decoration: underline; }
+.indicators strong { font-size: 1.5rem; color: var(--action); }
+.indicators span { font-size: .9rem; color: var(--text); }

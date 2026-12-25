@@ -163,3 +163,114 @@
 .register .gradeGuide{border-block:1px solid var(--border);padding-block:12px;min-inline-size:0}
 .register .gradeGuide p{margin-block:8px 0;color:var(--secondary);font-size:.875rem;line-height:1.9}
 @media(max-width:750px){.register .toolbar .viewOptions{flex-basis:100%}.register .toolbar .fieldLabel{position:static;width:auto;height:auto;clip-path:none;white-space:normal;font-size:.8rem}.register .gradeGuide p{font-size:.8rem}.register .activeSummary>div:first-child{display:flex}}
+
+.bulkTools { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.bulkTools label { display: grid; gap: .35rem; }
+.bulkTools label:has(input[type="checkbox"]) { display: flex; align-items: center; }
+.bulkTools summary { min-block-size: var(--control); align-content: center; cursor: pointer; }
+.bulkTools details[open] { display: grid; gap: .5rem; }
+
+.register .ledger th input[type="checkbox"], .register .bulkTools input[type="checkbox"] {
+  inline-size: 1.15rem; block-size: 1.15rem; min-block-size: 0; padding: 0; accent-color: var(--action);
+}
+
+.bulkTools details { min-inline-size: 0; max-inline-size: 100%; }
+.bulkTools details[open] { inline-size: min(100%, 32rem); }
+.bulkTools :is(label, select, input, textarea) { min-inline-size: 0; max-inline-size: 100%; }
+.bulkTools small { overflow-wrap: anywhere; line-height: 1.8; }
+
+.register.register { gap: var(--space); grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+.register.register > * { grid-column: 1 / -1; grid-row: auto; min-width: 0; }
+.register .tabs { gap: var(--unit); border: 0; padding: 0; }
+.register.register .tabs button { border-radius: var(--control-radius); min-width: 0; flex: 1; }
+.register.register :is(button,input,select) { min-height: var(--row-control); padding: 4px 8px; }
+.register.register .toolbar { gap: var(--space); align-items: center; }
+.register.register .toolbar :is(.search,.columnSelect) { min-width: 0; flex: 1 1 0; }
+.register.register .toolbar .columnSelect { flex-grow: 1.4; }
+.register .toolbar :is(input,select) { width: 100%; min-width: 0; font-size: .8125rem; }
+.register.register .toolbar .fieldLabel { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; white-space: nowrap; overflow: hidden; }
+.register.register .toolbar .viewOptions { min-inline-size: 0; flex: 0 0 auto; }
+.register.register .viewOptions[open] { flex: 1 0 100%; }
+.register .viewOptions > summary, .register .bulkTools summary {
+  font-size: .8125rem; min-block-size: var(--row-control); padding-inline: var(--space); color: var(--action); align-content: center;
+}
+.register .actions, .register .bulkTools, .register .meter {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space);
+}
+.register .actions { justify-content: space-between; }
+.register .actions > * { min-width: 0; }
+.register .actions .activeSummary { padding: 0; background: transparent; gap: var(--space); }
+.register .activeSummary > div:first-child { display: none; }
+.register .activeSummary > div { gap: var(--space); }
+.register .activeSummary a { min-height: var(--row-control); }
+.register .bulkTools select { font-size: .8125rem; max-width: 176px; }
+.register .bulkTools:has(details[open]) { flex: 1 0 100%; align-items: start; }
+.register .bulkTools details[open] { flex: 1 1 288px; background: var(--surface); padding: var(--space); border: 1px solid var(--border); border-radius: var(--radius); }
+.register .meter { font-size: var(--register-caption); color: var(--secondary); }
+.meter progress { flex: 1; min-width: 32px; width: 0; height: 6px; accent-color: var(--action); }
+.register .tableWrap { max-height: max(360px, calc(100dvh - 320px)); border-radius: var(--radius); }
+.register.register .ledger :is(th,td) { padding: 4px 8px; }
+.register.register .ledger thead button { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; border: 0; padding: 4px; }
+.register.register .ledger thead button[aria-pressed=true] { color: var(--action); }
+.register.register .ledger thead th[data-selected] { background: var(--selected); }
+.register .ledger thead th:first-child small { display: inline; }
+.register .ledger .cell[data-dirty] { background: transparent; padding: 0; }
+.register.register .ledger tbody td:has(.cell[data-dirty]) { box-shadow: inset -4px 0 var(--action); }
+.register .changeLabel { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.register[data-mode=grades] .cell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.register .gradeInput { gap: var(--unit); }
+.register.register .gradeInput input { width: 80px; padding: 4px; font-size: 1rem; }
+.register .ledger .more summary { min-height: var(--row-control); }
+.register .ledger .more[open] { flex: 1 0 100%; }
+.register .cellError { max-width: none; flex-basis: 100%; }
+.register .reviewState { margin-inline-start: auto; }
+.register .attendanceControl { grid-template-columns: minmax(136px, 1fr) auto; align-items: center; }
+.register .attendanceControl .more summary { min-inline-size: 44px; }
+.register .ledger td[data-selected] .attendanceControl { min-width: 0; }
+.register .savebar { padding: var(--space); gap: var(--space); border-radius: var(--radius); }
+@container (min-width: 820px) {
+  .register.register .tabs { grid-column: 1; grid-row: 1; justify-self: start; align-self: start; }
+  .register.register .tabs button { min-width: 112px; }
+  .register.register .toolbar { grid-column: 1; grid-row: 1; margin-inline-start: 244px; }
+}
+@container (max-width: 620px) {
+  .register.register .tabs { margin-inline-end: 112px; }
+  .register.register .tabs button { padding-inline: 4px; font-size: .75rem; }
+  .register.register .toolbar { display: grid; grid-template-columns: 1fr 1.35fr; }
+  .register.register .toolbar .viewOptions { grid-column: 1 / -1; }
+  .register.register .viewOptions:not([open]) { height: 0; margin-top: -8px; }
+  .register .toolbar .viewOptions > summary { position: absolute; inset-inline-end: 0; inset-block-end: calc(100% + 52px); }
+  .register .toolbar .viewOptions[open] > summary { inset-block-end: calc(100% + 60px); }
+  .register .actions { gap: var(--unit); }
+  .register .bulkTools { width: 100%; justify-content: space-between; }
+  .register .actions .activeSummary, .register .activeSummary > div { width: 100%; justify-content: space-between; }
+  .register .tableWrap { max-height: 60dvh; }
+  .register.register .ledger :is(th,td) { padding: 4px; }
+  .register.register .ledger tbody th > span { display: inline; margin-inline-end: 4px; }
+  .register .ledger thead button span { font-size: .6875rem; }
+  .register .gradeInput > span { display: none; }
+  .register.register .gradeInput input { width: 64px; min-width: 52px; }
+  .register[data-mode=grades] .cell { gap: 4px; justify-content: space-between; }
+  .register .savebar { bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+
+.register.register .density input[type=checkbox] { width: 18px; height: 18px; min-height: 0; padding: 0; }
+.register[data-mode=grades] [data-layout=ledger] .gradeInput > span { display: none; }
+.register[data-mode=grades] [data-layout=ledger] .cell { min-width: 144px; gap: 4px; justify-content: space-between; }
+.register.register [data-layout=ledger] .ledger thead button { justify-content: start; gap: 0 8px; }
+.register.register [data-layout=ledger] .ledger thead button strong { flex-basis: 100%; }
+.register.register [data-layout=ledger] .ledger thead button small { font-size: .6875rem; }
+.register.register [data-compact] .ledger :is(th,td) { padding: 0 4px; }
+.register.register .tableWrap[data-compact] .ledger tbody th strong { font-size: .75rem; }
+@container (max-width:620px) {
+  .register[data-mode=grades] .actions:not(:has(.activeSummary button,details[open])) { flex-wrap: nowrap; }
+  .register[data-mode=grades] .actions:not(:has(.activeSummary button,details[open])) .activeSummary { width: auto; flex-shrink: 0; }
+  .register[data-mode=grades] .actions:not(:has(.activeSummary button,details[open])) .bulkTools { flex-wrap: nowrap; width: auto; flex: 1; }
+  .register[data-mode=grades] .bulkTools > label { min-width: 0; flex: 1; }
+  .register[data-mode=grades] .bulkTools select { max-width: 100%; width: 100%; }
+  .register .ledger thead th[data-selected] button { justify-content: start; gap: 0 8px; }
+  .register [data-layout=day] .ledger thead th[data-selected] button span { display: none; }
+  .register.register .ledger tbody th > span { display: none; }
+  .register .ledger .more summary { font-size: .75rem; }
+  .register .ledger .more summary::marker { font-size: .625rem; }
+}

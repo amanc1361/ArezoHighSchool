@@ -330,7 +330,7 @@ export function ActivityForm({
           </ul>
         </div>}
         {partial && <p className="learning-hint" role="status">متن پیش‌نویس ذخیره شده است؛ تکمیل اتصال فایل‌ها با ذخیرهٔ موفق تأیید می‌شود.</p>}
-        <div className="learning-actions">
+        <div className="learning-actions learning-draft-actions">
           <button className="learning-primary" disabled={busy}>
             {uploadBusy ? "در حال بارگذاری و اتصال فایل‌ها…" : cmd.busy ? "در حال ذخیره…" : queued.length ? "ذخیرهٔ پیش‌نویس همراه فایل‌ها" : "ذخیرهٔ پیش‌نویس"}
           </button>

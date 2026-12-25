@@ -55,7 +55,9 @@ export default async function Result({
               </Link>
             ))}
           </nav></details>
-          <details className="exam-flow-details"><summary>درخواست بررسی نمره و پیگیری اعتراض</summary><AppealPanel
+          <details className="exam-flow-details"><summary>درخواست بررسی نمره و پیگیری اعتراض
+            {data.appeals.some((appeal) => appeal.state === "open") && <span> · در انتظار بررسی</span>}
+          </summary><AppealPanel
             key={
               data.report.version +
               ":" +

@@ -619,3 +619,28 @@
 .exam-editor h2[tabindex="-1"]:focus { outline: none; }
 .exam-tabs { flex-wrap: wrap; }
 .exam-assembly > fieldset { display: grid; gap: 1rem; }
+
+.exam-queue-link { display: inline-flex; align-items: center; min-block-size: var(--control); }
+
+.exam-overview summary {
+  display: list-item;
+  padding-block: .7rem;
+  min-block-size: var(--control);
+  color: var(--action);
+  cursor: pointer;
+  font-weight: 600;
+}
+.exam-overview dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  padding: .75rem;
+  margin: .35rem 0;
+  background: var(--canvas);
+  border-radius: var(--control-radius);
+}
+.exam-overview dt { color: var(--secondary); font-size: .875rem; }
+.exam-overview dd { margin: .25rem 0 0; overflow-wrap: anywhere; font-weight: 600; }
+.exam-overview section { margin-block-start: 1rem; }
+.exam-overview-pages { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.exam-overview button { min-block-size: var(--control); padding-inline: .75rem; }

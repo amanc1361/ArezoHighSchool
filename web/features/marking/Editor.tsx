@@ -328,6 +328,10 @@ export function MarkingEditor({
     <Link href={`/workspace/${encodeURIComponent(center)}/marking`}>بازگشت به پاسخ‌برگ‌ها</Link>
     <div className="exam-flow-heading"><div><h1>{sheet.title}</h1><p>پاسخ‌برگ بی‌نام · کد <bdi>{sheet.id.slice(0,8)}</bdi></p></div><span className="marking-state">{sheet.preview.pending>0?`${sheet.preview.pending.toLocaleString("fa")} سؤال نیازمند نمره`:sheet.publishedVersion&&sheet.publishedRevision===sheet.revision?"کارنامه صادر شده":"آمادهٔ بررسی کارنامه"}</span></div>
     <ExamSteps steps={["ثبت نمره‌ها","بررسی و صدور کارنامه"]} current={stage==="grade"?0:1}/>
+    {sheet.canGrade && sheet.tasks.length > 0 && <label className="marking-progress">
+      { (sheet.tasks.length - pendingTasks.length).toLocaleString("fa") } از {sheet.tasks.length.toLocaleString("fa")} سؤال تصحیح شده
+      <progress value={sheet.tasks.length - pendingTasks.length} max={sheet.tasks.length} />
+    </label>}
     <nav className="marking-stage-tabs" aria-label="کار با پاسخ‌برگ">
       {sheet.canGrade&&sheet.tasks.length>0&&<button type="button" className="exam-flow-secondary" aria-pressed={stage==="grade"} disabled={hasDraft||busy} onClick={()=>setStage("grade")}>تصحیح پاسخ‌ها</button>}
       <button type="button" className="exam-flow-secondary" aria-pressed={stage==="report"} disabled={hasDraft||busy} onClick={()=>setStage("report")}>بررسی نمره‌ها و کارنامه</button>

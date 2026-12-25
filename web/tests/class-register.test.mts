@@ -37,6 +37,15 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
   }
   try {
     const p = await actor(f.teacher), concurrent = await actor(f.teacher), student = await actor(f.student, 390);
+    await p.goto("/workspace/" + f.center + "/attendance/" + f.sessionId);
+    const roster = p.getByRole("list", { name: "هنرجویان جلسه" });
+    const first = roster.getByRole("listitem").first();
+    await first.getByRole("button", { name: "غایب", exact: true }).click();
+    await p.getByRole("button", { name: "ثبت‌نشده‌های همین صفحه به‌عنوان حاضر" }).click();
+    assert.equal(await first.getByRole("combobox").inputValue(), "absent");
+    assert.equal(await roster.getByRole("listitem").nth(1).getByRole("combobox").inputValue(), "present");
+    await p.getByRole("button", { name: "بازگردانی", exact: true }).click();
+    assert.equal(await first.getByRole("combobox").inputValue(), "unmarked");
     await p.goto(path); await ready(p);
     assert.equal(await p.locator("tbody tr").count(), 36, "audiences include the second page");
     await p.getByRole("combobox", { name: "جلسهٔ منتخب" }).selectOption(f.sessionId);
@@ -50,6 +59,11 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
     const second = p.locator("tbody tr").nth(1).locator("td[data-selected]");
     await second.getByRole("button", { name: "تأخیر", exact: true }).click();
     await second.getByRole("spinbutton").fill("7");
+    const fillPresent = p.getByRole("button", { name: "ثبت‌نشده‌های فهرست فعلی: حاضر", exact: true });
+    assert.equal(await fillPresent.isDisabled(), true);
+    await p.getByText("ویرایش گروهی", { exact: true }).click();
+    assert.equal(await p.locator("tbody tr").getByRole("checkbox").count(), 0);
+    await p.getByText("ویرایش گروهی", { exact: true }).click();
     let acknowledged = false, requestID = "";
     await p.route("**" + attendance, async (route) => {
       if (route.request().method() !== "POST" || acknowledged) return route.continue();
@@ -83,6 +97,7 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
       await capture(p, "attendance-" + width);
       assert.equal(await p.locator("tbody tr").first().locator("td:visible").count(), 1);
     }
+    await p.getByText("نمایش دفتر", {exact: true}).click();
     await p.getByRole("button", { name: "نمای دفتر", exact: true }).click();
     const scroll = p.getByRole("region", { name: /دفتر قابل پیمایش/ });
     const anchored = await scroll.evaluate((el) => {
@@ -99,9 +114,34 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
     await p.getByRole("combobox", { name: "ارزیابی منتخب" }).selectOption(f.activityIds[0]);
     assert.equal(await p.locator("tbody tr").count(), 36);
     const inputs = p.locator('input[data-grade="true"]:visible');
+    const paste = (text: string) => inputs.first().evaluate((field, value) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData("text/plain", value);
+      field.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData }));
+    }, text);
+    await paste("۱۳\n۲۱");
+    assert.equal(await inputs.first().inputValue(), "");
+    await paste("۰\r\n۱۸٫۵\r\n");
+    assert.equal(await inputs.first().inputValue(), "۰");
+    assert.equal(await inputs.nth(1).inputValue(), "۱۸٫۵");
+    assert.equal(await inputs.nth(2).inputValue(), "");
+    await p.getByRole("button", { name: "بازگرداندن تغییرات", exact: true }).click();
+    await p.getByText("ویرایش گروهی", { exact: true }).click();
+    await p.locator("tbody tr").nth(0).getByRole("checkbox").check();
+    await p.locator("tbody tr").nth(1).getByRole("checkbox").check();
+    await p.getByRole("textbox", { name: "نمرهٔ مشترک" }).fill("۱۲");
+    await p.getByRole("button", { name: "اعمال نمره برای ۲ نفر", exact: true }).click();
+    assert.equal(await inputs.nth(0).inputValue(), "۱۲");
+    assert.equal(await inputs.nth(1).inputValue(), "۱۲");
+    assert.equal(await inputs.nth(2).inputValue(), "");
+    await p.getByRole("button", { name: "بازگرداندن تغییرات", exact: true }).click();
     await inputs.nth(0).fill("۰"); await inputs.nth(0).press("Enter");
     assert.equal(await inputs.nth(1).evaluate((el) => document.activeElement === el), true);
     await inputs.nth(1).fill("۱۸٫۵");
+    await p.locator("tbody tr").nth(0).getByRole("checkbox").check();
+    await p.locator("tbody tr").nth(1).getByRole("checkbox").check();
+    await p.getByLabel("بازخورد مشترک", { exact: true }).fill("بازخورد گروهی");
+    await p.getByRole("button", { name: "اعمال تغییرات برای ۲ نفر", exact: true }).click();
     await inputs.nth(2).fill("۲۱");
     assert.equal(await inputs.nth(2).getAttribute("aria-invalid"), "true");
     assert.equal(await p.getByRole("button", { name: "ذخیرهٔ نمره‌ها", exact: true }).isDisabled(), true);
@@ -120,6 +160,7 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
     data = await (await p.request.get(detailURL)).json();
     const reviews = data.learners.items.filter((s: any) => s.review);
     assert.equal(reviews.length, 3);
+    assert.equal(reviews.filter((s: any) => s.review.feedback === "بازخورد گروهی").length, 2);
     assert.equal(reviews.some((s: any) => s.review.status === "scored" && s.review.score === 0), true);
     assert.equal(reviews.some((s: any) => s.review.score === 1850), true);
     assert.equal(reviews.some((s: any) => s.review.status === "exempt"), true);
@@ -128,7 +169,7 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
     await capture(p, "grades-mobile");
     await p.setViewportSize({ width: 1366, height: 900 }); await p.getByRole("button", { name: "نمای دفتر", exact: true }).click();
     await capture(p, "grades-desktop");
-    await p.getByRole("button", { name: "انتشار ۳ نمرهٔ ذخیره‌شده", exact: true }).click();
+    await p.getByRole("button", { name: "نمایش ۳ نمره به هنرجویان", exact: true }).click();
     await p.getByRole("textbox", { name: "دلیل انتشار", exact: true }).fill("انتشار نتایج آزمون دفتر");
     await p.getByRole("checkbox", { name: "انتشار این نتایج را تأیید می‌کنم.", exact: true }).check();
     const publish = p.waitForResponse((r) => r.url().endsWith(batch) && r.request().method() === "POST");

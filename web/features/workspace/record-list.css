@@ -122,3 +122,20 @@
   }
   @media (prefers-reduced-motion: reduce) { .workspace-shell .workspace-body .record-row { transition: none; } }
 }
+
+.record-list-local-tools .record-filter-open { display: none; }
+body > dialog.record-filter-sheet .record-dialog-body { display: grid; gap: .5rem; }
+body > dialog.record-filter-sheet button { min-block-size: var(--control); }
+body > dialog.record-filter-sheet button[aria-pressed] { text-align: start; padding-inline: 1rem; background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+body > dialog.record-filter-sheet button[aria-pressed="true"] { background: var(--selected); color: var(--action); border-color: var(--action); }
+@media screen and (max-width: 600px) {
+  .record-list-local-tools label.record-list-filter { display: none; }
+  .record-list-local-tools .record-filter-open { display: block; min-block-size: var(--control); flex: 1 1 12rem; }
+  body > dialog.record-dialog.record-filter-sheet[open] {
+    margin: auto 0 0;
+    width: 100%;
+    max-height: 80dvh;
+    padding-block-end: env(safe-area-inset-bottom);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+}

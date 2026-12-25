@@ -73,7 +73,7 @@ export default async function WorkspaceLayout({
           {children}
         </div>
         <nav className="workspace-mobile" aria-label="دسترسی سریع">
-          <MobileNavigation items={items} />
+          <MobileNavigation items={items} role={w.role} />
         </nav>
       </div>
       </ListNavigation>

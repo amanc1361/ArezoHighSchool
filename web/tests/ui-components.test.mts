@@ -358,3 +358,35 @@ test(
     }
   },
 );
+
+test("فیلتر وضعیت آزمون در موبایل پس از بازخوانی حفظ و روی دسکتاپ پاک می‌شود", async () => {
+  const baseURL = process.env.AREZO_TEST_WEB_URL;
+  assert.ok(baseURL);
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
+  try {
+    const page = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 } });
+    page.setDefaultTimeout(10000);
+    const login = await page.request.post("/api/session", {
+      data: { username: "manager", password: "Arezo-demo-1405", center: "school" },
+    });
+    assert.equal(login.status(), 204);
+    await page.goto("/workspace/school/exams");
+    const sheet = page.locator(".record-filter-sheet");
+    await sheet.waitFor({ state: "attached" });
+    await page.locator(".record-filter-open").click();
+    await sheet.getByRole("button", { name: "پیش‌نویس", exact: true }).click();
+    await page.waitForURL(/listStatus=draft/);
+    assert.equal(await sheet.isVisible(), false);
+    await page.reload();
+    await page.locator(".record-filter-open").filter({ hasText: "پیش‌نویس" }).waitFor();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const select = page.locator(".record-list-filter select");
+    await select.waitFor();
+    assert.equal(await select.inputValue(), "draft");
+    await page.locator(".record-list-clear").click();
+    await page.waitForURL((url) => !url.searchParams.has("listStatus"));
+    assert.equal(await select.inputValue(), "");
+  } finally {
+    await browser.close();
+  }
+});

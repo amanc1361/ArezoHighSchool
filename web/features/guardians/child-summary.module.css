@@ -4,3 +4,9 @@
 .summary ul { list-style: none; margin: 0; padding: 0; }
 .summary li a { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-block-size: 44px; }
 .event { display: flex; flex-direction: column; min-block-size: 44px; padding-block: 10px; overflow-wrap: anywhere; }
+
+.summary > label { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.summary > label select { flex: 1; min-inline-size: 0; min-block-size: var(--control); }
+.summary > details > summary { cursor: pointer; min-block-size: var(--control); align-content: center; }
+.summary > ul > li + li { border-block-start: 1px solid var(--border); }
+.summary > ul strong { font-variant-numeric: tabular-nums; color: var(--action); }
