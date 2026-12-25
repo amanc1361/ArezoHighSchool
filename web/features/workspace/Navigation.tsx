@@ -43,7 +43,7 @@ export function Navigation({
       href={item.href}
     >
       {!item.group ? (
-        <NavIcon name="home" />
+        <><NavIcon name="home" /><span className="school-home-icon"><NavIcon name="dashboard" /></span></>
       ) : (
         <span className="workspace-nav-dot" aria-hidden />
       )}

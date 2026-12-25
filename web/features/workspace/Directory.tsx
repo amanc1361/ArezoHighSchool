@@ -14,8 +14,9 @@ const keywords: Record<string, string> = {
   reports: "پیشرفت تحصیلی",
 };
 
-export function Directory({ entries }: { entries: Entry[] }) {
+export function Directory({ entries, management }: { entries: Entry[]; management?: boolean }) {
   const [query, setQuery] = useState("");
+  const [selected, select] = useState("آموزش و برنامه‌ریزی");
   const input = useRef<HTMLInputElement>(null);
   const searchable = entries.length > 6;
   const term = searchable ? normalizeSearch(query) : "";
@@ -33,6 +34,14 @@ export function Directory({ entries }: { entries: Entry[] }) {
     items.push(entry);
     groups.set(entry.group, items);
   }
+
+  const education = groups.get("آموزش و برنامه‌ریزی");
+  if (management && education && !term) {
+    const priority = ["/calendar/weekly", "/calendar/agenda", "/attendance/daily", "/attendance"];
+    const first = priority.flatMap(suffix => education.filter(({ href }) => href.endsWith(suffix)));
+    groups.set("آموزش و برنامه‌ریزی", [...first, ...education.filter(item => !first.includes(item))]);
+  }
+  const active = groups.has(selected) ? selected : groups.keys().next().value;
 
   function clear() {
     setQuery("");
@@ -80,9 +89,13 @@ export function Directory({ entries }: { entries: Entry[] }) {
             : "بخشی پیدا نشد. نام کوتاه‌تری را امتحان کنید.")}
       </p>
       <div className="dashboard-groups">
-        {Array.from(groups, ([group, items]) => (
+        {management && !term && <div className="school-tabs" role="group" aria-label="گروه‌های میز کار">
+          {Array.from(groups.keys(), group => <button type="button" key={group} aria-pressed={group === active}
+            onClick={() => select(group)}><NavIcon name={groupIcons[group]} />{group}</button>)}
+        </div>}
+        {Array.from(groups, ([group, items]) => management && !term && active !== group ? null : (
           <section className="dashboard-group" key={group}>
-            <h3>
+            <h3 hidden={management && !term}>
               <NavIcon name={groupIcons[group]} />
               {group}
             </h3>
