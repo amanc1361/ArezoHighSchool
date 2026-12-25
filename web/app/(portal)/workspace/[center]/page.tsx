@@ -1,3 +1,5 @@
+import "../../../../features/workspace/management.css";
+import { NavIcon } from "../../../../features/workspace/NavIcon";
 import { Suspense } from "react";
 import { SchoolDay } from "../../../../features/workspace/SchoolDay";
 import Link from "next/link";
@@ -51,19 +53,20 @@ export default async function WorkspacePage({ params }: {
   const primary = quick[0] ?? entries.find((item) => !item.href.endsWith("/sms")) ?? entries[0];
   const welcome = welcomeText(primary?.href, workspace.hasFamilyLinks);
 
-  const showSchoolDay = ["admin", "deputy"].includes(workspace.role) && entries.some((item) => item.href.endsWith("/attendance/daily"));
+  const management = ["admin", "deputy"].includes(workspace.role);
+  const showSchoolDay = management && entries.some((item) => item.href.endsWith("/attendance/daily"));
   const dailyStaff = workspace.role !== "student" && workspace.role !== "guardian" && (entries.some((e) => e.href.endsWith("/attendance")) || entries.some((e) => e.href.endsWith("/classroom")));
   const dailyStudent = workspace.role === "student";
   return (
-    <div className="dashboard">
+    <div className={management ? "dashboard school-home" : "dashboard"}>
       <PageHeader
         title={workspace.role === "admin" ? "پیشخوان مدیریت" : "میز کار " + workspace.roleTitle}
-        description={"سلام " + workspace.name + "، به " + workspace.center.title + " خوش آمدید."}
+        description={management ? workspace.name + "، خوش آمدید" : "سلام " + workspace.name + "، به " + workspace.center.title + " خوش آمدید."}
       />
       {showSchoolDay && <Suspense fallback={<p role="status">دریافت گزارش امروز مدرسه…</p>}>
         <SchoolDay center={center} deputy={workspace.role === "deputy"} />
       </Suspense>}
-      {dailyStaff && <Today center={center} attendance={entries.some((e) => e.href.endsWith("/attendance"))} classroom={entries.some((e) => e.href.endsWith("/classroom"))} />}
+      {dailyStaff && <Today management={management} agenda={entries.some(e => e.href.endsWith("/calendar/agenda"))} center={center} attendance={entries.some((e) => e.href.endsWith("/attendance"))} classroom={entries.some((e) => e.href.endsWith("/classroom"))} />}
       {dailyStudent && <LearnerToday center={center} agenda={entries.some((e) => e.href.endsWith("/calendar/agenda"))} classroom={entries.some((e) => e.href.endsWith("/classroom"))} exams={entries.some((e) => e.href.endsWith("/exams"))} />}
       {!dailyStaff && !dailyStudent && !showSchoolDay && <section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
         <div className="dashboard-welcome-copy">
@@ -74,12 +77,13 @@ export default async function WorkspacePage({ params }: {
           </Link>}
         </div>
       </section>}
-      {(dailyStaff || dailyStudent || showSchoolDay ? quick.length > 0 : quick.length > 1) && <nav className="dashboard-shortcuts" aria-label="دسترسی‌های پرکاربرد">
+      {(dailyStaff || dailyStudent || showSchoolDay ? quick.length > 0 : quick.length > 1) && <section className="school-quick">{management && <h2>دسترسی سریع</h2>}<nav className="dashboard-shortcuts" aria-label="دسترسی‌های پرکاربرد">
         {quick.slice(dailyStaff || dailyStudent || showSchoolDay ? 0 : 1).map((item) => <Link href={item.href} key={item.href}>
+          {management && <i><NavIcon name={({reports:"bars",daily:"checked",members:"users",attendance:"attended",agenda:"calendar",tasks:"exam",exams:"exam"} as Record<string,string>)[item.href.split("/").at(-1)!] ?? "education"} /></i>}
           <strong>{item.title}</strong><span aria-hidden>←</span>
         </Link>)}
-      </nav>}
-      {entries.length > 0 && <Directory entries={entries} />}
+      </nav></section>}
+      {entries.length > 0 && <Directory management={management} entries={entries} />}
       <FeatureDecisions items={workspace.features} />
       {!workspace.hasMobile && <PhoneFlow purpose="link" center={center} />}
     </div>

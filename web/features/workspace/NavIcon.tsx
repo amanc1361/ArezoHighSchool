@@ -7,6 +7,17 @@ export function NavIcon({
   style?: CSSProperties;
 }) {
   const shapes: Record<string, string[]> = {
+    dashboard: ["M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
+    key: ["M15 3a6 6 0 0 0-5.7 8L3 17.3V21h4v-3h3v-3l1.8-1.8A6 6 0 1 0 15 3Z","M16 8h.01"],
+    external: ["M13 4h7v7m0-7L10 14","M20 14v6H4V4h6"],
+    center: ["m3 9 9-6 9 6v12H3zM9 21v-7h6v7","M12 9h.01"],
+    logout: ["M10 4H4v16h6M10 12h11m-4-4 4 4-4 4"],
+    bars: ["M5 20V12M12 20V4M19 20V9"],
+    attended: ["M3 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2","M10 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8","m16 10 2 2 4-4"],
+    absent: ["M3 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2","M10 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8","m17 6 5 5m0-5-5 5"],
+    clock: ["M12 22a10 10 0 1 1 0-20 10 10 0 1 1 0 20","M12 6v6h4"],
+    notebook: ["M14 3H5v18h14v-8M2 7h5M2 12h5M2 17h5","m11 14 1-4 7-7 3 3-7 7-4 1Z"],
+    checked: ["M5 5h14a2 2 0 0 1 2 2v13H3V7a2 2 0 0 1 2-2","M7 2v5m10-5v5M3 10h18m-12 5 2 2 4-4"],
     search: ["M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14", "m15 15 6 6"],
     home: ["m3 10 9-7 9 7", "M5 9v12h14V9", "M9 21v-8h6v8"],
     users: [

@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-export function Logout() {
+import { type ReactNode, useState } from "react";
+export function Logout({ icon }: { icon?: ReactNode }) {
   const [failed, setFailed] = useState(false);
   async function logout() {
     try {
@@ -14,7 +14,7 @@ export function Logout() {
   }
   return (
     <div>
-      <button onClick={logout}>خروج از حساب</button>
+      <button onClick={logout}>{icon}خروج از حساب</button>
       {failed && <p role="alert">خروج ثبت نشد. دوباره تلاش کنید.</p>}
     </div>
   );

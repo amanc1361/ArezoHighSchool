@@ -275,3 +275,6 @@
 .workspace-mobile-account-links { display: grid; gap: 8px; padding-block-start: 16px; margin-block-start: 16px; border-block-start: 1px solid var(--border); }
 .workspace-mobile-account-links a, .workspace-mobile-account-links button { min-block-size: 44px; display: flex; align-items: center; }
 @media (max-width: 750px) { .workspace-mobile > .workspace-link { min-width: 0; padding-inline: 4px; } .workspace-mobile > .workspace-link .workspace-nav-title { white-space: normal; text-align: center; } }
+
+.workspace-sidebar .workspace-side-end .workspace-nav-icon,
+.school-home-icon { display:none; }

@@ -12,6 +12,7 @@ import {
 } from "../../../../features/workspace/Navigation";
 import { ListNavigation } from "../../../../features/workspace/ListNavigation";
 import { Logout } from "../../../../features/identity/Logout";
+import { NavIcon } from "../../../../features/workspace/NavIcon";
 import { workspaceEntries } from "../../../../features/workspace/entries";
 import "./workspace.css";
 import "../../../../features/workspace/sidebar.css";
@@ -45,10 +46,10 @@ export default async function WorkspaceLayout({
             <Navigation items={items} />
           </nav>
           <div className="workspace-side-end">
-            <Link href={"/workspace/" + encodeURIComponent(center) + "/account"}>تغییر رمز عبور</Link>
-            <Link href="/">بازگشت به سایت</Link>
-            <Link href="/login">انتخاب مرکز دیگر</Link>
-            <Logout />
+            <Link href={"/workspace/" + encodeURIComponent(center) + "/account"}><NavIcon name="key" />تغییر رمز عبور</Link>
+            <Link href="/"><NavIcon name="external" />بازگشت به سایت</Link>
+            <Link href="/login"><NavIcon name="center" />انتخاب مرکز دیگر</Link>
+            <Logout icon={<NavIcon name="logout" />} />
           </div>
         </aside>
         <div className="workspace-body">
