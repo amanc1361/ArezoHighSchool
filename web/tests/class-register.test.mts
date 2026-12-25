@@ -37,6 +37,15 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
   }
   try {
     const p = await actor(f.teacher), concurrent = await actor(f.teacher), student = await actor(f.student, 390);
+    await p.goto("/workspace/" + f.center + "/attendance/" + f.sessionId);
+    const roster = p.getByRole("list", { name: "هنرجویان جلسه" });
+    const first = roster.getByRole("listitem").first();
+    await first.getByRole("button", { name: "غایب", exact: true }).click();
+    await p.getByRole("button", { name: "ثبت‌نشده‌های همین صفحه به‌عنوان حاضر" }).click();
+    assert.equal(await first.getByRole("combobox").inputValue(), "absent");
+    assert.equal(await roster.getByRole("listitem").nth(1).getByRole("combobox").inputValue(), "present");
+    await p.getByRole("button", { name: "بازگردانی", exact: true }).click();
+    assert.equal(await first.getByRole("combobox").inputValue(), "unmarked");
     await p.goto(path); await ready(p);
     assert.equal(await p.locator("tbody tr").count(), 36, "audiences include the second page");
     await p.getByRole("combobox", { name: "جلسهٔ منتخب" }).selectOption(f.sessionId);
@@ -105,6 +114,18 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
     await p.getByRole("combobox", { name: "ارزیابی منتخب" }).selectOption(f.activityIds[0]);
     assert.equal(await p.locator("tbody tr").count(), 36);
     const inputs = p.locator('input[data-grade="true"]:visible');
+    const paste = (text: string) => inputs.first().evaluate((field, value) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData("text/plain", value);
+      field.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData }));
+    }, text);
+    await paste("۱۳\n۲۱");
+    assert.equal(await inputs.first().inputValue(), "");
+    await paste("۰\r\n۱۸٫۵\r\n");
+    assert.equal(await inputs.first().inputValue(), "۰");
+    assert.equal(await inputs.nth(1).inputValue(), "۱۸٫۵");
+    assert.equal(await inputs.nth(2).inputValue(), "");
+    await p.getByRole("button", { name: "بازگرداندن تغییرات", exact: true }).click();
     await p.getByText("ویرایش گروهی", { exact: true }).click();
     await p.locator("tbody tr").nth(0).getByRole("checkbox").check();
     await p.locator("tbody tr").nth(1).getByRole("checkbox").check();

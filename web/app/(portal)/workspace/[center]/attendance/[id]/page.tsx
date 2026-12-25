@@ -22,10 +22,9 @@ export default async function RegisterPage({
     if (value) backQuery.set(key, value);
   }
   return (
-    <section>
+    <section className="teacher-session">
       <PageHeader
         title="دفتر جلسه"
-        description="حضور و غیاب بر اساس فهرست قطعی همین جلسه"
         back={{
           href: `/workspace/${encodeURIComponent(center)}/attendance` + (fromDaily ? "/daily?" + backQuery.toString() : ""),
           label: fromDaily ? "حضور روزانهٔ مدرسه" : "فهرست جلسات",

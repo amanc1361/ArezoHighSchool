@@ -356,3 +356,78 @@
   outline: 2px solid var(--action);
   outline-offset: 3px;
 }
+
+.register.register { gap: var(--space); }
+.register .overview { border: 0; background: transparent; }
+.register .overview :global(.attendance-overview) {
+  display: flex;
+  flex-flow: row wrap;
+  gap: var(--space);
+  padding: 0;
+  background: transparent;
+  align-items: center;
+}
+.register .overview h2 { font-size: 1rem; margin: 0; }
+.progress { display: grid; gap: var(--unit); margin-inline-start: auto; font-size: var(--register-caption); }
+.progress progress { width: 96px; height: 6px; accent-color: var(--action); }
+.progress small { color: var(--secondary); }
+.sessionInfo { font-size: var(--register-caption); color: var(--secondary); }
+.sessionInfo summary { min-height: var(--row-control); align-content: center; cursor: pointer; color: var(--action); }
+.overview .lead { padding: var(--unit) 0; font-size: var(--register-caption); line-height: 1.6; }
+.overview .lead small { display: inline; margin-inline-start: var(--space); font-size: inherit; }
+.register.register :global(.attendance-roster) { padding: 0; border-radius: var(--radius); min-width: 0; }
+.register.register :global(.attendance-roster-heading) {
+  display: flex; flex-direction: row; align-items: center; padding: 8px 12px 0; margin: 0; font-size: var(--register-caption);
+}
+.register :global(.attendance-roster-heading) h2 { font-size: var(--register-text); margin: 0; }
+.tools { display: flex; align-items: center; gap: var(--space); flex-wrap: wrap; padding: var(--space); }
+.tools search { flex: 1 1 240px; min-width: 0; }
+.register .tools :is(:global(.attendance-search), :global(.attendance-roster-tools)) {
+  margin: 0; display: flex; gap: var(--space); flex-flow: row nowrap; align-items: center; padding: 0;
+}
+.register .tools :global(.attendance-search) label { flex: 1 1 0; min-width: 0; max-width: none; }
+.register .tools :global(.attendance-roster-tools) { flex: 1 1 280px; }
+.tools label { flex: 1; min-width: 0; }
+.register .tools :is(button,input,select), .register .student :is(input, select) {
+  min-height: var(--row-control); padding: 4px 8px; font-size: .8125rem; min-width: 0;
+}
+.register .tools :is(input,select) { width: 100%; }
+.register .student {
+  grid-template-columns: minmax(160px, 1fr) minmax(284px, 1.5fr) minmax(92px, .5fr);
+  padding: 4px 12px;
+  align-items: center;
+  gap: var(--space);
+  min-width: 0;
+}
+.student:focus-within { background: var(--info); }
+.student .name { gap: var(--unit); overflow-wrap: anywhere; min-width: 0; }
+.student .name > span { min-inline-size: 20px; font-variant-numeric: tabular-nums; }
+.register .student .name input[type=checkbox] {
+  order: -1; width: 18px; height: 18px; min-height: 0; margin: 0 4px; padding: 0; accent-color: var(--action); flex-shrink: 0;
+}
+.register .student .status { display: grid; grid-template-columns: minmax(0, 1fr) 108px; gap: var(--space); }
+.register .student .status select { width: 100%; padding-inline: 4px; font-size: var(--register-caption); }
+.register .student .note { grid-column: 3; }
+.register .student .note[open] { grid-column: 1 / -1; }
+.register .student .note summary { min-height: var(--row-control); font-size: var(--register-caption); }
+.register .student .late { grid-column: 2; grid-row: 2; display: flex; align-items: center; }
+.register .late input { width: 88px; }
+.register.register :global(.attendance-savebar) {
+  margin: 0; padding: var(--space); gap: var(--space);
+  bottom: 0; border-radius: var(--radius); border-color: var(--action);
+}
+.register.register :global(.attendance-savebar) button { width: auto; min-height: var(--row-control); padding: 4px 8px; font-size: .8125rem; }
+@media (max-width: 800px) {
+  .register.register :global(.attendance-savebar) { bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+@container (max-width: 620px) {
+  .register .student { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space); padding: 4px 8px 8px; }
+  .register .student .note { grid-column: 2; grid-row: 1; }
+  .register .student .note[open] { grid-column: 1 / -1; grid-row: auto; }
+  .register .student .status { grid-column: 1 / -1; grid-template-columns: minmax(0,1fr) 100px; }
+  .register .student .late { grid-column: 1 / -1; grid-row: auto; margin-block-start: var(--unit); }
+  .register .student .name { min-height: var(--row-control); }
+  .register.register :global(.attendance-savebar) > div { flex-basis: auto; }
+  .register.register :global(.attendance-savebar) strong { font-size: var(--register-caption); }
+  .register .tools input[type=search] { font-size: 1rem; }
+}
