@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PageHeader } from "../../../../features/workspace/PageHeader";
-import { NavIcon } from "../../../../features/workspace/NavIcon";
+import { workspaceShortcuts } from "../../../../features/workspace/shortcuts";
 import { workspaceEntries } from "../../../../features/workspace/entries";
 import { PhoneFlow } from "../../../../features/identity/PhoneFlow";
 import { FeatureDecisions } from "../../../../features/identity/FeatureDecisions";
@@ -12,6 +12,10 @@ import { Directory } from "../../../../features/workspace/Directory";
 
 function welcomeText(href: string | undefined, hasFamilyLinks: boolean) {
   switch (href?.split("/").at(-1)) {
+    case "reports":
+      return ["گزارش‌های مدرسه", "گزارش‌های آموزشی و عملکرد کلاس‌ها را بررسی کنید."];
+    case "daily":
+      return ["پیگیری حضور روزانه", "وضعیت ثبت حضور کلاس‌های امروز را بررسی کنید."];
     case "family":
       return hasFamilyLinks
         ? ["همراه مسیر یادگیری فرزندتان", "اطلاعات و گزارش‌های در دسترس هر فرزند را در میز کار خانواده ببینید."]
@@ -40,10 +44,7 @@ export default async function WorkspacePage({ params }: {
     </section>
   );
   const entries = workspaceEntries(center, workspace).filter((item) => item.group);
-  const quickPaths = workspace.role === "guardian"
-    ? ["/family"]
-    : ["/classroom", "/calendar/agenda", "/calendar/weekly", "/exams", "/reports"];
-  const quick = quickPaths.flatMap((path) => entries.filter((item) => item.href.endsWith(path))).slice(0, 3);
+  const quick = workspaceShortcuts(entries, workspace.role, "/workspace/" + encodeURIComponent(center));
 
   const primary = quick[0] ?? entries.find((item) => !item.href.endsWith("/sms")) ?? entries[0];
   const welcome = welcomeText(primary?.href, workspace.hasFamilyLinks);
@@ -66,11 +67,9 @@ export default async function WorkspacePage({ params }: {
             {"مشاهدهٔ " + primary.title}<span aria-hidden>←</span>
           </Link>}
         </div>
-        <div className="dashboard-art"><img src="/assets/art.webp" alt="نقاشی روستای زیر ماه" width="960" height="640" /></div>
       </section>}
-      {quick.length > 1 && <nav className="dashboard-shortcuts" aria-label="دسترسی‌های پرکاربرد">
-        {quick.slice(1).map((item) => <Link href={item.href} key={item.href}>
-          <NavIcon name={item.href.includes("/calendar/") ? "calendar" : item.href.endsWith("/exams") ? "exam" : "students"} />
+      {(dailyStaff || dailyStudent ? quick.length > 0 : quick.length > 1) && <nav className="dashboard-shortcuts" aria-label="دسترسی‌های پرکاربرد">
+        {quick.slice(dailyStaff || dailyStudent ? 0 : 1).map((item) => <Link href={item.href} key={item.href}>
           <strong>{item.title}</strong><span aria-hidden>←</span>
         </Link>)}
       </nav>}

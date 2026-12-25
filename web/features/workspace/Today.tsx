@@ -10,6 +10,7 @@ type Attention = { course: Course; activity: Activity; pending: number; unreleas
 
 export function Today({ center, attendance, classroom }: { center: string; attendance: boolean; classroom: boolean }) {
   const [sessions, setSessions] = useState<S["AttendanceSession"][] | null>(null);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [attention, setAttention] = useState<Attention[] | null>(null);
   const [sessionError, setSessionError] = useState("");
   const [workError, setWorkError] = useState("");
@@ -21,7 +22,7 @@ export function Today({ center, attendance, classroom }: { center: string; atten
   }, []);
   useEffect(() => {
     const abort = new AbortController();
-    setSessions(null); setAttention(null); setSessionError(""); setWorkError("");
+    setCourses([]); setSessions(null); setAttention(null); setSessionError(""); setWorkError("");
     const api = `/api/centers/${encodeURIComponent(center)}`;
     if (attendance) void (async () => {
       try {
@@ -33,6 +34,7 @@ export function Today({ center, attendance, classroom }: { center: string; atten
     if (classroom) void (async () => {
       try {
         const courses = await readPages<Course>(root(center), abort.signal);
+        if (!abort.signal.aborted) setCourses(courses.filter((c) => c.active && c.staff));
         const items: Attention[] = [];
         for (const course of courses.filter((c) => c.active && c.staff && (c.canGrade || c.canRelease))) {
           const activities = await readPages<Activity>(root(center) + "/courses/" + course.id + "/activities", abort.signal);
@@ -70,12 +72,22 @@ export function Today({ center, attendance, classroom }: { center: string; atten
         {!sessions.length && <p>امروز جلسه‌ای در برنامهٔ شما نیست. <Link href={rootHref + "/attendance"}>دیدن روزهای دیگر</Link></p>}
         {!!sessions.length && !next && <p>جلسهٔ جاری یا بعدیِ برقرار برای امروز ندارید؛ دفتر جلسات قبلی در دسترس است.</p>}
         <ul className={styles.rows}>{sessions.map((s) => <li key={s.id} data-current={s.id === next?.id}>
-          <div><strong>{s.title} · {s.classTitle}</strong><p>{clock(s.startMinute)} تا {clock(s.endMinute)} · {s.state === "cancelled" ? "لغوشده" : s.id === next?.id ? s.startMinute <= minute(s.timezone) ? "کلاس جاری" : "کلاس بعدی" : s.registerState === "finalized" ? "دفتر نهایی‌شده" : "دفتر باز"}</p></div>
+          <div><strong>{s.title} · {s.classTitle}</strong><p>{clock(s.startMinute)} تا {clock(s.endMinute)} · {s.state === "cancelled" ? "لغوشده" : s.id === next?.id ? s.startMinute <= minute(s.timezone) ? "کلاس جاری" : "کلاس بعدی" : s.registerState === "finalized" ? "دفتر نهایی‌شده" : "دفتر باز"}</p>{s.state !== "cancelled" && <small>{s.marked.toLocaleString("fa")} از {s.students.toLocaleString("fa")} هنرجو تعیین وضعیت شده‌اند</small>}</div>
           {s.state !== "cancelled" && <Link className={s.id === next?.id ? "button" : ""} href={rootHref + "/attendance/" + s.id}>{s.canRecord ? "ثبت حضور" : "مشاهدهٔ دفتر"}</Link>}
         </li>)}</ul>
       </>}
     </>}
     {classroom && <>
+      {courses.length > 0 && <details className={styles.courseActions}><summary>ثبت حضور، نمره و تکلیف به تفکیک درس</summary>
+        <ul className={styles.rows}>{courses.map((course) => {
+          const href = base(center) + "/" + course.id;
+          return <li key={course.id}><strong>{course.title} · {course.classTitle}</strong><div>
+            <Link href={href + "?tab=register&registerMode=attendance"}>دفتر حضور</Link>
+            {course.canGrade && <Link href={href + "?tab=register&registerMode=grades"}>دفتر نمره</Link>}
+            {course.canAssign && <Link href={href + "/activities/new"}>تعریف تکلیف</Link>}
+          </div></li>;
+        })}</ul>
+      </details>}
       <h3>نیازمند بررسی</h3>
       {workError ? <p role="alert">{workError} <button type="button" onClick={() => retry((n) => n + 1)}>دریافت دوباره</button></p> : attention === null ? <p role="status">در حال دریافت تحویل‌ها و نمره‌ها…</p> : !attention.length ? <p>تحویل منتظر ارزیابی یا نمرهٔ آمادهٔ انتشار پیدا نشد.</p> : <ul className={styles.rows}>{attention.map(({ course, activity: a, pending, unreleased }) => <li key={a.id}>
         <div><strong>{a.title}</strong><p>{course.title} · {course.classTitle} · موعد {date(a.dueAt.slice(0, 10))}</p><small>{pending > 0 ? `${pending.toLocaleString("fa")} مورد منتظر ارزیابی` : ""}{pending > 0 && unreleased > 0 ? " · " : ""}{unreleased > 0 ? `${unreleased.toLocaleString("fa")} نتیجهٔ منتشرنشده` : ""}</small></div>

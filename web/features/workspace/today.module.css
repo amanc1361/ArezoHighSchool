@@ -14,3 +14,7 @@
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 16px; }
 .filters button { min-block-size: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--surface); color: var(--text); }
 .filters button[aria-pressed="true"] { background: var(--selected); color: var(--action); border-color: var(--action); }
+
+.courseActions { margin-block: 1rem; }
+.courseActions summary { min-block-size: var(--control); align-content: center; cursor: pointer; }
+.courseActions li > div { display: flex; flex-wrap: wrap; gap: .75rem; }

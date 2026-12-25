@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { components } from "./schema";
 
@@ -7,9 +7,12 @@ export function LoginForm({ center }: { center: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const submitting = useRef(false);
   const router = useRouter();
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     const form = new FormData(event.currentTarget);
     const data: components["schemas"]["Login"] = {
       username: String(form.get("username")),
@@ -34,14 +37,15 @@ export function LoginForm({ center }: { center: string }) {
     } catch {
       setMessage("ارتباط برقرار نشد. دوباره تلاش کنید.");
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
   return (
-    <form className="stack" onSubmit={submit}>
+    <form className="stack" onSubmit={submit} aria-busy={busy}>
       <label>
         شماره موبایل یا نام کاربری
-        <input name="username" required autoComplete="username" dir="auto" />
+        <input name="username" required autoComplete="username" autoCapitalize="none" spellCheck={false} enterKeyHint="next" dir="auto" />
       </label>
       <label>
         رمز عبور
@@ -50,6 +54,7 @@ export function LoginForm({ center }: { center: string }) {
             name="password"
             required
             type={showPassword ? "text" : "password"}
+            enterKeyHint="go"
             autoComplete="current-password"
             dir="ltr"
           />

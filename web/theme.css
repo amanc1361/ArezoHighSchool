@@ -60,3 +60,5 @@ input, textarea { caret-color: var(--action); }
   :root { --motion-fast: 0s; --motion-standard: 0s; }
   html { scroll-behavior: auto; }
 }
+
+:where(.candidate-active, .marking-progress) progress { accent-color: var(--action); max-inline-size: 100%; }
