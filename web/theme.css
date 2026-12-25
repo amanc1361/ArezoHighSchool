@@ -62,3 +62,14 @@ input, textarea { caret-color: var(--action); }
 }
 
 :where(.candidate-active, .marking-progress) progress { accent-color: var(--action); max-inline-size: 100%; }
+:where(.candidate-active, .marking-progress) progress {
+  appearance: none;
+  background: var(--selected);
+  block-size: .5rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  overflow: hidden;
+}
+:where(.candidate-active, .marking-progress) progress::-webkit-progress-bar { background: var(--selected); }
+:where(.candidate-active, .marking-progress) progress::-webkit-progress-value { background: var(--action); }
+:where(.candidate-active, .marking-progress) progress::-moz-progress-bar { background: var(--action); }
