@@ -77,6 +77,7 @@ test(
         for (let i = 0; i < (await options.count()); i++)
           await options.nth(i).fill("گزینه " + i);
         await p.getByLabel("گزینهٔ صحیح ۲", { exact: true }).check();
+        await p.locator(".question-extras > summary").filter({ hasText: "تصویر و مرجع سؤال" }).click();
         await p.getByRole("button", { name: /^مرجع مشترک سؤال / }).click();
         await p
           .getByLabel("جست‌وجوی مرجع مشترک سؤال", { exact: true })
@@ -117,6 +118,7 @@ test(
         );
       }
       await p.goto("/workspace/school/questions/" + questions[0].id);
+      await p.locator(".question-extras > summary").filter({ hasText: "تصویر و مرجع سؤال" }).click();
       await p.getByRole("button", { name: /^مرجع مشترک سؤال / }).click();
       await p
         .getByLabel("جست‌وجوی مرجع مشترک سؤال", { exact: true })
@@ -196,6 +198,13 @@ test(
         viewport: { width: 390, height: 844 },
       });
       await login(viewer, "reference.viewer");
+      const referenceURL = `/api/centers/school/questions/references/${ref.id}`;
+      assert.equal((await viewer.request.get(referenceURL)).status(), 404);
+      const shared = await p.request.post(
+        "/api/centers/school/questions/" + questions[0].id + "/sharing",
+        { data: { requestId: crypto.randomUUID(), expectedVersion: v2.version, expectedRevision: v2.sharingRevision, public: true } },
+      );
+      assert.equal(shared.status(), 200, await shared.text());
       const v = await viewer.request.get(
         `/api/centers/school/questions/references/${ref.id}`,
       );

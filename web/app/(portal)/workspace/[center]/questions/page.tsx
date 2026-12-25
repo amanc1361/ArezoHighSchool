@@ -1,9 +1,8 @@
 import { kinds } from "../../../../../features/questions/formats";
-import { ListToolbar } from "../../../../../features/workspace/ListToolbar";
-import { ListPanel } from "../../../../../features/workspace/ListPanel";
 import { PageLinks } from "../../../../../components/navigation/PageLinks";
 import { RecordActions } from "../../../../../features/deletion/RecordActions";
 import { DeleteButton } from "../../../../../features/deletion/DeleteButton";
+import { NavIcon } from "../../../../../features/workspace/NavIcon";
 import Link from "next/link";
 import { PageHeader } from "../../../../../features/workspace/PageHeader";
 import { currentWorkspace } from "../../../../../features/identity/server";
@@ -35,8 +34,7 @@ export default async function Questions({
     questionData<QuestionPage>(center, "?" + new URLSearchParams({ ...query, scope: query.scope === "shared" ? "shared" : "mine" })),
   ]);
   if (!data) return <p>اختیار مشاهدهٔ بانک سؤال این مرکز را ندارید.</p>;
-  const root = "/workspace/" + encodeURIComponent(center) + "/questions",
-    pages = Math.max(1, Math.ceil(data.total / data.pageSize));
+  const root = "/workspace/" + encodeURIComponent(center) + "/questions";
   const pageLink = (page: number) =>
     root +
     "?" +
@@ -46,125 +44,65 @@ export default async function Questions({
       page: String(page),
       scope: query.scope === "shared" ? "shared" : "mine",
     });
+  const shared = query.scope === "shared";
+  const canCreate = w?.grants.includes("questions.design");
+  const filtered = Boolean(query.q || query.kind);
   return (
-    <section className="stack question-directory">
-      <PageHeader
-        title="بانک سؤال"
-        description="بانک شخصی شما خصوصی است؛ سؤال عمومی را فقط صاحب آن برای دبیران مرکز به اشتراک می‌گذارد."
-      />
-      <nav className="question-history" aria-label="محدودهٔ بانک سؤال">
-        <Link href={root + "?scope=mine"} aria-current={query.scope !== "shared" ? "page" : undefined}>بانک سؤال من</Link>
-        <Link href={root + "?scope=shared"} aria-current={query.scope === "shared" ? "page" : undefined}>سؤال‌های عمومی دبیران</Link>
-      </nav>
-      <ListPanel>
-        <ListToolbar
-          actions={
-            <>
-              <Link href={root + "/word"}>ورود و خروج Word</Link>
-              <Link href={root + "/references"}>مرجع‌های مشترک</Link>
-              {w?.grants.includes("questions.design") && (
-                <Link className="button" href={root + "/new"}>
-                  + تألیف سؤال
-                </Link>
-              )}
-            </>
-          }
-        >
-          <form role="search" action={root} method="get">
-            <input type="hidden" name="scope" value={query.scope === "shared" ? "shared" : "mine"} />
-            <label htmlFor="question-search">جست‌وجوی سؤال</label>
-            <div>
-              <input
-                type="search"
-                id="question-search"
-                name="q"
-                defaultValue={query.q}
-                placeholder="صورت سؤال یا درس"
-              />
-              <label>
-                نوع سؤال در بانک
-                <select
-                  aria-label="نوع سؤال در بانک"
-                  name="kind"
-                  defaultValue={query.kind || ""}
-                >
-                  <option value="">همهٔ انواع</option>
-                  {Object.entries(kinds).map(([kind, entry]) => (
-                    <option key={kind} value={kind}>
-                      {entry.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button>جست‌وجو</button>
-              {(query.q || query.kind) && <Link href={root + "?scope=" + (query.scope === "shared" ? "shared" : "mine")}>پاک کردن</Link>}
-            </div>
-          </form>
-        </ListToolbar>
-        <div className="question-list">
-          <table>
-            <thead>
-              <tr>
-                <th>صورت سؤال</th>
-                <th>درس و مؤلف</th>
-                <th>نسخه</th>
-                <th>مشاهده</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((item) => (
-                <tr key={item.id}>
-                  <td>
-                    <strong>
-                      {item.prompt}
-                    </strong>
-                    <small>{kinds[item.kind || "single_choice"].label}</small>
-                    {item.hasImage && <small>دارای تصویر مرجع</small>}
-                    {item.needsMapping && (
-                      <small>نیازمند انتخاب درس از تعاریف آموزشی</small>
-                    )}
-                  </td>
-                  <td>
-                    {item.subject}
-                    <small>{item.author}</small>
-                    <small>{item.isPublic ? "عمومی میان دبیران" : "خصوصی"}</small>
-                  </td>
-                  <td>
-                    <span className="question-version">
-                      نسخهٔ {item.version.toLocaleString("fa")}
-                    </span>
-                  </td>
-                  <td>
-                    <RecordActions>
-                      <Link href={root + "/" + item.id + (query.scope==="shared"?"?version="+item.version:"")}>باز کردن سؤال</Link>
-                      {item.canEdit && <DeleteButton center={center} resource="questions" recordKey={item.id} recordTitle={item.prompt.slice(0,100)} />}
-                    </RecordActions>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {!data.items.length && (
-            <div className="question-empty">
-              <h2>
-                {query.q ? "سؤالی پیدا نشد" : "بانک سؤال آمادهٔ اولین اثر شماست"}
-              </h2>
-              <p>
-                {query.q
-                  ? "عبارت دیگری جست‌وجو کنید."
-                  : "یک سؤال بسازید و پیش‌نمایش آن را در موبایل ببینید."}
+    <section className="question-bank">
+      <div className="question-bank-heading">
+        <PageHeader title="بانک سؤال" description={data.total.toLocaleString("fa") + " سؤال" + (filtered ? " با فیلتر فعلی" : "")} />
+        {canCreate && <Link className="button" href={root + "/new"}>+ تألیف سؤال</Link>}
+      </div>
+      <div className="question-bank-controls">
+        <nav className="question-bank-scopes" aria-label="محدودهٔ بانک سؤال">
+          <Link href={root + "?scope=mine"} aria-current={!shared ? "page" : undefined}>سؤال‌های من</Link>
+          <Link href={root + "?scope=shared"} aria-current={shared ? "page" : undefined}>عمومی دبیران</Link>
+        </nav>
+        <div className="question-bank-tools">
+          <Link href={root + "/references"}>مرجع‌های مشترک</Link>
+          <Link href={root + "/word"}>ورود و خروج Word</Link>
+        </div>
+      </div>
+      <form className="question-bank-filter" role="search" aria-label="جست‌وجوی بانک سؤال" action={root}>
+        <input type="hidden" name="scope" value={shared ? "shared" : "mine"} />
+        <label className="question-bank-search">
+          <input type="search" aria-label="جست‌وجوی سؤال" name="q" defaultValue={query.q} placeholder="جست‌وجو در متن سؤال یا درس…" />
+        </label>
+        <select aria-label="نوع سؤال در بانک" name="kind" defaultValue={query.kind || ""}>
+          <option value="">همهٔ انواع سؤال</option>
+          {Object.entries(kinds).map(([kind, entry]) => <option key={kind} value={kind}>{entry.label}</option>)}
+        </select>
+        <button type="submit">جست‌وجو</button>
+        {filtered && <Link href={root + "?scope=" + (shared ? "shared" : "mine")}>پاک‌کردن فیلتر</Link>}
+      </form>
+      {data.items.length ? <ul className="question-bank-list" aria-label="سؤال‌ها">
+        {data.items.map((item) => {
+          const href = root + "/" + item.id + (shared ? "?version=" + item.version : "");
+          return <li key={item.id}>
+            <div className="question-bank-item">
+              <Link className="question-bank-prompt" href={href}>{item.prompt}</Link>
+              <p>{kinds[item.kind || "single_choice"]?.label}
+                {item.hasImage && <span> · تصویر مرجع</span>}
+                {item.needsMapping && <span> · درس تعیین نشده</span>}
               </p>
             </div>
-          )}
-        </div>
-        <PageLinks
-          page={data?.page || 1}
-          total={data?.total || 0}
-          size={data?.pageSize || 20}
-          label="صفحه‌بندی سؤال‌ها"
-          href={(page) => pageLink(page)}
-        />
-      </ListPanel>
+            <div className="question-bank-meta">
+              <strong>{item.subject || "بدون درس"}</strong>
+              <small>{item.author} · {item.isPublic ? "عمومی" : "خصوصی"} · نسخهٔ {item.version.toLocaleString("fa")}</small>
+            </div>
+            <RecordActions>
+              <Link href={href} aria-label={"باز کردن سؤال " + item.prompt.slice(0, 60)}><span aria-hidden="true">←</span> مشاهده</Link>
+              {item.canEdit && <DeleteButton center={center} resource="questions" recordKey={item.id} recordTitle={item.prompt.slice(0, 100)} />}
+            </RecordActions>
+          </li>;
+        })}
+      </ul> : <div className="question-bank-empty">
+        <NavIcon name="exam" />
+        <h2>{filtered ? "سؤالی مطابق فیلتر پیدا نشد" : shared ? "هنوز سؤال عمومی وجود ندارد" : "بانک سؤال شما خالی است"}</h2>
+        {filtered ? <Link href={root + "?scope=" + (shared ? "shared" : "mine")}>پاک‌کردن فیلترها</Link> :
+          !shared && canCreate ? <Link href={root + "/new"}>تألیف نخستین سؤال</Link> : null}
+      </div>}
+      <PageLinks page={data.page} total={data.total} size={data.pageSize} label="صفحه‌بندی سؤال‌ها" href={pageLink} />
     </section>
   );
 }

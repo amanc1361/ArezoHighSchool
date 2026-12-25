@@ -65,6 +65,7 @@ export function QuestionEditor({
     [previewTab, setPreviewTab] = useState(false);
   const command = useCommand();
   const drafts = useRef<Partial<Record<Kind, Draft>>>({});
+  const attachmentRef = useRef<HTMLDetailsElement>(null);
   const messageRef = useRef<HTMLParagraphElement>(null);
   function fail(text: string) {
     setMessage(text);
@@ -111,6 +112,7 @@ export function QuestionEditor({
         return;
       }
       const result: components["schemas"]["QuestionImage"] = await r.json();
+      if (attachmentRef.current) attachmentRef.current.open = true;
       edit({ imageId: result.id });
     } catch {
       setMessage("تصویر ارسال نشد. دوباره تلاش کنید.");
@@ -177,7 +179,7 @@ export function QuestionEditor({
   return (
     <>
     {version?.canEdit && <QuestionSharing center={center} value={version} disabled={busy||command.busy||command.uncertain||stale||dirty} onChange={setVersion} onPendingChange={setSharingPending} />}
-    <div className="question-studio">
+    <div className="question-studio question-composer">
       <div className="question-studio-toolbar">
         <p>
           {version
@@ -220,10 +222,7 @@ export function QuestionEditor({
               صورت، پاسخ و مشخصات سؤال
             </legend>
             <section className="question-section">
-              <div className="question-section-heading">
-                <h2>صورت سؤال</h2>
-                <span>{kinds[format.kind].label}</span>
-              </div>
+              <div className="question-compose-top">
               <label>
                 نوع سؤال
                 <select
@@ -239,73 +238,82 @@ export function QuestionEditor({
                   ))}
                 </select>
               </label>
-              {format.kind !== "single_choice" && (
-                <p className="question-help">
-                  این نوع در بانک سؤال ذخیره می‌شود؛ افزودن آن به آزمون پس از
-                  تکمیل آزمون‌ساز فعال خواهد شد.
-                </p>
-              )}
+                <label>
+                  بارم
+                  <input
+                    inputMode="decimal"
+                    value={points}
+                    required
+                    onChange={(e) => {
+                      setPoints(e.target.value);
+                      setDirty(true);
+                    }}
+                  />
+                </label>
+              </div>
               <label>
                 متن سؤال
                 <textarea
                   name="prompt"
                   aria-label="متن سؤال"
                   required
-                  rows={4}
+                  rows={3}
                   maxLength={20000}
                   value={content.prompt}
                   onChange={(e) => edit({ prompt: e.target.value })}
-                  placeholder="سؤال را با توجه به تصویر یا مبحث موردنظر بنویسید."
+                  placeholder="صورت سؤال را وارد کنید…"
                 />
               </label>
-              <div className="question-upload">
-                {content.imageId ? (
-                  <>
-                    <img
-                      src={root + "/images/" + content.imageId}
-                      alt={content.alt}
+              <details className="question-extras" ref={attachmentRef}
+                onInvalidCapture={() => { if (attachmentRef.current) attachmentRef.current.open = true; }}>
+                <summary>تصویر و مرجع سؤال{content.imageId || content.reference ? " · پیوست دارد" : ""}</summary>
+                <div className="question-upload">
+                  {content.imageId ? (
+                    <>
+                      <img
+                        src={root + "/images/" + content.imageId}
+                        alt={content.alt}
+                      />
+                      <button
+                        type="button"
+                        className="secondary-action"
+                        onClick={() => edit({ imageId: "", alt: "" })}
+                      >
+                        برداشتن تصویر از سؤال
+                      </button>
+                    </>
+                  ) : null}
+                  <label className="question-file-picker">
+                    تصویر اثر هنری
+                    <input
+                      type="file"
+                      aria-label="تصویر اثر هنری"
+                      accept="image/png,image/jpeg"
+                      onChange={(e) => upload(e.target.files?.[0])}
                     />
-                    <button
-                      type="button"
-                      className="secondary-action"
-                      onClick={() => edit({ imageId: "", alt: "" })}
-                    >
-                      برداشتن تصویر از سؤال
-                    </button>
-                  </>
-                ) : (
-                  <p>تصویر مرجع را انتخاب کنید.</p>
+                  </label>
+                  <small>PNG یا JPEG · حداکثر ۳ مگابایت</small>
+                </div>
+                {content.imageId && (
+                  <label>
+                    توضیح تصویر
+                    <input
+                      required
+                      maxLength={2000}
+                      value={content.alt}
+                      onChange={(e) => edit({ alt: e.target.value })}
+                      placeholder="ویژگی‌های قابل مشاهدهٔ اثر را توضیح دهید."
+                    />
+                  </label>
                 )}
-                <label className="question-file-picker">
-                  تصویر اثر هنری
-                  <input
-                    type="file"
-                    aria-label="تصویر اثر هنری"
-                    accept="image/png,image/jpeg"
-                    onChange={(e) => upload(e.target.files?.[0])}
-                  />
-                </label>
-                <small>PNG یا JPEG · حداکثر ۳ مگابایت</small>
-              </div>
-              {content.imageId && (
-                <label>
-                  توضیح تصویر
-                  <input
-                    required
-                    maxLength={2000}
-                    value={content.alt}
-                    onChange={(e) => edit({ alt: e.target.value })}
-                    placeholder="ویژگی‌های قابل مشاهدهٔ اثر را توضیح دهید."
-                  />
-                </label>
-              )}
+              <ReferencePicker
+                center={center}
+                value={content.reference}
+                onChange={(reference) => edit({ reference })}
+              />
+              </details>
             </section>
-            <ReferencePicker
-              center={center}
-              value={content.reference}
-              onChange={(reference) => edit({ reference })}
-            />
-            <section className="question-section">
+            <section className="question-section question-answer-section">
               <FormatFields value={format} onChange={editFormat} />
             </section>
             <section className="question-section">
@@ -342,6 +350,10 @@ export function QuestionEditor({
                     onChange={(e) => edit({ skill: e.target.value })}
                   />
                 </label>
+              </div>
+              <details className="question-extras">
+                <summary>دشواری و منبع</summary>
+                <div className="question-metadata">
                 <label>
                   دشواری تخمینی
                   <select
@@ -358,18 +370,6 @@ export function QuestionEditor({
                   </select>
                 </label>
                 <label>
-                  بارم
-                  <input
-                    inputMode="decimal"
-                    value={points}
-                    required
-                    onChange={(e) => {
-                      setPoints(e.target.value);
-                      setDirty(true);
-                    }}
-                  />
-                </label>
-                <label>
                   منبع
                   <input
                     maxLength={2000}
@@ -377,14 +377,15 @@ export function QuestionEditor({
                     onChange={(e) => edit({ source: e.target.value })}
                   />
                 </label>
-              </div>
+                </div>
+              </details>
             </section>
           </fieldset>
           <div className="question-save">
             <CommandStatus {...command} onRetry={async()=>{const saved=await command.retry<Version>();if(saved)accepted(saved)}}/>
-            {dirty&&<button type="button" disabled={busy||command.busy||command.uncertain||sharingPending} onClick={discard}>کنارگذاشتن تغییرات محلی</button>}
+            {dirty&&<button type="button" className="secondary-action" aria-label="کنارگذاشتن تغییرات محلی" disabled={busy||command.busy||command.uncertain||sharingPending} onClick={discard}>بازگردانی</button>}
             <p role="status" ref={messageRef} tabIndex={-1}>
-              {message || "ثبت هر ویرایش، نسخهٔ تازه‌ای از سؤال می‌سازد."}
+              {message}
             </p>
             {!readOnly && (
               <button type="submit" disabled={busy || command.busy || command.uncertain || stale || sharingPending}>

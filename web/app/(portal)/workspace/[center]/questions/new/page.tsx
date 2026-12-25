@@ -12,10 +12,9 @@ export default async function NewQuestion({
   if (!w?.grants.includes("questions.design"))
     return <p>اختیار تألیف سؤال ندارید.</p>;
   return (
-    <section className="stack">
+    <section className="question-create">
       <PageHeader
         title="تألیف سؤال"
-        description="انتخاب نوع، صورت، کلید و مشخصات آموزشی"
         back={{
           href: "/workspace/" + center + "/questions",
           label: "بانک سؤال",
