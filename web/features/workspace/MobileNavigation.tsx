@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { Navigation, type Entry } from "./Navigation";
 import { Logout } from "../identity/Logout";
 
@@ -45,9 +44,9 @@ export function MobileNavigation({ items, role }: { items: Entry[]; role: string
             <Navigation items={others} onNavigate={() => setOpen(false)} />
             <div className="workspace-mobile-account-links">
               <strong>حساب</strong>
-              {home && <Link href={home.href + "/account"} onClick={() => setOpen(false)}>تغییر رمز عبور</Link>}
-              <Link href="/login" onClick={() => setOpen(false)}>انتخاب مرکز دیگر</Link>
-              <Link href="/" onClick={() => setOpen(false)}>بازگشت به سایت</Link>
+              {home && <a href={home.href + "/account"} onClick={() => setOpen(false)}>تغییر رمز عبور</a>}
+              <a href="/login" onClick={() => setOpen(false)}>انتخاب مرکز دیگر</a>
+              <a href="/" onClick={() => setOpen(false)}>بازگشت به سایت</a>
               <Logout />
             </div>
           </div>

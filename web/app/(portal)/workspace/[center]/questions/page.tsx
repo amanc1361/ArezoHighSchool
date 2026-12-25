@@ -55,12 +55,12 @@ export default async function Questions({
       </div>
       <div className="question-bank-controls">
         <nav className="question-bank-scopes" aria-label="محدودهٔ بانک سؤال">
-          <Link href={root + "?scope=mine"} aria-current={!shared ? "page" : undefined}>سؤال‌های من</Link>
-          <Link href={root + "?scope=shared"} aria-current={shared ? "page" : undefined}>عمومی دبیران</Link>
+          <a href={root + "?scope=mine"} aria-current={!shared ? "page" : undefined}><NavIcon name="exam" /> سؤال‌های من</a>
+          <a href={root + "?scope=shared"} aria-current={shared ? "page" : undefined}><NavIcon name="users" /> عمومی دبیران</a>
         </nav>
         <div className="question-bank-tools">
-          <Link href={root + "/references"}>مرجع‌های مشترک</Link>
-          <Link href={root + "/word"}>ورود و خروج Word</Link>
+          <a href={root + "/references"}><NavIcon name="references" /> مرجع‌های مشترک <span aria-hidden="true">←</span></a>
+          <a href={root + "/word"}><NavIcon name="word" /> ورود و خروج Word <span aria-hidden="true">←</span></a>
         </div>
       </div>
       <form className="question-bank-filter" role="search" aria-label="جست‌وجوی بانک سؤال" action={root}>
@@ -97,10 +97,10 @@ export default async function Questions({
           </li>;
         })}
       </ul> : <div className="question-bank-empty">
-        <NavIcon name="exam" />
+        <span className="question-bank-empty-icon"><NavIcon name="exam" /></span>
         <h2>{filtered ? "سؤالی مطابق فیلتر پیدا نشد" : shared ? "هنوز سؤال عمومی وجود ندارد" : "بانک سؤال شما خالی است"}</h2>
-        {filtered ? <Link href={root + "?scope=" + (shared ? "shared" : "mine")}>پاک‌کردن فیلترها</Link> :
-          !shared && canCreate ? <Link href={root + "/new"}>تألیف نخستین سؤال</Link> : null}
+        {filtered ? <Link className="question-bank-empty-action" href={root + "?scope=" + (shared ? "shared" : "mine")}>پاک‌کردن فیلترها</Link> :
+          !shared && canCreate ? <Link className="question-bank-empty-action" href={root + "/new"}>تألیف نخستین سؤال</Link> : null}
       </div>}
       <PageLinks page={data.page} total={data.total} size={data.pageSize} label="صفحه‌بندی سؤال‌ها" href={pageLink} />
     </section>

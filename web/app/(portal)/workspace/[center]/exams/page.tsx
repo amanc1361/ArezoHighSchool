@@ -2,7 +2,6 @@ import { ExamOverview } from "../../../../../features/exams/ExamOverview";
 import { PageLinks } from "../../../../../components/navigation/PageLinks";
 import { RecordList } from "../../../../../features/workspace/RecordList";
 import { RecordRow, RecordStatus, RecordOpen } from "../../../../../features/workspace/RecordRow";
-import { ListToolbar } from "../../../../../features/workspace/ListToolbar";
 import { RecordActions } from "../../../../../features/deletion/RecordActions";
 import { DeleteButton } from "../../../../../features/deletion/DeleteButton";
 import Link from "next/link";
@@ -32,26 +31,30 @@ export default async function Exams({
       "?" +
       new URLSearchParams({ q: query.q || "", page: String(page) });
   return (
-    <section className="stack record-directory-page">
-      <PageHeader
-        title={staff ? "مدیریت آزمون‌ها" : "آزمون‌های من"}
-        description={data.total.toLocaleString("fa") + " آزمون در دسترس"}
-      />
-      {staff&&w?.grants.some((g)=>g==="answers.grade"||g==="results.publish")&&<div className="exam-flow-actions"><Link className="button secondary" href={`/workspace/${encodeURIComponent(center)}/marking`}>تصحیح پاسخ‌ها و صدور کارنامه</Link></div>}
-      {!staff&&<p className="exam-flow-note">آزمون را انتخاب کنید؛ اگر قبلاً شروع کرده‌اید، از صفحهٔ آن ادامه دهید. کارنامه از همان صفحه در دسترس است.</p>}
+    <section className="exam-index">
+      <div className="exam-index-heading">
+        <PageHeader
+          title={staff ? "مدیریت آزمون‌ها" : "آزمون‌های من"}
+          description={data.total.toLocaleString("fa") + " آزمون" + (query.q ? " در نتایج جست‌وجو" : "")}
+        />
+        {staff && <div className="exam-index-actions">
+          {w?.grants.some((g) => g === "answers.grade" || g === "results.publish") &&
+            <Link className="exam-secondary" href={root.replace(/\/exams$/, "/marking")}>تصحیح و کارنامه</Link>}
+          {w?.grants.includes("exams.design") && <Link className="button" href={root + "/new"}>ساخت آزمون</Link>}
+        </div>}
+      </div>
       <RecordList
         key={(query.q || "") + data.page}
         title={query.q ? `نتایج جست‌وجو برای «${query.q}»` : "فهرست آزمون‌ها"}
         total={data.total} page={data.page} pageSize={data.pageSize}
         filters={staff ? [{ value: "published", label: "منتشرشده" }, { value: "draft", label: "پیش‌نویس" }] : []}
         columns={["آزمون", "سؤال و زمان", "وضعیت", "عملیات"]}
-        toolbar={<ListToolbar actions={w?.grants.includes("exams.design") ? <Link className="button" href={root + "/new"}>ساخت آزمون</Link> : undefined}>
-          <form role="search" action={root}>
-            <label htmlFor="exam-search">جست‌وجو در همهٔ آزمون‌ها</label>
-            <div><input id="exam-search" name="q" type="search" defaultValue={query.q} placeholder="عنوان آزمون…" /><button>جست‌وجو</button></div>
-            {query.q && <Link href={root}>پاک‌کردن جست‌وجو</Link>}
-          </form>
-        </ListToolbar>}
+        toolbar={<form className="exam-index-search" role="search" action={root}>
+          <input id="exam-search" name="q" type="search" aria-label="جست‌وجو در همهٔ آزمون‌ها"
+            defaultValue={query.q} placeholder="عنوان آزمون…" />
+          <button type="submit">جست‌وجو</button>
+          {query.q && <Link href={root}>پاک‌کردن جست‌وجو</Link>}
+        </form>}
         items={data.items.map((item) => {
           const marking = item.published && !!w?.grants.some((g) => g === "answers.grade" || g === "results.publish");
           const detail = root + "/" + item.id + (staff ? "" : "/participate");
@@ -69,7 +72,7 @@ export default async function Exams({
           /> };
         })}
         emptyTitle={query.q ? "آزمونی با این عنوان پیدا نشد" : "هنوز آزمونی در دسترس نیست"}
-        emptyDescription={query.q ? "عبارت کوتاه‌تری را جست‌وجو کنید یا جست‌وجو را پاک کنید." : staff ? "با انتخاب سؤال‌های بانک، اولین آزمون را بسازید." : "آزمون‌های منتشرشده برای گروه یا حساب شما در این قسمت دیده می‌شوند."}
+        emptyDescription={query.q ? "عبارت کوتاه‌تری را جست‌وجو کنید یا جست‌وجو را پاک کنید." : staff ? "برای شروع، «ساخت آزمون» را انتخاب کنید." : "آزمون‌های منتشرشده برای حساب شما در اینجا نمایش داده می‌شوند."}
         footer={<PageLinks page={data.page} total={data.total} size={data.pageSize} label="صفحه‌بندی آزمون‌ها" href={href} />}
       />
     </section>

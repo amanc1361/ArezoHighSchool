@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { NavIcon } from "./NavIcon";
@@ -32,8 +31,9 @@ export function Navigation({
     activeGroup = current?.group,
     [expanded, Expand] = useState<string | undefined>(activeGroup);
   useEffect(() => Expand(activeGroup), [path, activeGroup]);
+  // Use document navigation for section links so they work independently of the client router.
   const render = (item: Entry) => (
-    <Link
+    <a
       onClick={onNavigate}
       className={
         current?.href === item.href ? "workspace-link active" : "workspace-link"
@@ -48,7 +48,7 @@ export function Navigation({
         <span className="workspace-nav-dot" aria-hidden />
       )}
       <span className="workspace-nav-title">{item.title}</span>
-    </Link>
+    </a>
   );
   if (!grouped) return <>{items.map(render)}</>;
   const groups = Array.from(

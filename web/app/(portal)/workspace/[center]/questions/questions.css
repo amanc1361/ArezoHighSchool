@@ -616,13 +616,34 @@
 }
 .workspace-shell .workspace-body .question-bank-heading .workspace-page-heading { margin:0; }
 .workspace-shell .workspace-body .question-create > .workspace-page-heading { margin-block-end:12px; }
-.question-bank-scopes, .question-bank-tools { display:flex; flex-wrap:wrap; gap:4px 8px; }
-.question-bank-scopes a, .question-bank-tools a {
-  display:inline-flex; align-items:center; min-height:44px; padding:4px 12px;
-  color:var(--secondary); font-size:.875rem; text-decoration:none; border-radius:var(--control-radius);
+.question-bank-scopes, .question-bank-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.question-bank .question-bank-controls a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 6px 12px;
+  color: var(--action);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
 }
-.question-bank-scopes a[aria-current=page] { background:var(--selected); color:var(--action); font-weight:700; }
-.question-bank-tools a:hover, .question-bank-filter a:hover { color:var(--action); text-decoration:underline; }
+.question-bank-controls .workspace-nav-icon { color: currentColor; width: 18px; height: 18px; }
+.question-bank .question-bank-scopes a[aria-current=page] {
+  background: var(--selected);
+  border-color: var(--action);
+}
+.question-bank .question-bank-controls a:hover,
+.question-bank .question-bank-controls a:focus-visible {
+  border-color: var(--action);
+  background: var(--selected);
+}
+.question-bank-tools a > span { margin-inline-start: auto; }
+.question-bank-filter a:hover { color: var(--action); text-decoration: underline; }
 .question-bank-filter {
   display:flex; flex-wrap:wrap; align-items:center; gap:8px;
   padding:12px; background:var(--surface); border:1px solid var(--border); border-radius:var(--control-radius);
@@ -644,9 +665,36 @@
 .question-bank-list .question-bank-prompt:hover { color:var(--action); text-decoration:underline; }
 .question-bank-list p, .question-bank-meta small { margin:4px 0 0; color:var(--secondary); font-size:.78rem; }
 .question-bank-meta { display:grid; min-width:0; overflow-wrap:anywhere; font-size:.85rem; }
-.question-bank-empty { padding:32px 16px; text-align:center; }
-.question-bank-empty h2 { font-size:1rem; margin:8px 0; }
-.question-bank-empty svg { color:var(--action); }
+.question-bank-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+}
+.question-bank-empty h2 { font-size: .9rem; margin: 0; flex: 1 1 170px; }
+.question-bank-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--selected);
+  border-radius: var(--control-radius);
+}
+.question-bank-empty-icon svg { color: var(--action); }
+.question-bank .question-bank-empty-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  color: var(--action);
+  text-decoration: none;
+  font-size: .875rem;
+}
+.question-bank-empty-action:hover { background: var(--selected); }
+
 
 .question-composer { overflow:visible; }
 .question-composer .question-studio-toolbar { padding:8px 16px; }
@@ -700,7 +748,17 @@
   .question-bank-meta small { margin:0; }
   .question-bank-filter label { flex-basis:100%; }
   .question-bank-filter select { flex:1; max-width:100%; }
-  .question-bank-tools a, .question-bank-scopes a { padding-inline:8px; }
+  .question-bank-controls { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .question-bank-scopes, .question-bank-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .question-bank .question-bank-controls a {
+    padding-inline: 8px;
+    font-size: .8rem;
+    gap: 4px;
+    text-align: center;
+  }
   .question-bank-filter { padding:8px; }
   .question-composer .question-studio-toolbar, .question-composer .question-section { padding-inline:12px; }
   .question-composer .question-studio-toolbar { flex-wrap:wrap; }

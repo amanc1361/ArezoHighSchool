@@ -46,9 +46,9 @@ export default async function WorkspaceLayout({
             <Navigation items={items} />
           </nav>
           <div className="workspace-side-end">
-            <Link href={"/workspace/" + encodeURIComponent(center) + "/account"}><NavIcon name="key" />تغییر رمز عبور</Link>
-            <Link href="/"><NavIcon name="external" />بازگشت به سایت</Link>
-            <Link href="/login"><NavIcon name="center" />انتخاب مرکز دیگر</Link>
+            <a href={"/workspace/" + encodeURIComponent(center) + "/account"}><NavIcon name="key" />تغییر رمز عبور</a>
+            <a href="/"><NavIcon name="external" />بازگشت به سایت</a>
+            <a href="/login"><NavIcon name="center" />انتخاب مرکز دیگر</a>
             <Logout icon={<NavIcon name="logout" />} />
           </div>
         </aside>

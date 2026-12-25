@@ -12,6 +12,7 @@ import {
 import "./persian-date.css";
 export function PersianDateField({
   label,
+  visibleLabel,
   value,
   onChange,
   disabled = false,
@@ -20,6 +21,7 @@ export function PersianDateField({
   max,
 }: {
   label: string;
+  visibleLabel?: string;
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
@@ -182,7 +184,7 @@ export function PersianDateField({
   }
   return (
     <div className="persian-date-field" data-ui="persian-date">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{visibleLabel ?? label}</label>
       <div
         ref={control}
         className="persian-date-control"

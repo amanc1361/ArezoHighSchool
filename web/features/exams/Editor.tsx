@@ -46,8 +46,10 @@ export function ExamEditor({
     [dirty, D] = useState(false);
   const request = useRef<string | null>(null);
   const stepHeading = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(tab);
   useEffect(() => {
-    stepHeading.current?.focus();
+    if (previousStep.current !== tab) stepHeading.current?.focus();
+    previousStep.current = tab;
   }, [tab]);
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
@@ -130,7 +132,7 @@ export function ExamEditor({
   }
   if (saved?.publishedAt) return <ExamPreview value={saved} center={center} />;
   return (
-    <div className="exam-editor">
+    <div className="exam-editor exam-builder">
       <div className="exam-editor-top">
         <p>
           {saved
@@ -166,7 +168,7 @@ export function ExamEditor({
         <ExamPreview value={saved} center={center} onPublished={published} />
       ) : (
         <form onSubmit={save} noValidate aria-label="ساخت آزمون">
-          <h2 tabIndex={-1} ref={stepHeading}>
+          <h2 tabIndex={-1} ref={stepHeading} className={tab === "settings" ? "ui-visually-hidden" : "exam-current-step"}>
             {
               {
                 settings: "مشخصات آموزشی",
@@ -182,41 +184,19 @@ export function ExamEditor({
             <legend className="visually-hidden">ویرایش پیش‌نویس آزمون</legend>
             {tab === "settings" && (
               <div className="exam-editor-settings">
-                <div>
-                  <section className="exam-section">
+                  <section className="exam-section exam-settings-fields">
                     <h2>مشخصات آزمون</h2>
-                    <label>
-                      عنوان آزمون
-                      <input
-                        required
-                        maxLength={500}
-                        value={content.title}
-                        onChange={(e) => edit({ title: e.target.value })}
-                        placeholder="مثلاً مبانی رنگ و ترکیب‌بندی"
-                      />
-                    </label>
-                    <label>
-                      راهنمای داوطلب
-                      <textarea
-                        rows={4}
-                        maxLength={12000}
-                        value={content.instructions}
-                        onChange={(e) => edit({ instructions: e.target.value })}
-                      />
-                    </label>
-                    <div className="exam-time-grid">
-                      <PersianDateTimeField
-                        label="آغاز دسترسی"
-                        value={content.opensLocal}
-                        onChange={(opensLocal) => edit({ opensLocal })}
-                      />
-                      <PersianDateTimeField
-                        label="پایان دسترسی"
-                        value={content.closesLocal}
-                        onChange={(closesLocal) => edit({ closesLocal })}
-                      />
-                    </div>
-                    <div className="exam-duration">
+                    <div className="exam-title-fields">
+                      <label>
+                        عنوان آزمون
+                        <input
+                          required
+                          maxLength={500}
+                          value={content.title}
+                          onChange={(e) => edit({ title: e.target.value })}
+                          placeholder="مثلاً مبانی رنگ و ترکیب‌بندی"
+                        />
+                      </label>
                       <label>
                         مدت آزمون، دقیقه
                         <input
@@ -232,13 +212,35 @@ export function ExamEditor({
                           }
                         />
                       </label>
-                      <p>
-                        ساعت‌ها بر اساس <bdi>{options.timezone}</bdi> تفسیر
-                        می‌شوند. پایان پنجره بر مدت باقی‌مانده اولویت دارد.
-                      </p>
                     </div>
+                    <div className="exam-time-grid">
+                      <PersianDateTimeField
+                        compact
+                        label="آغاز دسترسی"
+                        value={content.opensLocal}
+                        onChange={(opensLocal) => edit({ opensLocal })}
+                      />
+                      <PersianDateTimeField
+                        compact
+                        label="پایان دسترسی"
+                        value={content.closesLocal}
+                        onChange={(closesLocal) => edit({ closesLocal })}
+                      />
+                    </div>
+                    <p className="exam-time-note">منطقهٔ زمانی <bdi>{options.timezone}</bdi> · پایان دسترسی بر مدت آزمون اولویت دارد.</p>
+                    <details className="exam-instructions exam-instructions-edit">
+                      <summary>راهنمای داوطلب{content.instructions.trim() ? " · وارد شده" : " · اختیاری"}</summary>
+                      <label>
+                        <span className="ui-visually-hidden">راهنمای داوطلب</span>
+                        <textarea
+                          rows={3}
+                          maxLength={12000}
+                          value={content.instructions}
+                          onChange={(e) => edit({ instructions: e.target.value })}
+                        />
+                      </label>
+                    </details>
                   </section>
-                </div>
                 <AudiencePicker
                   center={center}
                   content={content}
