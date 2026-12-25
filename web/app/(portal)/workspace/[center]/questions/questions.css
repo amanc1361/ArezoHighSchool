@@ -590,3 +590,21 @@
 .question-sharing>label { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .question-sharing input[type="checkbox"] { inline-size: 20px; block-size: 20px; flex-shrink: 0; }
 .question-sharing>button { justify-self: start; min-height: 44px; }
+
+.question-directory .ui-list-search { flex-basis: 100%; max-inline-size: none; }
+.question-directory .ui-list-actions { justify-content: flex-start; }
+.question-directory .ui-list-search form > div { flex-wrap: wrap; align-items: end; }
+.question-directory .ui-list-search #question-search { flex: 1 1 50%; }
+@media (max-width: 640px) {
+  .question-directory .ui-list-search #question-search { flex-basis: 100%; }
+  .question-directory .ui-list-search label:has(select) { flex: 1; min-inline-size: 0; }
+}
+
+@media screen and (max-width: 640px) {
+  .question-directory .question-list table { display: block; min-inline-size: 0; }
+  .question-directory .question-list thead { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
+  .question-directory .question-list tbody { display: block; }
+  .question-directory .question-list tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; padding: 1rem; border-block-end: 1px solid var(--border); }
+  .question-directory .question-list td { border: 0; padding: 0; overflow-wrap: anywhere; }
+  .question-directory .question-list td:first-child, .question-directory .question-list td:last-child { grid-column: 1 / -1; width: auto; }
+}

@@ -28,10 +28,12 @@ const empty: M["ExamContent"] = {
 export function ExamEditor({
   center,
   options,
+  canAuthor,
   initial,
 }: {
   center: string;
   options: M["ExamOptions"];
+  canAuthor: boolean;
   initial?: M["ExamPreview"];
 }) {
   const router = useRouter(),
@@ -268,13 +270,14 @@ export function ExamEditor({
             {tab === "questions" && (
               <div className="exam-question-stage">
                 <QuestionPicker
+                  canAuthor={canAuthor}
                   center={center}
                   selected={content.questions}
                   change={(questions) => edit({ questions })}
                   disabled={busy || stale}
                 />
                 <aside className="exam-order">
-                  <h2>ترتیب ارائه</h2>
+                  <h2>ترتیب ارائه · {content.questions.length.toLocaleString("fa")} سؤال</h2>
                   <p>انتخاب‌ها با نسخهٔ مشخص ذخیره می‌شوند.</p>
                   {content.questions.map((q, i) => (
                     <div key={q.id}>

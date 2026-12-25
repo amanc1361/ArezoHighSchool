@@ -47,7 +47,7 @@ export default async function Questions({
       scope: query.scope === "shared" ? "shared" : "mine",
     });
   return (
-    <section className="stack">
+    <section className="stack question-directory">
       <PageHeader
         title="بانک سؤال"
         description="بانک شخصی شما خصوصی است؛ سؤال عمومی را فقط صاحب آن برای دبیران مرکز به اشتراک می‌گذارد."
@@ -75,6 +75,7 @@ export default async function Questions({
             <label htmlFor="question-search">جست‌وجوی سؤال</label>
             <div>
               <input
+                type="search"
                 id="question-search"
                 name="q"
                 defaultValue={query.q}
@@ -115,9 +116,7 @@ export default async function Questions({
                 <tr key={item.id}>
                   <td>
                     <strong>
-                      {item.prompt.length > 130
-                        ? item.prompt.slice(0, 130) + "…"
-                        : item.prompt}
+                      {item.prompt}
                     </strong>
                     <small>{kinds[item.kind || "single_choice"].label}</small>
                     {item.hasImage && <small>دارای تصویر مرجع</small>}

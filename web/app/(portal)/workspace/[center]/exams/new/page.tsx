@@ -25,7 +25,7 @@ export default async function NewExam({
         description="انتخاب سؤال، زمان‌بندی و تعیین مخاطب"
         back={{ href: "/workspace/" + center + "/exams", label: "آزمون‌ها" }}
       />
-      <ExamEditor center={center} options={options} />
+      <ExamEditor center={center} options={options} canAuthor={w.grants.includes("questions.design")} />
     </section>
   );
 }

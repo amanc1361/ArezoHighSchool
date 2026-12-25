@@ -40,6 +40,7 @@ export function Screen({
     [confirm, F] = useState(false),
     [discard, G] = useState(false),
     [waiting, W] = useState(false),
+    [flagged, setFlagged] = useState<string[]>([]),
     [reviewing, setReviewing] = useState(false),
     [finalizing, setFinalizing] = useState(false),
     [seconds, N] = useState(
@@ -412,9 +413,9 @@ export function Screen({
     );
   const section = view.sections?.find((s) => s.questions.includes(q.id));
   return (
-    <article className="candidate-card stack">
+    <article className="candidate-card stack candidate-active">
       <header className="candidate-exam-header">
-        <div><h1>{view.title}</h1><p>{answered.toLocaleString("fa")} از {view.questions.length.toLocaleString("fa")} سؤال دارای پاسخ ثبت‌شده</p></div>
+        <div><h1>{view.title}</h1><p>{answered.toLocaleString("fa")} از {view.questions.length.toLocaleString("fa")} سؤال دارای پاسخ ثبت‌شده</p><progress aria-label="پیشرفت پاسخ‌گویی" value={answered} max={view.questions.length} /></div>
         <div className="candidate-timer" data-urgent={seconds<=300 || undefined}><span>زمان باقی‌مانده</span><strong role="timer" aria-live="off"><bdi>{Math.floor(seconds/60).toLocaleString("fa")}:{String(seconds%60).padStart(2,"0").replace(/\d/g,(d)=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)])}</bdi></strong></div>
       </header>
       <p className="visually-hidden" role="status">{seconds<=300?(seconds>0?"کمتر از پنج دقیقه برای پاسخ‌گویی باقی مانده است.":"زمان پاسخ‌گویی پایان یافته است."):""}</p>
@@ -435,6 +436,10 @@ export function Screen({
         {view.questions.length.toLocaleString("fa")} ·{" "}
         {(q.points100 / 100).toLocaleString("fa")} نمره
       </h2>
+      {view.backtracking && <button type="button" className="exam-flow-secondary candidate-flag"
+        aria-pressed={flagged.includes(q.id)} onClick={() => setFlagged((old) => old.includes(q.id) ? old.filter((id) => id !== q.id) : [...old, q.id])}>
+        نشانه‌گذاری برای مرور
+      </button>}
       {section && (
         <div>
           <h3>{section.title}</h3>
@@ -489,11 +494,11 @@ export function Screen({
               aria-current={i === view.position ? "step" : undefined}
               key={q.id}
               data-answered={hasAnswer(view.answers[q.id])}
-              aria-label={`سؤال ${(i + 1).toLocaleString("fa")}، ${hasAnswer(view.answers[q.id]) ? "دارای پاسخ ثبت‌شده" : "بدون پاسخ ثبت‌شده"}${i === view.position ? "، سؤال فعلی" : ""}`}
+              aria-label={`سؤال ${(i + 1).toLocaleString("fa")}، ${hasAnswer(view.answers[q.id]) ? "دارای پاسخ ثبت‌شده" : "بدون پاسخ ثبت‌شده"}${i === view.position ? "، سؤال فعلی" : ""}${flagged.includes(q.id) ? "، برای مرور" : ""}`}
               disabled={busy || waiting || conflict || finalizing || seconds === 0}
               onClick={async() => {if(await save(i))setReviewing(false)}}
             >
-              {(i + 1).toLocaleString("fa")} {hasAnswer(view.answers[q.id]) ? "ثبت‌شده" : "بدون پاسخ"}
+              {(i + 1).toLocaleString("fa")} {hasAnswer(view.answers[q.id]) ? "ثبت‌شده" : "بدون پاسخ"}{flagged.includes(q.id) && " · برای مرور"}
             </button>
           ))}
         </nav></details>

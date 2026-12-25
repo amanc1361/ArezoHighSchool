@@ -242,3 +242,12 @@
 .candidate-choice:focus-within{outline:2px solid var(--focus);outline-offset:2px}
 .candidate-prompt{line-height:2}
 .candidate-prose{line-height:1.95}
+
+@media screen {
+  .workspace-shell:has(.candidate-active) { grid-template-columns: minmax(0, 1fr); }
+  .workspace-shell:has(.candidate-active) :is(.workspace-sidebar, .workspace-mobile, .workspace-topbar) { display: none; }
+  .workspace-shell:has(.candidate-active) .workspace-body { inline-size: min(100%, 56rem); margin-inline: auto; box-sizing: border-box; }
+}
+
+.candidate-flag { justify-self: start; }
+.candidate-flag[aria-pressed="true"] { background: var(--selected); border-color: var(--action); }
