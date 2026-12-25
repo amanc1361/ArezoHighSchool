@@ -1,3 +1,4 @@
+import { ExamOverview } from "../../../../../features/exams/ExamOverview";
 import { PageLinks } from "../../../../../components/navigation/PageLinks";
 import { RecordList } from "../../../../../features/workspace/RecordList";
 import { RecordRow, RecordStatus, RecordOpen } from "../../../../../features/workspace/RecordRow";
@@ -52,14 +53,18 @@ export default async function Exams({
           </form>
         </ListToolbar>}
         items={data.items.map((item) => {
+          const marking = item.published && !!w?.grants.some((g) => g === "answers.grade" || g === "results.publish");
           const detail = root + "/" + item.id + (staff ? "" : "/participate");
           return { id: item.id, filter: item.published ? "published" : "draft", searchText: item.title, content: <RecordRow title={item.title} href={detail}
             details={[{ label: "تعداد سؤال", value: item.count.toLocaleString("fa") }, { label: "زمان پاسخ‌گویی", value: item.minutes.toLocaleString("fa") + " دقیقه" }]}
             status={<RecordStatus tone={item.published ? "info" : "neutral"}>{item.published ? "منتشرشده" : "پیش‌نویس"}</RecordStatus>}
-            extra={staff && item.published && w?.grants.some((g) => g === "answers.grade" || g === "results.publish") &&
+            extra={staff && <>
+              <ExamOverview key={item.id} center={center} id={item.id} marking={marking} />
+              {marking &&
               <Link className="exam-queue-link" href={root.replace(/\/exams$/, "/marking") + "?exam=" + encodeURIComponent(item.id)}>
                 مشاهدهٔ پاسخ‌برگ‌ها و وضعیت تصحیح
               </Link>}
+            </>}
             actions={<RecordActions><RecordOpen href={detail} label={(staff ? "مشاهدهٔ آزمون " : "ورود به آزمون ") + item.title}>{staff ? "مشاهدهٔ آزمون" : "ورود به آزمون"}</RecordOpen>{staff && <DeleteButton center={center} resource="exams" recordKey={item.id} recordTitle={item.title} />}</RecordActions>}
           /> };
         })}
