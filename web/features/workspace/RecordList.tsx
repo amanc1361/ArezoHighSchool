@@ -40,6 +40,8 @@ export function RecordList({
   const id = useId();
   const sheet = useRef<HTMLDialogElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
+  const filterSelect = useRef<HTMLSelectElement>(null);
+  const filterTrigger = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const params = useSearchParams();
   const routeQuery = search ? (params.get("listSearch") || "").slice(0, 100) : "";
@@ -62,22 +64,15 @@ export function RecordList({
     else url.searchParams.delete(key);
     if (url.href !== window.location.href) window.history.replaceState(null, "", url);
   }
-  function clear() {
-    setQuery("");
-    const url = new URL(window.location.href);
-    if (!sameRoute(url)) return;
-    if (search) url.searchParams.delete("listSearch");
-    if (filters.length) url.searchParams.delete("listStatus");
-    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
-  }
   const normalized = search ? normalizeSearch(normalizeDigits(query.trim())).toLowerCase() : "";
   const visible = items.filter((item) =>
     (!filter || item.filter === filter) &&
     (!normalized || normalizeSearch(normalizeDigits(item.searchText)).toLowerCase().includes(normalized)),
   );
-  const localFilter = !!normalized || !!filter;
-  const hasInput = !!query || !!filter;
-  const showSearch = search && (items.length > 0 || !!query);
+  const localFilter = items.length > 0 && (!!normalized || !!filter);
+  const showSearch = search && items.length > 0;
+  const showFilters = filters.length > 0 && items.length > 0;
+  const filterLabel = filters.find((option) => option.value === filter)?.label ?? "همهٔ موارد";
 
   function clearSearch() {
     setQuery("");
@@ -101,10 +96,10 @@ export function RecordList({
         </div>
         <p id={id + "-results"} role="status" aria-atomic="true">{resultSummary}</p>
       </header>
-      {(toolbar || showSearch || filters.length > 0) && (
+      {(toolbar || showSearch || showFilters) && (
         <div className="record-list-tools">
           {toolbar}
-          {(showSearch || filters.length > 0) && (
+          {(showSearch || showFilters) && (
             <div className="record-list-local-tools">
               {showSearch && (
                 <div className="record-list-search">
@@ -127,19 +122,32 @@ export function RecordList({
                   </div>
                 </div>
               )}
-              {filters.length > 0 && (
-                <>
+              {showFilters && (
+                <div className="record-list-filter-group">
                   <label className="record-list-filter">
                     <span>فیلتر در این صفحه</span>
-                    <select value={filter} onChange={(e) => remember("listStatus", e.target.value)} aria-describedby={id + "-results"}>
+                    <select ref={filterSelect} value={filter} onChange={(e) => remember("listStatus", e.target.value)}
+                      aria-label="فیلتر در این صفحه" aria-describedby={id + "-results"}>
                       <option value="">همهٔ موارد</option>
                       {filters.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                     </select>
                   </label>
-                  <button type="button" className="record-filter-open" aria-haspopup="dialog"
+                  <button ref={filterTrigger} type="button" className="record-filter-open" aria-haspopup="dialog"
+                    aria-label={`فیلتر در این صفحه، ${filterLabel}`}
                     onClick={() => sheet.current?.showModal()}>
-                    فیلتر این صفحه · {filters.find((option) => option.value === filter)?.label ?? "همهٔ موارد"}
+                    {filterLabel}
+                    <NavIcon name="chevron" />
                   </button>
+                  {filter && (
+                    <button type="button" className="record-list-clear" aria-label="پاک‌کردن فیلتر" title="پاک‌کردن فیلتر"
+                      onClick={() => {
+                        remember("listStatus", "");
+                        filterSelect.current?.focus();
+                        if (document.activeElement !== filterSelect.current) filterTrigger.current?.focus();
+                      }}>
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  )}
                   <DialogPortal>
                     <dialog className="record-dialog record-filter-sheet" ref={sheet} aria-labelledby={id + "-filter-title"}>
                       <header>
@@ -159,9 +167,8 @@ export function RecordList({
                       </div>
                     </dialog>
                   </DialogPortal>
-                </>
+                </div>
               )}
-              {filter && <button className="record-list-clear" type="button" onClick={clear}>پاک‌کردن فیلتر</button>}
             </div>
           )}
         </div>
@@ -175,10 +182,11 @@ export function RecordList({
         </>
       ) : (
         <div className="record-list-empty">
-          <span className="record-list-empty-icon" aria-hidden="true"><NavIcon name="search" /></span>
-          <h3>{localFilter ? "موردی با این مشخصات پیدا نشد" : total > 0 && !items.length ? "این صفحه دیگر موردی ندارد" : emptyTitle}</h3>
-          <p>{localFilter ? "عبارت جست‌وجو یا فیلتر را تغییر دهید. این جست‌وجو فقط موارد همین صفحه را بررسی می‌کند." : total > 0 && !items.length ? "از صفحه‌بندی پایین به صفحهٔ قبل برگردید." : emptyDescription || "موارد در دسترس شما در این بخش نمایش داده می‌شوند."}</p>
-          {hasInput && <button type="button" onClick={clear}>نمایش همهٔ موارد این صفحه</button>}
+          <span className="record-list-empty-icon" aria-hidden="true"><NavIcon name={localFilter ? "search" : "references"} /></span>
+          <div>
+            <h3>{localFilter ? "نتیجه‌ای در این صفحه پیدا نشد" : total > 0 ? "این صفحه دیگر موردی ندارد" : emptyTitle}</h3>
+            <p>{localFilter ? (normalized && filter ? "جست‌وجو یا فیلتر را تغییر دهید." : filter ? "وضعیت دیگری انتخاب کنید." : "عبارت دیگری جست‌وجو کنید.") : total > 0 ? "از صفحه‌بندی پایین به صفحهٔ قبل برگردید." : emptyDescription || "موارد در دسترس شما در این بخش نمایش داده می‌شوند."}</p>
+          </div>
         </div>
       )}
       {footer && <footer className="record-list-footer">{footer}</footer>}
