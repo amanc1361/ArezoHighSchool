@@ -50,6 +50,11 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
     const second = p.locator("tbody tr").nth(1).locator("td[data-selected]");
     await second.getByRole("button", { name: "تأخیر", exact: true }).click();
     await second.getByRole("spinbutton").fill("7");
+    const fillPresent = p.getByRole("button", { name: "ثبت‌نشده‌های فهرست فعلی: حاضر", exact: true });
+    assert.equal(await fillPresent.isDisabled(), true);
+    await p.getByText("ویرایش گروهی", { exact: true }).click();
+    assert.equal(await p.locator("tbody tr").getByRole("checkbox").count(), 0);
+    await p.getByText("ویرایش گروهی", { exact: true }).click();
     let acknowledged = false, requestID = "";
     await p.route("**" + attendance, async (route) => {
       if (route.request().method() !== "POST" || acknowledged) return route.continue();
@@ -112,6 +117,10 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
     await inputs.nth(0).fill("۰"); await inputs.nth(0).press("Enter");
     assert.equal(await inputs.nth(1).evaluate((el) => document.activeElement === el), true);
     await inputs.nth(1).fill("۱۸٫۵");
+    await p.locator("tbody tr").nth(0).getByRole("checkbox").check();
+    await p.locator("tbody tr").nth(1).getByRole("checkbox").check();
+    await p.getByLabel("بازخورد مشترک", { exact: true }).fill("بازخورد گروهی");
+    await p.getByRole("button", { name: "اعمال تغییرات برای ۲ نفر", exact: true }).click();
     await inputs.nth(2).fill("۲۱");
     assert.equal(await inputs.nth(2).getAttribute("aria-invalid"), "true");
     assert.equal(await p.getByRole("button", { name: "ذخیرهٔ نمره‌ها", exact: true }).isDisabled(), true);
@@ -130,6 +139,7 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
     data = await (await p.request.get(detailURL)).json();
     const reviews = data.learners.items.filter((s: any) => s.review);
     assert.equal(reviews.length, 3);
+    assert.equal(reviews.filter((s: any) => s.review.feedback === "بازخورد گروهی").length, 2);
     assert.equal(reviews.some((s: any) => s.review.status === "scored" && s.review.score === 0), true);
     assert.equal(reviews.some((s: any) => s.review.score === 1850), true);
     assert.equal(reviews.some((s: any) => s.review.status === "exempt"), true);

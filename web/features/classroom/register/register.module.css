@@ -173,3 +173,8 @@
 .register .ledger th input[type="checkbox"], .register .bulkTools input[type="checkbox"] {
   inline-size: 1.15rem; block-size: 1.15rem; min-block-size: 0; padding: 0; accent-color: var(--action);
 }
+
+.bulkTools details { min-inline-size: 0; max-inline-size: 100%; }
+.bulkTools details[open] { inline-size: min(100%, 32rem); }
+.bulkTools :is(label, select, input, textarea) { min-inline-size: 0; max-inline-size: 100%; }
+.bulkTools small { overflow-wrap: anywhere; line-height: 1.8; }

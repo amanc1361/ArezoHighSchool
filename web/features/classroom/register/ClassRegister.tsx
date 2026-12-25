@@ -66,7 +66,8 @@ export function ClassRegister({ center, course, initialMode = "attendance", init
   const [bulkOpen, setBulkOpen] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
   const [bulkGrade, setBulkGrade] = useState("");
-  useEffect(() => { setPicked([]); setBulkGrade(""); setFilter(""); }, [selected, mode, page, offset]);
+  const [bulkNote, setBulkNote] = useState("");
+  useEffect(() => { setPicked([]); setBulkGrade(""); setBulkNote(""); setFilter(""); }, [selected, mode, page, offset]);
   const activeMarks = new Map(active?.people.map((person) => {
     const draft = edits[key(active.id, person.accountId)];
     const mark = draft ?? ("status" in person ? person : person.review?.submissionVersion === person.submissionVersion ? person.review : null);
@@ -77,7 +78,24 @@ export function ClassRegister({ center, course, initialMode = "attendance", init
   for (const status of activeMarks.values()) if (status) counts.set(status, (counts.get(status) ?? 0) + 1);
   const options = mode === "attendance" ? statuses : [{value: "entered", title: "دارای نمره یا معافیت"}, {value: "missing", title: "نیازمند ثبت"}];
   const visible = people.filter((p) => normalizeSearch(p.name).includes(normalizeSearch(query)) && (!filter || activeMarks.get(p.id) === filter || (active && edits[key(active.id, p.id)])));
-  const chosen = visible.filter((p) => picked.includes(p.id) && activeMarks.has(p.id));
+  const eligible = visible.filter((p) => mode === "attendance" ? activeMarks.get(p.id) === "unmarked" : activeMarks.has(p.id));
+  const chosen = eligible.filter((p) => picked.includes(p.id));
+  const bulkPatch: Partial<Edit> = mode === "attendance"
+    ? { status: "present", value: "0" }
+    : {
+        ...(bulkGrade.trim() && { status: "scored", value: bulkGrade }),
+        ...(bulkNote.trim() && { note: bulkNote }),
+      };
+  function validateBulkGrade() {
+    if (!active || mode !== "grades" || !Object.keys(bulkPatch).length) return "";
+    for (const { id, name } of chosen) {
+      const current = edits[key(active.id, id)] ?? original(active, id)!;
+      const message = problem({ ...current, ...bulkPatch }, active);
+      if (message) return name + " · " + message;
+    }
+    return "";
+  }
+  const bulkError = validateBulkGrade();
   const changed = Object.values(edits);
   const invalid = changed.some((e) => problem(e, columns.find((c) => c.id === e.column)!));
   const needsReason = mode === "grades" && changed.some((e) => (columns.find((c) => c.id === e.column)!.people.find((p) => p.accountId === e.account) as Learner).review);
@@ -95,6 +113,25 @@ export function ClassRegister({ center, course, initialMode = "attendance", init
       return next;
     });
     setNotice(""); setError("");
+  }
+  function applyBulk(column: Column, recipients = chosen) {
+    if (!editable(column) || !recipients.length || bulkError || !Object.keys(bulkPatch).length) return;
+    setEdits((old) => {
+      const next = { ...old };
+      for (const person of recipients) {
+        const id = key(column.id, person.id);
+        const before = original(column, person.id)!;
+        const value = { ...(old[id] ?? before), ...bulkPatch };
+        if (sameEdit(before, value)) delete next[id];
+        else next[id] = value;
+      }
+      return next;
+    });
+    setPicked([]);
+    setBulkGrade("");
+    setBulkNote("");
+    setNotice("");
+    setError("");
   }
   function editable(column: Column) {
     return !locked && !publishing && (column.attendance ? column.attendance.canRecord : course.canGrade && column.activity?.state === "published" && column.activity.opensAt.slice(0, 10) <= course.today);
@@ -235,7 +272,7 @@ export function ClassRegister({ center, course, initialMode = "attendance", init
     {error && <div className={styles.error} role="alert"><p>{error}</p>{uncertain ? <><p>نتیجهٔ درخواست مشخص نیست؛ برای پیگیری، همان درخواست دوباره بررسی می‌شود.</p><button disabled={saving} onClick={() => void execute()}>پیگیری نتیجهٔ ثبت</button></> : conflict ? <button disabled={saving} onClick={() => { setEdits({}); setReason(""); setPublishing(false); reload((v) => v + 1); }}>صرف‌نظر از تغییرات باقی‌مانده و دریافت نسخهٔ تازه</button> : <button disabled={blocked} onClick={() => reload((v) => v + 1)}>دریافت دوبارهٔ دفتر</button>}</div>}
     {loading ? <div className={styles.loading} role="status"><progress aria-label="دریافت دفتر کلاس" /><span>در حال دریافت تاریخ‌ها و فهرست کامل هنرجویان…</span></div> : !columns.length ? <div className={styles.empty}><h3>{mode === "attendance" ? "جلسهٔ قابل مشاهده‌ای در این بخش نیست" : "ارزیابی منتشرشده‌ای در این بخش نیست"}</h3><p>{mode === "attendance" ? "جلسات باید منتشر شده باشند و اختیار مشاهدهٔ دفتر را داشته باشید." : "برای ثبت نمره، ابتدا یک تکلیف یا ارزیابی کلاسی تعریف و منتشر کنید."}</p>{mode === "grades" && (course.canAssign || course.canGrade) && <Link className="learning-link" href={base(center) + "/" + course.id + "/activities/new"}>تعریف فعالیت جدید</Link>}</div> : <>
       {active && <div className={styles.activeSummary}><div><strong>{mode === "attendance" ? date(active.date) + " · " + clock(active.attendance!.startMinute) : active.title}</strong><small>{active.attendance ? outcomeTitle(active.attendance) : "سقف نمره " + score(active.activity!.maxScore) + (active.activity!.moduleTitle ? " · " + active.activity!.moduleTitle : "")}</small></div><div>
-        {active.attendance ? <><button type="button" disabled={!editable(active) || !visible.some((p) => active.people.some((s) => s.accountId === p.id))} onClick={() => { for (const p of visible) { const before = original(active, p.id); if (before && (edits[key(active.id, p.id)] ?? before).status === "unmarked") edit(active, p.id, { status: "present", value: "0" }); } }} aria-label="ثبت‌نشده‌های فهرست فعلی: حاضر">ثبت‌نشده‌ها: حاضر</button><Link href={`/workspace/${encodeURIComponent(center)}/attendance/${active.id}`}>جزئیات جلسه</Link></> : <>{course.canRelease && <button type="button" disabled={blocked || !releasePeople.length} onClick={() => { setPublishing(true); setReason("انتشار نمره‌های بررسی‌شده"); confirm(false); }}>نمایش {releasePeople.length.toLocaleString("fa")} نمره به هنرجویان</button>}<Link href={base(center) + "/" + course.id + "/activities/" + active.id}>جزئیات فعالیت</Link></>}
+        {active.attendance ? <><button type="button" disabled={!editable(active) || !eligible.length} onClick={() => applyBulk(active, eligible)} aria-label="ثبت‌نشده‌های فهرست فعلی: حاضر">ثبت‌نشده‌ها: حاضر</button><Link href={`/workspace/${encodeURIComponent(center)}/attendance/${active.id}`}>جزئیات جلسه</Link></> : <>{course.canRelease && <button type="button" disabled={blocked || !releasePeople.length} onClick={() => { setPublishing(true); setReason("انتشار نمره‌های بررسی‌شده"); confirm(false); }}>نمایش {releasePeople.length.toLocaleString("fa")} نمره به هنرجویان</button>}<Link href={base(center) + "/" + course.id + "/activities/" + active.id}>جزئیات فعالیت</Link></>}
       </div></div>}
       {active && <div className={styles.bulkTools}>
         <label>فیلتر وضعیت {mode === "attendance" ? "حضور" : "نمره"}
@@ -244,21 +281,23 @@ export function ClassRegister({ center, course, initialMode = "attendance", init
             {options.map((option) => <option key={option.value} value={option.value}>{option.title} ({(counts.get(option.value) ?? 0).toLocaleString("fa")})</option>)}
           </select>
         </label>
-        {editable(active) && <details open={bulkOpen} onToggle={(e) => setBulkOpen(e.currentTarget.open)}><summary>ویرایش گروهی</summary>
-          <label><input type="checkbox" checked={chosen.length > 0 && chosen.length === visible.filter((p) => activeMarks.has(p.id)).length}
-            onChange={(e) => setPicked(e.target.checked ? visible.filter((p) => activeMarks.has(p.id)).map((p) => p.id) : [])} /> انتخاب فهرست فعلی</label>
-          {mode === "grades" && <label>نمرهٔ مشترک<input inputMode="decimal" value={bulkGrade} onChange={(e) => setBulkGrade(e.target.value)} /></label>}
-          <button type="button" disabled={!chosen.length || (mode === "grades" && chosen.some((p) => problem({ ...original(active, p.id)!, status: "scored", value: bulkGrade }, active)))}
-            onClick={() => {
-              for (const p of chosen) edit(active, p.id, mode === "grades" ? {status: "scored", value: bulkGrade} : {status: "present", value: "0"});
-              setPicked([]);
-            }}>{mode === "grades" ? "اعمال نمره" : "علامت‌زدن به‌عنوان حاضر"} برای {chosen.length.toLocaleString("fa")} نفر</button>
+        {editable(active) && <details open={bulkOpen} onToggle={(e) => { setBulkOpen(e.currentTarget.open); if (!e.currentTarget.open) setPicked([]); }}><summary>ویرایش گروهی</summary>
+          <label><input type="checkbox" checked={chosen.length > 0 && chosen.length === eligible.length}
+            onChange={(e) => setPicked(e.target.checked ? eligible.map((p) => p.id) : [])} /> انتخاب فهرست فعلی</label>
+          {mode === "grades" && <>
+            <label>نمرهٔ مشترک<input inputMode="decimal" value={bulkGrade} onChange={(e) => setBulkGrade(e.target.value)} /></label>
+            <label>بازخورد مشترک<textarea rows={2} maxLength={4000} value={bulkNote} onChange={(e) => setBulkNote(e.target.value)} /></label>
+            <small>فقط فیلدهای پرشده جایگزین می‌شوند. برای ثبت بازخورد، نمره یا معافیت لازم است.</small>
+            {bulkError && <small role="alert">{bulkError}</small>}
+          </>}
+          <button type="button" disabled={!chosen.length || !!bulkError || !Object.keys(bulkPatch).length}
+            onClick={() => applyBulk(active)}>{mode === "grades" ? bulkNote.trim() ? "اعمال تغییرات" : "اعمال نمره" : "علامت‌زدن به‌عنوان حاضر"} برای {chosen.length.toLocaleString("fa")} نفر</button>
         </details>}
       </div>}
       <details className={styles.help}><summary>راهنمای ثبت</summary><p>{mode === "attendance" ? "هر ستون یک جلسه است. «حاضر» گروهی فقط ثبت‌نشده‌های همین فهرست و جلسهٔ منتخب را تغییر می‌دهد؛ وضعیت‌های قبلی حفظ می‌شوند." : "هر ستون یک فعالیت است. Enter: هنرجوی بعدی · Shift+Enter: قبلی · Escape: بازگرداندن خانه. ذخیرهٔ پیش‌نویس با انتشار نتیجه متفاوت است."}</p></details>
       <div ref={table} className={styles.tableWrap} data-layout={layout} data-compact={compact || undefined} tabIndex={0} role="region" aria-label="دفتر قابل پیمایش؛ نام‌ها در سمت راست ثابت هستند">
         <table className={styles.ledger}><caption className={styles.srOnly}>{course.title}، {mode === "attendance" ? "حضور و غیاب" : "نمره‌های فعالیت‌ها"}</caption><thead><tr><th scope="col">هنرجو <small>{visible.length.toLocaleString("fa")} نفر</small></th>{columns.map((col) => <th scope="col" key={col.id} data-selected={col.id === selected || undefined} data-current={col.date === course.today || undefined}><button type="button" disabled={saving||uncertain||publishing||(mode==="grades"&&dirty)} onClick={() => select(col.id)} aria-pressed={selected === col.id}><span>{new Intl.DateTimeFormat("fa-IR", { weekday: "short", timeZone: "UTC" }).format(new Date(col.date + "T12:00:00Z"))} {date(col.date)}</span><strong>{col.attendance ? clock(col.attendance.startMinute) + "–" + clock(col.attendance.endMinute) : col.title}</strong><small>{col.date === course.today ? "امروز · " : ""}{col.attendance ? outcomeTitle(col.attendance) : "از " + score(col.activity!.maxScore)}</small></button></th>)}</tr></thead>
-          <tbody>{visible.map((person, i) => <tr key={person.id}><th scope="row"><span>{(i + 1).toLocaleString("fa")}</span><strong>{person.name}</strong>{bulkOpen && active && editable(active) && activeMarks.has(person.id) && <input type="checkbox" aria-label={"انتخاب " + person.name} checked={picked.includes(person.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, person.id] : picked.filter((id) => id !== person.id))} />}</th>{columns.map((col) => <td key={col.id} data-selected={col.id === selected || undefined}>{renderCell(col, person.id, person.name)}</td>)}</tr>)}</tbody>
+          <tbody>{visible.map((person, i) => <tr key={person.id}><th scope="row"><span>{(i + 1).toLocaleString("fa")}</span><strong>{person.name}</strong>{bulkOpen && active && editable(active) && eligible.includes(person) && <input type="checkbox" aria-label={"انتخاب " + person.name} checked={picked.includes(person.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, person.id] : picked.filter((id) => id !== person.id))} />}</th>{columns.map((col) => <td key={col.id} data-selected={col.id === selected || undefined}>{renderCell(col, person.id, person.name)}</td>)}</tr>)}</tbody>
         </table>{!visible.length && <p className={styles.empty}>هنرجویی برای این جست‌وجو پیدا نشد.</p>}
       </div>
     </>}
