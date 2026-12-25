@@ -6,6 +6,7 @@ import {
   read,
   date,
   clock,
+  statuses,
   statusTitle,
   outcomeTitle,
   type Detail,
@@ -34,6 +35,8 @@ export function Register({ center, id }: { center: string; id: string }) {
     [confirmed, C] = useState(false),
     [action, Action] = useState<"finalize" | "reopen" | null>(null),
     [uncertain, U] = useState(false);
+  const [rosterFilter, filterRoster] = useState("");
+  const [picked, pick] = useState<number[]>([]);
   const generation = useRef(0),
     pending = useRef<Command | null>(null);
   const errorPanel = useRef<HTMLDivElement>(null),
@@ -56,6 +59,7 @@ export function Register({ center, id }: { center: string; id: string }) {
       Stale(false);
       D(d);
       R(d.students.items);
+      pick([]);
       S(false);
       A(q);
       Action(null);
@@ -206,6 +210,9 @@ export function Register({ center, id }: { center: string; id: string }) {
       </div>
     );
   const s = data.session;
+  const visibleRows = rows.filter((row) => !rosterFilter || row.status === rosterFilter);
+  const chosen = new Set(visibleRows.filter((row) => picked.includes(row.accountId)).map((row) => row.accountId));
+
   return (
     <div className={`attendance-page ${styles.register}`}>
       <div ref={summary} tabIndex={-1} className={styles.overview}>
@@ -334,21 +341,24 @@ export function Register({ center, id }: { center: string; id: string }) {
           </form>
         </search>
         <div className="attendance-roster-tools">
-          <span>
-            نمایش {rows.length.toLocaleString("fa")} هنرجو در این صفحه
-          </span>
+          <label>وضعیت در این صفحه
+            <select value={rosterFilter} onChange={(e) => { filterRoster(e.target.value); pick([]); }}>
+              <option value="">همه ({rows.length.toLocaleString("fa")})</option>
+              {statuses.map((status) => <option key={status.value} value={status.value}>{status.title} ({rows.filter((row) => row.status === status.value).length.toLocaleString("fa")})</option>)}
+            </select>
+          </label>
           {s.canRecord && (
             <button
               type="button"
-              disabled={!canEdit || !rows.length}
+              disabled={!canEdit || !visibleRows.length}
               onClick={() => {
                 R((old) =>
-                  old.map((r) => ({ ...r, status: "present", lateMinutes: 0 })),
+                  old.map((r) => (chosen.size ? chosen.has(r.accountId) : !rosterFilter || r.status === rosterFilter) ? { ...r, status: "present", lateMinutes: 0 } : r),
                 );
-                S(true);
+                pick([]); S(true);
               }}
             >
-              ثبت همهٔ این صفحه به‌عنوان حاضر
+              {chosen.size ? "ثبت " + chosen.size.toLocaleString("fa") + " هنرجوی انتخاب‌شده به‌عنوان حاضر" : rosterFilter ? "ثبت فهرست فیلترشده به‌عنوان حاضر" : "ثبت همهٔ این صفحه به‌عنوان حاضر"}
             </button>
           )}
         </div>
@@ -361,12 +371,14 @@ export function Register({ center, id }: { center: string; id: string }) {
           }}
         >
           <ul className={styles.students} aria-label="هنرجویان جلسه">
-            {rows.map((r, index) => (
+            {visibleRows.map((r) => (
               <StudentRow
                 key={r.accountId}
                 student={r}
+                selected={picked.includes(r.accountId)}
+                onSelect={(checked) => pick(checked ? [...picked, r.accountId] : picked.filter((id) => id !== r.accountId))}
                 number={
-                  (data.students.page - 1) * data.students.pageSize + index + 1
+                  (data.students.page - 1) * data.students.pageSize + rows.indexOf(r) + 1
                 }
                 editable={canEdit}
                 readOnly={!s.canRecord}
@@ -376,9 +388,9 @@ export function Register({ center, id }: { center: string; id: string }) {
             ))}
           </ul>
         </form>
-        {!rows.length && (
+        {!visibleRows.length && (
           <p className="attendance-empty">
-            هنرجویی برای این جست‌وجو یا جلسه وجود ندارد.
+            هنرجویی با این جست‌وجو و وضعیت در این صفحه پیدا نشد.
           </p>
         )}
         <Pagination

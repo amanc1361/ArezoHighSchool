@@ -579,3 +579,7 @@
 .learning-more[open] > :not(summary) { margin-block: 12px; }
 .learning-more summary:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
 .learning-upload { overflow-wrap: anywhere; }
+
+@media screen and (max-width: 640px) {
+  .learning-form .learning-draft-actions { position: sticky; inset-block-end: calc(80px + env(safe-area-inset-bottom)); z-index: 2; background: var(--surface); padding-block: .5rem; border-block-start: 1px solid var(--border); }
+}

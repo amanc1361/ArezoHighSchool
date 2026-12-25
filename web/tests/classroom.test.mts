@@ -69,6 +69,7 @@ test(
       await teacher
         .getByLabel("شرح و راهنمای فعالیت", { exact: true })
         .fill("یک ترکیب رنگی اجرا و توضیح روش کار را ارسال کنید.");
+      await teacher.locator("summary").filter({hasText: "تنظیمات بیشتر"}).click();
       await teacher
         .getByLabel("آغاز دسترسی — تاریخ شمسی", { exact: true })
         .fill(persian(f.referenceDate));

@@ -83,6 +83,7 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
       await capture(p, "attendance-" + width);
       assert.equal(await p.locator("tbody tr").first().locator("td:visible").count(), 1);
     }
+    await p.getByText("نمایش دفتر", {exact: true}).click();
     await p.getByRole("button", { name: "نمای دفتر", exact: true }).click();
     const scroll = p.getByRole("region", { name: /دفتر قابل پیمایش/ });
     const anchored = await scroll.evaluate((el) => {
@@ -99,6 +100,15 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
     await p.getByRole("combobox", { name: "ارزیابی منتخب" }).selectOption(f.activityIds[0]);
     assert.equal(await p.locator("tbody tr").count(), 36);
     const inputs = p.locator('input[data-grade="true"]:visible');
+    await p.getByText("ویرایش گروهی", { exact: true }).click();
+    await p.locator("tbody tr").nth(0).getByRole("checkbox").check();
+    await p.locator("tbody tr").nth(1).getByRole("checkbox").check();
+    await p.getByRole("textbox", { name: "نمرهٔ مشترک" }).fill("۱۲");
+    await p.getByRole("button", { name: "اعمال نمره برای ۲ نفر", exact: true }).click();
+    assert.equal(await inputs.nth(0).inputValue(), "۱۲");
+    assert.equal(await inputs.nth(1).inputValue(), "۱۲");
+    assert.equal(await inputs.nth(2).inputValue(), "");
+    await p.getByRole("button", { name: "بازگرداندن تغییرات", exact: true }).click();
     await inputs.nth(0).fill("۰"); await inputs.nth(0).press("Enter");
     assert.equal(await inputs.nth(1).evaluate((el) => document.activeElement === el), true);
     await inputs.nth(1).fill("۱۸٫۵");
@@ -128,7 +138,7 @@ test("class register: 36 learners, real writes, lost receipt, grades, publicatio
     await capture(p, "grades-mobile");
     await p.setViewportSize({ width: 1366, height: 900 }); await p.getByRole("button", { name: "نمای دفتر", exact: true }).click();
     await capture(p, "grades-desktop");
-    await p.getByRole("button", { name: "انتشار ۳ نمرهٔ ذخیره‌شده", exact: true }).click();
+    await p.getByRole("button", { name: "نمایش ۳ نمره به هنرجویان", exact: true }).click();
     await p.getByRole("textbox", { name: "دلیل انتشار", exact: true }).fill("انتشار نتایج آزمون دفتر");
     await p.getByRole("checkbox", { name: "انتشار این نتایج را تأیید می‌کنم.", exact: true }).check();
     const publish = p.waitForResponse((r) => r.url().endsWith(batch) && r.request().method() === "POST");

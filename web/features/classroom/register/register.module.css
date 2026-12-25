@@ -163,3 +163,13 @@
 .register .gradeGuide{border-block:1px solid var(--border);padding-block:12px;min-inline-size:0}
 .register .gradeGuide p{margin-block:8px 0;color:var(--secondary);font-size:.875rem;line-height:1.9}
 @media(max-width:750px){.register .toolbar .viewOptions{flex-basis:100%}.register .toolbar .fieldLabel{position:static;width:auto;height:auto;clip-path:none;white-space:normal;font-size:.8rem}.register .gradeGuide p{font-size:.8rem}.register .activeSummary>div:first-child{display:flex}}
+
+.bulkTools { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.bulkTools label { display: grid; gap: .35rem; }
+.bulkTools label:has(input[type="checkbox"]) { display: flex; align-items: center; }
+.bulkTools summary { min-block-size: var(--control); align-content: center; cursor: pointer; }
+.bulkTools details[open] { display: grid; gap: .5rem; }
+
+.register .ledger th input[type="checkbox"], .register .bulkTools input[type="checkbox"] {
+  inline-size: 1.15rem; block-size: 1.15rem; min-block-size: 0; padding: 0; accent-color: var(--action);
+}

@@ -4,6 +4,8 @@ import styles from "./register.module.css";
 export function StudentRow({
   student,
   number,
+  selected,
+  onSelect,
   editable,
   readOnly,
   duration,
@@ -11,6 +13,8 @@ export function StudentRow({
 }: {
   student: Student;
   number: number;
+  selected: boolean;
+  onSelect: (checked: boolean) => void;
   editable: boolean;
   readOnly: boolean;
   duration: number;
@@ -21,6 +25,7 @@ export function StudentRow({
       <div className={styles.name}>
         <span aria-hidden="true">{number.toLocaleString("fa")}</span>
         <strong>{student.name}</strong>
+        {!readOnly && <input type="checkbox" aria-label={"انتخاب " + student.name} checked={selected} disabled={!editable} onChange={(e) => onSelect(e.target.checked)} />}
       </div>
       {readOnly ? (
         <span className={styles.readonly}>

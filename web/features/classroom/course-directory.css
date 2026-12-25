@@ -337,3 +337,6 @@
   .course-directory { gap: 16px; }
   @media (max-width: 600px) { .workspace-shell .workspace-body .course-directory .course-directory-search { padding: 14px; } .course-directory-search-row { flex-wrap: wrap; } .course-directory-search-row input { flex-basis: 100%; } }
 }
+
+.course-quick-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.course-quick-actions a { min-block-size: var(--control); }
