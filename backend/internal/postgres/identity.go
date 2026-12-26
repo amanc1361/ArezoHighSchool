@@ -35,7 +35,8 @@ func (s Identity) Centers(ctx context.Context) ([]identity.Center, error) {
 func (s Identity) Issue(ctx context.Context, user, password, center string, hash []byte, expires time.Time) error {
 	res, err := s.DB.ExecContext(ctx, `INSERT INTO sessions(token_hash,account_id,center,expires_at)
  SELECT $4,a.id,m.center,$5 FROM accounts a JOIN memberships m ON m.account_id=a.id
- WHERE (a.username=$1 OR a.mobile=nullif($6,'')) AND a.password_hash=crypt($2,a.password_hash) AND m.center=$3 AND m.deleted_at IS NULL AND m.active FOR SHARE OF m,a`, user, password, center, hash, expires, mobile.Phone(user))
+ WHERE (a.username=$1 OR a.mobile=nullif($6,'') OR EXISTS(SELECT FROM academy_login_aliases la WHERE la.center=m.center AND la.account_id=a.id AND la.alias=$1))
+ AND a.password_hash=crypt($2,a.password_hash) AND m.center=$3 AND m.deleted_at IS NULL AND m.active FOR SHARE OF m,a`, user, password, center, hash, expires, mobile.Phone(user))
 	if err != nil {
 		return err
 	}

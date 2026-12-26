@@ -268,8 +268,7 @@ function reviewProblems(batch: Batch) {
   return batch.payload.rows.flatMap((row, index) => {
     const c = row.command.content;
     let message = "";
-    if (!c.courseId) message = "درس مشخص نشده است.";
-    else if (!c.prompt.trim()) message = "صورت سؤال خالی است.";
+    if (!c.prompt.trim()) message = "صورت سؤال خالی است.";
     else if (!c.skill.trim()) message = "مهارت مشخص نشده است.";
     else if (row.image && !c.alt.trim()) message = "توضیح تصویر خالی است.";
     else {
@@ -303,11 +302,17 @@ export function WordExchange({
     [bulkPoints, BulkPoints] = useState(""),
     [rowEpoch, RowEpoch] = useState(0),
     [ack, A] = useState(false),
-    [course, C] = useState(""),
     [query, Q] = useState(""),
     [page, P] = useState<S["QuestionPage"] | null>(null),
     [selected, S] = useState<Record<string, S["QuestionItem"]>>({});
   const problems = batch?.state === "draft" ? reviewProblems(batch) : [];
+  const missingCourses = batch?.state === "draft"
+    ? batch.payload.rows.filter((r) => !r.command.content.courseId).length
+    : 0;
+  const sharedCourseId = batch?.state === "draft" && missingCourses === 0
+    && batch.payload.rows.every((r) => r.command.content.courseId === batch.payload.rows[0].command.content.courseId)
+    ? batch.payload.rows[0].command.content.courseId
+    : "";
   useUnsavedChanges(dirty || textDraft.trim().length > 0, M);
   function adopt(b: Batch) {
     B(b);
@@ -524,10 +529,9 @@ export function WordExchange({
                 center={center}
                 kind="course"
                 label="درس مشترک سؤال‌های این دسته"
-                value={course}
+                value={sharedCourseId}
                 disabled={busy}
                 onChange={(entry) => {
-                  C(entry.id);
                   B({
                     ...batch,
                     payload: {
@@ -549,6 +553,7 @@ export function WordExchange({
                   A(false);
                 }}
               />
+              {missingCourses > 0 && <p role="alert">برای ثبت نهایی، درس مشترک این دسته را انتخاب کنید. این مورد مربوط به کل دسته است و نقص صورت یا کلید سؤال‌ها محسوب نمی‌شود.</p>}
               <div className="question-text-shared">
                 <label>مهارت مشترک<input value={bulkSkill} maxLength={300} onChange={(e) => BulkSkill(e.target.value)} placeholder="برای اعمال به همهٔ سؤال‌ها" /></label>
                 <label>بارم مشترک<input value={bulkPoints} inputMode="decimal" onChange={(e) => BulkPoints(e.target.value)} placeholder="مثلاً ۱" /></label>
@@ -597,12 +602,13 @@ export function WordExchange({
                 </button>
                 <button
                   type="button"
-                  disabled={busy || dirty || !ack || problems.length > 0}
+                  disabled={busy || dirty || !ack || missingCourses > 0 || problems.length > 0}
                   onClick={confirm}
                 >
                   ثبت نهایی در بانک سؤال
                 </button>
               </div>
+              {!busy && (dirty || !ack || missingCourses > 0 || problems.length > 0) && <p role="status">{missingCourses > 0 ? "درس مشترک را انتخاب کنید. " : ""}{problems.length > 0 ? "موارد فهرست سؤال‌های ناقص را اصلاح کنید. " : ""}{dirty ? "تغییرات را با «ذخیرهٔ بازبینی» ثبت کنید. " : ""}{!ack ? "تأیید بازبینی را علامت بزنید و ذخیره کنید." : ""}</p>}
               <details>
                 <summary>کنار گذاشتن دسته</summary>
                 <p>داده‌های موقت این دسته حذف می‌شوند.</p>

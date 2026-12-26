@@ -44,7 +44,7 @@ export default async function ChildYears({
     <section className="planning-page">
       <PageHeader
         title={child.name}
-        description="سال تحصیلی موردنظر را انتخاب کنید"
+        description={center === "academy" ? "دورهٔ موردنظر را انتخاب کنید" : "سال تحصیلی موردنظر را انتخاب کنید"}
         back={{ href: root, label: "فرزندان من" }}
       />
       <div className="family-scope-note">
@@ -59,16 +59,16 @@ export default async function ChildYears({
           گزارش حضور، فعالیت‌ها و نتایج ←
         </Link>
       )}
-      <RecordList layout="details" key={data.page} title="سال‌های تحصیلی فرزند" total={data.total} page={data.page} pageSize={data.pageSize}
-        columns={["سال تحصیلی", "بازهٔ قابل مشاهده", "دسترسی", "عملیات"]}
+      <RecordList layout="details" key={data.page} title={center === "academy" ? "دوره‌های فرزند" : "سال‌های تحصیلی فرزند"} total={data.total} page={data.page} pageSize={data.pageSize}
+        columns={[center === "academy" ? "دوره" : "سال تحصیلی", "بازهٔ قابل مشاهده", "دسترسی", "عملیات"]}
         items={data.items.map((annual) => ({ id: annual.id, searchText: annual.yearTitle,
           content: <RecordRow title={annual.yearTitle} href={root + part + "/" + annual.id}
             details={[{ label: "از", value: date(annual.startsOn) }, { label: "تا", value: date(annual.endsOn) }]}
-            actions={<RecordOpen href={root + part + "/" + annual.id} label={"مشاهدهٔ " + annual.yearTitle + "، " + child.name}>مشاهدهٔ سال</RecordOpen>}
+            actions={<RecordOpen href={root + part + "/" + annual.id} label={"مشاهدهٔ " + annual.yearTitle + "، " + child.name}>{center === "academy" ? "مشاهدهٔ دوره" : "مشاهدهٔ سال"}</RecordOpen>}
           />
         }))}
         emptyTitle="ثبت‌نامی در محدودهٔ این ارتباط پیدا نشد"
-        emptyDescription="ممکن است هنوز پروندهٔ سالانه ثبت نشده یا تاریخ آن بیرون از محدودهٔ ارتباط باشد."
+        emptyDescription={center === "academy" ? "ممکن است هنوز دوره‌ای ثبت نشده یا تاریخ آن بیرون از محدودهٔ ارتباط باشد." : "ممکن است هنوز پروندهٔ سالانه ثبت نشده یا تاریخ آن بیرون از محدودهٔ ارتباط باشد."}
         footer={<PageLinks
         page={data?.page || 1}
         total={data?.total || 0}

@@ -17,9 +17,12 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       group: "سنجش و آزمون",
       title: "گروه‌های داوطلبان",
     });
+  if (center === "academy" && w.grants.includes("education.manage") && w.grants.includes("enrollment.view") && w.grants.includes("finance.view"))
+    items.push({ href: base + "/academy", group: "آموزش و برنامه‌ریزی", title: "دوره‌ها و ثبت‌نام ماهور" });
   if (
+    center !== "academy" && (
     w.grants.includes("education.view") ||
-    w.grants.includes("education.manage")
+    w.grants.includes("education.manage"))
   )
     items.push({
       href: base + "/education",
@@ -27,8 +30,9 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       title: "ساختار آموزشی",
     });
   if (
+    center !== "academy" && (
     w.grants.includes("education.view") ||
-    w.grants.includes("education.manage")
+    w.grants.includes("education.manage"))
   )
     items.push({
       href: base + "/instructors",
@@ -36,8 +40,9 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       title: "دبیران و ظرفیت تدریس",
     });
   if (
+    center !== "academy" && (
     w.grants.includes("education.view") ||
-    w.grants.includes("education.manage")
+    w.grants.includes("education.manage"))
   ) {
     items.push({
       href: base + "/resources",
@@ -51,6 +56,7 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
     });
   }
   if (
+    center !== "academy" &&
     w.grants.some((g) => g === "enrollment.view" || g === "enrollment.manage")
   )
     items.push({
@@ -147,6 +153,7 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       group: "آموزش و برنامه‌ریزی",
     });
   if (
+    center !== "academy" &&
     w.grants.some(
       (g) => g === "calendar.drafts.view" || g === "calendar.drafts.manage",
     )
@@ -157,6 +164,7 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       group: "آموزش و برنامه‌ریزی",
     });
   if (
+    center !== "academy" &&
     w.grants.some(
       (g) => g === "calendar.bells.view" || g === "calendar.bells.manage",
     )
@@ -167,6 +175,7 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       group: "آموزش و برنامه‌ریزی",
     });
   if (
+    center !== "academy" &&
     w.grants.some(
       (g) => g === "calendar.weekly.view" || g === "calendar.weekly.manage",
     )

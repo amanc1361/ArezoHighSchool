@@ -17,7 +17,7 @@ import (
 // Source locks prevent predicate changes (new enrollments, blackouts, stock and
 // eligibility) between revalidation and reservation. Publication is rare; these
 // short-lived shared locks favour correctness until impact-aware writers exist.
-const publicationSourceLocks = `LOCK TABLE accounts,calendar_bell_patterns,calendar_blackouts,calendar_session_draft_instructors,calendar_session_drafts,calendar_weekly_classes,calendar_weekly_entries,calendar_weekly_goals,calendar_weekly_instructors,calendar_weekly_plans,centers,education_catalog,education_classes,education_instructor_courses,education_instructors,education_offering_equipment,education_offering_instructors,education_offerings,education_periods,education_resource_definitions,education_space_equipment,education_spaces,education_years,memberships,roles,student_class_memberships,student_enrollments,student_unit_selections IN SHARE MODE`
+const PublicationSourceLocks = `LOCK TABLE accounts,calendar_bell_patterns,calendar_blackouts,calendar_session_draft_instructors,calendar_session_drafts,calendar_weekly_classes,calendar_weekly_entries,calendar_weekly_goals,calendar_weekly_instructors,calendar_weekly_plans,centers,education_catalog,education_classes,education_instructor_courses,education_instructors,education_offering_equipment,education_offering_instructors,education_offerings,education_periods,education_resource_definitions,education_space_equipment,education_spaces,education_years,memberships,roles,student_class_memberships,student_enrollments,student_unit_selections IN SHARE MODE`
 
 func authorizePublish(ctx context.Context, db *sql.DB, h []byte, c, permission string) error {
 	tx, e := db.BeginTx(ctx, nil)
@@ -179,7 +179,7 @@ func (s Postgres) Publish(ctx context.Context, h []byte, c string, cmd PublishCo
 	if _, e = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", c+":calendar:publication"); e != nil {
 		return out, e
 	}
-	if _, e = tx.ExecContext(ctx, publicationSourceLocks); e != nil {
+	if _, e = tx.ExecContext(ctx, PublicationSourceLocks); e != nil {
 		return out, e
 	}
 	actor, e := access.Require(ctx, tx, h, c, "calendar.publications.publish")

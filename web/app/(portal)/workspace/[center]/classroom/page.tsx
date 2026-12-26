@@ -9,8 +9,8 @@ export default async function Page({
   return (
     <Shell
       center={center}
-      title="میزکار درس‌ها"
-      description="جلسات، تکالیف، تحویل‌ها و دفتر نمرهٔ هر درس در یک مسیر"
+      title={center === "academy" ? "میزکار دوره‌ها" : "میزکار درس‌ها"}
+      description={center === "academy" ? "جلسات، تمرین‌ها، تحویل‌ها و دفتر نمرهٔ هر دوره" : "جلسات، تکالیف، تحویل‌ها و دفتر نمرهٔ هر درس در یک مسیر"}
     >
       <CourseList center={center} />
     </Shell>
