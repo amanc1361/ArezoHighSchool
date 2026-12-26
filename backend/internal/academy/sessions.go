@@ -31,7 +31,7 @@ func (s Store) Sessions(ctx context.Context, h []byte, c, id string) ([]Session,
 	if !uuid.MatchString(id) {
 		return out, Invalid
 	}
-	tx, e := s.DB.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	tx, e := s.DB.BeginTx(ctx, nil)
 	if e != nil {
 		return out, e
 	}

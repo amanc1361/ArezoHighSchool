@@ -34,12 +34,12 @@ export default async function WorkspaceLayout({
   return (
     <PrintBrandProvider value={branding}><DeletionProvider permissions={w.grants}>
       <ListNavigation key={center + w.name + w.role} root={"/workspace/" + encodeURIComponent(center)}>
-      <div className="workspace-shell">
+      <div className="workspace-shell" data-center={center}>
         <aside className="workspace-sidebar">
-          <Link href="/" className="workspace-brand">
-            <img src="/assets/logo.webp" alt="آرزو" />
+          <Link href={center === "academy" ? "/mahour" : "/"} className="workspace-brand">
+            <img src={center === "academy" ? "/assets/brands/mahour-symbol.svg" : "/assets/logo.webp"} alt={center === "academy" ? "ماهور" : "آرزو"} />
             <span>
-              آرزو<small>سامانهٔ آموزش هنر</small>
+              {center === "academy" ? "ماهور" : "آرزو"}<small>{center === "academy" ? "آموزشگاه هنر" : "سامانهٔ آموزش هنر"}</small>
             </span>
           </Link>
           <nav aria-label="سامانه">
@@ -47,7 +47,7 @@ export default async function WorkspaceLayout({
           </nav>
           <div className="workspace-side-end">
             <a href={"/workspace/" + encodeURIComponent(center) + "/account"}><NavIcon name="key" />تغییر رمز عبور</a>
-            <a href="/"><NavIcon name="external" />بازگشت به سایت</a>
+            <a href={center === "academy" ? "/mahour" : "/"}><NavIcon name="external" />بازگشت به سایت</a>
             <a href="/login"><NavIcon name="center" />انتخاب مرکز دیگر</a>
             <Logout icon={<NavIcon name="logout" />} />
           </div>

@@ -109,7 +109,7 @@ func scanCourse(row *sql.Row) (Course, error) {
 }
 func (s Store) Courses(ctx context.Context, h []byte, c string) ([]Course, error) {
 	out := []Course{}
-	tx, e := s.DB.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	tx, e := s.DB.BeginTx(ctx, nil)
 	if e != nil {
 		return out, e
 	}
@@ -346,7 +346,7 @@ func (s Store) Enrollments(ctx context.Context, h []byte, c, id string) ([]Enrol
 	if !uuid.MatchString(id) {
 		return out, Invalid
 	}
-	tx, e := s.DB.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	tx, e := s.DB.BeginTx(ctx, nil)
 	if e != nil {
 		return out, e
 	}
