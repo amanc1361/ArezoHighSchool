@@ -48,7 +48,9 @@ export default async function WorkspacePage({ params }: {
     </section>
   );
   const entries = workspaceEntries(center, workspace).filter((item) => item.group);
-  const quick = workspaceShortcuts(entries, workspace.role, "/workspace/" + encodeURIComponent(center));
+  const shortcuts = workspaceShortcuts(entries, workspace.role, "/workspace/" + encodeURIComponent(center));
+  const availability = entries.find((item) => item.href.endsWith("/availability"));
+  const quick = availability ? [...shortcuts, availability] : shortcuts;
 
   const primary = quick[0] ?? entries.find((item) => !item.href.endsWith("/sms")) ?? entries[0];
   const welcome = welcomeText(primary?.href, workspace.hasFamilyLinks);

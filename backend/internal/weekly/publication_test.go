@@ -203,6 +203,13 @@ func TestAtomicPublication(t *testing.T) {
 	if e != nil || preference.Revision != 1 {
 		t.Fatal("published teacher preference save", preference, e)
 	}
+	report, e := preferenceService.SaveOwnAvailability(ctx, teacherHash, c, education.Command[education.AvailabilityInput]{
+		RequestID: uid(),
+		Value:     education.AvailabilityInput{YearID: year, Ranges: []education.WeeklyRange{}},
+	})
+	if e != nil || report.Revision != 1 {
+		t.Fatal("teacher declaration after publication", report, e)
+	}
 	if _, e = db.Exec("UPDATE education_instructors SET daily_minutes=daily_minutes+1 WHERE center=$1 AND id=$2", c, instructor); e == nil {
 		t.Fatal("soft save weakened hard published teacher guard")
 	}
@@ -210,7 +217,7 @@ func TestAtomicPublication(t *testing.T) {
 	beforeJSON, _ := json.Marshal(detail)
 	afterJSON, _ := json.Marshal(afterPreference)
 	if e != nil || string(beforeJSON) != string(afterJSON) {
-		t.Fatal("preference save changed publication", e)
+		t.Fatal("preference or declaration changed publication", e)
 	}
 	// Source changes and deletion cannot invalidate a future roster/reservation.
 	if _, e = db.Exec("UPDATE education_spaces SET capacity=19 WHERE center=$1 AND id=$2", c, room); e == nil {

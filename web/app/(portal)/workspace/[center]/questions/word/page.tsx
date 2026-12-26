@@ -16,8 +16,8 @@ export default async function Page({
   return (
     <section className="stack">
       <PageHeader
-        title="ورود و خروج Word"
-        description="بازبینی فایل و دریافت نسخهٔ دانش‌آموز، کلید و راهنمای تصحیح"
+        title="ورود سؤال از متن و Word"
+        description="استخراج و بازبینی سؤال و کلید، سپس ثبت در بانک سؤال"
         back={{ href: `/workspace/${center}/questions`, label: "بانک سؤال" }}
       />
       <WordExchange

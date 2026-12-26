@@ -163,6 +163,7 @@ export default async function Instructors({
                             ? hours(v.availabilityMinutes, year.unitMinutes) +
                               " ساعت"
                             : "—"}
+                          {v.availabilityNeedsReview && <small className="instructor-status pending">زمان اعلامی دبیر برای بررسی</small>}
                         </td>
                         <td data-label="عملیات">
                           <RecordActions>

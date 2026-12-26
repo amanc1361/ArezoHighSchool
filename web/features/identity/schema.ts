@@ -6530,6 +6530,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/question-word/text-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        text: string;
+                        source?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Private text import draft */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuestionWordBatch"];
+                    };
+                };
+                /** @description Permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid text or questions */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/centers/{center}/question-word/batches/{batch}": {
         parameters: {
             query?: never;
@@ -10286,6 +10344,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/education/my-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InstructorAvailabilityYear"][];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InstructorAvailabilityCommand"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InstructorAvailabilitySubmission"];
+                    };
+                };
+                default: components["responses"]["Failure"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -11231,6 +11353,7 @@ export interface components {
             availability: components["schemas"]["InstructorWeeklyRange"][];
             exceptions: components["schemas"]["InstructorException"][];
             timezone: string;
+            submission?: components["schemas"]["InstructorAvailabilitySubmission"];
         };
         InstructorSummary: {
             username: string;
@@ -11241,6 +11364,7 @@ export interface components {
             availabilityMinutes: number;
             id: string;
             deleted: boolean;
+            availabilityNeedsReview: boolean;
         };
         InstructorPage: {
             items: components["schemas"]["InstructorSummary"][];
@@ -14101,6 +14225,30 @@ export interface components {
             role: string;
             /** @description Manager-provided mobile number */
             mobile: string;
+        };
+        InstructorAvailabilitySubmission: {
+            id: string;
+            yearId: string;
+            revision: number;
+            ranges: components["schemas"]["InstructorWeeklyRange"][];
+        };
+        InstructorAvailabilityYear: {
+            id: string;
+            yearId: string;
+            revision: number;
+            ranges: components["schemas"]["InstructorWeeklyRange"][];
+            title: string;
+        };
+        InstructorAvailabilityInput: {
+            /** Format: uuid */
+            yearId: string;
+            ranges: components["schemas"]["InstructorWeeklyRange"][];
+        };
+        InstructorAvailabilityCommand: {
+            /** Format: uuid */
+            requestId: string;
+            expectedRevision: number;
+            value: components["schemas"]["InstructorAvailabilityInput"];
         };
     };
     responses: {

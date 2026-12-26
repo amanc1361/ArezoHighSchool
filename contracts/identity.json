@@ -3812,6 +3812,9 @@
           },
           "timezone": {
             "type": "string"
+          },
+          "submission": {
+            "$ref": "#/components/schemas/InstructorAvailabilitySubmission"
           }
         },
         "required": [
@@ -3855,6 +3858,9 @@
           },
           "deleted": {
             "type": "boolean"
+          },
+          "availabilityNeedsReview": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3865,7 +3871,8 @@
           "weeklyMinutes",
           "availabilityMinutes",
           "id",
-          "deleted"
+          "deleted",
+          "availabilityNeedsReview"
         ],
         "additionalProperties": false
       },
@@ -15519,6 +15526,109 @@
           "role",
           "mobile"
         ]
+      },
+      "InstructorAvailabilitySubmission": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "yearId": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstructorWeeklyRange"
+            },
+            "maxItems": 70
+          }
+        },
+        "required": [
+          "id",
+          "yearId",
+          "revision",
+          "ranges"
+        ],
+        "additionalProperties": false
+      },
+      "InstructorAvailabilityYear": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "yearId": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstructorWeeklyRange"
+            },
+            "maxItems": 70
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "yearId",
+          "revision",
+          "ranges",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "InstructorAvailabilityInput": {
+        "type": "object",
+        "properties": {
+          "yearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstructorWeeklyRange"
+            },
+            "maxItems": 70
+          }
+        },
+        "required": [
+          "yearId",
+          "ranges"
+        ],
+        "additionalProperties": false
+      },
+      "InstructorAvailabilityCommand": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "value": {
+            "$ref": "#/components/schemas/InstructorAvailabilityInput"
+          }
+        },
+        "required": [
+          "requestId",
+          "expectedRevision",
+          "value"
+        ],
+        "additionalProperties": false
       }
     },
     "responses": {
@@ -25079,6 +25189,45 @@
         }
       }
     },
+    "/api/centers/{center}/question-word/text-batches": {
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": { "type": "string", "maxLength": 2097152 },
+                  "source": { "type": "string" }
+                },
+                "required": ["text"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Private text import draft",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/QuestionWordBatch" }
+              }
+            }
+          },
+          "403": { "description": "Permission denied" },
+          "422": { "description": "Invalid text or questions" }
+        }
+      }
+    },
     "/api/centers/{center}/question-word/batches/{batch}": {
       "get": {
         "parameters": [
@@ -29150,6 +29299,85 @@
           },
           "default": {
             "$ref": "#/components/responses/Failure"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/education/my-availability": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstructorAvailabilityYear"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "center",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructorAvailabilitySubmission"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructorAvailabilityCommand"
+              }
+            }
           }
         }
       }

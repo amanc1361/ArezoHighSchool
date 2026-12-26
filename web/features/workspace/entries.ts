@@ -182,6 +182,8 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       title: "برنامهٔ من",
       group: "آموزش و برنامه‌ریزی",
     });
+  if (w.role === "teacher")
+    items.push({ href: base + "/availability", title: "زمان‌های آزاد من", group: "آموزش و برنامه‌ریزی" });
   if (w.grants.includes("attendance.daily"))
     items.push({ href: base + "/attendance/daily", title: "حضور روزانهٔ مدرسه", group: "آموزش و برنامه‌ریزی" });
   if (w.grants.some((g) => ["attendance.view", "attendance.manage", "attendance.reopen", "attendance.record"].includes(g)))

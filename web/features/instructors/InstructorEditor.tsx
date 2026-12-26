@@ -6,22 +6,12 @@ import { useRouter } from "next/navigation";
 import { CatalogPicker } from "../education/CatalogPicker";
 import { HoursField } from "../education/HoursField";
 import type { Year, Catalog } from "../education/types";
-import type { Instructor, InstructorInput, TimeRange } from "./types";
-import { hours } from "./types";
-import { WeeklyAvailability } from "./WeeklyAvailability";
+import type { Instructor, InstructorInput } from "./types";
+import { hours, rangesIssue, sameWeeklyRanges } from "./types";
+import { AvailabilitySummary, WeeklyAvailability } from "./WeeklyAvailability";
 import { DateExceptions } from "./DateExceptions";
 import { InstructorPreferencesEditor } from "./InstructorPreferences";
 const tabs = ["درس‌ها و سقف تدریس", "زمان آزاد هفتگی", "استثناهای تاریخ", "ترجیح زمانی"];
-function rangesIssue(ranges: TimeRange[]) {
-  const sorted = [...ranges].sort((a, b) => a.start - b.start);
-  return sorted.some(
-    (r, i) =>
-      r.start < 0 ||
-      r.end > 1440 ||
-      r.end <= r.start ||
-      (i > 0 && sorted[i - 1].end > r.start),
-  );
-}
 export function InstructorEditor({
   center,
   year,
@@ -44,7 +34,7 @@ export function InstructorEditor({
       availability: initial.availability,
       exceptions: initial.exceptions,
     }),
-    [tab, setTab] = useState(0),
+    [tab, setTab] = useState(initial.submission && !sameWeeklyRanges(initial.submission.ranges, initial.availability) ? 1 : 0),
     [dirty, setDirty] = useState(false),
     [preferencesDirty, setPreferencesDirty] = useState(false),
     [busy, setBusy] = useState(false),
@@ -53,6 +43,8 @@ export function InstructorEditor({
     [picker, setPicker] = useState(0);
   const request = useRef<string | null>(null),
     editable = canEdit && year.active;
+  const submitted = initial.submission;
+  const matchesSchedule = submitted && !!record.id && sameWeeklyRanges(submitted.ranges, record.availability);
   const total = value.availability.reduce(
     (n, r) => n + Math.max(0, r.end - r.start),
     0,
@@ -302,6 +294,29 @@ export function InstructorEditor({
               روز موردنظر را انتخاب و بازه‌های حضور را اضافه کنید. ساعت‌ها بر
               اساس منطقهٔ زمانی مرکز هستند: {initial.timezone}
             </p>
+            {submitted && (
+              <section className="instructor-submission">
+                <div className="instructor-section-title">
+                  <h3>زمان‌های اعلام‌شده توسط دبیر</h3>
+                  {matchesSchedule && <span className="instructor-status">مطابق برنامه‌ریزی</span>}
+                </div>
+                {submitted.ranges.length ? (
+                  <AvailabilitySummary value={submitted.ranges} compact />
+                ) : (
+                  <p>دبیر اعلام کرده فعلاً زمان آزادی برای تدریس ندارد.</p>
+                )}
+                {editable && submitted.ranges.length > 0 && !sameWeeklyRanges(submitted.ranges, value.availability) && (
+                  <button type="button" className="instructor-secondary" onClick={() => {
+                    if (!sameWeeklyRanges(value.availability, record.availability) &&
+                      !window.confirm("بازه‌های ویرایش‌شده با زمان‌های اعلامی دبیر جایگزین شوند؟")) return;
+                    edit({ availability: submitted.ranges });
+                    setMessage("بازه‌ها به فرم اضافه شدند. برای اعمال در برنامه‌ریزی، مشخصات تدریس را ذخیره کنید.");
+                  }}>
+                    استفاده از زمان‌های دبیر
+                  </button>
+                )}
+              </section>
+            )}
             <WeeklyAvailability
               value={value.availability}
               onChange={(availability) => edit({ availability })}

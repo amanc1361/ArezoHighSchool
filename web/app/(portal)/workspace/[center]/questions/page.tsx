@@ -60,7 +60,7 @@ export default async function Questions({
         </nav>
         <div className="question-bank-tools">
           <a href={root + "/references"}><NavIcon name="references" /> مرجع‌های مشترک <span aria-hidden="true">←</span></a>
-          <a href={root + "/word"}><NavIcon name="word" /> ورود و خروج Word <span aria-hidden="true">←</span></a>
+          <a href={root + "/word"}><NavIcon name="word" /> ورود متن و Word <span aria-hidden="true">←</span></a>
         </div>
       </div>
       <form className="question-bank-filter" role="search" aria-label="جست‌وجوی بانک سؤال" action={root}>

@@ -1,0 +1,121 @@
+.form {
+  min-inline-size: 0;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.header,
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(14px, 3vw, 24px);
+}
+.header {
+  border-block-end: 1px solid var(--border);
+}
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.heading h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.heading p,
+.footer p {
+  margin: 4px 0 0;
+  color: var(--secondary);
+  font-size: .85rem;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 12px;
+  color: var(--action);
+  background: var(--selected);
+  flex-shrink: 0;
+}
+.icon svg {
+  inline-size: 22px;
+  block-size: 22px;
+  color: inherit;
+}
+.year {
+  display: grid;
+  gap: 5px;
+  font-size: .85rem;
+  min-inline-size: 0;
+}
+.form select {
+  min-height: 44px;
+  max-inline-size: 100%;
+}
+.header select {
+  min-inline-size: min(12rem, 100%);
+}
+.fields {
+  display: grid;
+  gap: 14px;
+  padding: clamp(12px, 3vw, 24px);
+}
+.legend {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.fields :global(.instructor-days) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.fields :global(.instructor-days) button {
+  min-inline-size: 0;
+  padding-inline: 3px;
+}
+.fields :global(.instructor-day-editor) {
+  background: var(--surface);
+}
+.fields :global(.instructor-copy-day) {
+  display: grid;
+  gap: 6px;
+}
+.footer {
+  border-block-start: 1px solid var(--border);
+}
+.footer .error {
+  color: var(--text);
+  background: var(--attention);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (min-width: 1050px) {
+  .fields:has(:global(.instructor-week-summary)) {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .fields :global(.instructor-week-summary) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+@media (max-width: 520px) {
+  .year,
+  .actions {
+    inline-size: 100%;
+  }
+  .actions button {
+    flex: 1 1 auto;
+  }
+}

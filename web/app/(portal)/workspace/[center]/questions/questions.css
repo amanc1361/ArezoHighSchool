@@ -584,6 +584,10 @@
 .question-word > section > form > label { display: grid; gap: .4rem; }
 .question-word-row > .stack > label > :is(input,textarea,select) { inline-size: 100%; }
 .question-word-row textarea { min-block-size: 7rem; }
+.question-text-import textarea { inline-size: 100%; min-block-size: 16rem; resize: vertical; direction: rtl; }
+.question-text-shared { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; padding: 1rem; border: 1px solid var(--border, #ddd); border-radius: .75rem; }
+.question-text-shared label { display: grid; gap: .4rem; flex: 1 1 12rem; }
+.question-text-shared input { inline-size: 100%; }
 .question-sharing { display: grid; gap: 12px; padding: 16px 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .question-sharing h2 { margin: 0; font-size: 1rem; }
 .question-sharing p { margin: 4px 0; line-height: 1.9; font-size: .85rem; color: var(--secondary); }
