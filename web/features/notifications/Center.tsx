@@ -269,8 +269,8 @@ export function NotificationCenter({
           ["deliveries", "گزارش ارسال"],
         ]
       : []),
+    ...(smsAdmin || manageEvents ? [["gateway", "تنظیمات پنل پیامک"]] : []),
     ["inbox", "صندوق من"],
-    ...(smsAdmin ? [["gateway", "سرویس پیامک"]] : []),
   ];
   const requested = useSearchParams().get("view");
   const view =
@@ -301,6 +301,12 @@ export function NotificationCenter({
         <div hidden={view !== "gateway"}>
           <SmsSettings />
         </div>
+      )}
+      {view === "gateway" && !smsAdmin && (
+        <section className={styles.editor}>
+          <h2>تنظیمات پنل پیامک</h2>
+          <p>ویرایش سرویس ارسال، خط پیامک، الگوی کد ورود و کلید API با حساب مدیر تعیین‌شده برای پنل پیامک انجام می‌شود.</p>
+        </section>
       )}
       {canApprove && <div hidden={view !== "approvals"}><ApprovalQueue center={center} /></div>}
       {view === "inbox" && <DeliveryList center={center} />}

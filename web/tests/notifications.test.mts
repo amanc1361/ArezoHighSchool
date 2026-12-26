@@ -19,13 +19,15 @@ test('custom notification rules, independent channels, own inbox and immediate g
  owner.on('pageerror',e=>errors.push(e.message));
  assert.equal((await owner.request.post('/api/session',{data:{username:'manager',password:'Arezo-demo-1405',center:'school'}})).status(),204);
  await owner.goto('/workspace/school');
+ await owner.getByRole('heading',{name:'وضعیت امروز مدرسه',exact:true}).waitFor();
+ assert.equal(await owner.getByRole('switch',{name:'دادهٔ نمونه',exact:true}).count(),0);
  const directory=owner.locator('.dashboard-directory');
  assert.equal(await directory.locator('a[href$="/sms"]').count(),1);
  assert.equal(await owner.locator('.workspace-sidebar a[href$="/sms"]').count(),1);
  assert.equal(await owner.getByText('پیام‌ها و اطلاع‌رسانی',{exact:true}).count(),0);
  await directory.getByRole('link',{name:'مدیریت پیام',exact:true}).click();
  await owner.getByRole('heading',{name:'مدیریت پیام',exact:true}).waitFor();
- await owner.getByRole('button',{name:'سرویس پیامک',exact:true}).click();
+ await owner.getByRole('button',{name:'تنظیمات پنل پیامک',exact:true}).click();
  const sender=owner.getByLabel('خط ارسال پیامک',{exact:true});
  await sender.fill('۱۰۰۰');
  assert.equal(await sender.inputValue(),'1000');
@@ -41,8 +43,10 @@ test('custom notification rules, independent channels, own inbox and immediate g
  await admin.goto(route);
  await admin.waitForURL('**/sms');
  await admin.getByRole('button').filter({hasText:'نهایی‌شدن دفتر حضور'}).waitFor();
- assert.equal(await admin.getByRole('button',{name:'سرویس پیامک'}).count(),0);
+ await admin.getByRole('button',{name:'تنظیمات پنل پیامک',exact:true}).click();
+ await admin.getByText('ویرایش سرویس ارسال، خط پیامک، الگوی کد ورود و کلید API با حساب مدیر تعیین‌شده برای پنل پیامک انجام می‌شود.',{exact:true}).waitFor();
  assert.equal(await admin.locator('input[name=sender]').count(),0);
+ await admin.getByRole('button',{name:'رویدادها',exact:true}).click();
  await capture(admin,'directory');
  await admin.getByRole('button',{name:'صندوق من',exact:true}).click();
  await admin.getByRole('heading',{name:'هنوز اعلانی ندارید'}).waitFor();

@@ -20,15 +20,13 @@ const portions = [
   ["present", "حضور به‌موقع", "navigation"], ["late", "حضور با تأخیر", "highlight"],
   ["absent", "غیبت", "action"], ["excused", "غیبت موجه", "focus"],
 ] as const;
-const sample = { present: 270, late: 18, absent: 12, pending: 3 };
-const sampleWeeks = [[88, 93, 90, 97, 94, 99, 96], [92, 95, 98, 94, 96, 91, 94]];
 
 function rate(summary: Summary) {
   const total = portions.reduce((sum, [key]) => sum + (summary[key] ?? 0), 0);
   return total ? Math.round(100 * ((summary.present ?? 0) + (summary.late ?? 0)) / total) : null;
 }
 
-function Trend({ today, summary, center, demo }: { today: string; summary: Summary; center: string; demo: boolean }) {
+function Trend({ today, summary, center }: { today: string; summary: Summary; center: string }) {
   const [previous, setPrevious] = useState(false);
   const [rates, setRates] = useState<Record<string, number | null>>({ [today]: rate(summary) });
   const [loaded, setLoaded] = useState<{ week: string; failed: boolean }>();
@@ -37,7 +35,6 @@ function Trend({ today, summary, center, demo }: { today: string; summary: Summa
   const start = addDays(today, -((day(today).getUTCDay() + 1) % 7) - (previous ? 7 : 0));
   const dates = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   useEffect(() => {
-    if (demo) return;
     const controller = new AbortController();
     setLoaded(undefined);
     async function load() {
@@ -62,12 +59,12 @@ function Trend({ today, summary, center, demo }: { today: string; summary: Summa
     }
     void load();
     return () => controller.abort();
-  }, [start, today, center, demo, summary, attempt]);
+  }, [start, today, center, summary, attempt]);
 
-  const series = demo ? sampleWeeks[Number(previous)] : dates.map(date => rates[date] ?? null);
+  const series = dates.map(date => rates[date] ?? null);
   const valid = series.filter((n): n is number => n !== null);
-  const loading = !demo && loaded?.week !== start;
-  const failed = !demo && loaded?.week === start && loaded.failed;
+  const loading = loaded?.week !== start;
+  const failed = loaded?.week === start && loaded.failed;
   const min = Math.max(0, Math.min(80, Math.floor((Math.min(...valid) - 1) / 20) * 20));
   const points = series.map((n, i) => n === null ? null : ({ x: 600 - i * 100, y: (100 - n) * 168 / (100 - min), n }));
   const lines: string[] = [];
@@ -110,42 +107,37 @@ function Trend({ today, summary, center, demo }: { today: string; summary: Summa
           </div>;
         })}</div>
       </div> : !failed && <p className="school-empty">هنوز حضور قطعی برای این هفته ثبت نشده است.</p>}
-    {failed && !demo && <p role="alert">گزارش بعضی روزها دریافت نشد. <button onClick={() => { setLoaded(undefined); retry(v => v + 1); }}>تلاش دوباره</button></p>}
+    {failed && <p role="alert">گزارش بعضی روزها دریافت نشد. <button onClick={() => { setLoaded(undefined); retry(v => v + 1); }}>تلاش دوباره</button></p>}
   </section>;
 }
 
 export function AttendanceOverview({ today, summary, center, deputy }: {
   today: string; summary: Summary; center: string; deputy: boolean;
 }) {
-  const [demo, setDemo] = useState(false);
-  const stats: Summary = demo ? sample : summary;
-  const total = portions.reduce((sum, [key]) => sum + (stats[key] ?? 0), 0);
+  const total = portions.reduce((sum, [key]) => sum + (summary[key] ?? 0), 0);
   const root = "/workspace/" + encodeURIComponent(center) + "/attendance/daily?date=" + today;
-  const legend = portions.filter(([key]) => key !== "excused" || stats.excused);
-  return <>
-    <button className="school-demo" role="switch" aria-checked={demo} onClick={() => setDemo(v => !v)}>
-      دادهٔ نمونه <span aria-hidden="true"/>
-    </button>
+  const legend = portions.filter(([key]) => key !== "excused" || summary.excused);
+  return (
     <section className="school-stats" aria-label="حضور روزانهٔ مدرسه">
       <header><h2>{deputy ? "پیگیری حضور امروز" : "وضعیت امروز مدرسه"}</h2>
         <time dateTime={today}><NavIcon name="calendar"/>{weekday(today) + "، " + day(today).toLocaleDateString("fa-IR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time>
       </header>
       <div className="school-metrics">{metrics.map(([key,label,icon]) => {
-        const value = (stats[key] ?? 0) + (key === "present" ? stats.late ?? 0 : 0);
+        const value = (summary[key] ?? 0) + (key === "present" ? summary.late ?? 0 : 0);
         const content = <><div><h3>{label}</h3><strong>{numeral(value)}</strong></div><i><NavIcon name={icon}/></i></>;
-        return demo ? <div key={key}>{content}</div> : <Link key={key} href={key === "present" ? root : root + "&status=" + key}>{content}</Link>;
+        return <Link key={key} href={key === "present" ? root : root + "&status=" + key}>{content}</Link>;
       })}</div>
       <div className="school-charts">
-        <Trend today={today} summary={summary} center={center} demo={demo}/>
+        <Trend today={today} summary={summary} center={center}/>
         <section className="school-panel school-distribution">
           <h3>وضعیت حضور امروز</h3>
           <div className="school-ring" title="هنرجویان با وضعیت قطعی">
             <svg viewBox="0 0 100 100" aria-hidden="true">
               <circle cx="50" cy="50" r="44" stroke="var(--canvas)"/>
               {legend.map(([key,,color],i) => {
-                if (!stats[key]) return null;
-                const share = stats[key] / total * 100;
-                const offset = legend.slice(0,i).reduce((sum,[k]) => sum + (stats[k] ?? 0),0) / total * 100;
+                if (!summary[key]) return null;
+                const share = summary[key] / total * 100;
+                const offset = legend.slice(0,i).reduce((sum,[k]) => sum + (summary[k] ?? 0),0) / total * 100;
                 return <circle key={key} cx="50" cy="50" r="44" pathLength="100" stroke={`var(--${color})`}
                   strokeDasharray={Math.max(share * .6, share - .7) + " 100"} strokeDashoffset={-offset}/>;
               })}
@@ -153,12 +145,11 @@ export function AttendanceOverview({ today, summary, center, deputy }: {
             <strong>{numeral(total)}</strong><small>هنرجو</small>
           </div>
           <ul>{legend.map(([key,label,color]) => {
-            const content = <><i style={{ background: "var(--"+color+")" }}/>{label}<b>{numeral(stats[key] ?? 0)}</b></>;
-            return <li key={key}>{demo ? <span>{content}</span> : <Link href={root + "&status=" + key}>{content}</Link>}</li>;
+            return <li key={key}><Link href={root + "&status=" + key}><i style={{ background: "var(--"+color+")" }}/>{label}<b>{numeral(summary[key] ?? 0)}</b></Link></li>;
           })}</ul>
         </section>
       </div>
-      {!demo && (summary.total ?? 0) !== total && <Link className="school-total" href={root}>{numeral(summary.total ?? 0)} هنرجو در گزارش روزانه · نمودار فقط وضعیت‌های قطعی را نشان می‌دهد.</Link>}
+      {(summary.total ?? 0) !== total && <Link className="school-total" href={root}>{numeral(summary.total ?? 0)} هنرجو در گزارش روزانه · نمودار فقط وضعیت‌های قطعی را نشان می‌دهد.</Link>}
     </section>
-  </>;
+  );
 }
