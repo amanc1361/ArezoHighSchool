@@ -35,10 +35,10 @@ export default async function ChildEducation({
       <PageHeader
         title={data.name}
         description={data.annual.yearTitle}
-        back={{ href: root, label: "سال‌های تحصیلی فرزند" }}
+        back={{ href: root, label: center === "academy" ? "دوره‌های فرزند" : "سال‌های تحصیلی فرزند" }}
       />
       <div className="family-scope-note">
-        <strong>بازهٔ قابل مشاهده در این سال</strong>
+        <strong>{center === "academy" ? "بازهٔ قابل مشاهده در این دوره" : "بازهٔ قابل مشاهده در این سال"}</strong>
         <p>
           {date(data.annual.startsOn)} تا {date(data.annual.endsOn)}
         </p>
@@ -46,16 +46,16 @@ export default async function ChildEducation({
       {data.scopes.enrollment && data.education && (
         <section className="family-section">
           <div className="guardian-section-heading">
-            <h2>پروندهٔ تحصیلی</h2>
+            <h2>{center === "academy" ? "پروندهٔ دوره" : "پروندهٔ تحصیلی"}</h2>
             <span>{data.annual.yearTitle}</span>
           </div>
           <dl className="family-education">
             <div>
-              <dt>رشتهٔ تحصیلی</dt>
+              <dt>{center === "academy" ? "حوزهٔ آموزشی" : "رشتهٔ تحصیلی"}</dt>
               <dd>{data.education.trackTitle}</dd>
             </div>
             <div>
-              <dt>پایهٔ تحصیلی</dt>
+              <dt>{center === "academy" ? "نوع شرکت‌کننده" : "پایهٔ تحصیلی"}</dt>
               <dd>{data.education.gradeTitle}</dd>
             </div>
           </dl>

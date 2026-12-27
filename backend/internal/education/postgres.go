@@ -25,13 +25,19 @@ func readActor(ctx context.Context, tx *sql.Tx, h []byte, c string) (access.Acto
 
 // All writes carry an idempotency key and keep their audit record in the same transaction.
 func command[T any](ctx context.Context, p Postgres, h []byte, center, request string, payload any, run func(*sql.Tx, access.Actor) (T, string, int, error)) (T, error) {
+	return commandAs(ctx, p, h, center, request, payload, func(ctx context.Context, tx *sql.Tx, h []byte, c string) (access.Actor, error) {
+		return access.Require(ctx, tx, h, c, "education.manage")
+	}, run)
+}
+
+func commandAs[T any](ctx context.Context, p Postgres, h []byte, center, request string, payload any, authorize func(context.Context, *sql.Tx, []byte, string) (access.Actor, error), run func(*sql.Tx, access.Actor) (T, string, int, error)) (T, error) {
 	var out T
 	tx, e := p.DB.BeginTx(ctx, nil)
 	if e != nil {
 		return out, e
 	}
 	defer tx.Rollback()
-	a, e := access.Require(ctx, tx, h, center, "education.manage")
+	a, e := authorize(ctx, tx, h, center)
 	if e != nil {
 		return out, e
 	}

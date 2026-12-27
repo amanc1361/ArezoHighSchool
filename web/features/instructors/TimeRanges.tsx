@@ -37,12 +37,12 @@ export function TimeRanges({
               type="time"
               required
               aria-label={label + " — پایان " + (i + 1).toLocaleString("fa")}
-              value={clock(r.end)}
+              value={clock(r.end === 1440 ? 0 : r.end)}
               onChange={(e) => {
                 if (e.target.value)
                   onChange(
                     ranges.map((x, j) =>
-                      i === j ? { ...x, end: minutes(e.target.value) } : x,
+                      i === j ? { ...x, end: minutes(e.target.value) || 1440 } : x,
                     ),
                   );
               }}

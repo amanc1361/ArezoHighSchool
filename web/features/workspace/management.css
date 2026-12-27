@@ -31,7 +31,7 @@
 .dashboard.school-home {
   --home-line:color-mix(in srgb,var(--border) 60%,var(--surface));
   --home-panel:18px;
-  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px 8px;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:18px;
   color:var(--text); font-variant-numeric:tabular-nums;
 }
 .school-home > * { grid-column:1/-1; min-width:0; }
@@ -44,15 +44,6 @@
 .workspace-shell .school-home > .workspace-page-heading > div { display:block; }
 .workspace-shell .school-home > .workspace-page-heading h1 { font-size:clamp(1.25rem,1.8vw,1.7rem); }
 .workspace-shell .school-home > .workspace-page-heading p { color:var(--secondary); font-size:.875rem; margin-block-start:4px; }
-.school-home .school-demo {
-  grid-column:2; grid-row:1; align-self:center;
-  display:flex; gap:10px; align-items:center; background:var(--surface); color:var(--action);
-  border:1px solid var(--border); border-radius:12px; min-height:38px; padding:4px 12px; font:inherit; font-size:.8125rem; cursor:pointer;
-}
-.school-demo span { width:30px; padding:2px; background:var(--secondary); border-radius:var(--pill); display:flex; justify-content:end; }
-.school-demo span::before { content:""; width:13px; height:13px; border-radius:50%; background:var(--surface); }
-.school-home .school-demo[aria-checked=true] { background:var(--selected); }
-.school-demo[aria-checked=true] span { background:var(--action); justify-content:start; }
 .school-home header, .school-home time, .school-home header :is(h2,h3) { display:flex; align-items:center; gap:10px; }
 .school-home header { justify-content:space-between; }
 .school-home time { font-size:.8125rem; color:var(--secondary); }
@@ -153,9 +144,8 @@
 @media(max-width:750px){
   .workspace-shell:has(.school-home) .workspace-body { --home-gutter:16px; }
   .workspace-shell:has(.school-home) .workspace-body > .workspace-topbar { margin-bottom:16px; min-height:56px; }
-  .school-home.dashboard { gap:12px 4px; --home-panel:14px; }
+  .school-home.dashboard { gap:12px; --home-panel:14px; }
   .school-metrics,.school-charts,.school-today,.school-stats { gap:10px; }
-  .school-demo { font-size:.75rem; }
   .school-home h2 { font-size:1rem; }
   .school-home time { font-size:.7rem; gap:4px; }
   .school-stats header { flex-wrap:wrap; gap:4px; }
@@ -183,7 +173,6 @@
 .school-home .school-tabs { margin-block-start:8px; }
 .school-home .school-tabs button { border-block-end:3px solid transparent; }
 .school-home .school-tabs button[aria-pressed=true] { border-block-end-color:var(--action); }
-.school-home .school-demo:hover:not(:disabled) { background:var(--selected); color:var(--action); }
 .workspace-shell:has(.school-home) .workspace-side-end .workspace-nav-icon { display:block; color:currentColor; }
 .workspace-shell:has(.school-home) .workspace-side-end button:hover { background:var(--stage-plum); }
 .workspace-shell:has(.school-home) .workspace-nav-group .workspace-group-chevron { transform:rotate(90deg); }

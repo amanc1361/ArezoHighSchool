@@ -27,12 +27,14 @@ func (s Store) Read(ctx context.Context, h []byte, c, id string) (json.RawMessag
 	var raw json.RawMessage
 	err = tx.QueryRowContext(ctx, `
  WITH visible AS (
-  SELECT e.id,a.display_name AS student,y.title AS school_year,t.title AS track,e.deleted_at IS NOT NULL AS archived,
+  SELECT e.id,a.display_name AS student,coalesce(ac.title,y.title) AS school_year,
+    CASE WHEN ac.id IS NULL THEN t.title ELSE 'دورهٔ ماهور' END AS track,e.deleted_at IS NOT NULL AS archived,
     (now() AT TIME ZONE c.timezone)::date AS today, c.title AS center_title,
     coalesce(d.amount,0) AS gross,coalesce(d.discount,0) AS discount,
     coalesce((SELECT max(revision) FROM tuition_documents WHERE center=e.center AND enrollment_id=e.id),0) AS revision
   FROM student_enrollments e JOIN centers c ON c.slug=e.center JOIN accounts a ON a.id=e.account_id
   JOIN education_years y ON y.center=e.center AND y.id=e.year_id JOIN education_catalog t ON t.center=e.center AND t.id=e.track_id
+  LEFT JOIN academy_courses ac ON ac.center=e.center AND ac.year_id=e.year_id
   LEFT JOIN tuition_documents d ON d.center=e.center AND d.enrollment_id=e.id AND d.revision=1
   WHERE e.center=$1 AND ($2::boolean OR (e.account_id=$3 AND d.number IS NOT NULL))
     AND (e.deleted_at IS NULL OR d.number IS NOT NULL) AND ($4='' OR e.id=NULLIF($4,'')::uuid)

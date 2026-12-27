@@ -33,6 +33,7 @@ type Instructor struct {
 	Availability  []WeeklyRange           `json:"availability"`
 	Exceptions    []AvailabilityException `json:"exceptions"`
 	Timezone      string                  `json:"timezone"`
+	Submission    *AvailabilitySubmission `json:"submission,omitempty"`
 }
 type InstructorInput struct {
 	YearID        string                  `json:"yearId"`
@@ -43,16 +44,19 @@ type InstructorInput struct {
 	Exceptions    []AvailabilityException `json:"exceptions"`
 }
 type InstructorSummary struct {
-	ID                  string `json:"id"`
-	Deleted             bool   `json:"deleted"`
-	Username            string `json:"username"`
-	Name                string `json:"name"`
-	Revision            int    `json:"revision"`
-	CourseCount         int    `json:"courseCount"`
-	WeeklyMinutes       int    `json:"weeklyMinutes"`
-	AvailabilityMinutes int    `json:"availabilityMinutes"`
+	ID                      string `json:"id"`
+	Deleted                 bool   `json:"deleted"`
+	Username                string `json:"username"`
+	Name                    string `json:"name"`
+	Revision                int    `json:"revision"`
+	CourseCount             int    `json:"courseCount"`
+	WeeklyMinutes           int    `json:"weeklyMinutes"`
+	AvailabilityMinutes     int    `json:"availabilityMinutes"`
+	AvailabilityNeedsReview bool   `json:"availabilityNeedsReview"`
 }
 type InstructorRepository interface {
+	OwnAvailability(context.Context, []byte, string) ([]AvailabilityYear, error)
+	SaveOwnAvailability(context.Context, []byte, string, Command[AvailabilityInput]) (AvailabilitySubmission, error)
 	InstructorPreferences(context.Context, []byte, string, string, string) (InstructorPreferences, error)
 	SaveInstructorPreferences(context.Context, []byte, string, string, Command[InstructorPreferencesInput]) (InstructorPreferences, error)
 	Instructors(context.Context, []byte, string, Query) (Page[InstructorSummary], error)
@@ -83,19 +87,12 @@ func validRanges(ranges []TimeRange) bool {
 	}
 	return true
 }
-func ValidateInstructor(v InstructorInput) bool {
-	if !uuid.MatchString(v.YearID) || v.DailyMinutes < 1 || v.DailyMinutes > 1440 || v.WeeklyMinutes < v.DailyMinutes || v.WeeklyMinutes > 10080 || len(v.CourseIDs) == 0 || len(v.CourseIDs) > 200 || len(v.Availability) == 0 || len(v.Availability) > 70 || len(v.Exceptions) > 366 {
+func validWeeklyRanges(weekly []WeeklyRange) bool {
+	if len(weekly) > 70 {
 		return false
 	}
-	seen := map[string]bool{}
-	for _, id := range v.CourseIDs {
-		if !uuid.MatchString(id) || seen[id] {
-			return false
-		}
-		seen[id] = true
-	}
 	days := [7][]TimeRange{}
-	for _, r := range v.Availability {
+	for _, r := range weekly {
 		if r.Day < 0 || r.Day > 6 {
 			return false
 		}
@@ -105,6 +102,19 @@ func ValidateInstructor(v InstructorInput) bool {
 		if !validRanges(ranges) {
 			return false
 		}
+	}
+	return true
+}
+func ValidateInstructor(v InstructorInput) bool {
+	if !uuid.MatchString(v.YearID) || v.DailyMinutes < 1 || v.DailyMinutes > 1440 || v.WeeklyMinutes < v.DailyMinutes || v.WeeklyMinutes > 10080 || len(v.CourseIDs) == 0 || len(v.CourseIDs) > 200 || len(v.Availability) == 0 || !validWeeklyRanges(v.Availability) || len(v.Exceptions) > 366 {
+		return false
+	}
+	seen := map[string]bool{}
+	for _, id := range v.CourseIDs {
+		if !uuid.MatchString(id) || seen[id] {
+			return false
+		}
+		seen[id] = true
 	}
 	seen = map[string]bool{}
 	for _, e := range v.Exceptions {

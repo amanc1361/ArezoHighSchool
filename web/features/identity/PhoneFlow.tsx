@@ -100,13 +100,13 @@ export function PhoneFlow({
                 <input
                   name="username"
                   required
-                  pattern="[a-zA-Z][a-zA-Z0-9_.\-]{2,39}"
+                  pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{2,39}"
                   autoComplete="username"
                   dir="ltr"
                 />
               </label>
               <small>
-                نام کاربری را با حرف لاتین شروع کنید و ۳ تا ۴۰ نویسه وارد کنید.
+                نام کاربری می‌تواند کاملاً عددی باشد؛ ۳ تا ۴۰ نویسه وارد کنید.
               </small>
             </>
           )}

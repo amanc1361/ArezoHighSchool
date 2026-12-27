@@ -1,5 +1,16 @@
 /* Screen-only composition: preserve dedicated exam and report print layouts. */
 @media screen {
+  .workspace-shell[data-center="academy"] {
+    --navigation: #104d6d;
+    --stage-plum: #176489;
+    --stage-label: #e6f4fa;
+    --highlight: #fff200;
+    --action: #126d9c;
+    --action-hover: #0e577d;
+    --focus: #126d9c;
+    --selected: #eaf5fb;
+    --canvas: #f5f9fb;
+  }
   body:has(.workspace-shell) {
     --gap: 14px;
     --workspace-title-size: 1.32rem;

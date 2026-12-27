@@ -83,7 +83,7 @@ export function CourseList({ center }: { center: string }) {
         }}
       >
         <div className="course-directory-search-fields">
-          <label htmlFor={searchId}>جست‌وجوی درس، کلاس یا سال</label>
+          <label htmlFor={searchId}>{center === "academy" ? "جست‌وجوی دوره" : "جست‌وجوی درس، کلاس یا سال"}</label>
           <div className="course-directory-search-row">
             <input
               id={searchId}
@@ -91,7 +91,7 @@ export function CourseList({ center }: { center: string }) {
               value={q}
               maxLength={100}
               onChange={(e) => Q(e.target.value)}
-              placeholder="مثلاً طراحی، دهم یا سال تحصیلی"
+              placeholder={center === "academy" ? "مثلاً طراحی لباس" : "مثلاً طراحی، دهم یا سال تحصیلی"}
             />
             <button className="learning-primary" type="submit" disabled={busy}>
               جست‌وجو
@@ -145,7 +145,7 @@ export function CourseList({ center }: { center: string }) {
               <Pagination page={data.page} total={data.total} size={data.pageSize} disabled={busy} label="صفحه‌بندی درس‌ها" onChange={(page) => void load(applied, page, true)} />
             </>}
             emptyTitle={data.total > 0 && !data.items.length ? "این صفحه دیگر رکوردی ندارد" : applied ? "درسی با این جست‌وجو پیدا نشد" : "هنوز درسی برای نمایش وجود ندارد"}
-            emptyDescription={applied ? "نام کوتاه‌تر یا نام کلاس و سال تحصیلی را جست‌وجو کنید." : "درس‌های تخصیص‌یافتهٔ دبیر و انتخاب واحد هنرجو در این بخش نمایش داده می‌شوند."}
+            emptyDescription={center === "academy" ? applied ? "نام کوتاه‌تر دوره را جست‌وجو کنید." : "دوره‌های مربی و ثبت‌نام‌های کارآموز در این بخش نمایش داده می‌شوند." : applied ? "نام کوتاه‌تر یا نام کلاس و سال تحصیلی را جست‌وجو کنید." : "درس‌های تخصیص‌یافتهٔ دبیر و انتخاب واحد هنرجو در این بخش نمایش داده می‌شوند."}
           />
         </>
       )}

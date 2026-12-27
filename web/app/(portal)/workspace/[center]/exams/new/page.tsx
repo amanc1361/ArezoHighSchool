@@ -19,10 +19,9 @@ export default async function NewExam({
   if (!w?.grants.includes("exams.design") || !options)
     return <p>اختیار طراحی آزمون ندارید.</p>;
   return (
-    <section className="stack">
+    <section className="exam-create">
       <PageHeader
         title="ساخت آزمون"
-        description="انتخاب سؤال، زمان‌بندی و تعیین مخاطب"
         back={{ href: "/workspace/" + center + "/exams", label: "آزمون‌ها" }}
       />
       <ExamEditor center={center} options={options} canAuthor={w.grants.includes("questions.design")} />

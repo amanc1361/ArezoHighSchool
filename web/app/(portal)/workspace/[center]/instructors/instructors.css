@@ -504,6 +504,27 @@
   text-align: end;
   unicode-bidi: plaintext;
 }
+.instructor-submission {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--selected);
+}
+.instructor-submission .instructor-week-summary {
+  background: var(--surface);
+  padding-block: 0;
+}
+.instructor-submission .instructor-week-summary > div:first-child {
+  border-block-start: 0;
+}
+.instructor-submission > button {
+  justify-self: start;
+}
+.instructor-directory td > .instructor-status {
+  margin-block-start: 4px;
+}
 .instructor-exception {
   padding: 22px;
   border: 1px solid var(--border);

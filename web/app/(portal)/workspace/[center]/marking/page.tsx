@@ -23,9 +23,9 @@ export default async function Queue({
     );
   if (!data) return <p>اختیار تصحیح یا انتشار نتیجه را ندارید.</p>;
   return (
-    <section className="stack record-directory-page">
-      <PageHeader title="تصحیح و صدور کارنامه" description="پاسخ‌برگ را باز کنید، نمره‌ها را ثبت کنید و پس از بررسی، کارنامه را صادر کنید." />
-      {query.exam && <Link href={root}>نمایش همهٔ آزمون‌ها</Link>}
+    <section className="stack record-directory-page marking-queue">
+      <PageHeader title="تصحیح و صدور کارنامه" />
+      {query.exam && <Link className="marking-queue-back" href={root}>صف همهٔ آزمون‌ها</Link>}
       <RecordList key={data.page + (query.exam || "")} title="صف تصحیح" total={data.total} page={data.page} pageSize={data.pageSize}
         search filters={[{ value: "unprepared", label: "شروع تصحیح" }, { value: "pending", label: "نمره‌های باقی‌مانده" }, { value: "ready", label: "نمره‌ها کامل" }]}
         columns={["آزمون و پاسخ‌برگ", "کارنامه", "ارزیابی", "عملیات"]}
@@ -38,7 +38,7 @@ export default async function Queue({
           />
         }))}
         emptyTitle="پاسخ‌برگی برای بررسی وجود ندارد"
-        emptyDescription="پاسخ‌برگ‌های تحویل‌شده در محدودهٔ دسترسی شما در این صف نمایش داده می‌شوند."
+        emptyDescription="پاسخ‌برگ‌ها پس از تحویل آزمون اینجا نمایش داده می‌شوند."
         footer={<PageLinks
         page={data.page}
         total={data.total}

@@ -93,12 +93,51 @@ func TestInstructorPersistence(t *testing.T) {
 		return v
 	}
 	year, next := makeYear("اول"), makeYear("دوم")
+	report := edu.Command[edu.AvailabilityInput]{
+		RequestID: uid(),
+		Value: edu.AvailabilityInput{YearID: year.ID, Ranges: []edu.WeeklyRange{
+			{Day: 0, TimeRange: edu.TimeRange{Start: 480, End: 720}},
+		}},
+	}
+	if _, e = s.SaveOwnAvailability(ctx, viewer, c, report); !errors.Is(e, access.Denied) {
+		t.Fatal("non-teacher declaration", e)
+	}
+	if _, e = s.SaveOwnAvailability(ctx, teacher, "school", report); !errors.Is(e, access.Denied) {
+		t.Fatal("cross-center declaration", e)
+	}
+	declared, e := s.SaveOwnAvailability(ctx, teacher, c, report)
+	if e != nil || declared.Revision != 1 || declared.ID == "" {
+		t.Fatal("declaration without teaching profile", declared, e)
+	}
+	retried, e := s.SaveOwnAvailability(ctx, teacher, c, report)
+	if e != nil || retried.ID != declared.ID || retried.Revision != 1 {
+		t.Fatal("declaration replay", retried, e)
+	}
+	staleReport := report
+	staleReport.RequestID = uid()
+	if _, e = s.SaveOwnAvailability(ctx, teacher, c, staleReport); !errors.Is(e, edu.Conflict) {
+		t.Fatal("stale declaration", e)
+	}
+	declaredYears, e := s.OwnAvailability(ctx, teacher, c)
+	if e != nil || len(declaredYears) != 2 {
+		t.Fatal("teacher academic years", declaredYears, e)
+	}
+	for _, item := range declaredYears {
+		if item.YearID == year.ID && (item.Revision != 1 || item.ID != declared.ID) ||
+			item.YearID == next.ID && (item.Revision != 0 || len(item.Ranges) != 0) {
+			t.Fatal("teacher declaration year isolation", item)
+		}
+	}
+	pending, e := s.List(ctx, viewer, c, edu.Query{YearID: year.ID})
+	if e != nil || pending.Total != 1 || !pending.Items[0].AvailabilityNeedsReview || pending.Items[0].AvailabilityMinutes != 0 {
+		t.Fatal("pending declaration should not affect scheduling", pending, e)
+	}
 	var course string
 	if e = db.QueryRow("INSERT INTO education_catalog(center,kind,code,title) VALUES($1,'course','art','طراحی') RETURNING id", c).Scan(&course); e != nil {
 		t.Fatal(e)
 	}
 	empty, e := s.Read(ctx, viewer, c, "instructor-teacher-test", year.ID)
-	if e != nil || empty.Revision != 0 || len(empty.Courses) != 0 {
+	if e != nil || empty.Revision != 0 || len(empty.Courses) != 0 || empty.Submission == nil || empty.Submission.ID != declared.ID {
 		t.Fatal("unconfigured profile", e)
 	}
 	cmd := edu.Command[edu.InstructorInput]{RequestID: uid(), Value: edu.InstructorInput{YearID: year.ID, DailyMinutes: 180, WeeklyMinutes: 360, CourseIDs: []string{course}, Availability: []edu.WeeklyRange{{Day: 0, TimeRange: edu.TimeRange{Start: 480, End: 720}}}, Exceptions: []edu.AvailabilityException{{Date: "2026-12-05", Reason: "مرخصی", Ranges: []edu.TimeRange{}}}}}
@@ -198,8 +237,18 @@ func TestInstructorPersistence(t *testing.T) {
 		t.Fatal("year leakage", e)
 	}
 	list, e := s.List(ctx, viewer, c, edu.Query{YearID: year.ID, Search: "مربی"})
-	if e != nil || list.Total != 1 || list.Items[0].AvailabilityMinutes != 240 || list.Items[0].CourseCount != 1 {
+	if e != nil || list.Total != 1 || list.Items[0].AvailabilityMinutes != 240 || list.Items[0].CourseCount != 1 || list.Items[0].AvailabilityNeedsReview {
 		t.Fatalf("directory %+v %v", list, e)
+	}
+	report.RequestID = uid()
+	report.ExpectedRevision = 1
+	report.Value.Ranges = []edu.WeeklyRange{}
+	if result, e := s.SaveOwnAvailability(ctx, teacher, c, report); e != nil || result.Revision != 2 || len(result.Ranges) != 0 {
+		t.Fatal("clear declared availability", result, e)
+	}
+	list, e = s.List(ctx, viewer, c, edu.Query{YearID: year.ID})
+	if e != nil || list.Total != 1 || list.Items[0].AvailabilityMinutes != 240 || !list.Items[0].AvailabilityNeedsReview {
+		t.Fatal("cleared declaration should preserve the confirmed schedule", list, e)
 	}
 	cmd.RequestID = uid()
 	cmd.ExpectedRevision = 2
@@ -220,6 +269,9 @@ func TestInstructorPersistence(t *testing.T) {
 		t.Fatal("inactive course accepted", e)
 	}
 	exec("UPDATE memberships SET active=false WHERE center=$1 AND account_id=(SELECT id FROM accounts WHERE username='instructor-teacher-test')", c)
+	if _, e = s.OwnAvailability(ctx, teacher, c); !errors.Is(e, access.Denied) {
+		t.Fatal("teacher identity revocation", e)
+	}
 	if _, e = s.Read(ctx, manager, c, "instructor-teacher-test", year.ID); !errors.Is(e, edu.Missing) {
 		t.Fatal("inactive teacher available", e)
 	}

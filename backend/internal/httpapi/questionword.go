@@ -38,7 +38,15 @@ func WordRoutes(base http.Handler, s questionword.Store) http.Handler {
 			case errors.Is(e, questionword.Conflict), errors.Is(e, questions.Conflict):
 				problem(w, 409, "نسخهٔ دسته تغییر کرده است؛ بازخوانی کنید.")
 			case errors.Is(e, questionword.Invalid), errors.Is(e, questions.Invalid):
-				problem(w, 422, "فایل یا سؤال معتبر نیست. "+e.Error())
+				detail := strings.TrimPrefix(e.Error(), questionword.Invalid.Error()+": ")
+				if detail == questionword.Invalid.Error() {
+					detail = ""
+				}
+				detail = strings.ReplaceAll(detail, questions.Invalid.Error(), "ساختار یا مشخصات معتبر نیست")
+				if detail != "" {
+					detail = " " + detail
+				}
+				problem(w, 422, "فایل، متن یا سؤال معتبر نیست."+detail)
 			default:
 				internal(w, e)
 			}
@@ -78,6 +86,20 @@ func WordRoutes(base http.Handler, s questionword.Store) http.Handler {
 			return e
 		}
 		out, e := s.Stage(r.Context(), h, r.PathValue("center"), header.Filename, data)
+		if e == nil {
+			output(w, 200, out)
+		}
+		return e
+	})
+	handle("POST "+root+"/text-batches", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var in struct {
+			Text   string `json:"text"`
+			Source string `json:"source"`
+		}
+		if !wordJSON(w, r, &in) {
+			return questionword.Invalid
+		}
+		out, e := s.StageText(r.Context(), h, r.PathValue("center"), in.Source, []byte(in.Text))
 		if e == nil {
 			output(w, 200, out)
 		}

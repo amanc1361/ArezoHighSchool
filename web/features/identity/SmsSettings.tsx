@@ -73,7 +73,7 @@ export function SmsSettings() {
     <section className={styles.editor}>
       <div className={styles.ruleHeading}>
         <div>
-          <h2>سرویس پیامک</h2>
+          <h2>تنظیمات پنل پیامک</h2>
           <p>این تنظیمات برای همهٔ مراکز سامانه مشترک است.</p>
         </div>
       </div>

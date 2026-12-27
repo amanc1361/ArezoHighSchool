@@ -99,7 +99,7 @@ func (s Postgres) ChangeApply(ctx context.Context, h []byte, c, id string, cmd C
 	if _, e = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", c+":attendance:"+id); e != nil {
 		return out, e
 	}
-	if _, e = tx.ExecContext(ctx, publicationSourceLocks); e != nil {
+	if _, e = tx.ExecContext(ctx, PublicationSourceLocks); e != nil {
 		return out, e
 	}
 	actor, e := access.Require(ctx, tx, h, c, "calendar.changes.manage")

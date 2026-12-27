@@ -67,7 +67,7 @@ export function InviteMember({
         </label>
         <label>
           نام کاربری اولیه
-          <input name="username" defaultValue={initial?.username} dir="ltr" autoComplete="off" pattern="[a-zA-Z][a-zA-Z0-9_.\-]{2,39}" title="۳ تا ۴۰ نویسهٔ لاتین؛ آغاز با حرف" required />
+          <input name="username" defaultValue={initial?.username} dir="ltr" autoComplete="off" pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{2,39}" title="۳ تا ۴۰ نویسهٔ لاتین یا عدد؛ می‌تواند کاملاً عددی باشد" required />
         </label>
         <PasswordInput name="password" label="رمز عبور اولیه" />
         <PasswordInput name="confirmation" label="تکرار رمز عبور" />

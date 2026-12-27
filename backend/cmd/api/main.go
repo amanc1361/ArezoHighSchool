@@ -1,6 +1,7 @@
 package main
 
 import (
+	"arezo/internal/academy"
 	"arezo/internal/attempts"
 	"arezo/internal/attendance"
 	"arezo/internal/calendar"
@@ -59,6 +60,7 @@ func main() {
 	var handler http.Handler = httpapi.New(identity.New(postgres.Identity{DB: db}, ttl), os.Getenv("COOKIE_SECURE") != "false")
 	handler = httpapi.MobileRoutes(handler, sms)
 	handler = httpapi.TuitionRoutes(handler, tuition.Store{DB: db})
+	handler = httpapi.AcademyRoutes(handler, academy.Store{DB: db})
 	handler = httpapi.TaskRoutes(handler, tasks.Store{DB: db})
 	handler = httpapi.NotificationRoutes(handler, notifications.Store{DB: db, Sender: sms})
 	handler = httpapi.SiteRoutes(handler, content)

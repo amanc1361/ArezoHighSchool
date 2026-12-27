@@ -20,22 +20,7 @@ type InstructorPreferencesInput struct {
 }
 
 func ValidatePreferences(v InstructorPreferencesInput) bool {
-	if !uuid.MatchString(v.YearID) || len(v.Ranges) > 70 {
-		return false
-	}
-	days := [7][]TimeRange{}
-	for _, r := range v.Ranges {
-		if r.Day < 0 || r.Day > 6 {
-			return false
-		}
-		days[r.Day] = append(days[r.Day], r.TimeRange)
-	}
-	for _, ranges := range days {
-		if !validRanges(ranges) {
-			return false
-		}
-	}
-	return true
+	return uuid.MatchString(v.YearID) && validWeeklyRanges(v.Ranges)
 }
 func preferences(ctx context.Context, tx *sql.Tx, c, user, year string) (InstructorPreferences, error) {
 	out := InstructorPreferences{YearID: year, Ranges: []WeeklyRange{}}

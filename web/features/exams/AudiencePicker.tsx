@@ -41,6 +41,8 @@ export function AudiencePicker({
     opensLocal: content.opensLocal,
   };
 
+  const hasAudience = classes.length + offerings.length + content.users.length + content.groups.length > 0;
+
   useEffect(() => {
     if (!year) {
       Y("");
@@ -68,16 +70,9 @@ export function AudiencePicker({
   return (
     <section className="exam-section audience-panel">
       <div className="audience-heading">
-        <div>
-          <span className="audience-eyebrow">انتخاب مخاطبان</span>
-          <h2>این آزمون برای چه کسانی است؟</h2>
-          <p className="exam-help">
-            یک یا چند منبع را انتخاب کنید؛ هر هنرجو فقط یک‌بار در فهرست نهایی
-            قرار می‌گیرد.
-          </p>
-        </div>
+        <h2>مخاطبان آزمون</h2>
         <span className="audience-total">
-          {count === null ? "—" : count.toLocaleString("fa")}
+          {!hasAudience ? "۰" : !content.opensLocal || count === null ? "—" : count.toLocaleString("fa")}
           <small>هنرجوی مجاز</small>
         </span>
       </div>
@@ -94,10 +89,6 @@ export function AudiencePicker({
             else setYear(item);
           }}
         />
-        <p>
-          برای انتخاب کلاس یا ارائهٔ درس، سال تحصیلی را مشخص کنید. انتخاب مستقیم
-          هنرجو و گروه به سال وابسته نیست.
-        </p>
       </div>
       {pending && (
         <div className="audience-year-confirm" role="status">
@@ -140,10 +131,6 @@ export function AudiencePicker({
       {(tab === "classes" || tab === "offerings") && !year ? (
         <div className="audience-empty">
           <strong>ابتدا سال تحصیلی را انتخاب کنید</strong>
-          <p>
-            کلاس‌ها و ارائه‌های هر سال جدا هستند تا هنرجویان سال دیگری وارد
-            آزمون نشوند.
-          </p>
         </div>
       ) : (
         <AudienceSourceList
@@ -159,7 +146,7 @@ export function AudiencePicker({
           change={(ids) => change({ [tab]: ids })}
         />
       )}
-      <AudienceRoster center={center} content={content} onCount={Count} />
+      {hasAudience && <AudienceRoster center={center} content={content} onCount={Count} />}
     </section>
   );
 }

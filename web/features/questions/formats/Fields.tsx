@@ -27,7 +27,7 @@ function Points({
 function ChoiceFields({ value: d, onChange: change }: Props) {
   const name = useId();
   return (
-    <fieldset className="question-format-fields">
+    <fieldset className="question-format-fields question-choice-fields">
       <legend>گزینه‌ها و کلید</legend>
       <p className="question-help">
         {d.kind === "single_choice"
@@ -35,7 +35,7 @@ function ChoiceFields({ value: d, onChange: change }: Props) {
           : "همهٔ پاسخ‌های صحیح را انتخاب کنید؛ تصحیح بر اساس تطابق کامل مجموعه است."}
       </p>
       {d.options.map((o, i) => (
-        <div className="question-format-row" key={o.id}>
+        <div className="question-format-row" key={o.id} data-correct={d.correct.includes(o.id) || undefined}>
           <label className="question-format-check">
             <input
               type={d.kind === "single_choice" ? "radio" : "checkbox"}
@@ -52,12 +52,13 @@ function ChoiceFields({ value: d, onChange: change }: Props) {
                 })
               }
             />
-            گزینهٔ صحیح {(i + 1).toLocaleString("fa")}
+            <span className="ui-visually-hidden">گزینهٔ صحیح {(i + 1).toLocaleString("fa")}</span>
           </label>
-          <label>
-            متن گزینهٔ {(i + 1).toLocaleString("fa")}
+          <label className="question-option-text">
+            <span className="ui-visually-hidden">متن گزینهٔ {(i + 1).toLocaleString("fa")}</span>
             <input
               name="optionText"
+              placeholder={"گزینهٔ " + (i + 1).toLocaleString("fa")}
               required
               maxLength={4000}
               value={o.text}
@@ -73,6 +74,8 @@ function ChoiceFields({ value: d, onChange: change }: Props) {
           {d.options.length > 2 && (
             <button
               type="button"
+              className="question-remove-option"
+              aria-label={"حذف گزینهٔ " + (i + 1).toLocaleString("fa")}
               onClick={() =>
                 change({
                   options: d.options.filter((v) => v.id !== o.id),
@@ -80,7 +83,7 @@ function ChoiceFields({ value: d, onChange: change }: Props) {
                 })
               }
             >
-              حذف گزینهٔ {(i + 1).toLocaleString("fa")}
+              <span aria-hidden="true">×</span>
             </button>
           )}
         </div>

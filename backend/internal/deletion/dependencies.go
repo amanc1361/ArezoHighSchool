@@ -140,7 +140,7 @@ func restoreDependencies(ctx context.Context, tx *sql.Tx, sp Spec, c, key string
 		"instructors":    `SELECT EXISTS(SELECT FROM education_instructor_courses x JOIN education_catalog d ON d.center=x.center AND d.id=x.course_id WHERE x.center=$1 AND x.instructor_id::text=$2 AND d.deleted_at IS NOT NULL)`,
 		"offerings":      `SELECT EXISTS(SELECT FROM education_offering_instructors x JOIN education_instructors d ON d.center=x.center AND d.id=x.instructor_id WHERE x.center=$1 AND x.offering_id::text=$2 AND d.deleted_at IS NOT NULL) OR EXISTS(SELECT FROM education_offering_equipment x JOIN education_resource_definitions d ON d.center=x.center AND d.id=x.equipment_id WHERE x.center=$1 AND x.offering_id::text=$2 AND d.deleted_at IS NOT NULL)`,
 		"exams":          `SELECT EXISTS(SELECT FROM exams e CROSS JOIN LATERAL jsonb_array_elements(e.content->'questions') x JOIN questions q ON q.center=e.center AND q.id::text=(x->>'id') WHERE e.center=$1 AND e.id::text=$2 AND e.published_at IS NULL AND q.deleted_at IS NOT NULL)`,
-		"invitations":    `SELECT EXISTS(SELECT FROM mobile_invitations i JOIN accounts a ON a.mobile=i.mobile OR a.username=i.username WHERE i.center=$1 AND i.mobile=$2)`,
+		"invitations":    `SELECT EXISTS(SELECT FROM mobile_invitations i JOIN memberships m ON m.center=i.center JOIN accounts a ON a.id=m.account_id AND (a.mobile=i.mobile OR m.username=i.username) WHERE i.center=$1 AND i.mobile=$2)`,
 	}
 	if query, ok := checks[sp.Code]; ok {
 		var dead bool

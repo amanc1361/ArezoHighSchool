@@ -130,7 +130,7 @@ func replacePolicy(ctx context.Context, tx *sql.Tx, center string, p identity.Po
 		}
 	}
 	for _, i := range p.Individuals {
-		if _, err := tx.ExecContext(ctx, "INSERT INTO individual_features SELECT $1,(SELECT id FROM accounts WHERE username=$2),$3,$4", center, i.Username, i.Feature, i.Allowed); err != nil {
+		if _, err := tx.ExecContext(ctx, "INSERT INTO individual_features SELECT $1,(SELECT account_id FROM memberships WHERE center=$1 AND username=$2),$3,$4", center, i.Username, i.Feature, i.Allowed); err != nil {
 			return err
 		}
 	}

@@ -59,6 +59,8 @@ test(
       const batch = await sr.json();
       assert.equal(batch.payload.rows.length, 10);
       await p.locator(".question-word-row").first().waitFor();
+      await p.getByRole("alert").filter({ hasText: "درس مشترک این دسته" }).waitFor();
+      assert.equal(await p.getByText("۱۰ سؤال برای ثبت نهایی ناقص است").count(), 0);
       assert.equal(
         await p
           .getByRole("button", { name: "ثبت نهایی در بانک سؤال" })
@@ -69,6 +71,7 @@ test(
         .getByRole("button", { name: /^درس مشترک سؤال‌های این دسته/ })
         .click();
       await p.locator(".record-picker-options button").first().click();
+      await p.getByRole("alert").filter({ hasText: "درس مشترک این دسته" }).waitFor({ state: "hidden" });
       await p
         .getByLabel("صورت سؤال", { exact: true })
         .first()
@@ -101,6 +104,10 @@ test(
       const save = await saved;
       assert.equal(save.status(), 200, await save.text());
       const edited = await save.json();
+      await p.reload();
+      await p.getByRole("button", { name: "بازخوانی دسته از نشانی صفحه" }).click();
+      await p.getByRole("alert").filter({ hasText: "درس مشترک این دسته" }).waitFor({ state: "hidden" });
+      assert.equal(await p.getByRole("button", { name: "ثبت نهایی در بانک سؤال" }).isEnabled(), true);
       const confirmed = p.waitForResponse((r) => r.url().endsWith("/confirm"));
       await p.getByRole("button", { name: "ثبت نهایی در بانک سؤال" }).click();
       const cr = await confirmed;

@@ -184,6 +184,7 @@ export function MemberForm({
             disabled={!canEdit || busy || stale}
           >
             <legend>{search ? "نتیجهٔ جست‌وجو" : category}</legend>
+            <button type="button" onClick={() => setGrants((values) => [...new Set([...values, ...visible.filter((p) => p.scope !== "system" && !inherited.includes(p.code)).map((p) => p.code)])])}>انتخاب همهٔ اختیارهای نمایشی</button>
             {visible.length ? (
               visible.map((p) => {
                 const fromRole = inherited.includes(p.code);

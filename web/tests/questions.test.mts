@@ -21,11 +21,12 @@ test("تألیف سؤال تصویری، پیش‌نمایش، نسخهٔ تاز
     await page.getByLabel("رمز عبور", { exact: true }).fill("Arezo-demo-1405");
     await page.getByRole("button", { name: "ورود", exact: true }).click();
     await page.waitForURL("**/workspace/school");
-    await page.getByRole("link", { name: /بانک سؤال/ }).click();
+    await page.goto("/workspace/school/questions");
     await page.getByRole("link", { name: /تألیف سؤال/ }).click();
     const refs = await educationReferences(page.request);
     const prompt = "تحلیل رنگ در نقاشی " + randomUUID();
     await page.getByLabel("متن سؤال", { exact: true }).fill(prompt);
+    await page.getByText("تصویر و مرجع سؤال", { exact: true }).click();
     const upload = page.waitForResponse(
       (r) =>
         r.request().method() === "POST" &&

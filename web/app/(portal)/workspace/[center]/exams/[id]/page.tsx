@@ -22,7 +22,7 @@ export default async function Exam({
   if (!data || !options)
     return <p>آزمون پیدا نشد یا اجازهٔ مدیریت آن را ندارید.</p>;
   return (
-    <section className="stack">
+    <section className="exam-create">
       <PageHeader
         title={data.content.title}
         description={data.publishedAt ? "آزمون منتشرشده" : "پیش‌نویس آزمون"}

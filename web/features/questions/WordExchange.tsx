@@ -1,6 +1,7 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
+import { useUnsavedChanges } from "../classroom/useUnsavedChanges";
 import type { components } from "../identity/schema";
 import { CatalogPicker } from "../education/CatalogPicker";
 import { FormatFields } from "./formats/Fields";
@@ -10,6 +11,7 @@ import {
   kinds,
   defaults,
   cents,
+  previewBody,
   type Draft,
   type Kind,
 } from "./formats";
@@ -91,10 +93,12 @@ export function WordDownload({
   );
 }
 function RowEditor({
+  id,
   row,
   index,
   change,
 }: {
+  id: string;
   row: S["QuestionWordRow"];
   index: number;
   change: (c: Command) => void;
@@ -103,12 +107,15 @@ function RowEditor({
     [draft, D] = useState<Draft>(() =>
       fromVersion(c.content, c.key, c.structuredKey),
     ),
-    [points, P] = useState(String(c.content.points100 / 100));
+    [points, P] = useState(String(c.content.points100 / 100)),
+    [formatError, E] = useState(""),
+    [expanded, Expanded] = useState(index === 0);
   function format(d: Draft, p = points) {
     D(d);
-    const total = cents(p);
     try {
+      const total = cents(p);
       const v = encode(d, total);
+      E("");
       change({
         ...c,
         content: {
@@ -121,28 +128,30 @@ function RowEditor({
         },
         structuredKey: v.key,
       });
-    } catch {
+    } catch (e) {
+      E((e as Error).message);
       change({
         ...c,
         content: {
           ...c.content,
           kind: d.kind,
-          points100: total,
-          body: undefined,
+          points100: 0,
+          body: previewBody(d),
         },
-        structuredKey: undefined,
+        structuredKey: kinds[d.kind].family === "choice" ? { correct: d.correct } : c.structuredKey,
       });
     }
   }
   const image = (s: string) =>
     `data:image/${s.startsWith("/9j") ? "jpeg" : "png"};base64,${s}`;
   return (
-    <details className="question-word-row" open={index === 0}>
+    <details id={id} className="question-word-row" open={expanded} onToggle={(e) => Expanded(e.currentTarget.open)}>
       <summary>
-        سؤال {(index + 1).toLocaleString("fa")} —{" "}
+        سؤال {row.number.toLocaleString("fa")} —{" "}
         {c.content.prompt.slice(0, 80)}
+        {row.issues?.length > 0 && <span> · نیازمند بازبینی</span>}
       </summary>
-      <div className="stack">
+      {expanded && <div className="stack">
         {row.issues?.length > 0 && (
           <ul>
             {row.issues.map((s, i) => (
@@ -173,6 +182,7 @@ function RowEditor({
             className="question-word-image"
           />
         )}
+        {row.image && <label>توضیح تصویر<input value={c.content.alt} maxLength={2000} onChange={(e) => change({ ...c, content: { ...c.content, alt: e.target.value } })} /></label>}
         <label>
           صورت سؤال
           <textarea
@@ -248,9 +258,30 @@ function RowEditor({
           value={draft}
           onChange={(p) => format({ ...draft, ...p })}
         />
-      </div>
+        {formatError && <p role="alert">{formatError}</p>}
+        <label>منبع سؤال<input value={c.content.source} maxLength={2000} onChange={(e) => change({ ...c, content: { ...c.content, source: e.target.value } })} /></label>
+      </div>}
     </details>
   );
+}
+function reviewProblems(batch: Batch) {
+  return batch.payload.rows.flatMap((row, index) => {
+    const c = row.command.content;
+    let message = "";
+    if (!c.prompt.trim()) message = "صورت سؤال خالی است.";
+    else if (!c.skill.trim()) message = "مهارت مشخص نشده است.";
+    else if (row.image && !c.alt.trim()) message = "توضیح تصویر خالی است.";
+    else {
+      try {
+        if (c.points100 < 1) throw Error("بارم نامعتبر است.");
+        const draft = fromVersion(c, row.command.key, row.command.structuredKey);
+        if (kinds[draft.kind].family === "choice" && draft.options.some((o) => !o.text.trim()))
+          throw Error("متن یکی از گزینه‌ها خالی است.");
+        encode(draft, c.points100);
+      } catch (e) { message = (e as Error).message || "ساختار سؤال ناقص است."; }
+    }
+    return message ? [{ index, number: row.number, message }] : [];
+  });
 }
 export function WordExchange({
   center,
@@ -264,11 +295,25 @@ export function WordExchange({
     [busy, W] = useState(false),
     [message, M] = useState(""),
     [dirty, D] = useState(false),
+    [mode, Mode] = useState<"word" | "text">("word"),
+    [textDraft, TextDraft] = useState(""),
+    [textSource, TextSource] = useState("متن چسبانده‌شده"),
+    [bulkSkill, BulkSkill] = useState(""),
+    [bulkPoints, BulkPoints] = useState(""),
+    [rowEpoch, RowEpoch] = useState(0),
     [ack, A] = useState(false),
-    [course, C] = useState(""),
     [query, Q] = useState(""),
     [page, P] = useState<S["QuestionPage"] | null>(null),
     [selected, S] = useState<Record<string, S["QuestionItem"]>>({});
+  const problems = batch?.state === "draft" ? reviewProblems(batch) : [];
+  const missingCourses = batch?.state === "draft"
+    ? batch.payload.rows.filter((r) => !r.command.content.courseId).length
+    : 0;
+  const sharedCourseId = batch?.state === "draft" && missingCourses === 0
+    && batch.payload.rows.every((r) => r.command.content.courseId === batch.payload.rows[0].command.content.courseId)
+    ? batch.payload.rows[0].command.content.courseId
+    : "";
+  useUnsavedChanges(dirty || textDraft.trim().length > 0, M);
   function adopt(b: Batch) {
     B(b);
     A(b.payload.acknowledged);
@@ -300,6 +345,50 @@ export function WordExchange({
       adopt(await r.json());
       M("فایل برای بازبینی آماده شد؛ هنوز سؤالی در بانک ثبت نشده است.");
     });
+  }
+  async function pickTextFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      M("فایل TXT باید حداکثر ۲ مگابایت باشد.");
+      return;
+    }
+    try {
+      const value = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+      TextDraft(value);
+      TextSource(file.name);
+      M("متن فایل بارگذاری شد؛ پیش از استخراج می‌توانید آن را بررسی کنید.");
+    } catch { M("فایل باید با کدگذاری UTF-8 ذخیره شده باشد."); }
+  }
+  async function stageText(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    await run(async () => {
+      const r = await checked(await fetch(root + "/text-batches", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: textDraft, source: textSource }),
+      }));
+      adopt(await r.json());
+      TextDraft("");
+      M("متن برای بازبینی آماده شد؛ هنوز سؤالی در بانک ثبت نشده است.");
+    });
+  }
+  function applyShared() {
+    if (!batch) return;
+    let points100: number | undefined;
+    try { if (bulkPoints.trim()) points100 = cents(bulkPoints); }
+    catch (e) { M((e as Error).message); return; }
+    if (bulkSkill.trim().length > 300) { M("مهارت باید حداکثر ۳۰۰ نویسه باشد."); return; }
+    if (points100 === undefined && !bulkSkill.trim()) { M("بارم یا مهارت مشترک را وارد کنید."); return; }
+    B({ ...batch, payload: { ...batch.payload, rows: batch.payload.rows.map((r) => {
+      const c = r.command;
+      const content = { ...c.content, ...(points100 === undefined ? {} : { points100 }), ...(bulkSkill.trim() ? { skill: bulkSkill.trim() } : {}) };
+      return { ...r, command: { ...c, content } };
+    }) } });
+    RowEpoch((n) => n + 1);
+    D(true);
+    A(false);
+    M("مشخصات مشترک اعمال شد؛ هر سؤال و جمع بارم اجزای آن را بازبینی کنید.");
   }
   async function restore() {
     await run(async () => {
@@ -390,21 +479,30 @@ export function WordExchange({
       </p>
       {canDesign && (
         <section className="stack">
-          <h2>ورود از Word</h2>
-          <p>
-            قالب ده نوع سؤال را دریافت و خانه‌های جدول را ویرایش کنید. فایل آزاد
-            فقط به‌صورت متن اولیه استخراج می‌شود و به تکمیل دستی نیاز دارد.
-            حداکثر ۸ مگابایت و ۱۰۰ سؤال؛ مهلت بازبینی ۲۴ ساعت است.
-          </p>
-          <a href={root + "/template"}>دریافت قالب نمونهٔ Word</a>
+          <h2>ورود سؤال از متن یا Word</h2>
+          <p>استخراج فقط پیش‌نویس خصوصی می‌سازد. سؤال‌ها و کلیدها را پیش از ثبت نهایی بررسی کنید؛ مهلت بازبینی ۲۴ ساعت است.</p>
           {!batch && (
+            <>
+            <div className="question-actions" role="group" aria-label="روش ورود سؤال">
+              <button type="button" aria-pressed={mode === "text"} onClick={() => Mode("text")}>متن یا TXT</button>
+              <button type="button" aria-pressed={mode === "word"} onClick={() => Mode("word")}>فایل Word</button>
+            </div>
+            {mode === "text" ? <form className="stack question-text-import" onSubmit={stageText}>
+              <p>سؤال‌های شماره‌دار با گزینه‌های الف تا د و پاسخنامهٔ جداگانه را وارد کنید. پاسخنامهٔ جدولی فارسی نیز خوانده می‌شود. سقف ۱۰۰ سؤال و ۲ مگابایت است.</p>
+              <label>فایل متنی UTF-8<input type="file" accept=".txt,text/plain" onChange={pickTextFile} /></label>
+              <label>متن سؤال‌ها و پاسخنامه<textarea required rows={12} value={textDraft} onChange={(e) => { TextDraft(e.target.value); TextSource("متن چسبانده‌شده"); }} placeholder={"۱. صورت سؤال؟\nالف) گزینهٔ اول\nب) گزینهٔ دوم\nج) گزینهٔ سوم\nد) گزینهٔ چهارم\n\nپاسخنامه\n۱ ب"} /></label>
+              <button disabled={busy || !textDraft.trim()}>استخراج برای بازبینی</button>
+            </form> : <>
+            <p>برای ورود چند سؤال از Word، قالب آرزو را دریافت کنید. فایل آزاد فقط به‌صورت یک متن اولیه استخراج می‌شود. سقف ۸ مگابایت و ۱۰۰ سؤال است.</p>
+            <a href={root + "/template"}>دریافت قالب نمونهٔ Word</a>
             <form className="stack" onSubmit={upload}>
               <label>
                 فایل سؤال‌ها
                 <input type="file" name="file" accept=".docx,.doc" required />
               </label>
               <button disabled={busy}>بارگذاری برای بازبینی</button>
-            </form>
+            </form></>}
+            </>
           )}
           <button type="button" disabled={busy || dirty} onClick={restore}>
             بازخوانی دسته از نشانی صفحه
@@ -412,6 +510,8 @@ export function WordExchange({
           {batch && batch.state === "draft" && (
             <div className="stack">
               <h3>بازبینی {batch.source}</h3>
+              <p>تعداد استخراج‌شده: {batch.payload.rows.length.toLocaleString("fa")} سؤال · {batch.payload.rows.filter((r) => r.issues?.length).length.toLocaleString("fa")} سؤال دارای نکتهٔ بازبینی · {(batch.payload.warnings?.length || 0).toLocaleString("fa")} هشدار عمومی</p>
+              {problems.length > 0 && <aside aria-label="سؤال‌های ناقص"><strong>{problems.length.toLocaleString("fa")} سؤال برای ثبت نهایی ناقص است</strong><ul>{problems.slice(0, 10).map((p) => <li key={p.index}><button type="button" onClick={() => { const el = document.getElementById(`question-import-row-${p.index}`) as HTMLDetailsElement | null; if (el) { el.open = true; el.scrollIntoView({ block: "center" }); } }}>سؤال {p.number.toLocaleString("fa")}: {p.message}</button></li>)}</ul>{problems.length > 10 && <p>ابتدا این موارد را اصلاح کنید؛ سپس موارد بعدی نمایش داده می‌شوند.</p>}</aside>}
               <p>
                 صورت، نوع، بارم، کلید و مرجع هر سؤال را با فایل اصلی مقایسه
                 کنید. ثبت نهایی همهٔ سؤال‌ها با هم انجام می‌شود.
@@ -429,10 +529,9 @@ export function WordExchange({
                 center={center}
                 kind="course"
                 label="درس مشترک سؤال‌های این دسته"
-                value={course}
+                value={sharedCourseId}
                 disabled={busy}
                 onChange={(entry) => {
-                  C(entry.id);
                   B({
                     ...batch,
                     payload: {
@@ -454,11 +553,18 @@ export function WordExchange({
                   A(false);
                 }}
               />
+              {missingCourses > 0 && <p role="alert">برای ثبت نهایی، درس مشترک این دسته را انتخاب کنید. این مورد مربوط به کل دسته است و نقص صورت یا کلید سؤال‌ها محسوب نمی‌شود.</p>}
+              <div className="question-text-shared">
+                <label>مهارت مشترک<input value={bulkSkill} maxLength={300} onChange={(e) => BulkSkill(e.target.value)} placeholder="برای اعمال به همهٔ سؤال‌ها" /></label>
+                <label>بارم مشترک<input value={bulkPoints} inputMode="decimal" onChange={(e) => BulkPoints(e.target.value)} placeholder="مثلاً ۱" /></label>
+                <button type="button" disabled={busy} onClick={applyShared}>اعمال مشخصات به همه</button>
+              </div>
               <fieldset disabled={busy}>
                 <legend>اصلاح سؤال‌ها</legend>
                 {batch.payload.rows.map((r, i) => (
                   <RowEditor
-                    key={batch.id + ":" + batch.revision + ":" + i}
+                    id={`question-import-row-${i}`}
+                    key={batch.id + ":" + batch.revision + ":" + rowEpoch + ":" + i}
                     row={r}
                     index={i}
                     change={(cmd) => {
@@ -477,7 +583,7 @@ export function WordExchange({
                   />
                 ))}
               </fieldset>
-              <label>
+              <label className="question-import-confirmation">
                 <input
                   type="checkbox"
                   checked={ack}
@@ -496,12 +602,13 @@ export function WordExchange({
                 </button>
                 <button
                   type="button"
-                  disabled={busy || dirty || !ack}
+                  disabled={busy || dirty || !ack || missingCourses > 0 || problems.length > 0}
                   onClick={confirm}
                 >
                   ثبت نهایی در بانک سؤال
                 </button>
               </div>
+              {!busy && (dirty || !ack || missingCourses > 0 || problems.length > 0) && <p role="status">{missingCourses > 0 ? "درس مشترک را انتخاب کنید. " : ""}{problems.length > 0 ? "موارد فهرست سؤال‌های ناقص را اصلاح کنید. " : ""}{dirty ? "تغییرات را با «ذخیرهٔ بازبینی» ثبت کنید. " : ""}{!ack ? "تأیید بازبینی را علامت بزنید و ذخیره کنید." : ""}</p>}
               <details>
                 <summary>کنار گذاشتن دسته</summary>
                 <p>داده‌های موقت این دسته حذف می‌شوند.</p>

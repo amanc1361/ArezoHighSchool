@@ -318,7 +318,7 @@ function openAccount(id = "") {
   window.scrollTo(0, 0);
 }
 
-function Directory({ items, staff }: { items: Account[]; staff: boolean }) {
+function Directory({ items, staff, center }: { items: Account[]; staff: boolean; center: string }) {
   const params = useSearchParams();
   const [search, query] = useState(params.get("q") || ""),
     [filter, select] = useState(params.get("feeState") || "");
@@ -347,7 +347,7 @@ function Directory({ items, staff }: { items: Account[]; staff: boolean }) {
           <input
             type="search"
             aria-label="جست‌وجوی هنرجو"
-            placeholder="نام هنرجو، رشته یا سال تحصیلی"
+            placeholder={center === "academy" ? "نام کارآموز یا دوره" : "نام هنرجو، رشته یا سال تحصیلی"}
             value={search}
             onChange={(e) => { query(e.target.value); remember("q", e.target.value); }}
           />
@@ -425,6 +425,7 @@ export function Tuition({
       <Ledger
         key={id}
         id={id}
+        center={center}
         url={"/api/centers/" + center + "/tuition"}
         grants={grants}
       />
@@ -434,10 +435,12 @@ export function Tuition({
 
 function Ledger({
   id,
+  center,
   url,
   grants,
 }: {
   id: string;
+  center: string;
   url: string;
   grants: string[];
 }) {
@@ -507,7 +510,7 @@ function Ledger({
         {alert || <p role="status">در حال دریافت صورتحساب…</p>}
       </>
     );
-  if (!id) return <Directory items={data.items} staff={data.staff} />;
+  if (!id) return <Directory items={data.items} staff={data.staff} center={center} />;
   if (!a)
     return (
       <>

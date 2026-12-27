@@ -24,7 +24,7 @@ var Limited = errors.New("rate limited")
 var Unavailable = errors.New("sms unavailable")
 var Conflict = errors.New("account conflict")
 var phonePattern = regexp.MustCompile("^09[0-9]{9}$")
-var usernamePattern = regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9_.-]{2,39}$")
+var usernamePattern = regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9_.-]{2,39}$")
 
 func Digits(s string) string {
 	return strings.Map(func(r rune) rune {
@@ -166,7 +166,7 @@ func (s *Service) Request(ctx context.Context, r Request, token string) (string,
 		}
 		account = sql.NullInt64{Int64: aid, Valid: true}
 		var available bool
-		if err = tx.QueryRowContext(ctx, "SELECT mobile IS NULL AND NOT EXISTS(SELECT FROM accounts WHERE mobile=$2) FROM accounts WHERE id=$1", aid, phone).Scan(&available); err != nil {
+		if err = tx.QueryRowContext(ctx, "SELECT mobile IS NULL AND NOT EXISTS(SELECT FROM accounts a JOIN memberships m ON m.account_id=a.id WHERE (a.mobile=$2 OR m.username=$2) AND m.center=$3) FROM accounts WHERE id=$1", aid, phone, r.Center).Scan(&available); err != nil {
 			return "", err
 		}
 		eligible = available
@@ -176,7 +176,7 @@ func (s *Service) Request(ctx context.Context, r Request, token string) (string,
 			return "", err
 		}
 	case "register":
-		if err = tx.QueryRowContext(ctx, "SELECT NOT EXISTS(SELECT FROM accounts WHERE mobile=$1) AND NOT EXISTS(SELECT FROM mobile_invitations WHERE deleted_at IS NULL AND mobile=$1 AND expires>now())", phone).Scan(&eligible); err != nil {
+		if err = tx.QueryRowContext(ctx, "SELECT NOT EXISTS(SELECT FROM accounts a JOIN memberships m ON m.account_id=a.id WHERE (a.mobile=$1 OR m.username=$1) AND m.center=$2) AND NOT EXISTS(SELECT FROM mobile_invitations WHERE deleted_at IS NULL AND (mobile=$1 OR username=$1) AND center=$2 AND expires>now())", phone, r.Center).Scan(&eligible); err != nil {
 			return "", err
 		}
 	}
@@ -185,7 +185,7 @@ func (s *Service) Request(ctx context.Context, r Request, token string) (string,
 		return "", err
 	}
 	code := fmt.Sprintf("%06d", number)
-	if _, err = tx.ExecContext(ctx, "UPDATE otp_requests SET used=true WHERE mobile=$1 AND purpose=$2 AND NOT used", phone, r.Purpose); err != nil {
+	if _, err = tx.ExecContext(ctx, "UPDATE otp_requests SET used=true WHERE mobile=$1 AND purpose=$2 AND center=$3 AND NOT used", phone, r.Purpose, r.Center); err != nil {
 		return "", err
 	}
 	if _, err = tx.ExecContext(ctx, "INSERT INTO otp_requests(id,mobile,center,purpose,account_id,code_hash,expires,used) VALUES($1,$2,$3,$4,$5,$6,now()+interval '5 minutes',$7)", id, phone, r.Center, r.Purpose, account, s.hash(id, code), !eligible); err != nil {
@@ -243,7 +243,7 @@ func (s *Service) Confirm(ctx context.Context, p Confirm, token string) error {
 		} else if err != nil {
 			return err
 		}
-		err = tx.QueryRowContext(ctx, `WITH invitation AS (DELETE FROM mobile_invitations WHERE deleted_at IS NULL AND center=$1 AND mobile=$2 AND expires>now() RETURNING *) INSERT INTO accounts(mobile,username,display_name,password_hash) SELECT mobile,username,display_name,password_hash FROM invitation RETURNING id`, center, phone).Scan(&aid)
+		err = tx.QueryRowContext(ctx, `WITH invitation AS (DELETE FROM mobile_invitations WHERE deleted_at IS NULL AND center=$1 AND mobile=$2 AND expires>now() RETURNING *) INSERT INTO accounts(center,mobile,username,display_name,password_hash) SELECT center,mobile,username,display_name,password_hash FROM invitation RETURNING id`, center, phone).Scan(&aid)
 		if err == nil {
 			_, err = tx.ExecContext(ctx, "INSERT INTO memberships(account_id,center,role) VALUES($1,$2,$3)", aid, center, role)
 		}
@@ -254,7 +254,7 @@ func (s *Service) Confirm(ctx context.Context, p Confirm, token string) error {
 			return Invalid
 		}
 		var aid int64
-		err = tx.QueryRowContext(ctx, "INSERT INTO accounts(username,display_name,mobile,password_hash) SELECT $1,$2,$3,crypt($4,gen_salt('bf',12)) WHERE NOT EXISTS(SELECT FROM mobile_invitations WHERE deleted_at IS NULL AND (mobile=$3 OR username=$1) AND expires>now()) RETURNING id", p.Username, p.Name, phone, p.Password).Scan(&aid)
+		err = tx.QueryRowContext(ctx, "INSERT INTO accounts(center,username,display_name,mobile,password_hash) SELECT $5,$1,$2,$3,crypt($4,gen_salt('bf',12)) WHERE NOT EXISTS(SELECT FROM mobile_invitations WHERE center=$5 AND deleted_at IS NULL AND (mobile IN ($1,$3) OR username IN ($1,$3)) AND expires>now()) AND NOT EXISTS(SELECT FROM memberships m JOIN accounts a ON a.id=m.account_id WHERE m.center=$5 AND (m.username IN ($1,$3) OR a.mobile IN ($1,$3))) AND NOT EXISTS(SELECT FROM academy_login_aliases WHERE center=$5 AND alias=$1) RETURNING id", p.Username, p.Name, phone, p.Password, center).Scan(&aid)
 		if err == nil {
 			_, err = tx.ExecContext(ctx, "INSERT INTO memberships(account_id,center,role) VALUES($1,$2,'student')", aid, center)
 		}
@@ -319,7 +319,7 @@ func (s *Service) Invite(ctx context.Context, token string, p Invitation) error 
 	if err != nil {
 		return err
 	}
-	_, err = tx.ExecContext(ctx, "DELETE FROM mobile_invitations WHERE (expires<=now() OR deleted_at IS NOT NULL) AND (username=$1 OR mobile=$2)", p.Username, p.Mobile)
+	_, err = tx.ExecContext(ctx, "DELETE FROM mobile_invitations WHERE center=$3 AND (expires<=now() OR deleted_at IS NOT NULL) AND (username=$1 OR mobile=$2)", p.Username, p.Mobile, p.Center)
 	if err != nil {
 		return err
 	}
@@ -338,7 +338,7 @@ func (s *Service) Invite(ctx context.Context, token string, p Invitation) error 
 		return Denied
 	}
 	var created string
-	err = tx.QueryRowContext(ctx, `INSERT INTO mobile_invitations(mobile,center,username,display_name,password_hash,issued_by,role) SELECT $1,$2,$3,$4,crypt($5,gen_salt('bf',12)),$6,$7 WHERE NOT EXISTS(SELECT FROM accounts WHERE mobile=$1 OR username=$3) ON CONFLICT DO NOTHING RETURNING username`, p.Mobile, p.Center, p.Username, p.Name, p.Password, actor, p.Role).Scan(&created)
+	err = tx.QueryRowContext(ctx, `INSERT INTO mobile_invitations(mobile,center,username,display_name,password_hash,issued_by,role) SELECT $1,$2,$3,$4,crypt($5,gen_salt('bf',12)),$6,$7 WHERE NOT EXISTS(SELECT FROM memberships m JOIN accounts a ON a.id=m.account_id WHERE m.center=$2 AND (a.mobile IN ($1,$3) OR m.username IN ($1,$3))) AND NOT EXISTS(SELECT FROM academy_login_aliases WHERE center=$2 AND alias=$3) ON CONFLICT DO NOTHING RETURNING username`, p.Mobile, p.Center, p.Username, p.Name, p.Password, actor, p.Role).Scan(&created)
 	if err == sql.ErrNoRows {
 		return Conflict
 	}

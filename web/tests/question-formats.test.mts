@@ -233,18 +233,24 @@ test(
           200,
           await updatedResponse.text(),
         );
-        assert.equal((await updatedResponse.json()).version, 2);
+        const updated = await updatedResponse.json();
+        assert.equal(updated.version, 2);
         const old = await page.request.get(
           `/api/centers/school/questions/${result.id}?version=1`,
         );
         assert.equal((await old.json()).content.prompt, result.content.prompt);
+        const shared = await page.request.post(
+          "/api/centers/school/questions/" + result.id + "/sharing",
+          { data: { requestId: crypto.randomUUID(), expectedVersion: updated.version, expectedRevision: updated.sharingRevision, public: true } },
+        );
+        assert.equal(shared.status(), 200, await shared.text());
       }
       await page.goto("/workspace/school/questions?kind=multiple_choice");
       assert.equal(
         await page.getByLabel("نوع سؤال در بانک", { exact: true }).inputValue(),
         "multiple_choice",
       );
-      assert.ok((await page.locator(".question-list tbody tr").count()) > 0);
+      assert.ok((await page.locator(".question-bank-list > li").count()) > 0);
       for (const width of [1440, 1024, 390]) {
         await page.setViewportSize({ width, height: 1000 });
         assert.ok(
@@ -259,7 +265,7 @@ test(
         .fill("NO_MATCH_" + Date.now());
       await page.getByRole("button", { name: "جست‌وجو", exact: true }).click();
       await page
-        .getByRole("heading", { name: "سؤالی پیدا نشد", exact: true })
+        .getByRole("heading", { name: "سؤالی مطابق فیلتر پیدا نشد", exact: true })
         .waitFor();
       assert.equal(
         new URL(page.url()).searchParams.get("kind"),

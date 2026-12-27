@@ -194,16 +194,61 @@ test(
       assert.ok(
         (await nav.evaluate((el) => el.getBoundingClientRect().height)) < 100,
       );
-      await nav.locator(".workspace-mobile-sections summary").click();
+      await nav.locator(".workspace-mobile-sections > summary").click();
+      await nav.locator("summary").filter({ hasText: "سنجش و آزمون" }).click();
       await nav.getByRole("link", { name: /بانک سؤال/ }).click();
       await page
         .getByRole("heading", { name: "بانک سؤال", exact: true })
         .waitFor();
-      await nav.locator(".workspace-mobile-sections summary").click();
+      await nav.locator(".workspace-mobile-sections > summary").click();
+      await nav.locator("summary").filter({ hasText: "آموزش و برنامه‌ریزی" }).click();
       await nav.getByRole("link", { name: /دبیران و ظرفیت تدریس/ }).click();
       await page
         .getByRole("heading", { name: "دبیران و ظرفیت تدریس", exact: true })
         .waitFor();
+      const teacher = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 } });
+      assert.equal((await teacher.request.post("/api/session", {
+        data: { username: "roya", password: "Arezo-demo-1405", center: "school" },
+      })).status(), 204);
+      await teacher.goto("/workspace/school");
+      await teacher.locator(".dashboard-shortcuts").getByRole("link", { name: "زمان‌های آزاد من" }).click();
+      await teacher.getByRole("heading", { name: "زمان‌های آزاد من", exact: true }).waitFor();
+      const skipLink = teacher.locator(".skip-link");
+      assert.equal(await skipLink.evaluate((link) => getComputedStyle(link).clipPath), "inset(50%)");
+      await skipLink.focus();
+      assert.equal(await skipLink.evaluate((link) => getComputedStyle(link).clipPath), "none");
+      await teacher.getByLabel("سال تحصیلی", { exact: true }).selectOption(year.id);
+      await teacher.getByRole("button", { name: "+ افزودن بازهٔ زمانی", exact: true }).click();
+      await teacher.getByLabel("شنبه — شروع ۱", { exact: true }).fill("09:00");
+      await teacher.getByLabel("شنبه — پایان ۱", { exact: true }).fill("11:30");
+      await teacher.getByRole("button", { name: /^دوشنبه/ }).click();
+      await teacher.getByLabel("کپی بازه‌های یک روز دیگر").selectOption("0");
+      await teacher.getByRole("button", { name: "ثبت زمان‌های آزاد", exact: true }).click();
+      await teacher.getByText("زمان‌های شما ثبت شد و مدیریت مدرسه می‌تواند آن‌ها را ببیند.").waitFor();
+      await teacher.reload();
+      await teacher.getByLabel("سال تحصیلی", { exact: true }).selectOption(year.id);
+      assert.equal(await teacher.getByLabel("شنبه — شروع ۱", { exact: true }).inputValue(), "09:00");
+      assert.equal(await teacher.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await teacher.screenshot({ path: "/tmp/arezo-my-availability-390.png", fullPage: true });
+      for (const width of [320, 1440]) {
+        await teacher.setViewportSize({ width, height: 900 });
+        assert.equal(await teacher.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        await teacher.screenshot({ path: `/tmp/arezo-my-availability-${width}.png`, fullPage: true });
+      }
+      const profile = "/api/centers/school/education/instructors/roya?yearId=" + year.id;
+      assert.deepEqual((await (await page.request.get(profile)).json()).availability, saved.availability);
+      await page.goto("/workspace/school/instructors?year=" + year.id + "&q=roya");
+      await page.getByText("زمان اعلامی دبیر برای بررسی", { exact: true }).waitFor();
+      await page.getByRole("link", { name: "ویرایش مشخصات", exact: true }).click();
+      await page.getByRole("button", { name: "استفاده از زمان‌های دبیر", exact: true }).click();
+      await page.getByRole("button", { name: "ذخیرهٔ مشخصات تدریس", exact: true }).click();
+      await page.getByText("مشخصات تدریس در سرور ذخیره شد.").waitFor();
+      const applied = await (await page.request.get(profile)).json();
+      assert.deepEqual(applied.availability, [
+        { day: 0, start: 540, end: 690 }, { day: 2, start: 540, end: 690 },
+      ]);
+      assert.deepEqual(applied.courses, saved.courses);
+      assert.deepEqual(applied.exceptions, saved.exceptions);
       const student = await browser.newPage({ baseURL });
       await student.goto("/login/school");
       await student.getByLabel("شماره موبایل یا نام کاربری").fill("sara");
@@ -212,6 +257,7 @@ test(
         .fill("Arezo-demo-1405");
       await student.getByRole("button", { name: "ورود", exact: true }).click();
       await student.waitForURL("**/workspace/school");
+      assert.equal((await student.request.get("/api/centers/school/education/my-availability")).status(), 403);
       assert.equal(
         (
           await student.request.get(

@@ -76,7 +76,12 @@ func (p Postgres) Instructor(ctx context.Context, h []byte, c, user, year string
 	if _, e = loadYear(ctx, tx, c, year, ""); e != nil {
 		return Instructor{}, e
 	}
-	return instructor(ctx, tx, c, user, year)
+	out, e := instructor(ctx, tx, c, user, year)
+	if e != nil {
+		return out, e
+	}
+	out.Submission, e = availabilitySubmission(ctx, tx, c, year, user)
+	return out, e
 }
 func (p Postgres) Instructors(ctx context.Context, h []byte, c string, q Query) (Page[InstructorSummary], error) {
 	out := Page[InstructorSummary]{Items: []InstructorSummary{}, Page: q.Page, PageSize: 20}
@@ -91,18 +96,22 @@ func (p Postgres) Instructors(ctx context.Context, h []byte, c string, q Query) 
 	if _, e = loadYear(ctx, tx, c, q.YearID, ""); e != nil {
 		return out, e
 	}
-	const filter = ` FROM accounts a JOIN memberships m ON m.account_id=a.id LEFT JOIN education_instructors i ON i.center=m.center AND i.account_id=m.account_id AND i.year_id::text=$2 WHERE m.center=$1 AND m.active AND m.role='teacher' AND ($3='' OR strpos(translate(a.display_name||' '||a.username,'يك','یک'),$3)>0)`
+	const filter = ` FROM accounts a JOIN memberships m ON m.account_id=a.id
+ LEFT JOIN education_instructors i ON i.center=m.center AND i.account_id=m.account_id AND i.year_id=$2
+ LEFT JOIN education_instructor_availability_submissions d ON d.center=m.center AND d.account_id=m.account_id AND d.year_id=$2
+ WHERE m.center=$1 AND m.active AND m.deleted_at IS NULL AND m.role='teacher' AND ($3='' OR strpos(translate(a.display_name||' '||a.username,'يك','یک'),$3)>0)`
 	if e = tx.QueryRowContext(ctx, "SELECT count(*)"+filter, c, q.YearID, q.Search).Scan(&out.Total); e != nil {
 		return out, e
 	}
-	rows, e := tx.QueryContext(ctx, `SELECT coalesce(i.id::text,''),i.deleted_at IS NOT NULL,a.username,a.display_name,CASE WHEN i.deleted_at IS NULL THEN coalesce(i.revision,0) ELSE 0 END,coalesce(i.weekly_minutes,0),(SELECT count(*) FROM education_instructor_courses ic WHERE ic.center=i.center AND ic.instructor_id=i.id),coalesce((SELECT sum((v->>'end')::int-(v->>'start')::int) FROM jsonb_array_elements(i.availability)v),0)`+filter+" ORDER BY a.display_name,a.id LIMIT 20 OFFSET $4", c, q.YearID, q.Search, (q.Page-1)*20)
+	rows, e := tx.QueryContext(ctx, `SELECT coalesce(i.id::text,''),i.deleted_at IS NOT NULL,a.username,a.display_name,CASE WHEN i.deleted_at IS NULL THEN coalesce(i.revision,0) ELSE 0 END,coalesce(i.weekly_minutes,0),(SELECT count(*) FROM education_instructor_courses ic WHERE ic.center=i.center AND ic.instructor_id=i.id),coalesce((SELECT sum((v->>'end')::int-(v->>'start')::int) FROM jsonb_array_elements(i.availability)v),0),
+ d.id IS NOT NULL AND NOT coalesce(i.deleted_at IS NULL AND d.ranges @> i.availability AND i.availability @> d.ranges,false)`+filter+" ORDER BY a.display_name,a.id LIMIT 20 OFFSET $4", c, q.YearID, q.Search, (q.Page-1)*20)
 	if e != nil {
 		return out, e
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var v InstructorSummary
-		if e = rows.Scan(&v.ID, &v.Deleted, &v.Username, &v.Name, &v.Revision, &v.WeeklyMinutes, &v.CourseCount, &v.AvailabilityMinutes); e != nil {
+		if e = rows.Scan(&v.ID, &v.Deleted, &v.Username, &v.Name, &v.Revision, &v.WeeklyMinutes, &v.CourseCount, &v.AvailabilityMinutes, &v.AvailabilityNeedsReview); e != nil {
 			return out, e
 		}
 		out.Items = append(out.Items, v)

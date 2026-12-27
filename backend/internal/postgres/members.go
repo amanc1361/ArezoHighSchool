@@ -184,18 +184,18 @@ func (s Identity) CreateMember(ctx context.Context, hash []byte, center string, 
 	if !allowed {
 		return identity.ErrDenied
 	}
-	var reservedElsewhere bool
-	if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM mobile_invitations WHERE (username=$1 OR mobile=$3) AND (center<>$2 OR username<>$1) AND deleted_at IS NULL AND expires>now())`, p.Username, center, p.Mobile).Scan(&reservedElsewhere); err != nil {
+	var occupied bool
+	if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM memberships m JOIN accounts a ON a.id=m.account_id WHERE m.center=$2 AND (m.username IN ($1,$3) OR a.mobile IN ($1,$3))) OR EXISTS(SELECT FROM mobile_invitations WHERE center=$2 AND (username IN ($1,$3) OR mobile IN ($1,$3)) AND deleted_at IS NULL AND expires>now() AND username<>$1) OR EXISTS(SELECT FROM academy_login_aliases WHERE center=$2 AND alias IN ($1,$3))`, p.Username, center, p.Mobile).Scan(&occupied); err != nil {
 		return err
 	}
-	if reservedElsewhere {
+	if occupied {
 		return identity.ErrConflict
 	}
 	if _, err = tx.ExecContext(ctx, `UPDATE mobile_invitations SET deleted_at=now() WHERE center=$1 AND username=$2 AND deleted_at IS NULL`, center, p.Username); err != nil {
 		return err
 	}
 	var id int64
-	err = tx.QueryRowContext(ctx, `INSERT INTO accounts(username,display_name,mobile,password_hash) VALUES($1,$2,$3,crypt($4,gen_salt('bf',12))) RETURNING id`, p.Username, p.Name, p.Mobile, p.Password).Scan(&id)
+	err = tx.QueryRowContext(ctx, `INSERT INTO accounts(center,username,display_name,mobile,password_hash) VALUES($1,$2,$3,$4,crypt($5,gen_salt('bf',12))) RETURNING id`, center, p.Username, p.Name, p.Mobile, p.Password).Scan(&id)
 	var pg *pq.Error
 	if errors.As(err, &pg) && pg.Code == "23505" {
 		return identity.ErrConflict
@@ -204,6 +204,9 @@ func (s Identity) CreateMember(ctx context.Context, hash []byte, center string, 
 		return err
 	}
 	_, err = tx.ExecContext(ctx, `INSERT INTO memberships(account_id,center,role,active) VALUES($1,$2,$3,true)`, id, center, p.Role)
+	if errors.As(err, &pg) && pg.Code == "23505" {
+		return identity.ErrConflict
+	}
 	if errors.As(err, &pg) && (pg.Code == "23503" || pg.Code == "23514") {
 		return identity.ErrInvalid
 	}

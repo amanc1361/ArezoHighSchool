@@ -52,6 +52,24 @@ func (s Store) Stage(ctx context.Context, h []byte, c, name string, data []byte)
 	if images > 24<<20 {
 		return Batch{}, Invalid
 	}
+	return s.stagePayload(ctx, h, c, name, payload)
+}
+
+func (s Store) StageText(ctx context.Context, h []byte, c, name string, data []byte) (Batch, error) {
+	if _, e := s.authorized(ctx, h, c, "questions.design"); e != nil {
+		return Batch{}, e
+	}
+	payload, e := ParseText(data)
+	if e != nil {
+		return Batch{}, e
+	}
+	if strings.TrimSpace(name) == "" {
+		name = "متن چسبانده‌شده"
+	}
+	return s.stagePayload(ctx, h, c, name, payload)
+}
+
+func (s Store) stagePayload(ctx context.Context, h []byte, c, name string, payload Payload) (Batch, error) {
 	tx, e := s.DB.BeginTx(ctx, nil)
 	if e != nil {
 		return Batch{}, e

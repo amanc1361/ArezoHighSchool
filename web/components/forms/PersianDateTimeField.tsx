@@ -6,11 +6,13 @@ export function PersianDateTimeField({
   value,
   onChange,
   disabled,
+  compact,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+  compact?: boolean;
 }) {
   const emitted = useRef(value);
   const [date, D] = useState(value.slice(0, 10)),
@@ -28,6 +30,7 @@ export function PersianDateTimeField({
       <div>
         <PersianDateField
           label={label + " — تاریخ شمسی"}
+          visibleLabel={compact ? "تاریخ شمسی" : undefined}
           value={date}
           disabled={disabled}
           onChange={(date) => {
