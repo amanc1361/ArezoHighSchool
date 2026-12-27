@@ -41,6 +41,13 @@ func AcademyRoutes(base http.Handler, s academy.Store) http.Handler {
 		})
 	}
 	const root = "/api/centers/{center}/academy/courses"
+	handle("GET /api/centers/{center}/academy/people", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		v, e := s.People(r.Context(), h, r.PathValue("center"), r.URL.Query().Get("role"), r.URL.Query().Get("q"))
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
 	handle("GET "+root, func(w http.ResponseWriter, r *http.Request, h []byte) error {
 		v, e := s.Courses(r.Context(), h, r.PathValue("center"))
 		if e == nil {
@@ -72,6 +79,17 @@ func AcademyRoutes(base http.Handler, s academy.Store) http.Handler {
 			return academy.Invalid
 		}
 		out, e := s.Enroll(r.Context(), h, r.PathValue("center"), r.PathValue("course"), v)
+		if e == nil {
+			output(w, 201, out)
+		}
+		return e
+	})
+	handle("POST "+root+"/{course}/enrollments/bulk", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var v academy.BulkEnrollmentInput
+		if !decodeRecord(w, r, &v) {
+			return academy.Invalid
+		}
+		out, e := s.EnrollMany(r.Context(), h, r.PathValue("center"), r.PathValue("course"), v)
 		if e == nil {
 			output(w, 201, out)
 		}

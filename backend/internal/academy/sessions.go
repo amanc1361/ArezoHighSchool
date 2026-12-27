@@ -102,6 +102,13 @@ func (s Store) CreateSession(ctx context.Context, h []byte, c, id string, v Sess
 	if e != sql.ErrNoRows {
 		return out, e
 	}
+	var planned, existing int
+	if e = tx.QueryRowContext(ctx, `SELECT ac.session_count,(SELECT count(*) FROM calendar_published_sessions ps WHERE ps.center=ac.center AND ps.offering_id=ac.offering_id AND ps.state='scheduled') FROM academy_courses ac WHERE ac.center=$1 AND ac.id::text=$2`, c, id).Scan(&planned, &existing); e != nil {
+		return out, mapError(e)
+	}
+	if existing >= planned {
+		return out, RuleError{Message: "تعداد جلسات دوره تکمیل شده است."}
+	}
 	start, e := calendar.LocalInstant(v.Date, v.StartMinute, zone)
 	if e != nil {
 		return out, Invalid

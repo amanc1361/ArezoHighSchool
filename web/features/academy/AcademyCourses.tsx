@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { PersianDateField } from "../../components/forms/PersianDateField";
 import { normalizeDigits } from "../../lib/locale";
 import { persian } from "../../lib/persian-date";
 import { api, json } from "../notifications/types";
 import "./academy.css";
 
-type Course = { id: string; offeringId: string; code: string; title: string; teacher: string; startsOn: string; endsOn: string; capacity: number; students: number; fee: number };
+type Course = { id: string; offeringId: string; code: string; title: string; teacher: string; startsOn: string; endsOn: string; capacity: number; students: number; fee: number; sessionCount: number; sessionFee: number };
 type Enrollment = { id: string; student: string; name: string; fee: number; discount: number; paid: number };
+type Person = { username: string; name: string };
 type Session = { id: string; date: string; startMinute: number; endMinute: number; students: number; state: string };
 const root = "/api/centers/academy/academy/courses";
 const workspace = "/workspace/academy";
@@ -38,13 +39,20 @@ export function AcademyCourses({ grants }: { grants: string[] }) {
   const [endsOn, setEndsOn] = useState("");
   const [capacity, setCapacity] = useState("20");
   const [length, setLength] = useState("90");
-  const [totalHours, setTotalHours] = useState("24");
-  const [fee, setFee] = useState("");
-  const [student, setStudent] = useState("");
+  const [sessionCount, setSessionCount] = useState("12");
+  const [sessionFee, setSessionFee] = useState("");
+  const [teacherSearch, setTeacherSearch] = useState("");
+  const [studentSearch, setStudentSearch] = useState("");
+  const [teachers, setTeachers] = useState<Person[]>([]);
+  const [students, setStudents] = useState<Person[]>([]);
+  const [selectedStudents, setSelectedStudents] = useState<string[]>([]);
+  const enrollmentRequest = useRef<{ key: string; id: string } | null>(null);
   const [discount, setDiscount] = useState("0");
   const [sessionDate, setSessionDate] = useState("");
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("10:30");
+  useEffect(() => { if (canCreate) api<Person[]>(`/api/centers/academy/academy/people?role=teacher&q=${encodeURIComponent(teacherSearch)}`).then(setTeachers).catch(() => setTeachers([])); }, [canCreate, teacherSearch]);
+  useEffect(() => { if (canEnroll) api<Person[]>(`/api/centers/academy/academy/people?role=student&q=${encodeURIComponent(studentSearch)}`).then(setStudents).catch(() => setStudents([])); }, [canEnroll, studentSearch]);
   const current = courses.find((course) => course.id === selected);
   const reload = useCallback(async () => {
     const data = await api<Course[]>(root);
@@ -71,14 +79,14 @@ export function AcademyCourses({ grants }: { grants: string[] }) {
   }, [selected]);
   async function createCourse(event: FormEvent) {
     event.preventDefault(); setError(""); setNotice("");
-    const amount = number(fee), seats = number(capacity), duration = number(length), hours = number(totalHours);
-    if (!startsOn || !endsOn || startsOn >= endsOn || !Number.isInteger(amount) || amount <= 0 || !Number.isInteger(seats) || !Number.isInteger(duration) || !Number.isInteger(hours) || hours * 60 < duration) {
+    const count = number(sessionCount), price = number(sessionFee), amount = count * price, seats = number(capacity), duration = number(length);
+    if (!startsOn || !endsOn || startsOn >= endsOn || !Number.isInteger(amount) || amount <= 0 || !Number.isInteger(seats) || !Number.isInteger(duration) || !Number.isInteger(count) || count < 1 || !Number.isInteger(price) || price < 1) {
       setError("تاریخ‌ها، ظرفیت، طول جلسه و شهریه را بررسی کنید."); return;
     }
     setBusy(true);
     try {
-      const course = await api<Course>(root, json("POST", { requestId: crypto.randomUUID(), code: code.trim(), title: title.trim(), teacher: teacher.trim(), startsOn, endsOn, capacity: seats, sessionMinutes: duration, totalMinutes: hours * 60, fee: amount * 10 }));
-      await reload(); setSelected(course.id); setCode(""); setTitle(""); setFee("");
+      const course = await api<Course>(root, json("POST", { requestId: crypto.randomUUID(), code: code.trim(), title: title.trim(), teacher: teacher.trim(), startsOn, endsOn, capacity: seats, sessionMinutes: duration, totalMinutes: count * duration, sessionCount: count, sessionFee: price * 10, fee: amount * 10 }));
+      await reload(); setSelected(course.id); setCode(""); setTitle(""); setSessionFee("");
       setNotice("دوره و پروندهٔ مربی ساخته شد.");
     } catch (e) { setError(errorText(e)); } finally { setBusy(false); }
   }
@@ -89,9 +97,12 @@ export function AcademyCourses({ grants }: { grants: string[] }) {
     if (!Number.isInteger(amount) || amount < 0 || amount * 10 >= current.fee) { setError("تخفیف باید کمتر از شهریهٔ دوره باشد."); return; }
     setBusy(true);
     try {
-      await api<Enrollment>(`${root}/${current.id}/enrollments`, json("POST", { requestId: crypto.randomUUID(), student: student.trim(), discount: amount * 10 }));
+      if (!selectedStudents.length || selectedStudents.length > current.capacity - current.students) { setError("کارآموزان انتخابی یا ظرفیت دوره را بررسی کنید."); return; }
+      const key = `${current.id}:${[...selectedStudents].sort().join(",")}:${amount}`;
+      if (enrollmentRequest.current?.key !== key) enrollmentRequest.current = { key, id: crypto.randomUUID() };
+      await api<Enrollment[]>(`${root}/${current.id}/enrollments/bulk`, json("POST", { requestId: enrollmentRequest.current.id, students: selectedStudents, discount: amount * 10 }));
       setRoster(await api<Enrollment[]>(`${root}/${current.id}/enrollments`));
-      await reload(); setStudent(""); setDiscount("0"); setNotice("کارآموز ثبت شد و صورتحساب دوره صادر شد.");
+      await reload(); enrollmentRequest.current = null; setSelectedStudents([]); setDiscount("0"); setNotice("کارآموزان ثبت شدند و صورتحساب دوره صادر شد.");
     } catch (e) { setError(errorText(e)); } finally { setBusy(false); }
   }
   async function addSession(event: FormEvent) {
@@ -110,27 +121,28 @@ export function AcademyCourses({ grants }: { grants: string[] }) {
       <form className="academy-form" onSubmit={createCourse}>
         <label>کد دوره<input required maxLength={40} value={code} onChange={(e) => setCode(e.target.value)} placeholder="مثلاً DESIGN-01" /></label>
         <label>عنوان دوره<input required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً طراحی لباس" /></label>
-        <label>نام کاربری مربی<input required value={teacher} onChange={(e) => setTeacher(e.target.value)} placeholder="نام کاربری مربی در ماهور" /></label>
+        <label>مربی دوره<input type="search" value={teacherSearch} onChange={(e) => setTeacherSearch(e.target.value)} placeholder="جست‌وجوی مربی" /><select required value={teacher} onChange={(e) => setTeacher(e.target.value)}><option value="">انتخاب مربی</option>{teachers.map((person) => <option key={person.username} value={person.username}>{person.name} · {person.username}</option>)}</select></label>
         <PersianDateField label="شروع دوره" value={startsOn} onChange={setStartsOn} />
         <PersianDateField label="پایان دوره" value={endsOn} onChange={setEndsOn} min={startsOn || undefined} />
         <label>ظرفیت<input required inputMode="numeric" value={capacity} onChange={(e) => setCapacity(e.target.value)} /></label>
         <label>طول معمول جلسه (دقیقه)<input required inputMode="numeric" value={length} onChange={(e) => setLength(e.target.value)} /></label>
-        <label>کل ساعات دوره<input required inputMode="numeric" value={totalHours} onChange={(e) => setTotalHours(e.target.value)} /></label>
-        <label>شهریهٔ دوره (تومان)<input required inputMode="numeric" value={fee} onChange={(e) => setFee(e.target.value)} /></label>
+        <label>تعداد جلسات<input required inputMode="numeric" value={sessionCount} onChange={(e) => setSessionCount(e.target.value)} /></label>
+        <label>هزینهٔ هر جلسه (تومان)<input required inputMode="numeric" value={sessionFee} onChange={(e) => setSessionFee(e.target.value)} /></label>
+        <p className="academy-help">شهریهٔ دوره: {Number.isFinite(number(sessionCount) * number(sessionFee)) ? (number(sessionCount) * number(sessionFee)).toLocaleString("fa-IR") : "۰"} تومان</p>
         <p className="academy-help">ابتدا حساب مربی را با نقش دبیر در <Link href={workspace + "/members"}>کاربران و دسترسی</Link> بسازید. این نقش فقط قرارداد داخلی سامانه است.</p>
         <button className="academy-primary" disabled={busy}>ثبت دوره</button>
       </form>
     </details>}
     <section className="academy-panel"><h2>دوره‌ها</h2>
       {loading ? <p>در حال دریافت دوره‌ها…</p> : !courses.length ? <p>هنوز دوره‌ای در ماهور ثبت نشده است.</p> : <div className="academy-course-list">{courses.map((course) => <button key={course.id} type="button" className={course.id === selected ? "academy-course selected" : "academy-course"} onClick={() => { setSelected(course.id); setError(""); setNotice(""); }} aria-pressed={course.id === selected}>
-        <strong>{course.title}</strong><span>مربی: {course.teacher}</span><span>{persian(course.startsOn)} تا {persian(course.endsOn)}</span><span>{course.students.toLocaleString("fa-IR")} / {course.capacity.toLocaleString("fa-IR")} کارآموز</span><span>{money(course.fee)}</span>
+        <strong>{course.title}</strong><span>مربی: {course.teacher}</span><span>{persian(course.startsOn)} تا {persian(course.endsOn)}</span><span>{course.students.toLocaleString("fa-IR")} / {course.capacity.toLocaleString("fa-IR")} کارآموز</span><span>{course.sessionCount.toLocaleString("fa-IR")} جلسه × {money(course.sessionFee)} = {money(course.fee)}</span>
       </button>)}</div>}
     </section>
     {current && <>
       <nav className="academy-actions" aria-label="عملیات دوره"><Link href={`${workspace}/classroom/${current.offeringId}`}>تمرین و دفتر نمره</Link><Link href={`${workspace}/classroom/${current.offeringId}?tab=register&registerMode=attendance`}>دفتر حضور دوره</Link><Link href={`${workspace}/tuition`}>شهریه و پرداخت‌ها</Link></nav>
       <section className="academy-panel"><h2>کارآموزان {current.title}</h2>
         {canEnroll && <form className="academy-form academy-inline" onSubmit={enroll}>
-          <label>نام کاربری کارآموز<input required value={student} onChange={(e) => setStudent(e.target.value)} /></label>
+          <div className="academy-picker"><label>جست‌وجوی کارآموز<input type="search" value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} /></label><div className="academy-people">{students.filter((person) => !roster.some((entry) => entry.student === person.username)).map((person) => <label key={person.username}><input type="checkbox" checked={selectedStudents.includes(person.username)} onChange={(e) => setSelectedStudents((values) => e.target.checked ? [...values, person.username] : values.filter((v) => v !== person.username))} />{person.name} · {person.username}</label>)}</div><small>{selectedStudents.length.toLocaleString("fa-IR")} کارآموز انتخاب شده</small></div>
           <label>تخفیف (تومان)<input inputMode="numeric" value={discount} onChange={(e) => setDiscount(e.target.value)} /></label>
           <button className="academy-primary" disabled={busy || current.students >= current.capacity}>ثبت‌نام و صدور شهریه</button>
           <p className="academy-help">حساب کارآموز را ابتدا در <Link href={workspace + "/members"}>کاربران و دسترسی</Link> با نقش هنرجو بسازید. دسترسی والدین از بخش <Link href={workspace + "/guardians"}>اولیا</Link> تعیین می‌شود.</p>

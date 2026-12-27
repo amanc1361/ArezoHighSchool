@@ -72,7 +72,7 @@ type PasswordChange struct {
 	Confirmation    string `json:"confirmation"`
 }
 
-var memberUsername = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_.-]{2,39}$`)
+var memberUsername = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]{2,39}$`)
 
 func validPassword(password string) bool {
 	return len([]rune(password)) >= 8 && len(password) <= 72 && !strings.ContainsRune(password, 0)

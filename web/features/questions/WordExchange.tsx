@@ -583,7 +583,7 @@ export function WordExchange({
                   />
                 ))}
               </fieldset>
-              <label>
+              <label className="question-import-confirmation">
                 <input
                   type="checkbox"
                   checked={ack}

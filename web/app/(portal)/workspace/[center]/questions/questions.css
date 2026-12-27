@@ -580,6 +580,8 @@
 .question-word-selection li { padding-block: .6rem; border-block-end: 1px solid var(--border, #ddd); overflow-wrap: anywhere; }
 .question-word fieldset { min-inline-size: 0; }
 .question-word .question-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.question-import-confirmation { display: flex; align-items: center; gap: .8rem; padding: 1rem; border: 2px solid #126d9c; border-radius: .75rem; background: #eaf5fb; font-weight: 700; }
+.question-import-confirmation input { inline-size: 1.6rem; block-size: 1.6rem; flex: none; accent-color: #126d9c; }
 .question-word-row > .stack > label,
 .question-word > section > form > label { display: grid; gap: .4rem; }
 .question-word-row > .stack > label > :is(input,textarea,select) { inline-size: 100%; }

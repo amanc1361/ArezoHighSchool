@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 
@@ -26,6 +27,43 @@ type RuleError struct{ Message string }
 func (e RuleError) Error() string { return e.Message }
 
 type Store struct{ DB *sql.DB }
+type Person struct {
+	Username string `json:"username"`
+	Name     string `json:"name"`
+}
+
+func (s Store) People(ctx context.Context, h []byte, c, role, search string) ([]Person, error) {
+	out := []Person{}
+	if role != "teacher" && role != "student" {
+		return out, Invalid
+	}
+	tx, e := s.DB.BeginTx(ctx, nil)
+	if e != nil {
+		return out, e
+	}
+	defer tx.Rollback()
+	permission := "enrollment.manage"
+	if role == "teacher" {
+		permission = "education.manage"
+	}
+	if _, e = requireAcademy(ctx, tx, h, c, permission); e != nil {
+		return out, e
+	}
+	rows, e := tx.QueryContext(ctx, `SELECT a.username,a.display_name FROM memberships m JOIN accounts a ON a.id=m.account_id WHERE m.center=$1 AND m.role=$2 AND m.active AND m.deleted_at IS NULL AND ($3='' OR a.username ILIKE '%'||$3||'%' OR a.display_name ILIKE '%'||$3||'%') ORDER BY a.display_name,a.username LIMIT 100`, c, role, normalized(search))
+	if e != nil {
+		return out, e
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var p Person
+		if e = rows.Scan(&p.Username, &p.Name); e != nil {
+			return out, e
+		}
+		out = append(out, p)
+	}
+	return out, rows.Err()
+}
+
 type CourseInput struct {
 	RequestID      string `json:"requestId"`
 	Code           string `json:"code"`
@@ -37,18 +75,22 @@ type CourseInput struct {
 	SessionMinutes int    `json:"sessionMinutes"`
 	TotalMinutes   int    `json:"totalMinutes"`
 	Fee            int64  `json:"fee"`
+	SessionCount   int    `json:"sessionCount"`
+	SessionFee     int64  `json:"sessionFee"`
 }
 type Course struct {
-	ID         string `json:"id"`
-	OfferingID string `json:"offeringId"`
-	Code       string `json:"code"`
-	Title      string `json:"title"`
-	Teacher    string `json:"teacher"`
-	StartsOn   string `json:"startsOn"`
-	EndsOn     string `json:"endsOn"`
-	Capacity   int    `json:"capacity"`
-	Students   int    `json:"students"`
-	Fee        int64  `json:"fee"`
+	ID           string `json:"id"`
+	OfferingID   string `json:"offeringId"`
+	Code         string `json:"code"`
+	Title        string `json:"title"`
+	Teacher      string `json:"teacher"`
+	StartsOn     string `json:"startsOn"`
+	EndsOn       string `json:"endsOn"`
+	Capacity     int    `json:"capacity"`
+	Students     int    `json:"students"`
+	Fee          int64  `json:"fee"`
+	SessionCount int    `json:"sessionCount"`
+	SessionFee   int64  `json:"sessionFee"`
 }
 type EnrollmentInput struct {
 	RequestID string `json:"requestId"`
@@ -72,7 +114,8 @@ func (v CourseInput) valid() bool {
 		validDate(v.StartsOn) && validDate(v.EndsOn) && v.StartsOn < v.EndsOn &&
 		v.Capacity >= 1 && v.Capacity <= 10000 && v.SessionMinutes >= 30 && v.SessionMinutes <= 240 &&
 		v.TotalMinutes >= v.SessionMinutes && v.TotalMinutes <= 100000 &&
-		v.Fee >= 10 && v.Fee <= 9000000000000000 && v.Fee%10 == 0
+		v.SessionCount >= 1 && v.SessionCount <= 10000 && v.SessionFee >= 10 && v.SessionFee%10 == 0 &&
+		v.SessionFee <= 9000000000000000/int64(v.SessionCount) && v.Fee == int64(v.SessionCount)*v.SessionFee
 }
 func mapError(e error) error {
 	if errors.Is(e, sql.ErrNoRows) {
@@ -98,13 +141,13 @@ func requireAcademy(ctx context.Context, tx *sql.Tx, h []byte, c, permission str
 }
 func courseQuery() string {
 	return `SELECT ac.id::text,ac.offering_id::text,ac.code,ac.title,a.display_name,ac.starts_on::text,ac.ends_on::text,ac.capacity,ac.fee,
- (SELECT count(*) FROM student_enrollments e WHERE e.center=ac.center AND e.year_id=ac.year_id AND e.deleted_at IS NULL)::int
+ (SELECT count(*) FROM student_enrollments e WHERE e.center=ac.center AND e.year_id=ac.year_id AND e.deleted_at IS NULL)::int,ac.session_count,ac.session_fee
  FROM academy_courses ac JOIN education_offering_instructors oi ON oi.center=ac.center AND oi.offering_id=ac.offering_id
  JOIN education_instructors i ON i.center=oi.center AND i.id=oi.instructor_id JOIN accounts a ON a.id=i.account_id`
 }
 func scanCourse(row *sql.Row) (Course, error) {
 	var v Course
-	e := row.Scan(&v.ID, &v.OfferingID, &v.Code, &v.Title, &v.Teacher, &v.StartsOn, &v.EndsOn, &v.Capacity, &v.Fee, &v.Students)
+	e := row.Scan(&v.ID, &v.OfferingID, &v.Code, &v.Title, &v.Teacher, &v.StartsOn, &v.EndsOn, &v.Capacity, &v.Fee, &v.Students, &v.SessionCount, &v.SessionFee)
 	return v, mapError(e)
 }
 func (s Store) Courses(ctx context.Context, h []byte, c string) ([]Course, error) {
@@ -124,7 +167,7 @@ func (s Store) Courses(ctx context.Context, h []byte, c string) ([]Course, error
 	defer rows.Close()
 	for rows.Next() {
 		var v Course
-		if e = rows.Scan(&v.ID, &v.OfferingID, &v.Code, &v.Title, &v.Teacher, &v.StartsOn, &v.EndsOn, &v.Capacity, &v.Fee, &v.Students); e != nil {
+		if e = rows.Scan(&v.ID, &v.OfferingID, &v.Code, &v.Title, &v.Teacher, &v.StartsOn, &v.EndsOn, &v.Capacity, &v.Fee, &v.Students, &v.SessionCount, &v.SessionFee); e != nil {
 			return out, e
 		}
 		out = append(out, v)
@@ -136,6 +179,9 @@ func (s Store) Create(ctx context.Context, h []byte, c string, v CourseInput) (C
 	v.Code = normalized(v.Code)
 	v.Title = normalized(v.Title)
 	v.Teacher = normalized(v.Teacher)
+	if v.SessionCount == 0 && v.SessionFee == 0 && v.Fee > 0 {
+		v.SessionCount, v.SessionFee = 1, v.Fee
+	}
 	if !v.valid() {
 		return out, Invalid
 	}
@@ -232,7 +278,7 @@ func (s Store) Create(ctx context.Context, h []byte, c string, v CourseInput) (C
 	if e != nil {
 		return out, mapError(e)
 	}
-	e = tx.QueryRowContext(ctx, `INSERT INTO academy_courses(center,code,title,year_id,offering_id,session_plan_id,fee,starts_on,ends_on,capacity) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id::text`, c, v.Code, v.Title, year, off, plan, v.Fee, v.StartsOn, v.EndsOn, v.Capacity).Scan(&id)
+	e = tx.QueryRowContext(ctx, `INSERT INTO academy_courses(center,code,title,year_id,offering_id,session_plan_id,fee,starts_on,ends_on,capacity,session_count,session_fee) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id::text`, c, v.Code, v.Title, year, off, plan, v.Fee, v.StartsOn, v.EndsOn, v.Capacity, v.SessionCount, v.SessionFee).Scan(&id)
 	if e != nil {
 		return out, mapError(e)
 	}
@@ -246,16 +292,93 @@ func (s Store) Create(ctx context.Context, h []byte, c string, v CourseInput) (C
 	return out, mapError(tx.Commit())
 }
 func (s Store) Enroll(ctx context.Context, h []byte, c, id string, v EnrollmentInput) (Enrollment, error) {
-	out := Enrollment{}
-	v.Student = normalized(v.Student)
-	if !uuid.MatchString(id) || !uuid.MatchString(v.RequestID) || v.Student == "" || v.Discount < 0 || v.Discount%10 != 0 {
+	tx, e := s.DB.BeginTx(ctx, nil)
+	if e != nil {
+		return Enrollment{}, e
+	}
+	defer tx.Rollback()
+	out, e := s.enrollTx(ctx, tx, h, c, id, v)
+	if e != nil {
+		return out, e
+	}
+	return out, mapError(tx.Commit())
+}
+
+type BulkEnrollmentInput struct {
+	RequestID string   `json:"requestId"`
+	Students  []string `json:"students"`
+	Discount  int64    `json:"discount"`
+}
+
+func (s Store) EnrollMany(ctx context.Context, h []byte, c, id string, v BulkEnrollmentInput) ([]Enrollment, error) {
+	out := []Enrollment{}
+	if !uuid.MatchString(v.RequestID) || len(v.Students) == 0 || len(v.Students) > 100 {
 		return out, Invalid
 	}
+	seen := map[string]bool{}
+	for i, user := range v.Students {
+		user = normalized(user)
+		if user == "" || seen[user] {
+			return out, Invalid
+		}
+		seen[user] = true
+		v.Students[i] = user
+	}
+	sort.Strings(v.Students)
 	tx, e := s.DB.BeginTx(ctx, nil)
 	if e != nil {
 		return out, e
 	}
 	defer tx.Rollback()
+	a, e := requireAcademy(ctx, tx, h, c, "enrollment.manage")
+	if e != nil {
+		return out, e
+	}
+	if _, e = requireAcademy(ctx, tx, h, c, "tuition.manage"); e != nil {
+		return out, e
+	}
+	if _, e = tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, c+":academy:bulk:"+v.RequestID); e != nil {
+		return out, e
+	}
+	hash := fingerprint(struct {
+		Course string
+		Input  BulkEnrollmentInput
+	}{id, v})
+	var previous []byte
+	e = tx.QueryRowContext(ctx, `SELECT fingerprint FROM academy_bulk_enrollment_requests WHERE center=$1 AND actor_id=$2 AND request_id=$3`, c, a.ID, v.RequestID).Scan(&previous)
+	if e == nil && string(previous) != string(hash) {
+		return out, Conflict
+	}
+	if e != nil && e != sql.ErrNoRows {
+		return out, e
+	}
+	newBatch := e == sql.ErrNoRows
+	for _, user := range v.Students {
+		// Stable per-student request identifiers make a retried batch idempotent.
+		var requestID string
+		e = tx.QueryRowContext(ctx, `SELECT (substr(encode(digest($1,'sha256'),'hex'),1,8)||'-'||substr(encode(digest($1,'sha256'),'hex'),9,4)||'-4'||substr(encode(digest($1,'sha256'),'hex'),14,3)||'-8'||substr(encode(digest($1,'sha256'),'hex'),18,3)||'-'||substr(encode(digest($1,'sha256'),'hex'),21,12))`, v.RequestID+":"+user).Scan(&requestID)
+		if e != nil {
+			return out, e
+		}
+		item, err := s.enrollTx(ctx, tx, h, c, id, EnrollmentInput{RequestID: requestID, Student: user, Discount: v.Discount})
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, item)
+	}
+	if newBatch {
+		if _, e = tx.ExecContext(ctx, `INSERT INTO academy_bulk_enrollment_requests(center,actor_id,request_id,course_id,fingerprint) VALUES($1,$2,$3,$4,$5)`, c, a.ID, v.RequestID, id, hash); e != nil {
+			return nil, mapError(e)
+		}
+	}
+	return out, mapError(tx.Commit())
+}
+func (s Store) enrollTx(ctx context.Context, tx *sql.Tx, h []byte, c, id string, v EnrollmentInput) (Enrollment, error) {
+	out := Enrollment{}
+	v.Student = normalized(v.Student)
+	if !uuid.MatchString(id) || !uuid.MatchString(v.RequestID) || v.Student == "" || v.Discount < 0 || v.Discount%10 != 0 {
+		return out, Invalid
+	}
 	a, e := requireAcademy(ctx, tx, h, c, "enrollment.manage")
 	if e != nil {
 		return out, e
@@ -334,7 +457,7 @@ func (s Store) Enroll(ctx context.Context, h []byte, c, id string, v EnrollmentI
 	out.Name = name
 	out.Fee = fee
 	out.Discount = v.Discount
-	return out, mapError(tx.Commit())
+	return out, nil
 }
 func (s Store) enrollment(ctx context.Context, tx *sql.Tx, c, id string) (Enrollment, error) {
 	v := Enrollment{}

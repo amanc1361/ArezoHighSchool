@@ -235,7 +235,7 @@ func (s Service) Apply(ctx context.Context, h []byte, c, code, key, action strin
 		return dbError(e)
 	}
 	if code == "members" {
-		_, e = tx.ExecContext(ctx, "DELETE FROM sessions WHERE center=$1 AND account_id=(SELECT id FROM accounts WHERE username=$2)", c, key)
+		_, e = tx.ExecContext(ctx, "DELETE FROM sessions WHERE center=$1 AND account_id=(SELECT account_id FROM memberships WHERE center=$1 AND username=$2)", c, key)
 	}
 	if code == "invitations" {
 		_, e = tx.ExecContext(ctx, "UPDATE otp_requests SET used=true WHERE center=$1 AND mobile=$2 AND purpose='activate' AND NOT used", c, key)
