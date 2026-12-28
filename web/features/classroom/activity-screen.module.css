@@ -177,3 +177,13 @@
     margin: 4px 0 0;
   }
 }
+
+/* Area C professional compact redo */
+@media screen {
+  .activity.activity { display:grid; gap:12px; font-size:14px; color:var(--text); }
+  .activity.activity h2 { font-size:16px; font-weight:700; margin:0 0 8px; }
+  .activity.activity :is(button,input,select) { min-height:44px; font-size:14px; }
+  .activity.activity :is(input,select) { height:44px; border:1px solid var(--border); border-radius:10px; padding:0 12px; background:var(--surface); }
+  .activity.activity .loading { padding:16px; font-size:14px; color:var(--secondary); }
+  .activity.activity .history summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-size:14px; font-weight:700; }
+}

@@ -1,0 +1,74 @@
+/* Public Arezo/Mahour final harmonization layer (imported last).
+   Brand artwork, colors and content are preserved; sections are compact,
+   aligned to one 1200px grid, controls share one 44px height, elevation is
+   border-only. Mobile gutter is 16px per side. */
+@media screen {
+  body:has(.brand-entry), body:has(.public-branded) { font-size: 14px; }
+  .public-branded .brand-menu-bar { block-size: 52px; }
+  .public-branded .brand-menu-toggle { min-block-size: 44px; border-radius: 10px; }
+  .public-branded .brand-menu-panel a { min-block-size: 44px; border-radius: 8px; font-size: 14px; }
+  .public-branded :is(.btn, button, .pill) {
+    min-height: 44px;
+    border-radius: 10px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    line-height: 1.4;
+  }
+  .public-branded .pill { border-radius: 999px; }
+  .public-branded :is(input, select):not([type="checkbox"]):not([type="radio"]) {
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding-inline: 12px;
+    background: var(--surface);
+  }
+  .public-branded textarea {
+    min-height: 96px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+  }
+  .public-branded label:has(> :is(input, select, textarea)) { display: grid; gap: 6px; align-content: start; }
+  .public-branded :is(.card, .artcard, .dark-panel, .stage, dialog) {
+    border-radius: 16px;
+    box-shadow: none;
+  }
+  .public-branded .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .public-branded .actions > :is(.btn, button, a) { min-height: 44px; }
+  .public-branded .filters { align-items: center; }
+  .public-branded .filters > * { min-height: 44px; }
+  .public-branded .brand-quick-links { gap: 8px; align-items: center; }
+  .public-branded .brand-quick-links a {
+    min-block-size: 44px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+  }
+  .public-branded .brand-quick-links a::before { content: none; }
+  /* Footer artwork kept, sized to the compact bar instead of a tall block. */
+  .public-branded .brand-footer { min-block-size: 88px; }
+  .public-branded .brand-footer-logo img { inline-size: auto; block-size: 72px; }
+  .public-branded .brand-footer-mahour .brand-footer-logo img { inline-size: auto; block-size: 64px; }
+  .public-branded .brand-footer-copy img { block-size: auto; max-block-size: 48px; object-fit: contain; }
+  .public-branded.school-site-footer, .public-branded .school-site-footer { min-block-size: 0; }
+  .public-branded .school-site-footer .brand-footer-logo img { block-size: 56px; }
+  .public-branded .brand-document-content > :is(.inner, .wrap) { margin-inline: auto; }
+  .public-branded .preview-notice { padding: 8px 16px; font-size: 12.5px; }
+
+  @media (max-width: 750px) {
+    .public-branded { --brand-grid-gutter: 32px; }
+    .public-branded :is(.wrap, .inner) { width: calc(100% - 32px); }
+    .public-branded .brand-footer { min-block-size: 64px; }
+    .public-branded .brand-footer-logo img { block-size: 48px; }
+    .public-branded .brand-footer-mahour .brand-footer-logo img { block-size: 44px; }
+    .public-branded .school-site-footer { padding-block: 16px; }
+    .public-branded :is(input, select, textarea) { font-size: 16px; }
+    .brand-entry { padding: 24px 16px; }
+    .brand-entry-options { gap: 16px; }
+  }
+}
+@media print {
+  .public-branded .brand-menu-bar, .public-branded .brand-quick-links { display: none !important; }
+}

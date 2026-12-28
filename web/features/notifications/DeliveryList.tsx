@@ -284,9 +284,10 @@ export function DeliveryList({
                   P(1);
                 }}
               >
-                <option value="">هر دو کانال</option>
+                <option value="">همهٔ کانال‌ها</option>
                 <option value="inapp">داخل برنامه</option>
                 <option value="sms">پیامک</option>
+                <option value="push">پوش</option>
               </select>
             </label>
           </div>
@@ -369,7 +370,7 @@ export function DeliveryList({
                   )}
                   <p className={styles.muted}>
                     {item.eventTitle} ·{" "}
-                    {item.channel === "sms" ? "پیامک" : "داخل برنامه"} ·{" "}
+                    {item.channel === "sms" ? "پیامک" : item.channel === "push" ? "پوش" : "داخل برنامه"} ·{" "}
                     {date(item.updatedAt)}
                   </p>
                   {admin ? (

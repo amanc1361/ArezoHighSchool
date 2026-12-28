@@ -10,6 +10,7 @@ import {
 import { ContactDetails } from "./ContactDetails";
 import { Contact } from "./Contact";
 import { Icon, type IconName } from "./Icon";
+import { HeroSlider, HomeSections } from "./HomeSections";
 type Card = [string, string, string, string?, IconName?];
 function Cards({ rows,brand }: { rows: Card[];brand:Brand }) {
   return (
@@ -119,6 +120,8 @@ export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];c
           <div className="wrap">
             <Showcase />
           </div>
+          <div className="inner section"><HeroSlider content={content} /></div>
+          <HomeSections content={content} />
           <section className="inner section">
             <h2>{content.texts.copy53.value}</h2>
             <Cards brand={brand}
@@ -183,12 +186,9 @@ export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];c
           description={content.texts.copy66.value}
         >
           <Cards brand={brand}
-            rows={events.map((e, i) => [
-              e.title,
-              e.description,
-              "/arezo/event/" + i,
-              i === 0 ? "tint" : "",
-            ])}
+            rows={(content.news?.filter((x) => x.published).length
+              ? content.news.filter((x) => x.published).map((x, i) => [x.title, (x.date ? x.date + " · " : "") + x.description, x.href || "/arezo/news", i === 0 ? "tint" : ""] as Card)
+              : events.map((e, i) => [e.title, e.description, "/arezo/event/" + i, i === 0 ? "tint" : ""] as Card))}
           />
         </Page>
       );

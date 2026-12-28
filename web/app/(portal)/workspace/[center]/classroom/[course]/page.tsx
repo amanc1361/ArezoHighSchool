@@ -11,7 +11,7 @@ export default async function Page({
     <Shell
       compact
       center={center}
-      title="میزکار درس"
+      title="درس من"
       description="فعالیت‌های آموزشی و جلسات همین ارائهٔ درس"
       back={{ href: base(center), label: "فهرست درس‌ها" }}
     >

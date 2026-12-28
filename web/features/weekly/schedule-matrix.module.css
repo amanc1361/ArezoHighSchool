@@ -276,3 +276,11 @@
   color: var(--secondary);
   font-size: 0.7rem;
 }
+
+/* Area C professional compact redo */
+@media screen {
+  .matrix.matrix { border:1px solid var(--border); border-radius:16px; overflow:auto; background:var(--surface); font-size:12.5px; }
+  .matrix.matrix :is(th,td) { padding:4px; border-block-end:1px solid var(--border); border-inline-end:1px solid var(--border); vertical-align:top; }
+  .matrix.matrix th { background:var(--canvas); color:var(--secondary); font-weight:700; padding:8px; }
+  .matrix.matrix button { min-height:56px; inline-size:100%; border-radius:10px; font-size:12.5px; line-height:1.6; box-shadow:none; }
+}

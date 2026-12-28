@@ -25,7 +25,7 @@ export default async function PrintPage({
       >
         ← بازگشت به نسخهٔ منتشرشده
       </Link>
-      <PrintSchedule document={data} />
+      <PrintSchedule document={data} center={center} />
     </>
   );
 }

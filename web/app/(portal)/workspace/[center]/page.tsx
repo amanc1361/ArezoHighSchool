@@ -57,13 +57,13 @@ export default async function WorkspacePage({ params }: {
 
   const management = ["admin", "deputy"].includes(workspace.role);
   const showSchoolDay = management && entries.some((item) => item.href.endsWith("/attendance/daily"));
-  const dailyStaff = workspace.role !== "student" && workspace.role !== "guardian" && (entries.some((e) => e.href.endsWith("/attendance")) || entries.some((e) => e.href.endsWith("/classroom")));
+  const dailyStaff = !management && workspace.role !== "student" && workspace.role !== "guardian" && (entries.some((e) => e.href.endsWith("/attendance")) || entries.some((e) => e.href.endsWith("/classroom")));
   const dailyStudent = workspace.role === "student";
   return (
     <div className={management ? "dashboard school-home" : "dashboard"}>
       <PageHeader
-        title={workspace.role === "admin" ? "پیشخوان مدیریت" : "میز کار " + workspace.roleTitle}
-        description={management ? workspace.name + "، خوش آمدید" : "سلام " + workspace.name + "، به " + workspace.center.title + " خوش آمدید."}
+        title={management ? "امروز مدرسه در یک نگاه" : "سلام " + workspace.name.split(" ")[0]}
+        description={(() => { const parts = new Intl.DateTimeFormat("fa-IR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Tehran" }).formatToParts(new Date()); const get = (t: string) => parts.find((part) => part.type === t)?.value ?? ""; return `${get("weekday")} ${get("day")} ${get("month")} ${get("year")} · ${workspace.center.title}`; })()}
       />
       {showSchoolDay && <Suspense fallback={<p role="status">دریافت گزارش امروز مدرسه…</p>}>
         <SchoolDay center={center} deputy={workspace.role === "deputy"} />

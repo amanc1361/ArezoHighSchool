@@ -16,6 +16,7 @@ type Store struct {
 	Center string
 	DB     *sql.DB
 	Sender Sender
+	Push   *PushClient
 }
 
 func (s Store) admin(ctx context.Context, h []byte, c string) (*sql.Tx, access.Actor, error) {

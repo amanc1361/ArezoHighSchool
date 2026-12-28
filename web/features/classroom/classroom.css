@@ -583,3 +583,117 @@
 @media screen and (max-width: 640px) {
   .learning-form .learning-draft-actions { position: sticky; inset-block-end: calc(80px + env(safe-area-inset-bottom)); z-index: 2; background: var(--surface); padding-block: .5rem; border-block-start: 1px solid var(--border); }
 }
+
+/* Design: plain course heading, chip tabs, compact search */
+@media screen {
+  .learning-page .learning-course-heading { background: transparent; border: 0; box-shadow: none; padding: 0; text-align: start; }
+  .learning-page .learning-badge { display: none; }
+  .learning-page .learning-tabs { background: transparent; border: 0; box-shadow: none; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .learning-page .learning-toolbar, .learning-page .learning-search { background: transparent; border: 0; box-shadow: none; padding: 0; }
+  .learning-page .learning-search { display: flex; gap: 8px; align-items: center; }
+  .learning-page .learning-search > label { flex: 1; font-size: 0; }
+  .learning-page .learning-search input { width: 100%; min-height: 52px; border-radius: 16px; font-size: 1rem; }
+  .learning-page .learning-search button { flex: none; min-height: 52px; border-radius: 16px; padding-inline: 22px; }
+}
+@media screen {
+  .learning-page .learning-toolbar { display: block; }
+  .learning-page form.learning-search { background: transparent; border: 0; box-shadow: none; padding: 0; }
+}
+@media screen {
+  .learning-page nav.learning-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; }
+  .learning-page nav.learning-tabs button { flex: 0 0 auto; }
+}
+
+/* Stage 3: submission review, aligned */
+@media screen {
+  .review-progress { background: var(--canvas); border-radius: 20px; padding: 16px 18px; margin-block: 12px; }
+  .review-progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .review-progress-head span { color: var(--action); font-weight: 800; white-space: nowrap; }
+  .review-progress progress { width: 100%; height: 12px; margin-top: 12px; accent-color: var(--action); }
+  .learning-page .review-section .learning-primary { display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 999px; font-weight: 800; text-decoration: none; }
+  .learning-page .review-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 12px; }
+  .review-avatar { grid-row: 1 / span 2; width: 48px; height: 48px; border-radius: 50%; background: var(--selected); color: var(--action); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; }
+  .review-pill { background: #fff4cc; color: #8a6d00; border-radius: 999px; padding: 4px 12px; font-size: .8rem; font-weight: 800; white-space: nowrap; }
+  .review-pill-done { background: #e4f3e8; color: #1e7a3c; }
+  .learning-page .review-row .learning-link { display: inline-flex; align-items: center; height: 48px; }
+  .learning-page .learning-actions { display: flex; gap: 10px; align-items: stretch; }
+  .learning-page .learning-actions > :is(button, a) { flex: 1; height: 54px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-weight: 800; }
+}
+
+/* Area C professional compact redo */
+@media screen {
+ .workspace-shell .classroom-shell { font-size:14px; color:var(--text); }
+ .workspace-shell .classroom-shell .workspace-page-heading { margin:0 0 12px; }
+ .workspace-shell .classroom-shell .workspace-page-heading h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+ .workspace-shell .classroom-shell .workspace-page-heading p { font-size:12.5px; color:var(--secondary); margin:4px 0 0; }
+ .workspace-shell .classroom-shell :is(button,.button) { min-height:44px; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; line-height:1.5; box-shadow:none; }
+ .workspace-shell .classroom-shell :is(input,select):not([type=checkbox]):not([type=radio]) { height:44px; min-height:44px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); padding:0 12px; font-size:14px; box-shadow:none; }
+ .workspace-shell .classroom-shell textarea { border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); padding:12px; font-size:14px; box-shadow:none; }
+ .workspace-shell .classroom-shell :is(input,select,textarea):focus-visible { outline:2px solid var(--action); outline-offset:1px; border-color:var(--action); }
+ .workspace-shell .classroom-shell label { font-size:12.5px; color:var(--secondary); gap:4px; }
+ .workspace-shell .classroom-shell h2 { font-size:16px; font-weight:700; line-height:1.6; color:var(--text); }
+ .workspace-shell .classroom-shell h3 { font-size:14px; font-weight:700; line-height:1.6; color:var(--text); }
+ .workspace-shell .classroom-shell small { font-size:12.5px; color:var(--secondary); }
+
+ .workspace-shell .classroom-shell .learning-page { display:grid; gap:12px; font-size:14px; }
+ .workspace-shell .classroom-shell :is(.learning-card,.learning-course-heading) { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:16px; }
+ .workspace-shell .classroom-shell .learning-course-heading h2 { font-size:16px; font-weight:700; margin:0; }
+ .workspace-shell .classroom-shell .learning-eyebrow { font-size:12.5px; font-weight:700; color:var(--action); }
+ .workspace-shell .classroom-shell .learning-badge { border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:700; white-space:nowrap; }
+ .workspace-shell .classroom-shell .learning-body-text { font-size:14px; line-height:1.9; color:var(--text); }
+ .workspace-shell .classroom-shell .learning-hint { font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .classroom-shell :is(.learning-error,.learning-notice) { border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:12px 16px; font-size:14px; margin:0; }
+ .workspace-shell .classroom-shell .learning-empty { border:1px dashed var(--border); border-radius:16px; box-shadow:none; padding:24px 16px; font-size:14px; color:var(--secondary); text-align:center; }
+ .workspace-shell .classroom-shell nav.learning-tabs { display:flex; flex-wrap:nowrap; gap:8px; overflow-x:auto; padding-block-end:4px; border:0; background:transparent; }
+ .workspace-shell .classroom-shell nav.learning-tabs :is(button,a) { height:44px; min-height:44px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:999px; background:var(--surface); color:var(--secondary); padding:0 16px; font-size:14px; font-weight:700; text-decoration:none; box-shadow:none; }
+ .workspace-shell .classroom-shell nav.learning-tabs :is(button,a)[aria-pressed=true], .workspace-shell .classroom-shell nav.learning-tabs :is(button,a)[aria-current] { background:var(--action); border-color:var(--action); color:var(--surface); }
+ .workspace-shell .classroom-shell .learning-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+ .workspace-shell .classroom-shell .learning-toolbar > * { min-height:44px; }
+ .workspace-shell .classroom-shell form.learning-search { display:flex; gap:8px; align-items:center; background:transparent; border:0; box-shadow:none; padding:0; }
+ .workspace-shell .classroom-shell .learning-search input { height:44px; min-height:44px; border-radius:10px; font-size:14px; }
+ .workspace-shell .classroom-shell .learning-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+ .workspace-shell .classroom-shell .learning-actions > :is(button,a) { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; }
+ .workspace-shell .classroom-shell .learning-link { min-height:44px; display:inline-flex; align-items:center; font-size:14px; font-weight:700; color:var(--action); }
+ .workspace-shell .classroom-shell .learning-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:0; margin:12px 0 0; border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+ .workspace-shell .classroom-shell .learning-metrics > div { padding:8px 16px; min-height:56px; display:grid; align-content:center; gap:0; }
+ .workspace-shell .classroom-shell .learning-metrics > div + div { border-inline-start:1px solid var(--border); }
+ .workspace-shell .classroom-shell .learning-metrics dt { font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .classroom-shell .learning-metrics dd { margin:0; font-size:14px; font-weight:700; }
+ .workspace-shell .classroom-shell .learning-form { display:grid; gap:12px; }
+ .workspace-shell .classroom-shell .learning-form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+ .workspace-shell .classroom-shell .learning-event { min-height:56px; padding:8px 0; border-block-start:1px solid var(--border); font-size:14px; }
+ .workspace-shell .classroom-shell .learning-submission { min-height:56px; padding:8px 0; border-block-start:1px solid var(--border); font-size:14px; }
+ .workspace-shell .classroom-shell .review-progress { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:12px 16px; margin:12px 0; }
+ .workspace-shell .classroom-shell .review-progress progress { inline-size:100%; block-size:8px; margin-block-start:8px; accent-color:var(--action); }
+ .workspace-shell .classroom-shell .review-row { min-height:64px; padding:8px 0; }
+ .workspace-shell .classroom-shell .review-avatar { inline-size:36px; block-size:36px; font-size:14px; }
+ .workspace-shell .classroom-shell .course-hero { background:var(--surface); border:1px solid var(--border); border-inline-start:4px solid var(--highlight); border-radius:16px; box-shadow:none; padding:16px; display:grid; gap:8px; }
+ .workspace-shell .classroom-shell .course-hero h3 { font-size:16px; font-weight:700; margin:0; }
+ .workspace-shell .classroom-shell .course-hero-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; }
+ .workspace-shell .classroom-shell .course-hero-meta { font-size:12.5px; color:var(--secondary); display:grid; }
+ .workspace-shell .classroom-shell .course-hero-button { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; background:var(--action); color:var(--surface); padding:0 20px; font-size:14px; font-weight:700; text-decoration:none; }
+ @media (max-width:750px) {
+   .workspace-shell .classroom-shell :is(.learning-card,.learning-course-heading,.course-hero) { padding:14px; }
+   .workspace-shell .classroom-shell .learning-actions > :is(button,a) { flex:1 1 auto; }
+   .workspace-shell .classroom-shell .learning-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ }
+
+}
+
+/* Area C supplement: results, files, forms */
+@media screen {
+  .workspace-shell .classroom-shell .learning-result-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+  .workspace-shell .classroom-shell .learning-result-cards > * { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:16px; display:grid; gap:4px; }
+  .workspace-shell .classroom-shell .learning-score, .workspace-shell .classroom-shell .learning-result-score { font-size:24px; font-weight:700; color:var(--action); font-variant-numeric:tabular-nums; }
+  .workspace-shell .classroom-shell .learning-table-wrap { border:1px solid var(--border); border-radius:16px; overflow:auto; background:var(--surface); }
+  .workspace-shell .classroom-shell .learning-table-wrap table { inline-size:100%; border-collapse:separate; border-spacing:0; font-size:14px; font-variant-numeric:tabular-nums; }
+  .workspace-shell .classroom-shell .learning-table-wrap :is(th,td) { padding:8px 12px; border-block-end:1px solid var(--border); vertical-align:middle; text-align:start; }
+  .workspace-shell .classroom-shell .learning-table-wrap th { background:var(--canvas); font-size:12.5px; font-weight:700; color:var(--secondary); }
+  .workspace-shell .classroom-shell :is(.learning-files,.learning-upload,.learning-confirm) { border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:16px; display:grid; gap:12px; background:var(--surface); }
+  .workspace-shell .classroom-shell .learning-check { min-height:44px; display:flex; align-items:center; gap:8px; font-size:14px; color:var(--text); cursor:pointer; }
+  .workspace-shell .classroom-shell .learning-check input { inline-size:20px; block-size:20px; accent-color:var(--action); flex:none; }
+  .workspace-shell .classroom-shell :is(.learning-draft-actions,.learning-more) { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .workspace-shell .classroom-shell :is(.learning-draft-actions,.learning-more) :is(button,a) { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; }
+  .workspace-shell .classroom-shell .learning-file-trigger { min-height:44px; display:inline-flex; align-items:center; border:1px solid var(--border); border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; color:var(--action); cursor:pointer; }
+  @media (max-width:750px) { .workspace-shell .classroom-shell :is(.learning-files,.learning-upload,.learning-confirm) { padding:14px; } .workspace-shell .classroom-shell .learning-result-cards > * { padding:14px; } }
+}

@@ -4,6 +4,9 @@ x-backend: &backend
     SMS_MASTER_KEY: ${SMS_MASTER_KEY:?generate a base64 32 byte master key in .env}
     SMS_ADMIN_USERNAME: ${SMS_ADMIN_USERNAME:-manager}
     SMS_LOCAL: ${SMS_LOCAL:-false}
+    VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+    VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+    VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@localhost}
     DATABASE_URL: postgres://arezo:${DB_PASSWORD:?copy .env.example to .env}@db/arezo?sslmode=disable
 services:
   db:

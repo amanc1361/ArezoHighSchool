@@ -33,7 +33,7 @@ export default async function Page({
     ? Math.min(100000, Math.max(1, Number(value("page"))))
     : 1;
   return (
-    <section>
+    <section className="report-page">
       <PageHeader
         title="نمای تجمیعی حضور"
         description="پیگیری غیبت، تأخیر و دفترهای نهایی‌نشده در محدودهٔ اختیار شما"

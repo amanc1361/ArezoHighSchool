@@ -22,10 +22,10 @@ export function StudentRow({
   onChange: (patch: Partial<Mark>) => void;
 }) {
   return (
-    <li className={styles.student}>
+    <li className={styles.student} data-status={student.status}>
       <div className={styles.name}>
-        <span aria-hidden="true">{number.toLocaleString("fa")}</span>
-        <strong>{student.name}</strong>
+        <span aria-hidden="true" className="attendance-avatar">{student.name.charAt(0)}</span>
+        <span className="attendance-student-name"><strong>{student.name}</strong><small>شمارهٔ {number.toLocaleString("fa")}</small></span>
         {!readOnly && <input type="checkbox" aria-label={"انتخاب " + student.name} checked={selected} disabled={!editable} onChange={(e) => onSelect(e.target.checked)} />}
       </div>
       {readOnly ? (

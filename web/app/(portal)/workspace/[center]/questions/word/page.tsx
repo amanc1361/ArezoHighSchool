@@ -14,7 +14,7 @@ export default async function Page({
   )
     return <p>اختیار بانک سؤال را ندارید.</p>;
   return (
-    <section className="stack">
+    <section className="stack question-word-page">
       <PageHeader
         title="ورود سؤال از متن و Word"
         description="استخراج و بازبینی سؤال و کلید، سپس ثبت در بانک سؤال"

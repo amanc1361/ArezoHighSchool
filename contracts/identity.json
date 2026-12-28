@@ -102,6 +102,15 @@
           },
           "hasFamilyLinks": {
             "type": "boolean"
+          },
+          "hasAvatar": {
+            "type": "boolean"
+          },
+          "avatarVersion": {
+            "type": "integer"
+          },
+          "density": {
+            "type": "string"
           }
         }
       },
@@ -155,6 +164,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "mobile": {
+            "type": "string"
           }
         },
         "required": [
@@ -194,6 +206,9 @@
             "items": {
               "$ref": "#/components/schemas/Decision"
             }
+          },
+          "mobile": {
+            "type": "string"
           }
         },
         "required": [
@@ -7831,7 +7846,8 @@
             "type": "object",
             "required": [
               "classId",
-              "instructorIds"
+              "instructorIds",
+              "studentIds"
             ],
             "properties": {
               "classId": {
@@ -7844,16 +7860,39 @@
                   "type": "string",
                   "format": "uuid"
                 }
+              },
+              "studentIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             }
           }
         ]
       },
+      "PrintStudent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "PrintDocument": {
         "type": "object",
         "required": [
           "publication",
-          "sessions"
+          "sessions",
+          "students"
         ],
         "properties": {
           "publication": {
@@ -7863,6 +7902,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PrintSession"
+            }
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrintStudent"
             }
           }
         }
@@ -9676,6 +9721,7 @@
         "type": "object",
         "required": [
           "id",
+          "offeringId",
           "courseTitle",
           "classTitle",
           "title",
@@ -9698,6 +9744,9 @@
         ],
         "properties": {
           "id": {
+            "type": "string"
+          },
+          "offeringId": {
             "type": "string"
           },
           "courseTitle": {
@@ -9760,6 +9809,45 @@
           }
         }
       },
+      "ReportCourseStanding": {
+        "type": "object",
+        "required": [
+          "offeringId",
+          "courseTitle",
+          "classTitle",
+          "average",
+          "classAverage",
+          "rank",
+          "classSize",
+          "scored"
+        ],
+        "properties": {
+          "offeringId": {
+            "type": "string"
+          },
+          "courseTitle": {
+            "type": "string"
+          },
+          "classTitle": {
+            "type": "string"
+          },
+          "average": {
+            "type": "number"
+          },
+          "classAverage": {
+            "type": "number"
+          },
+          "rank": {
+            "type": "integer"
+          },
+          "classSize": {
+            "type": "integer"
+          },
+          "scored": {
+            "type": "integer"
+          }
+        }
+      },
       "ReportLearningSummary": {
         "type": "object",
         "required": [
@@ -9815,7 +9903,8 @@
           "summary",
           "rows",
           "checkedAt",
-          "labels"
+          "labels",
+          "standings"
         ],
         "properties": {
           "authority": {
@@ -9858,6 +9947,12 @@
           },
           "labels": {
             "$ref": "#/components/schemas/ReportLabels"
+          },
+          "standings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportCourseStanding"
+            }
           }
         }
       },
@@ -15629,6 +15724,137 @@
           "value"
         ],
         "additionalProperties": false
+      },
+      "ExamScheduleInput": {
+        "type": "object",
+        "required": [
+          "term",
+          "subject",
+          "classLabel",
+          "examDate",
+          "startMinute",
+          "duration",
+          "room",
+          "note"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "enum": [
+              "first",
+              "second",
+              "shahrivar"
+            ]
+          },
+          "subject": {
+            "type": "string"
+          },
+          "classLabel": {
+            "type": "string"
+          },
+          "examDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startMinute": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1439
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "room": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "ExamScheduleItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "term",
+          "subject",
+          "classLabel",
+          "examDate",
+          "startMinute",
+          "duration",
+          "room",
+          "note"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "first",
+              "second",
+              "shahrivar"
+            ]
+          },
+          "subject": {
+            "type": "string"
+          },
+          "classLabel": {
+            "type": "string"
+          },
+          "examDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startMinute": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1439
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "room": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "ExamScheduleWorkspace": {
+        "type": "object",
+        "required": [
+          "manager",
+          "centerTitle",
+          "classes",
+          "items"
+        ],
+        "properties": {
+          "manager": {
+            "type": "boolean"
+          },
+          "centerTitle": {
+            "type": "string"
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamScheduleItem"
+            }
+          }
+        }
       }
     },
     "responses": {
@@ -25196,7 +25422,9 @@
             "name": "center",
             "in": "path",
             "required": true,
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -25206,10 +25434,17 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "text": { "type": "string", "maxLength": 2097152 },
-                  "source": { "type": "string" }
+                  "text": {
+                    "type": "string",
+                    "maxLength": 2097152
+                  },
+                  "source": {
+                    "type": "string"
+                  }
                 },
-                "required": ["text"]
+                "required": [
+                  "text"
+                ]
               }
             }
           }
@@ -25219,12 +25454,18 @@
             "description": "Private text import draft",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/QuestionWordBatch" }
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionWordBatch"
+                }
               }
             }
           },
-          "403": { "description": "Permission denied" },
-          "422": { "description": "Invalid text or questions" }
+          "403": {
+            "description": "Permission denied"
+          },
+          "422": {
+            "description": "Invalid text or questions"
+          }
         }
       }
     },
@@ -29378,6 +29619,175 @@
                 "$ref": "#/components/schemas/InstructorAvailabilityCommand"
               }
             }
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/exam-schedules": {
+      "get": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamScheduleWorkspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside exam schedule scope"
+          },
+          "422": {
+            "description": "Invalid exam schedule"
+          }
+        }
+      },
+      "post": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamScheduleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside exam schedule scope"
+          },
+          "422": {
+            "description": "Invalid exam schedule"
+          }
+        }
+      }
+    },
+    "/api/centers/{center}/exam-schedules/{id}": {
+      "put": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamScheduleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Updated"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside exam schedule scope"
+          },
+          "422": {
+            "description": "Invalid exam schedule"
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "name": "center",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Outside exam schedule scope"
           }
         }
       }

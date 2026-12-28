@@ -20,3 +20,41 @@
 .filters :is(input,select) { font-size: 1rem; min-block-size: 44px; inline-size: 100%; }
 .sessions :is(strong,small,p) { overflow-wrap: anywhere; }
 @media(max-width:600px){.sessions li{align-items:start;flex-direction:column}.filters>button{inline-size:100%}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Area C professional compact redo */
+@media screen {
+  .daily.daily { display:grid; gap:12px; font-size:14px; color:var(--text); }
+  .daily.daily h2 { font-size:16px; font-weight:700; margin:0; line-height:1.6; }
+  .daily.daily .filters { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin:0; padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; }
+  .daily.daily .filters > :is(label,div) { flex:1 1 160px; display:grid; gap:4px; font-size:12.5px; color:var(--secondary); min-width:0; }
+  .daily.daily .filters :is(input,select) { height:44px; min-height:44px; inline-size:100%; border:1px solid var(--border); border-radius:10px; padding:0 12px; font-size:14px; background:var(--surface); color:var(--text); }
+  .daily.daily button { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--action); padding:0 16px; font-size:14px; font-weight:700; box-shadow:none; }
+  .daily.daily .quick { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .daily.daily .quick button { border-radius:999px; }
+  .daily.daily .note { font-size:12.5px; color:var(--secondary); margin:0; line-height:1.8; }
+  /* Summary as one compact stat bar */
+  .daily.daily .summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:0; margin:0; background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+  .daily.daily .summary button { height:auto; min-height:56px; display:flex; align-items:center; justify-content:space-between; gap:8px; border:0; border-radius:0; padding:8px 16px; font-size:12.5px; color:var(--secondary); text-align:start; }
+  .daily.daily .summary button + button { border-inline-start:1px solid var(--border); }
+  .daily.daily .summary strong { font-size:16px; font-weight:700; color:var(--text); font-variant-numeric:tabular-nums; }
+  .daily.daily .summary button[aria-pressed=true] { background:var(--selected); color:var(--action); box-shadow:inset 0 -3px 0 var(--highlight); }
+  .daily.daily .sessions summary { min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--action); font-size:14px; font-weight:700; }
+  .daily.daily .sessions ul { list-style:none; margin:0; padding:0; }
+  .daily.daily .sessions li { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; padding:8px 0; border-block-start:1px solid var(--border); font-size:14px; }
+  .daily.daily .sessions p { margin:0; font-size:12.5px; color:var(--secondary); }
+  .daily.daily .sessions a { min-height:44px; display:inline-flex; align-items:center; font-size:14px; font-weight:700; color:var(--action); white-space:nowrap; }
+  @media (max-width:750px) {
+    .daily.daily .filters { padding:14px; }
+    .daily.daily .summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .daily.daily .summary button { padding:8px 14px; }
+    .daily.daily .quick button { flex:1 1 auto; }
+  }
+}
+
+/* Final review polish: equal-height summary cells, calmer note */
+@media screen {
+  .daily.daily .summary button { height: 60px; min-height: 60px; }
+  .daily.daily .summary button span { line-height: 1.5; }
+  .daily.daily .note { max-inline-size: 72ch; }
+  .daily.daily .filters > button { align-self: end; }
+}

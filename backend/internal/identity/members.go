@@ -22,6 +22,7 @@ type Member struct {
 	Decisions []Decision `json:"decisions"`
 	Username  string     `json:"username"`
 	Name      string     `json:"name"`
+	Mobile    string     `json:"mobile,omitempty"`
 	Role      string     `json:"role"`
 	Active    bool       `json:"active"`
 	Grants    []string   `json:"grants"`
@@ -53,6 +54,10 @@ type AccessChange struct {
 	Active   *bool    `json:"active"`
 	Grants   []string `json:"grants"`
 	Revision int64    `json:"revision"`
+	// Mobile, when present, is the member's new mobile number. Only a
+	// system manager (members.manage) may set it; owners cannot change
+	// their own number from their profile.
+	Mobile *string `json:"mobile,omitempty"`
 }
 type NewMember struct {
 	Role         string `json:"role"`
@@ -93,6 +98,13 @@ func (s *Service) Directory(ctx context.Context, token, center string, q MemberQ
 func (s *Service) ChangeMember(ctx context.Context, token, center, user string, p AccessChange) error {
 	if p.Role == "" || p.Active == nil || p.Revision < 1 || p.Grants == nil {
 		return ErrInvalid
+	}
+	if p.Mobile != nil {
+		normalized := mobile.Phone(*p.Mobile)
+		if normalized == "" {
+			return ErrInvalid
+		}
+		p.Mobile = &normalized
 	}
 	return s.store.ChangeMember(ctx, digest(token), center, user, p)
 }

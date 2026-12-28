@@ -37,6 +37,10 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	push, err := notifications.PushFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
 	go func() {
 		poll := time.NewTicker(time.Second)
 		defer poll.Stop()
@@ -54,7 +58,7 @@ func main() {
 				if e := (tasks.Store{DB: db}).Overdue(ctx); e != nil && ctx.Err() == nil {
 					log.Print("Task deadlines unavailable")
 				}
-				if e := (notifications.Store{DB: db, Sender: sms}).Tick(ctx); e != nil && ctx.Err() == nil {
+				if e := (notifications.Store{DB: db, Sender: sms, Push: push}).Tick(ctx); e != nil && ctx.Err() == nil {
 					log.Print("Notification queue unavailable")
 				}
 				if e := sms.Dispatch(ctx); e != nil && ctx.Err() == nil {

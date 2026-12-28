@@ -57,11 +57,21 @@ type ContactInfo struct {
 	Address string `json:"address"`
 	Hours   string `json:"hours"`
 }
+type Slide struct {
+	Title string `json:"title"`; Description string `json:"description"`; Media string `json:"media"`; Kind string `json:"kind"`; Href string `json:"href"`; Published bool `json:"published"`
+}
+type NewsItem struct {
+	Title string `json:"title"`; Description string `json:"description"`; Image string `json:"image"`; Date string `json:"date"`; Href string `json:"href"`; Published bool `json:"published"`
+}
+type Notice struct {
+	Title string `json:"title"`; Description string `json:"description"`; Date string `json:"date"`; Href string `json:"href"`; Published bool `json:"published"`
+}
 type Hero struct {
 	Image string `json:"image"`
 	Alt   string `json:"alt"`
 }
 type Content struct {
+	County     string          `json:"county"`
 	Contact    ContactInfo     `json:"contact"`
 	Hero       Hero            `json:"hero"`
 	Branding   Branding        `json:"branding"`
@@ -69,6 +79,9 @@ type Content struct {
 	Works      []Work          `json:"works"`
 	Programs   []Program       `json:"programs"`
 	Events     []Event         `json:"events"`
+	Slides     []Slide         `json:"slides"`
+	News       []NewsItem      `json:"news"`
+	Notices    []Notice        `json:"notices"`
 	Texts      map[string]Text `json:"texts"`
 }
 type Document struct {
@@ -164,7 +177,7 @@ func validImage(path string) bool {
 	return e == nil && u.Scheme == "https" && u.Host != ""
 }
 func validate(c Content) error {
-	if !validImage(c.Branding.Logo) || !validImage(c.Branding.Identity) || (c.Hero.Image != "" && !validImage(c.Hero.Image)) || utf8.RuneCountInString(c.Hero.Alt) > 500 || utf8.RuneCountInString(c.Contact.Phone) > 80 || utf8.RuneCountInString(c.Contact.Address) > 1000 || utf8.RuneCountInString(c.Contact.Hours) > 300 {
+	if !validImage(c.Branding.Logo) || !validImage(c.Branding.Identity) || (c.Hero.Image != "" && !validImage(c.Hero.Image)) || utf8.RuneCountInString(c.Hero.Alt) > 500 || utf8.RuneCountInString(c.Contact.Phone) > 80 || utf8.RuneCountInString(c.Contact.Address) > 1000 || utf8.RuneCountInString(c.Contact.Hours) > 300 || utf8.RuneCountInString(c.County) > 120 {
 		return Invalid
 	}
 	if c.Contact.Email != "" {
@@ -202,6 +215,24 @@ func validate(c Content) error {
 	}
 	for _, p := range c.Programs {
 		if p.Title == "" || p.Art < 0 || p.Art >= len(c.Works) {
+			return Invalid
+		}
+	}
+	if len(c.Slides) > 30 || len(c.News) > 100 || len(c.Notices) > 100 {
+		return Invalid
+	}
+	for _, sl := range c.Slides {
+		if strings.TrimSpace(sl.Title) == "" || len(sl.Title) > 500 || len(sl.Description) > 2000 || (sl.Kind != "image" && sl.Kind != "video") || !validImage(sl.Media) || (sl.Href != "" && !validPath(sl.Href)) {
+			return Invalid
+		}
+	}
+	for _, n := range c.News {
+		if strings.TrimSpace(n.Title) == "" || len(n.Title) > 500 || len(n.Description) > 10000 || len(n.Date) > 40 || (n.Image != "" && !validImage(n.Image)) || (n.Href != "" && !validPath(n.Href)) {
+			return Invalid
+		}
+	}
+	for _, n := range c.Notices {
+		if strings.TrimSpace(n.Title) == "" || len(n.Title) > 500 || len(n.Description) > 2000 || len(n.Date) > 40 || (n.Href != "" && !validPath(n.Href)) {
 			return Invalid
 		}
 	}

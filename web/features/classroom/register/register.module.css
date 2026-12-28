@@ -274,3 +274,144 @@
   .register .ledger .more summary { font-size: .75rem; }
   .register .ledger .more summary::marker { font-size: .625rem; }
 }
+
+/* Modern simple register */
+.register .tabs { background: var(--canvas); border: 0; border-radius: 999px; padding: 5px; }
+.register .tabs button { flex: 1; border: 0; border-radius: 999px; background: transparent; min-height: 52px; font-size: 1rem; font-weight: 800; }
+.register .tabs button[aria-pressed="true"] { background: var(--action); color: var(--on-dark); box-shadow: 0 8px 20px rgb(144 39 142 / .25); }
+.register .toolbar { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.register .fieldLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.register .search input, .register .columnSelect select { width: 100%; min-height: 54px; border-radius: 999px; padding-inline: 20px; background: var(--surface); font-size: .95rem; }
+.register .activeSummary { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 18px; box-shadow: 0 10px 30px rgb(36 25 56 / .06); }
+.register .activeSummary > div:first-child { display: grid; }
+.register .activeSummary strong { font-size: 1.05rem; }
+.register .activeSummary button { background: var(--highlight); border-color: var(--highlight); color: var(--ink); border-radius: 999px; min-height: 52px; padding-inline: 20px; font-weight: 800; }
+.register .meter { display: grid; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 16px 18px; }
+.register .meter progress { width: 100%; height: 12px; accent-color: var(--action); }
+.register .tableWrap { border-radius: 24px; max-height: none; }
+.register .statusChoices { background: var(--canvas); border-radius: 999px; padding: 4px; gap: 4px; }
+.register .statusChoices button { border: 0; border-radius: 999px; background: transparent; min-height: 48px; font-weight: 800; }
+.register .gradeInput input { width: 84px; min-height: 56px; border-radius: 16px; font-size: 1.15rem; background: var(--canvas); }
+.register .savebar { bottom: 96px; border-radius: 24px; box-shadow: 0 16px 40px rgb(36 25 56 / .18); padding: 16px; }
+.register .save { border-radius: 999px; min-height: 54px; padding-inline: 24px; font-weight: 800; }
+@media (max-width: 700px) {
+  .register .tableWrap[data-layout="day"] .ledger thead { display: none; }
+  .register .tableWrap[data-layout="day"] .ledger tbody tr { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .register .tableWrap[data-layout="day"] .ledger tbody th { position: static; width: auto; min-width: 0; max-width: none; }
+  .register .tableWrap[data-layout="day"] .ledger tbody td { border-inline-end: 0; }
+  .register .cell { min-width: 0; }
+  .register td[data-selected] .attendanceControl { min-width: 0; }
+}
+
+/* Alignment pass: equal heights, shared baselines */
+.register { gap: 14px; }
+.register .tabs { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+.register .tabs button { width: 100%; height: 54px; display: flex; align-items: center; justify-content: center; }
+.register .toolbar { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: stretch; }
+.register .search, .register .columnSelect { display: block; margin: 0; }
+.register .search input, .register .columnSelect select { height: 54px; }
+.register .viewOptions { justify-self: start; }
+.register .actions { display: grid; gap: 12px; }
+.register .activeSummary { align-items: center; }
+.register .activeSummary button, .register .activeSummary a { height: 52px; display: inline-flex; align-items: center; justify-content: center; }
+.register .bulkTools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.register .bulkTools select { height: 50px; border-radius: 999px; padding-inline: 16px; }
+.register .statusChoices { display: grid; grid-template-columns: repeat(3, 1fr); }
+.register .statusChoices button { height: 48px; display: flex; align-items: center; justify-content: center; }
+.register .gradeInput { align-items: center; }
+.register .savebar { align-items: center; }
+.register .savebar button { height: 54px; display: inline-flex; align-items: center; justify-content: center; }
+.register .tabs button { min-width: 0; }
+.register .toolbar > label { width: 100%; min-width: 0; }
+.register .viewOptions { width: 100%; }
+.register.register .tabs { grid-column: 1 / -1; grid-row: auto; justify-self: stretch; width: 100%; margin: 0; }
+.register.register .tabs button { min-width: 0; }
+.register.register .toolbar { grid-column: 1 / -1; grid-row: auto; margin: 0; display: grid; grid-template-columns: 1fr; }
+.register.register .toolbar .viewOptions { position: static; }
+.register .toolbar .viewOptions > summary { position: static; }
+
+/* Area C professional compact redo */
+@media screen {
+  .register.register { gap:12px; font-size:14px; color:var(--text); --name-width:176px; }
+  .register.register .tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:var(--canvas); border:1px solid var(--border); border-radius:16px; }
+  .register.register .tabs button { height:44px; min-height:44px; min-width:0; display:flex; align-items:center; justify-content:center; border:0; border-radius:10px; background:transparent; color:var(--secondary); padding:0 12px; font-size:14px; font-weight:700; box-shadow:none; }
+  .register.register .tabs button[aria-pressed=true] { background:var(--surface); color:var(--action); box-shadow:inset 0 -3px 0 var(--highlight); }
+  .register.register .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:end; }
+  .register.register .toolbar :is(.search,.columnSelect) { flex:1 1 200px; min-width:0; display:grid; gap:4px; }
+  .register.register .fieldLabel { font-size:12.5px; color:var(--secondary); }
+  .register.register :is(input,select):not([type=checkbox]) { height:44px; min-height:44px; border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:0 12px; font-size:14px; box-shadow:none; }
+  .register.register button { min-height:44px; border-radius:10px; font-size:14px; font-weight:700; box-shadow:none; }
+  .register.register .viewOptions > summary { min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--action); font-size:14px; font-weight:700; padding-inline:8px; }
+  .register.register .layoutChoice { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:var(--canvas); border:1px solid var(--border); border-radius:16px; }
+  .register.register .layoutChoice button { height:44px; border:0; border-radius:10px; background:transparent; color:var(--secondary); }
+  .register.register .layoutChoice button[aria-pressed=true] { background:var(--surface); color:var(--action); }
+  .register.register .actions { display:grid; gap:8px; }
+  .register.register .activeSummary { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; min-height:56px; padding:8px 16px; background:var(--surface); border:1px solid var(--border); border-inline-start:4px solid var(--highlight); border-radius:16px; box-shadow:none; }
+  .register.register .activeSummary strong { font-size:14px; font-weight:700; }
+  .register.register .activeSummary small { font-size:12.5px; color:var(--secondary); }
+  .register.register .activeSummary :is(button,a) { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; }
+  .register.register .bulkTools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .register.register .bulkTools :is(button,select) { height:44px; min-height:44px; border-radius:10px; padding:0 14px; font-size:14px; }
+  .register.register .meter { display:grid; gap:4px; font-size:12.5px; color:var(--secondary); }
+  .register.register .meter progress { inline-size:100%; block-size:8px; accent-color:var(--action); }
+  .register.register :is(.notice,.error) { border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:12px 16px; font-size:14px; margin:0; }
+  .register.register .empty, .register.register .loading { border:1px dashed var(--border); border-radius:16px; padding:24px 16px; text-align:center; font-size:14px; color:var(--secondary); }
+  /* Ledger: aligned columns, compact rows, sticky name + header */
+  .register.register .tableWrap { border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:none; overflow:auto; }
+  .register.register .ledger { border-collapse:separate; border-spacing:0; inline-size:100%; font-size:14px; font-variant-numeric:tabular-nums; }
+  .register.register .ledger :is(th,td) { padding:8px 12px; border:0; border-block-end:1px solid var(--border); border-inline-end:1px solid var(--border); vertical-align:middle; text-align:start; }
+  .register.register .ledger tbody tr { min-height:64px; }
+  .register.register .ledger tbody td { block-size:64px; }
+  .register.register .ledger thead th { position:sticky; inset-block-start:0; z-index:3; background:var(--canvas); font-size:12.5px; color:var(--secondary); }
+  .register.register .ledger thead th[data-current] { box-shadow:inset 0 -3px 0 var(--highlight); border-block-start:0; }
+  .register.register .ledger tr > th:first-child { position:sticky; inset-inline-start:0; z-index:2; inline-size:var(--name-width); min-inline-size:var(--name-width); max-inline-size:var(--name-width); background:var(--surface); }
+  .register.register .ledger thead tr > th:first-child { z-index:4; background:var(--canvas); }
+  .register.register .ledger tbody th strong { font-size:14px; font-weight:700; }
+  .register.register .ledger tbody th small { font-size:12.5px; color:var(--secondary); }
+  .register.register .ledger thead button { min-height:44px; inline-size:100%; display:grid; gap:0; text-align:start; background:transparent; border:1px solid transparent; border-radius:10px; padding:4px 8px; color:var(--text); }
+  .register.register .ledger thead button[aria-pressed=true] { border-color:var(--action); background:var(--selected); }
+  .register.register .cell { display:grid; gap:4px; min-width:0; }
+  .register.register .cell[data-dirty] { background:var(--attention); border-radius:10px; padding:4px; }
+  .register.register .attendanceControl { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:8px; align-items:center; }
+  .register.register .attendanceControl .more summary { min-height:44px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--action); font-size:12.5px; font-weight:700; }
+  .register.register .late { display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--secondary); }
+  .register.register .late input { inline-size:88px; text-align:center; }
+  /* Grade inputs: one aligned column width everywhere */
+  .register.register .gradeInput { display:flex; align-items:center; gap:8px; }
+  .register.register .gradeInput input { inline-size:88px; flex:none; height:44px; min-height:44px; border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:0 8px; font-size:16px; font-weight:700; text-align:center; font-variant-numeric:tabular-nums; }
+  .register.register .gradeInput input:focus-visible { outline:2px solid var(--action); outline-offset:1px; border-color:var(--action); }
+  .register.register .gradeInput > span { inline-size:52px; flex:none; font-size:12.5px; color:var(--secondary); white-space:nowrap; }
+  .register.register .more summary { min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--action); font-size:12.5px; font-weight:700; }
+  .register.register :is(.reviewState,.changeLabel,.cellError,.notEnrolled) { font-size:12.5px; }
+  .register.register .publish { display:grid; gap:12px; padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; }
+  .register.register .publish h3 { font-size:16px; font-weight:700; margin:0; }
+  .register.register .publish li { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; padding:8px 0; border-block-end:1px solid var(--border); font-size:14px; }
+  .register.register .reason { display:grid; gap:4px; padding:12px 16px; border:1px solid var(--border); border-inline-start:4px solid var(--highlight); border-radius:16px; background:var(--surface); font-size:12.5px; }
+  /* Sticky save bar */
+  .register.register .savebar { position:sticky; bottom:12px; z-index:6; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px 16px; background:var(--surface); border:1px solid var(--action); border-radius:16px; box-shadow:none; }
+  .register.register .savebar > div { flex:1; min-width:160px; display:grid; gap:0; }
+  .register.register .savebar strong { font-size:14px; }
+  .register.register .savebar small { font-size:12.5px; color:var(--secondary); }
+  .register.register .savebar button { height:44px; min-height:44px; border-radius:10px; padding:0 20px; font-size:14px; font-weight:700; }
+  .register.register .save { background:var(--action); border-color:var(--action); color:var(--surface); }
+  @media (max-width:750px) {
+    .register.register { --name-width:120px; }
+    .register.register .toolbar :is(.search,.columnSelect) { flex-basis:100%; }
+    .register.register .activeSummary, .register.register .publish { padding:14px; }
+    .register.register .ledger :is(th,td) { padding:8px; }
+    .register.register .gradeInput input { inline-size:76px; }
+    .register.register .gradeInput > span { inline-size:auto; }
+    .register.register .savebar { bottom:calc(76px + env(safe-area-inset-bottom)); padding:12px 14px; }
+    .register.register .savebar button { flex:1; }
+  }
+}
+
+/* Unified tabs sample A: segmented purple */
+@media screen {
+  .register.register .tabs { display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; padding:6px; background:var(--selected); border:0; border-radius:16px; }
+  .register.register .tabs::-webkit-scrollbar { display:none; }
+  .register.register .tabs button { flex:1 0 auto; height:48px; min-height:48px; min-width:0; width:auto; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 18px; background:transparent; border:0; border-radius:11px; color:var(--secondary); font-size:14px; font-weight:700; white-space:nowrap; box-shadow:none; }
+  .register.register .tabs button:hover:not(:disabled) { background:rgb(255 255 255 / .55); color:var(--text); }
+  .register.register .tabs button[aria-pressed=true] { background:var(--action); color:var(--on-dark); box-shadow:0 6px 16px rgb(113 34 114 / .28); }
+  @media (max-width:820px){ .register.register .tabs button { height:46px; min-height:46px; padding:0 16px; } }
+}

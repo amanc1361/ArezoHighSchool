@@ -24,3 +24,42 @@
 .regrade-question-picker>p{font-size:.875rem;color:var(--secondary)}
 .regrade-selected-summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-block:16px;border-block:1px solid var(--border)}
 .regrade-selected-summary button{min-block-size:44px}
+/* Area A professional layer: regrading editor + batch (screen only). */
+@media screen {
+
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) { font-size:14px; line-height:1.7; color:var(--text); }
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) .workspace-page-heading { padding:16px 0 12px; margin:0; gap:4px; }
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) .workspace-page-heading h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) .workspace-page-heading p { font-size:12.5px; color:var(--secondary); margin:0; line-height:1.7; }
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) :is(h2) { font-size:16px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) :is(h3) { font-size:14px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) :is(button,.button,a.button) { min-height:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; border-radius:10px; font-size:14px; font-weight:600; line-height:1.4; box-shadow:none; }
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) :is(input,select):not([type="checkbox"]):not([type="radio"]):not([type="file"]) { min-height:44px; height:44px; padding:0 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; box-shadow:none; }
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) textarea { padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; line-height:1.8; box-shadow:none; }
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) label { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) label:has(> input[type="checkbox"]), .workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) label:has(> input[type="radio"]) { font-size:14px; color:var(--text); }
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) table { border-collapse:collapse; }
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) thead th { height:40px; padding:8px 12px; background:var(--canvas); color:var(--secondary); font-size:12.5px; font-weight:600; text-align:start; border-block-end:1px solid var(--border); vertical-align:middle; }
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) tbody :is(th,td) { height:56px; padding:8px 12px; font-size:14px; border-block-end:1px solid var(--border); vertical-align:middle; }
+
+.workspace-shell .workspace-body :is(.regrade-page,.regrade-editor,.regrade-directory) { gap:12px; }
+.workspace-shell .workspace-body .regrade-notice { padding:12px 16px; border:1px solid var(--border); border-radius:10px; background:var(--info); font-size:14px; line-height:1.8; }
+.workspace-shell .workspace-body .regrade-question-picker { align-items:end; gap:12px; }
+.workspace-shell .workspace-body .regrade-question-picker select { min-block-size:44px; height:44px; }
+.workspace-shell .workspace-body .regrade-question-picker > p { font-size:12.5px; color:var(--secondary); margin:0; padding-block-end:12px; }
+.workspace-shell .workspace-body .regrade-selected-summary { gap:8px; padding-block:12px; align-items:center; font-size:14px; }
+.workspace-shell .workspace-body .regrade-selected-summary button { min-block-size:40px; height:40px; }
+.workspace-shell .workspace-body .regrade-question { padding-block:16px; }
+.workspace-shell .workspace-body .regrade-key-fields { gap:12px; padding-block-start:12px; }
+.workspace-shell .workspace-body .regrade-key-fields legend { font-size:16px; font-weight:700; padding-block:8px; }
+.workspace-shell .workspace-body .regrade-check { min-height:48px; padding-block:8px; gap:12px; align-items:center; font-size:14px; color:var(--text); }
+.workspace-shell .workspace-body .regrade-truth { gap:16px; padding-block:8px; align-items:center; }
+.workspace-shell .workspace-body .regrade-actions { gap:8px; align-items:center; }
+.workspace-shell .workspace-body .regrade-reference { padding:12px 16px; border-radius:10px; margin-block:12px; font-size:14px; }
+.workspace-shell .workspace-body .regrade-image { margin-block:12px; border-radius:10px; }
+@media (max-width:700px) {
+ .workspace-shell .workspace-body .regrade-notice { padding:14px; }
+ .workspace-shell .workspace-body .regrade-actions > :is(button,a) { flex:1 1 100%; }
+ .workspace-shell .workspace-body .regrade-question-picker > label { flex-basis:100%; }
+}
+}

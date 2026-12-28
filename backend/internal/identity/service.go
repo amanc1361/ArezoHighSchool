@@ -18,6 +18,9 @@ type Center struct {
 	Description string `json:"description"`
 }
 type Workspace struct {
+	HasAvatar       bool       `json:"hasAvatar"`
+	AvatarVersion   int64      `json:"avatarVersion"`
+	Density         string     `json:"density"`
 	HasFamilyLinks  bool       `json:"hasFamilyLinks"`
 	HasMobile       bool       `json:"hasMobile"`
 	SMSAdmin        bool       `json:"smsAdmin"`
@@ -30,6 +33,7 @@ type Workspace struct {
 	RoleTitle       string     `json:"roleTitle"`
 }
 type Store interface {
+	ProfileStore
 	RoleStore
 	GroupStore
 	MemberStore

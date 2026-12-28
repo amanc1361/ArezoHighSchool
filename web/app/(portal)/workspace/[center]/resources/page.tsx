@@ -76,7 +76,7 @@ export default async function Resources({
           ))}
         </nav>
         <SectionHeader
-          title={<span className="sr-only">{tabs[tab]}</span>}
+          title={<span className="visually-hidden">{tabs[tab]}</span>}
           description={
             <>
               {tab === "spaces"

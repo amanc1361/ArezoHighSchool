@@ -51,3 +51,121 @@
  .comparison-record dl { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px; }
  .comparison-record { padding-block: 24px; }
 }
+/* Area A professional layer: group comparison (screen only). */
+@media screen {
+
+.workspace-shell .workspace-body .comparison { font-size:14px; line-height:1.7; color:var(--text); }
+.workspace-shell .workspace-body .comparison .workspace-page-heading { padding:16px 0 12px; margin:0; gap:4px; }
+.workspace-shell .workspace-body .comparison .workspace-page-heading h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+.workspace-shell .workspace-body .comparison .workspace-page-heading p { font-size:12.5px; color:var(--secondary); margin:0; line-height:1.7; }
+.workspace-shell .workspace-body .comparison :is(h2) { font-size:16px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body .comparison :is(h3) { font-size:14px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body .comparison :is(button,.button,a.button) { min-height:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; border-radius:10px; font-size:14px; font-weight:600; line-height:1.4; box-shadow:none; }
+.workspace-shell .workspace-body .comparison :is(input,select):not([type="checkbox"]):not([type="radio"]):not([type="file"]) { min-height:44px; height:44px; padding:0 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; box-shadow:none; }
+.workspace-shell .workspace-body .comparison textarea { padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; line-height:1.8; box-shadow:none; }
+.workspace-shell .workspace-body .comparison label { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .comparison label:has(> input[type="checkbox"]), .workspace-shell .workspace-body .comparison label:has(> input[type="radio"]) { font-size:14px; color:var(--text); }
+.workspace-shell .workspace-body .comparison table { border-collapse:collapse; }
+.workspace-shell .workspace-body .comparison thead th { height:40px; padding:8px 12px; background:var(--canvas); color:var(--secondary); font-size:12.5px; font-weight:600; text-align:start; border-block-end:1px solid var(--border); vertical-align:middle; }
+.workspace-shell .workspace-body .comparison tbody :is(th,td) { height:56px; padding:8px 12px; font-size:14px; border-block-end:1px solid var(--border); vertical-align:middle; }
+
+.workspace-shell .workspace-body .comparison { gap:16px; }
+.workspace-shell .workspace-body .comparison .comparison-toolbar { gap:12px; align-items:end; }
+.workspace-shell .workspace-body .comparison .comparison-toolbar form { gap:4px; }
+.workspace-shell .workspace-body .comparison .comparison-toolbar form > div { gap:8px; align-items:center; }
+.workspace-shell .workspace-body .comparison .comparison-toolbar :is(select,button) { min-height:44px; height:44px; }
+.workspace-shell .workspace-body .comparison .comparison-toolbar > p { font-size:12.5px; color:var(--secondary); padding-block-end:12px; margin:0; }
+.workspace-shell .workspace-body .comparison .comparison-scope { padding:16px; border:1px solid var(--border); border-radius:16px; background:var(--info); font-size:14px; line-height:1.8; }
+.workspace-shell .workspace-body .comparison .comparison-scope dl { gap:12px; padding-block:16px 4px; }
+.workspace-shell .workspace-body .comparison .comparison dt { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .comparison .comparison dd { font-size:20px; font-weight:700; margin-block-start:4px; }
+.workspace-shell .workspace-body .comparison .comparison dd small { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .comparison .comparison-results-heading { gap:4px 16px; align-items:baseline; padding:0; margin:0; }
+.workspace-shell .workspace-body .comparison .comparison-results-heading p { font-size:12.5px; color:var(--secondary); margin:0; }
+.workspace-shell .workspace-body .comparison .comparison-records { background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+.workspace-shell .workspace-body .comparison .comparison-record { min-height:60px; padding:12px 16px; gap:8px 24px; align-items:center; }
+.workspace-shell .workspace-body .comparison .comparison-records li:last-child .comparison-record { border-block-end:0; }
+.workspace-shell .workspace-body .comparison .comparison-group-name h3 { font-size:14px; font-weight:650; margin:0; }
+.workspace-shell .workspace-body .comparison .comparison-group-name p { font-size:12.5px; color:var(--secondary); margin-block-start:2px; }
+.workspace-shell .workspace-body .comparison .comparison-record dl { gap:8px 16px; }
+.workspace-shell .workspace-body .comparison .comparison-record-note { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .comparison .comparison-empty { padding:32px 16px; text-align:center; background:var(--surface); border:1px solid var(--border); border-radius:16px; }
+.workspace-shell .workspace-body .comparison .comparison-empty h3 { font-size:16px; margin-block-end:8px; }
+.workspace-shell .workspace-body .comparison .comparison-empty p { font-size:14px; color:var(--secondary); margin-inline:auto; }
+.workspace-shell .workspace-body .comparison .comparison-empty a { min-block-size:44px; height:44px; display:inline-flex; align-items:center; padding-inline:16px; margin-block-start:12px; border:1px solid var(--border); border-radius:10px; font-weight:600; color:var(--action); text-decoration:none; }
+.workspace-shell .workspace-body .comparison .comparison-method summary { min-block-size:44px; padding-block:10px; font-size:14px; font-weight:600; color:var(--action); }
+.workspace-shell .workspace-body .comparison .comparison-method > div { padding-block-end:16px; font-size:14px; line-height:1.8; }
+@media (max-width:700px) {
+ .workspace-shell .workspace-body .comparison .comparison-scope { padding:14px; }
+ .workspace-shell .workspace-body .comparison .comparison-records { border:0; background:transparent; overflow:visible; display:grid; gap:8px; }
+ .workspace-shell .workspace-body .comparison .comparison-records > li { background:var(--surface); border:1px solid var(--border); border-radius:16px; }
+ .workspace-shell .workspace-body .comparison .comparison-record { padding:14px; border-block-end:0; }
+ .workspace-shell .workspace-body .comparison .comparison-toolbar form, .workspace-shell .workspace-body .comparison .comparison-toolbar form > div { inline-size:100%; }
+ .workspace-shell .workspace-body .comparison .comparison-toolbar select { flex:1; min-inline-size:0; }
+}
+}
+
+/* ===== Visual group comparison: mean bars with ±SD spread (screen) ===== */
+@media screen {
+.workspace-shell .workspace-body .comparison .av-notes-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.workspace-shell .workspace-body .comparison .av-note-chip {
+  flex: 1 1 280px; margin: 0; padding: 10px 14px; border-radius: 12px;
+  background: #fffbe0; border: 1px solid #e8dd8a; font-size: 13px; line-height: 1.8; color: var(--av-ink);
+}
+.workspace-shell .workspace-body .comparison .av-groups {
+  display: grid; gap: 10px; margin: 0; padding: 0; list-style: none;
+}
+.workspace-shell .workspace-body .comparison .av-group {
+  display: grid; gap: 10px; padding: 16px; border: 1px solid var(--av-border);
+  border-radius: 16px; background: var(--av-paper);
+}
+.workspace-shell .workspace-body .comparison .av-group.is-best {
+  background: #fff; border-color: var(--av-magenta); box-shadow: inset 4px 0 0 var(--av-yellow);
+}
+.workspace-shell .workspace-body .comparison .av-group-head {
+  display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap;
+}
+.workspace-shell .workspace-body .comparison .av-group-head h3 {
+  flex: 1; min-inline-size: 160px; font-size: 16px; font-weight: 800; margin: 0;
+  line-height: 1.7; overflow-wrap: anywhere;
+}
+.workspace-shell .workspace-body .comparison .av-group-head h3 small {
+  display: block; font-size: 12px; font-weight: 600; color: var(--av-muted);
+}
+.workspace-shell .workspace-body .comparison .av-group-mean {
+  font-size: 32px; font-weight: 800; line-height: 1.25; color: var(--av-purple);
+  font-variant-numeric: tabular-nums;
+}
+.workspace-shell .workspace-body .comparison .av-group.is-best .av-group-mean { color: var(--av-magenta); }
+.workspace-shell .workspace-body .comparison .av-insufficient { font-size: 15px; font-weight: 700; color: var(--av-muted); }
+.workspace-shell .workspace-body .comparison .av-group-bar {
+  position: relative; block-size: 20px; border-radius: 999px;
+  background: var(--av-lav); overflow: hidden;
+}
+.workspace-shell .workspace-body .comparison .av-group-spread {
+  position: absolute; top: 0; block-size: 100%; background: rgba(144,39,142,.28);
+}
+.workspace-shell .workspace-body .comparison .av-group-fill {
+  position: absolute; top: 0; inset-inline-start: 0; block-size: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--av-blue), var(--av-magenta) 55%, var(--av-purple));
+}
+.workspace-shell .workspace-body .comparison .av-group.is-best .av-group-fill {
+  background: linear-gradient(90deg, var(--av-magenta), var(--av-purple));
+  box-shadow: inset 0 5px 0 var(--av-yellow);
+}
+.workspace-shell .workspace-body .comparison .av-group-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px;
+  font-size: 13px; color: var(--av-muted);
+}
+.workspace-shell .workspace-body .comparison .av-group-meta b { color: var(--av-ink); font-variant-numeric: tabular-nums; }
+.workspace-shell .workspace-body .comparison .av-group-coverage {
+  display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto;
+  font-weight: 700; color: var(--av-purple); font-variant-numeric: tabular-nums;
+}
+.workspace-shell .workspace-body .comparison .av-group-coverage .av-meter { inline-size: 96px; }
+@media (max-width: 700px) {
+  .workspace-shell .workspace-body .comparison .av-group { padding: 14px; }
+  .workspace-shell .workspace-body .comparison .av-group-mean { font-size: 26px; }
+  .workspace-shell .workspace-body .comparison .av-group-coverage { margin-inline-start: 0; }
+}
+}

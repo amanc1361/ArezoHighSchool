@@ -22,8 +22,9 @@ function Checks({
   change: (v: string[]) => void;
 }) {
   return (
-    <fieldset>
+    <fieldset className="group-checks">
       <legend>{label}</legend>
+      <div className="group-checks-grid">
       {choices.map((c) => (
         <label key={c.code}>
           <input
@@ -34,6 +35,7 @@ function Checks({
           {c.title}
         </label>
       ))}
+      </div>
     </fieldset>
   );
 }

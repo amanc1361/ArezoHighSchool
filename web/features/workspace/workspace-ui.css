@@ -548,3 +548,127 @@ body:has(.workspace-shell) > dialog.education-dialog > form > footer {
     margin-bottom: 16px;
   }
 }
+
+
+/* Area B professional: one compact scale for the workspace (screen only) */
+@media screen {
+  body:has(.workspace-shell) {
+    --action: #712272; --highlight: #fff100; --canvas: #f8f6f0; --surface: #fff;
+    --border: #e5dfeb; --text: #241938; --secondary: #655d70;
+    --control: 44px; --control-radius: 10px; --radius: 16px; --pill: 999px;
+    --ui-control-border: var(--border); background: var(--canvas);
+  }
+  .workspace-shell .workspace-body { font-size: 14px; line-height: 1.7; color: var(--text); }
+  .workspace-shell .workspace-body :is(h2) { font-size: 16px; font-weight: 700; line-height: 1.6; }
+  .workspace-shell .workspace-body :is(h3) { font-size: 14px; font-weight: 700; line-height: 1.6; }
+  .workspace-shell .workspace-body :is(p, li, td, th) { font-size: 14px; }
+  .workspace-shell .workspace-body :is(small) { font-size: 12.5px; color: var(--secondary); }
+  .workspace-shell .workspace-body .card {
+    padding: 16px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; box-shadow: none;
+  }
+  /* Controls: every toolbar/form control is exactly 44px, radius 10 */
+  .workspace-shell .workspace-body :is(button, .button, a.button):not(.record-search-clear):not(.record-list-clear):not(.password-control-toggle):not(.education-close):not(.record-close):not(.persian-calendar-day):not(.profile-avatar-edit) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 6px 16px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; line-height: 1.4; text-decoration: none;
+    vertical-align: middle; box-sizing: border-box;
+  }
+  .workspace-shell .workspace-body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), select) {
+    height: 44px; min-height: 44px; padding: 0 12px; box-sizing: border-box;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+    color: var(--text); font-size: 14px; line-height: 1.5; vertical-align: middle; box-shadow: none;
+  }
+  .workspace-shell .workspace-body textarea {
+    min-height: 88px; padding: 10px 12px; box-sizing: border-box;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+    color: var(--text); font-size: 14px; line-height: 1.7; box-shadow: none;
+  }
+  .workspace-shell .workspace-body label { font-size: 13px; line-height: 1.6; }
+  .workspace-shell .workspace-body :is(input, select, textarea):focus-visible {
+    outline: 2px solid var(--action); outline-offset: 1px; border-color: var(--action);
+  }
+  /* Tables: one container, 40px header, 1px separators, aligned columns */
+  .workspace-shell .workspace-body table { border-collapse: collapse; width: 100%; }
+  .workspace-shell .workspace-body table thead th {
+    height: 40px; padding: 8px 12px; background: var(--canvas); color: var(--secondary);
+    font-size: 12.5px; font-weight: 600; line-height: 1.5; text-align: start;
+    border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap;
+  }
+  .workspace-shell .workspace-body table tbody td {
+    padding: 10px 12px; font-size: 14px; line-height: 1.6; color: var(--text);
+    border-top: 1px solid var(--border); vertical-align: middle;
+  }
+  .workspace-shell .workspace-body table tbody tr:first-child td { border-top: 0; }
+  .workspace-shell .workspace-body table tbody tr { transition: background-color 120ms ease; }
+  .workspace-shell .workspace-body table tbody tr:hover td { background: var(--canvas); }
+  .workspace-shell .workspace-body table td :is(strong) { font-weight: 600; }
+  .workspace-shell .workspace-body table td :is(small, bdi) { font-size: 12.5px; color: var(--secondary); }
+  .workspace-shell .workspace-body table td:last-child :is(.record-actions) { justify-content: flex-end; }
+  /* Row actions are 40px, level with each other */
+  .workspace-shell .workspace-body :is(.record-actions, .education-toolbar-actions, .planning-actions, .record-header-actions) {
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .workspace-shell .workspace-body :is(.record-actions, .record-header-actions) > :is(a, button) {
+    min-height: 40px; padding: 4px 14px; border-radius: 10px; font-size: 13px;
+  }
+  /* Status pills */
+  .workspace-shell .workspace-body :is(.member-state, .education-status, .planning-status, .instructor-status, .guardian-status, .records-status, .access-status, .record-status) {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 2px 10px;
+    border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+  }
+  /* Tabs: quiet underline row, 40px */
+  .workspace-shell .workspace-body :is(.education-tabs, .planning-tabs, .report-tabs, .report-navigation, .learning-tabs, .records-tabs, .instructor-editor-tabs, .planning-steps) {
+    display: flex; align-items: center; gap: 20px; flex-wrap: nowrap; overflow-x: auto;
+    padding: 0; margin: 0 0 12px; background: transparent; border: 0;
+    border-bottom: 1px solid var(--border); border-radius: 0; scrollbar-width: none;
+  }
+  .workspace-shell .workspace-body :is(.education-tabs, .planning-tabs, .report-tabs, .report-navigation, .learning-tabs, .records-tabs, .instructor-editor-tabs, .planning-steps) :is(a, button) {
+    display: inline-flex; align-items: center; min-height: 40px; height: 40px; padding: 0 2px;
+    background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+    color: var(--secondary); font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap;
+  }
+  .workspace-shell .workspace-body :is(.education-tabs, .planning-tabs, .report-tabs, .report-navigation, .learning-tabs, .records-tabs, .instructor-editor-tabs, .planning-steps) :is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) {
+    background: transparent; border-bottom-color: var(--action); color: var(--action); font-weight: 700;
+  }
+  /* Overview / welcome headers: compact, no giant empty cards */
+  .workspace-shell .workspace-body :is(.education-overview, .planning-overview, .instructor-list-heading, .family-welcome, .guardian-detail-heading, .enrollment-profile-header) {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    min-height: 0; padding: 16px; margin: 0; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 16px; box-shadow: none;
+  }
+  .workspace-shell .workspace-body :is(.education-overview, .planning-overview, .instructor-list-heading, .family-welcome, .guardian-detail-heading, .enrollment-profile-header) :is(h2, h3) {
+    margin: 2px 0; font-size: 16px; font-weight: 700; line-height: 1.6;
+  }
+  .workspace-shell .workspace-body :is(.education-overview, .planning-overview, .instructor-list-heading, .family-welcome) p {
+    margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--secondary);
+  }
+  .workspace-shell .workspace-body :is(.education-eyebrow, .planning-eyebrow, .instructor-eyebrow) {
+    font-size: 12px; font-weight: 600; color: var(--action);
+  }
+  .workspace-shell .workspace-body :is(.education-overview-stat, .planning-counter, .guardian-count) {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--canvas); text-align: start;
+  }
+  .workspace-shell .workspace-body :is(.education-overview-stat, .planning-counter, .guardian-count) strong {
+    font-size: 20px; font-weight: 700; line-height: 1.3; color: var(--text);
+  }
+  .workspace-shell .workspace-body :is(.education-overview-stat, .planning-counter, .guardian-count) :is(span, small) { font-size: 12.5px; color: var(--secondary); }
+  /* Empty states */
+  .workspace-shell .workspace-body :is(.planning-empty, .instructor-empty, .education-empty, .records-empty, .learning-empty, .report-empty) {
+    padding: 24px 16px; min-height: 0; text-align: center; background: var(--surface);
+    border: 1px dashed var(--border); border-radius: 16px; color: var(--secondary); font-size: 14px;
+  }
+  .workspace-shell .workspace-body :is(.planning-empty, .instructor-empty, .education-empty) > span {
+    width: 40px; height: 40px; margin: 0 auto 8px; font-size: 18px; border-radius: 10px;
+  }
+  .workspace-shell .workspace-body :is(.planning-empty, .instructor-empty, .education-empty, .records-empty) :is(h2, h3) { margin: 0 0 4px; font-size: 16px; color: var(--text); }
+  .workspace-shell .workspace-body :is(.planning-empty, .instructor-empty, .education-empty, .records-empty) p { margin: 0; font-size: 12.5px; }
+  @media (max-width: 750px) {
+    .workspace-shell .workspace-body .card { padding: 14px; border-radius: 16px; }
+    .workspace-shell .workspace-body :is(button, .button, a.button):not(.record-search-clear):not(.record-list-clear):not(.password-control-toggle) { min-height: 44px; }
+    .workspace-shell .workspace-body :is(input:not([type="checkbox"]):not([type="radio"]), select) { font-size: 16px; }
+    .workspace-shell .workspace-body :is(.education-overview, .planning-overview, .instructor-list-heading, .family-welcome, .guardian-detail-heading, .enrollment-profile-header) { padding: 14px; gap: 12px; }
+    .workspace-shell .workspace-body table tbody td { padding: 10px; }
+  }
+}

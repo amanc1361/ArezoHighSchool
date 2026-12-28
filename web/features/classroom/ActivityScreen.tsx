@@ -353,9 +353,16 @@ export function ActivityScreen({
         </details>
       )}
       {d.course.staff && a.state !== "draft" && a.state !== "deleted" && (
-        <section className="learning-card">
-          <h2>تحویل‌ها و ارزیابی هنرجویان</h2>
-          {(d.course.canGrade || d.course.canRelease) && a.state === "published" && <Link className="learning-link learning-primary" href={href + "?tab=register&registerMode=grades&activity=" + id}>ثبت سریع نمره در دفتر کلاس</Link>}
+        <section className="learning-card review-section">
+          <h2>بررسی تحویل‌ها</h2>
+          <div className="review-progress" aria-live="polite">
+            <div className="review-progress-head">
+              <strong>{a.graded.toLocaleString("fa")} از {a.submitted.toLocaleString("fa")} تحویل بررسی شده</strong>
+              <span>{Math.max(0, a.submitted - a.graded).toLocaleString("fa")} مانده</span>
+            </div>
+            <progress aria-label="پیشرفت بررسی تحویل‌ها" value={a.graded} max={a.submitted || 1} />
+          </div>
+          {(d.course.canGrade || d.course.canRelease) && a.state === "published" && <Link className="learning-link learning-primary" href={href + "?tab=register&registerMode=grades&activity=" + id}>شروع بررسی و ثبت نمره</Link>}
           <p>
             {a.students.toLocaleString("fa")} مخاطب ثابت ·{" "}
             {a.submitted.toLocaleString("fa")} تحویل ·{" "}

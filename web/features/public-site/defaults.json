@@ -1,4 +1,5 @@
 {
+  "county": "",
   "navigation": [
     [
       "/",
@@ -585,5 +586,57 @@
     "email": "",
     "address": "",
     "hours": ""
-  }
+  },
+  "slides": [
+    {
+      "title": "هنر را با ما آغاز کنید",
+      "description": "نمایشگاه آثار هنرجویان هنرستان آرزو",
+      "media": "/assets/art.webp",
+      "kind": "image",
+      "href": "/gallery",
+      "published": true
+    },
+    {
+      "title": "نگارخانهٔ آثار هنرجویی",
+      "description": "تازه‌ترین آثار نقاشی، گرافیک و عکاسی",
+      "media": "/assets/painting-1.webp",
+      "kind": "image",
+      "href": "/gallery",
+      "published": true
+    }
+  ],
+  "news": [
+    {
+      "title": "نمایشگاه آثار هنرجویی گشایش یافت",
+      "description": "آثار نمونهٔ هنرجویان در نگارخانهٔ دیجیتال در دسترس است.",
+      "image": "/assets/painting-2.webp",
+      "date": "۱۴۰۵/۰۹/۲۰",
+      "href": "/news",
+      "published": true
+    },
+    {
+      "title": "آشنایی با رشته‌های هنری",
+      "description": "رشته‌ها و نمونه فعالیت‌های هر مسیر را مرور کنید.",
+      "image": "/assets/painting-3.webp",
+      "date": "۱۴۰۵/۰۹/۱۵",
+      "href": "/programs",
+      "published": true
+    }
+  ],
+  "notices": [
+    {
+      "title": "ثبت‌نام سال تحصیلی جدید آغاز شد",
+      "description": "برای ثبت‌نام و مشاوره به بخش ثبت‌نام مراجعه کنید.",
+      "date": "۱۴۰۵/۰۹/۲۵",
+      "href": "/admission",
+      "published": true
+    },
+    {
+      "title": "راهنمای ورود به سامانه",
+      "description": "مرکز آموزشی خود را انتخاب کنید و با حساب خود وارد شوید.",
+      "date": "",
+      "href": "/login",
+      "published": true
+    }
+  ]
 }

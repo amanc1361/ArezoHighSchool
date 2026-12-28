@@ -209,14 +209,19 @@ export function Register({ center, id }: { center: string; id: string }) {
     <div className={`teacher-register attendance-page ${styles.register}`}>
       <div ref={summary} tabIndex={-1} className={styles.overview}>
         <section className="attendance-overview">
-          <div>
-            <h2>{s.title} · {s.classTitle}</h2>
-            <p>{date(s.date)} · <bdi>{clock(s.startMinute)}–{clock(s.endMinute)}</bdi> · {outcomeTitle(s)}</p>
-          </div>
-          <div className={styles.progress} aria-live="polite">
-            <strong>{marked.toLocaleString("fa")} از {s.students.toLocaleString("fa")} نفر</strong>
+          <p className="attendance-subtitle">{s.title} · {s.classTitle} · {date(s.date)} · <bdi>{clock(s.startMinute)}–{clock(s.endMinute)}</bdi></p>
+          <div className="attendance-progress-card" aria-live="polite">
+            <div className="attendance-progress-head">
+              <strong>{marked.toLocaleString("fa")} از {s.students.toLocaleString("fa")} هنرجو مشخص شده‌اند</strong>
+              <span>{Math.max(0, s.students - marked).toLocaleString("fa")} نفر مانده</span>
+            </div>
             <progress aria-label="تکمیل حضور" value={marked} max={s.students || 1} />
-            <small>{dirty ? "با تغییرات محلی" : "ثبت‌شده"}</small>
+            <div className="attendance-counts">
+              <span className="count-present">حاضر {rows.filter((r) => r.status === "present").length.toLocaleString("fa")}</span>
+              <span className="count-absent">غایب {rows.filter((r) => r.status === "absent").length.toLocaleString("fa")}</span>
+              <span className="count-late">تأخیر {rows.filter((r) => r.status === "late").length.toLocaleString("fa")}</span>
+              <span>{dirty ? "تغییرات ذخیره نشده" : outcomeTitle(s)}</span>
+            </div>
           </div>
         </section>
         <details className={styles.sessionInfo} key={s.id + s.revision} open={!!data.notice || undefined}>
@@ -294,7 +299,7 @@ export function Register({ center, id }: { center: string; id: string }) {
         <div className="attendance-roster-heading">
           <div>
             <h2 ref={rosterHeading} tabIndex={-1}>
-              حضور و غیاب هنرجویان
+              هنرجویان این جلسه
             </h2>
           </div>
           <span>{data.students.total.toLocaleString("fa")} نتیجه</span>
@@ -315,19 +320,17 @@ export function Register({ center, id }: { center: string; id: string }) {
                 maxLength={100}
                 disabled={locked || dirty || stale}
                 onChange={(e) => Q(e.target.value)}
-                placeholder="نام یا نام کاربری"
+                placeholder="جست‌وجوی نام هنرجو"
               />
             </label>
-            <button disabled={locked || dirty || stale}>جست‌وجو</button>
+            <button className="attendance-search-submit" disabled={locked || dirty || stale}>جست‌وجو</button>
           </form>
           </search>
         <div className="attendance-roster-tools">
-          <label>
-            <select aria-label="وضعیت در این صفحه" value={rosterFilter} onChange={(e) => { filterRoster(e.target.value); pick([]); }}>
-              <option value="">همه ({rows.length.toLocaleString("fa")})</option>
-              {statuses.map((status) => <option key={status.value} value={status.value}>{status.title} ({rows.filter((row) => row.status === status.value).length.toLocaleString("fa")})</option>)}
-            </select>
-          </label>
+          <div className="attendance-filter-chips" role="group" aria-label="وضعیت در این صفحه">
+            <button type="button" aria-pressed={rosterFilter === ""} onClick={() => { filterRoster(""); pick([]); }}>همه · {rows.length.toLocaleString("fa")}</button>
+            {statuses.map((status) => <button key={status.value} type="button" aria-pressed={rosterFilter === status.value} onClick={() => { filterRoster(status.value); pick([]); }}>{status.title} · {rows.filter((row) => row.status === status.value).length.toLocaleString("fa")}</button>)}
+          </div>
           {s.canRecord && (
             <button
               type="button"
@@ -340,7 +343,7 @@ export function Register({ center, id }: { center: string; id: string }) {
                 pick([]); N("");
               }}
             >
-              {chosen.size ? "حاضر · " + chosen.size.toLocaleString("fa") + " انتخابی" : "ثبت‌نشده‌ها: حاضر"}
+              {chosen.size ? chosen.size.toLocaleString("fa") + " انتخابی را حاضر کن" : "همهٔ ثبت‌نشده‌ها حاضرند"}
             </button>
           )}
         </div>
@@ -395,7 +398,7 @@ export function Register({ center, id }: { center: string; id: string }) {
               form={marksForm}
               disabled={!dirty || locked || stale}
             >
-              ذخیرهٔ حضور و غیاب
+              ذخیرهٔ موقت
             </button>
             {dirty && (
               <button

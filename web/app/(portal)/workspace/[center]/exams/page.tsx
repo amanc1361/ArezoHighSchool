@@ -35,7 +35,7 @@ export default async function Exams({
       <div className="exam-index-heading">
         <PageHeader
           title={staff ? "مدیریت آزمون‌ها" : "آزمون‌های من"}
-          description={data.total.toLocaleString("fa") + " آزمون" + (query.q ? " در نتایج جست‌وجو" : "")}
+          description={staff ? data.total.toLocaleString("fa") + " آزمون" + (query.q ? " در نتایج جست‌وجو" : "") : "آزمون‌های پیش رو و نتیجه‌های منتشرشده"}
         />
         {staff && <div className="exam-index-actions">
           {w?.grants.some((g) => g === "answers.grade" || g === "results.publish") &&
@@ -43,6 +43,15 @@ export default async function Exams({
           {w?.grants.includes("exams.design") && <Link className="button" href={root + "/new"}>ساخت آزمون</Link>}
         </div>}
       </div>
+      {!staff && !query.q && data.items.find((item) => item.published) && (() => { const next = data.items.find((item) => item.published)!; return <div className="exam-hero">
+        <span className="exam-hero-tag"><i />آزمون بعدی</span>
+        <h2>{next.title}</h2>
+        <p>{next.count.toLocaleString("fa")} سؤال · {next.minutes.toLocaleString("fa")} دقیقه</p>
+        <div className="exam-hero-row">
+          <div className="exam-hero-meta">آماده‌ای؟<span>زمان و شرایط آزمون را ببین</span></div>
+          <Link className="exam-hero-button" href={root + "/" + next.id + "/participate"}>جزئیات آزمون</Link>
+        </div>
+      </div>; })()}
       <RecordList
         key={(query.q || "") + data.page}
         title={query.q ? `نتایج جست‌وجو برای «${query.q}»` : "فهرست آزمون‌ها"}

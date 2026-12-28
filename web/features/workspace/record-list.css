@@ -211,3 +211,82 @@ body > dialog.record-filter-sheet button[aria-pressed="true"] { background: var(
     border-radius: var(--radius) var(--radius) 0 0;
   }
 }
+
+
+/* Area B professional: compact record rows 56-64px (screen only) */
+@media screen {
+  .workspace-shell .workspace-body .record-list {
+    border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: none; overflow: clip;
+  }
+  .workspace-shell .workspace-body .record-directory-page { display: grid; gap: 16px; }
+  .workspace-shell .workspace-body .record-directory-controls {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .workspace-shell .workspace-body .record-directory-controls p { margin: 0; font-size: 12.5px; color: var(--secondary); }
+  .workspace-shell .workspace-body .record-list-context,
+  .workspace-shell .workspace-body .record-list-tools,
+  .workspace-shell .workspace-body .record-list-footer { padding: 12px 16px; }
+  .workspace-shell .workspace-body .record-list-context { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .workspace-shell .workspace-body .record-list-context h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  .workspace-shell .workspace-body .record-list-total {
+    padding: 2px 10px; border-radius: 999px; background: var(--selected); color: var(--action);
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .workspace-shell .workspace-body .record-list-context p { margin: 0; font-size: 12.5px; color: var(--secondary); }
+  .workspace-shell .workspace-body .record-list-tools { border-top: 1px solid var(--border); }
+  .workspace-shell .workspace-body .record-list-local-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .workspace-shell .workspace-body .record-list-local-tools label { display: block; font-size: 0; min-width: 0; }
+  .workspace-shell .workspace-body .record-list-search { flex: 1 1 260px; max-width: 480px; }
+  .workspace-shell .workspace-body .record-list-input {
+    display: flex; align-items: center; min-height: 44px; height: 44px; box-sizing: border-box;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  }
+  .workspace-shell .workspace-body .record-list .record-list-input > input[type="search"] {
+    flex: 1; min-width: 0; height: 42px; min-height: 42px; padding: 0 12px 0 4px;
+    border: 0; background: transparent; font-size: 14px; box-shadow: none; outline: none;
+  }
+  .workspace-shell .workspace-body .record-list-filter select { height: 44px; min-height: 44px; font-size: 14px; }
+  .workspace-shell .workspace-body .record-list-columns {
+    display: grid; align-items: center; gap: 12px; height: 40px; padding: 0 16px;
+    background: var(--canvas); border-block: 1px solid var(--border);
+    color: var(--secondary); font-size: 12.5px; font-weight: 600;
+  }
+  .workspace-shell .workspace-body .record-row {
+    align-items: center; gap: 8px 16px; min-height: 60px; padding: 10px 16px;
+    background: transparent; border: 0; border-radius: 0; box-sizing: border-box;
+  }
+  .workspace-shell .workspace-body .record-row:is(:hover, :focus-within) { background: var(--canvas); }
+  .workspace-shell .workspace-body .record-row h3 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.6; }
+  .workspace-shell .workspace-body .record-row h3 a { display: inline-flex; align-items: center; min-height: 32px; padding: 0; color: var(--text); text-decoration: none; }
+  .workspace-shell .workspace-body .record-row h3 a:hover { color: var(--action); }
+  .workspace-shell .workspace-body .record-row-description { margin-top: 2px; font-size: 12.5px; line-height: 1.7; color: var(--secondary); }
+  .workspace-shell .workspace-body .record-row-details { display: flex; gap: 4px 20px; flex-wrap: wrap; margin: 0; }
+  .workspace-shell .workspace-body .record-row-details dt { font-size: 12px; color: var(--secondary); line-height: 1.6; }
+  .workspace-shell .workspace-body .record-row-details dd { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.6; }
+  .workspace-shell .workspace-body .record-status { border-radius: 999px; background: var(--canvas); color: var(--secondary); }
+  .workspace-shell .workspace-body .record-status[data-tone="info"] { background: var(--selected); color: var(--action); }
+  .workspace-shell .workspace-body .record-status[data-tone="attention"] { background: var(--attention); color: var(--text); }
+  .workspace-shell .workspace-body .record-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .workspace-shell .workspace-body .record-open {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 40px; padding: 4px 14px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); color: var(--action); font-size: 13px; font-weight: 600; text-decoration: none;
+  }
+  .workspace-shell .workspace-body .record-open:hover { background: var(--selected); border-color: var(--action); }
+  .workspace-shell .workspace-body .record-list-empty { padding: 24px 16px; text-align: center; }
+  .workspace-shell .workspace-body .record-list-empty-icon { width: 40px; height: 40px; border-radius: 10px; }
+  .workspace-shell .workspace-body .record-list-empty h3 { margin: 0; font-size: 16px; }
+  .workspace-shell .workspace-body .record-list-empty p { margin: 0; font-size: 12.5px; color: var(--secondary); }
+  @container record-collection (max-width: 600px) {
+    .workspace-shell .workspace-body .record-list-context,
+    .workspace-shell .workspace-body .record-list-tools,
+    .workspace-shell .workspace-body .record-list-footer { padding: 12px 14px; }
+    .workspace-shell .workspace-body .record-row { gap: 8px; padding: 14px; min-height: 0; }
+    .workspace-shell .workspace-body .record-row-actions { justify-content: stretch; padding-top: 10px; border-top: 1px solid var(--border); }
+    .workspace-shell .workspace-body .record-row-actions .record-open { flex: 1 1 auto; }
+  }
+}
+@media screen {
+  .workspace-shell .workspace-body .record-row .record-open { min-height: 40px; }
+  .workspace-shell .workspace-body .record-row .record-actions > :is(a, button) { min-height: 40px; }
+}

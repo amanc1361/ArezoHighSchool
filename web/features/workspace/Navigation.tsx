@@ -15,6 +15,11 @@ export const groupIcons: Record<string, string> = {
   "سنجش و آزمون": "exam",
   "مدیریت سامانه": "settings",
 };
+const mobileIcons: Record<string, string> = {
+  classroom: "education", attendance: "checked", "attendance/daily": "checked",
+  "calendar/agenda": "calendar", exams: "exam", "exam-schedule": "calendar", family: "students",
+  tuition: "notebook", reports: "bars", members: "users", tasks: "checked",
+};
 export function Navigation({
   items,
   grouped = true,
@@ -42,7 +47,9 @@ export function Navigation({
       key={item.href}
       href={item.href}
     >
-      {!item.group ? (
+      {!grouped ? (
+        <NavIcon name={mobileIcons[item.href.split("/").slice(-2).join("/")] ?? mobileIcons[item.href.split("/").at(-1)!] ?? "home"} />
+      ) : !item.group ? (
         <><NavIcon name="home" /><span className="school-home-icon"><NavIcon name="dashboard" /></span></>
       ) : (
         <span className="workspace-nav-dot" aria-hidden />

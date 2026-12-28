@@ -122,6 +122,7 @@ if [[ ! -f $BASE/shared/.env ]]; then
     printf 'DB_PASSWORD=%s\n' "$(openssl rand -hex 32)"
     printf 'SMS_MASTER_KEY=%s\n' "$(openssl rand -base64 32)"
     printf 'SMS_ADMIN_USERNAME=manager\nSMS_LOCAL=false\nSESSION_TTL=8h\nSESSION_CLEANUP_INTERVAL=15m\n'
+    printf 'VAPID_PUBLIC_KEY=\nVAPID_PRIVATE_KEY=\nVAPID_SUBJECT=mailto:admin@localhost\n'
   } > "$BASE/shared/.env"
 fi
 # next/image writes optimized images at runtime as the unprivileged node user.
@@ -140,6 +141,9 @@ x-backend: &backend
     SMS_MASTER_KEY: \${SMS_MASTER_KEY:?required}
     SMS_ADMIN_USERNAME: \${SMS_ADMIN_USERNAME:-manager}
     SMS_LOCAL: "false"
+    VAPID_PUBLIC_KEY: \${VAPID_PUBLIC_KEY:-}
+    VAPID_PRIVATE_KEY: \${VAPID_PRIVATE_KEY:-}
+    VAPID_SUBJECT: \${VAPID_SUBJECT:-mailto:admin@localhost}
 services:
   db:
     image: postgres:16

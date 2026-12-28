@@ -144,13 +144,14 @@ func (s Store) Dispatch(ctx context.Context) error {
 	if e != nil {
 		return e
 	}
-	var id, event, channel, body, phone, tz string
+	var id, event, channel, body, phone, tz, title, kind, audience, entity, subjectUser, offering, attempt, center string
 	var cfgraw []byte
-	var allowed, current, ruleCurrent bool
+	var allowed, current, ruleCurrent, optedOut bool
 	var attempts int
+	var account int64
 	var expires time.Time
-	e = tx.QueryRowContext(ctx, `SELECT d.id,e.id,d.channel,d.body,COALESCE(a.mobile,''),d.attempts,d.expires_at,e.config,c.timezone,notification_recipient_allowed(e.id,d.account_id,d.audience,d.subject_id),notification_event_current(e.id),COALESCE(r.revision=e.rule_revision AND (r.config->>'enabled')::boolean,false)
- FROM notification_deliveries d JOIN notification_events e ON e.id=d.event_id JOIN accounts a ON a.id=d.account_id JOIN centers c ON c.slug=e.center LEFT JOIN notification_rules r ON r.center=e.center AND r.kind=e.kind WHERE d.state='pending' AND (NOT d.requires_approval OR (d.approved_at IS NOT NULL AND d.approved_by IS NOT NULL)) AND (d.due_at<=now() OR d.expires_at<=now()) AND ($1='' OR e.center=$1) ORDER BY d.due_at,d.id LIMIT 1 FOR UPDATE OF d SKIP LOCKED`, s.Center).Scan(&id, &event, &channel, &body, &phone, &attempts, &expires, &cfgraw, &tz, &allowed, &current, &ruleCurrent)
+	e = tx.QueryRowContext(ctx, `SELECT d.id,e.id,d.channel,d.body,COALESCE(a.mobile,''),d.attempts,d.expires_at,e.config,c.timezone,notification_recipient_allowed(e.id,d.account_id,d.audience,d.subject_id),notification_event_current(e.id),COALESCE(r.revision=e.rule_revision AND (r.config->>'enabled')::boolean,false),COALESCE((a.profile_settings->>(CASE d.channel WHEN 'sms' THEN 'notifySms' WHEN 'push' THEN 'notifyPush' ELSE 'notifyInApp' END))::boolean,true)=false,d.account_id,d.title,e.kind,d.audience,e.entity_id::text,COALESCE(sa.username,''),COALESCE((SELECT la.offering_id::text FROM learning_activities la WHERE la.center=e.center AND la.id=e.entity_id AND e.kind IN('activity.published','activity.cancelled','submission.received','grade.released')),''),COALESCE((SELECT ms.attempt_id::text FROM marking_sheets ms WHERE ms.center=e.center AND ms.id=e.entity_id),''),e.center
+ FROM notification_deliveries d JOIN notification_events e ON e.id=d.event_id JOIN accounts a ON a.id=d.account_id LEFT JOIN accounts sa ON sa.id=d.subject_id JOIN centers c ON c.slug=e.center LEFT JOIN notification_rules r ON r.center=e.center AND r.kind=e.kind WHERE d.state='pending' AND (NOT d.requires_approval OR (d.approved_at IS NOT NULL AND d.approved_by IS NOT NULL)) AND (d.due_at<=now() OR d.expires_at<=now()) AND ($1='' OR e.center=$1) ORDER BY d.due_at,d.id LIMIT 1 FOR UPDATE OF d SKIP LOCKED`, s.Center).Scan(&id, &event, &channel, &body, &phone, &attempts, &expires, &cfgraw, &tz, &allowed, &current, &ruleCurrent, &optedOut, &account, &title, &kind, &audience, &entity, &subjectUser, &offering, &attempt, &center)
 	if errors.Is(e, sql.ErrNoRows) {
 		return tx.Commit()
 	}
@@ -172,6 +173,9 @@ func (s Store) Dispatch(ctx context.Context) error {
 		}
 		return tx.Commit()
 	}
+	if optedOut {
+		return finish("cancelled", "مخاطب دریافت این نوع اعلان را در تنظیمات پروفایل خاموش کرده است.")
+	}
 	if !allowed || !current || !ruleCurrent || time.Now().After(expires) {
 		return finish("cancelled", "دسترسی، نسخهٔ رویداد/قاعده یا مهلت ارسال معتبر نیست.")
 	}
@@ -190,6 +194,40 @@ func (s Store) Dispatch(ctx context.Context) error {
 	}
 	if channel == "inapp" {
 		return finish("available", "در صندوق اعلان مخاطب قرار گرفت.")
+	}
+	if channel == "push" {
+		_, e = tx.ExecContext(ctx, "UPDATE notification_deliveries SET state='sending',attempts=attempts+1,updated_at=now() WHERE id=$1", id)
+		if e != nil {
+			return e
+		}
+		if e = tx.Commit(); e != nil {
+			return e
+		}
+		state, detail := s.sendPush(ctx, center, account, pushPayload{
+			Title: title, Body: body, Tag: id,
+			URL: sourceURL(center, kind, audience, entity, subjectUser, offering, attempt),
+		})
+		finishCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+		defer cancel()
+		tx, e = s.DB.BeginTx(finishCtx, nil)
+		if e != nil {
+			return e
+		}
+		defer tx.Rollback()
+		due := time.Now().Add(time.Duration((attempts+1)*(attempts+1)) * time.Minute)
+		if state == "failed" && attempts+1 < cfg.MaxAttempts && due.Before(expires) {
+			state = "pending"
+			detail = "ارسال اعلان مرورگر ناموفق بود؛ تلاش مجدد زمان‌بندی شد."
+		}
+		_, e = tx.ExecContext(finishCtx, "UPDATE notification_deliveries SET state=$2,detail=$3,due_at=$4,updated_at=now() WHERE id=$1 AND state='sending'", id, state, detail, due)
+		if e != nil {
+			return e
+		}
+		_, e = tx.ExecContext(finishCtx, "INSERT INTO notification_delivery_history(delivery_id,state,detail) VALUES($1,$2,$3)", id, state, detail)
+		if e != nil {
+			return e
+		}
+		return tx.Commit()
 	}
 	if phone == "" {
 		return finish("blocked", "مخاطب شمارهٔ همراه ثبت‌شده ندارد.")

@@ -126,6 +126,15 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       title: w.role === "student" ? "آزمون‌های من" : "آزمون‌ها",
     });
   if (
+    w.grants.includes("exams.schedule.view") ||
+    w.grants.includes("exams.schedule.manage")
+  )
+    items.push({
+      href: base + "/exam-schedule",
+      group: "سنجش و آزمون",
+      title: "برنامهٔ امتحانات",
+    });
+  if (
     w.grants.includes("answers.grade") ||
     w.grants.includes("results.publish")
   )

@@ -1,14 +1,23 @@
-/* Brand colors are inherited unchanged from design/tokens.css.
-   Keep this file limited to layout, controls, motion and accessibility. */
+/* Brand colors are inherited unchanged from design/tokens.css:
+   --action #712272, --highlight #fff100 (sparing), --canvas #f8f6f0,
+   --surface #fff, --border #e5dfeb, --text #241938, --secondary #655d70.
+   Compact professional scale: title 24/700, section 16/700, body 14,
+   meta 12.5; spacing 4/8/12/16/24; radius cards 16, controls 10, pills 999;
+   border-only elevation (no shadows). */
 :root {
   color-scheme: light;
-  --control-border: var(--rule-soft);
+  --control-border: var(--border);
   --radius: 16px;
   --control-radius: 10px;
+  --pill: 999px;
   --control: 44px;
   --record-action-height: 44px;
-  --gap: 1.25rem;
-  --pad: clamp(1rem, 2.5vw, 2rem);
+  --gap: 16px;
+  --pad: clamp(16px, 3vw, 24px);
+  --font-title: 24px;
+  --font-section: 16px;
+  --font-body: 14px;
+  --font-meta: 12.5px;
   --motion-fast: 160ms;
   --motion-standard: 220ms;
   --ease-out: cubic-bezier(.16, 1, .3, 1);
@@ -73,3 +82,29 @@ input, textarea { caret-color: var(--action); }
 :where(.candidate-active, .marking-progress) progress::-webkit-progress-bar { background: var(--selected); }
 :where(.candidate-active, .marking-progress) progress::-webkit-progress-value { background: var(--action); }
 :where(.candidate-active, .marking-progress) progress::-moz-progress-bar { background: var(--action); }
+
+/* Screen-only control alignment: every button/input/select in a row is the
+   same 44px height, labels sit above fields with a 6px gap. */
+@media screen {
+  :where(button, .button, .btn) {
+    min-height: var(--control);
+    border-radius: var(--control-radius);
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    line-height: 1.4;
+    vertical-align: middle;
+  }
+  :where(input, select):not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+    min-height: var(--control);
+    border-radius: var(--control-radius);
+    padding-inline: 12px;
+    vertical-align: middle;
+  }
+  :where(textarea) { border-radius: var(--control-radius); padding: 10px 12px; }
+  :where(label:has(> :is(input, select, textarea)), label:has(> span > input)):not(:has(> input[type="checkbox"])):not(:has(> input[type="radio"])) {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+}

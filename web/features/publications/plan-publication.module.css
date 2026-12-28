@@ -247,3 +247,18 @@
     gap: 8px;
   }
 }
+
+/* Area C professional compact redo */
+@media screen {
+  .panel.panel, .workspace.workspace { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:16px; display:grid; gap:12px; font-size:14px; color:var(--text); }
+  .panel.panel h2, .workspace.workspace h2 { font-size:16px; font-weight:700; margin:0; }
+  .modes.modes { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:4px; padding:4px; background:var(--canvas); border:1px solid var(--border); border-radius:16px; }
+  .modes.modes button { height:44px; min-height:44px; border:0; border-radius:10px; background:transparent; color:var(--secondary); padding:0 12px; font-size:14px; font-weight:700; box-shadow:none; }
+  .modes.modes button[aria-pressed=true] { background:var(--surface); color:var(--action); box-shadow:inset 0 -3px 0 var(--highlight); }
+  .panel.panel :is(input,select), .workspace.workspace :is(input,select) { height:44px; min-height:44px; border:1px solid var(--border); border-radius:10px; padding:0 12px; font-size:14px; background:var(--surface); }
+  .panel.panel button, .workspace.workspace button { min-height:44px; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; }
+  .confirmation.confirmation { position:sticky; bottom:12px; z-index:6; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--surface); border:1px solid var(--action); border-radius:16px; box-shadow:none; padding:12px 16px; }
+  .status.status { font-size:12.5px; color:var(--secondary); }
+  .feedback.feedback { border:1px solid var(--border); border-inline-start:4px solid var(--highlight); border-radius:16px; padding:12px 16px; font-size:14px; }
+  @media (max-width:750px) { .panel.panel, .workspace.workspace { padding:14px; } .confirmation.confirmation { bottom:calc(76px + env(safe-area-inset-bottom)); padding:12px 14px; } }
+}

@@ -31,7 +31,7 @@ export async function Shell({
   )
     return <p>اختیار ورود به میزکار درس را ندارید.</p>;
   return (
-    <section className={compact ? "class-register-shell" : undefined}>
+    <section className={compact ? "classroom-shell class-register-shell" : "classroom-shell"}>
       <PageHeader title={title} description={compact ? undefined : description} back={back} />
       {children}
     </section>

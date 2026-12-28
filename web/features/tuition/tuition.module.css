@@ -285,3 +285,44 @@
 
 .nextDue { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding-block: 12px; border-block-end: 1px solid var(--border); }
 @media (max-width: 600px) { .nextDue { flex-direction: column; } }
+
+/* Stage 4 tuition harmonization */
+.root button, .root a[class*="button"] { min-height: 52px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding-inline: 20px; font-weight: 800; }
+.root section, .root article { border-radius: 24px; }
+.root input, .root select { height: 52px; border-radius: 999px; padding-inline: 18px; }
+
+/* Area C professional compact redo */
+@media screen {
+  .root.root { display:grid; gap:12px; font-size:14px; color:var(--text); font-variant-numeric:tabular-nums; }
+  .root.root h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+  .root.root h2 { font-size:16px; font-weight:700; margin:0; }
+  .root.root small { font-size:12.5px; color:var(--secondary); }
+  .root.root .box { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:16px; display:grid; gap:12px; }
+  .root.root .line { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; }
+  .root.root .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:0; padding:0; background:var(--canvas); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+  .root.root .stats > * { min-height:64px; padding:8px 16px; display:grid; align-content:center; gap:0; }
+  .root.root .stats > * + * { border-inline-start:1px solid var(--border); }
+  .root.root .stats span { font-size:12.5px; color:var(--secondary); }
+  .root.root .stats b { font-size:18px; font-weight:700; color:var(--text); }
+  .root.root .nextDue { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; min-height:56px; padding:8px 16px; background:var(--surface); border:1px solid var(--border); border-inline-start:4px solid var(--highlight); border-radius:16px; }
+  .root.root .filters { display:grid; grid-template-columns:2fr 1fr; gap:12px; align-items:end; }
+  .root.root .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .root.root .pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .root.root :is(input,select):not([type=checkbox]) { height:44px; min-height:44px; inline-size:100%; border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:0 12px; font-size:14px; box-shadow:none; }
+  .root.root textarea { border:1px solid var(--border); border-radius:10px; padding:12px; font-size:14px; background:var(--surface); }
+  .root.root label { display:grid; gap:4px; font-size:12.5px; color:var(--secondary); }
+  .root.root .row, .root.root .part { display:grid; align-items:center; gap:8px 16px; min-height:64px; padding:8px 0; border-block-end:1px solid var(--border); background:transparent; border-radius:0; box-shadow:none; }
+  .root.root .row:last-child, .root.root .part:last-child { border-block-end:0; }
+  .root.root .end { display:grid; gap:0; text-align:end; justify-self:end; }
+  .root.root .preview { background:var(--canvas); border:1px solid var(--border); border-radius:16px; padding:12px 16px; display:grid; gap:8px; }
+  .root.root .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0; }
+  .root.root button, .root.root a[class*="button"] { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:0 20px; font-size:14px; font-weight:700; box-shadow:none; }
+  .root.root progress { inline-size:100%; block-size:8px; accent-color:var(--action); }
+  @media (max-width:750px) {
+    .root.root .box { padding:14px; }
+    .root.root .filters { grid-template-columns:1fr; }
+    .root.root .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .root.root .row, .root.root .part { padding:14px 0; }
+    .root.root .actions button { flex:1; }
+  }
+}

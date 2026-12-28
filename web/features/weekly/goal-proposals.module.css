@@ -16,3 +16,13 @@
 .weights > div > div { display: grid; gap: 8px; }
 .weights input { max-inline-size: 112px; }
 @media(max-width:650px){.target dl { gap: 16px; grid-template-columns: repeat(2,minmax(0,1fr)); }.target dl > div:last-child { grid-column: 1/-1; }.weights.weights > div { grid-template-columns: 1fr; }}
+
+/* Area C professional compact redo */
+@media screen {
+  :is(.proposals,.records,.selection,.targets,.results,.suggestions,.reasons) { display:grid; gap:0; font-size:14px; color:var(--text); }
+  :is(.proposals,.records,.targets,.results,.suggestions) > * { min-height:56px; padding:8px 16px; display:grid; align-content:center; gap:4px; border-block-end:1px solid var(--border); }
+  :is(.empty,.loading,.error) { border:1px dashed var(--border); border-radius:16px; padding:24px 16px; text-align:center; font-size:14px; color:var(--secondary); }
+  :is(.proposals,.records,.selection,.targets,.results,.suggestions,.reasons,.choice,.template,.coverage,.method) button { height:44px; min-height:44px; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; box-shadow:none; }
+  :is(.proposals,.records,.selection,.targets,.results,.suggestions,.choice,.template,.coverage,.method) :is(input,select) { height:44px; min-height:44px; border:1px solid var(--border); border-radius:10px; padding:0 12px; font-size:14px; background:var(--surface); }
+  @media (max-width:750px) { :is(.proposals,.records,.targets,.results,.suggestions) > * { padding:14px; } }
+}

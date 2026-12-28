@@ -34,7 +34,7 @@ export default async function Page({
     : 1;
   initial.module = /^\d+$/.test(value("module")) ? Number(value("module")) : 0;
   return (
-    <section>
+    <section className="report-page">
       <PageHeader
         title="نمای تکالیف و نتایج"
         description="پیگیری تحویل‌ها و نتایج منتشرشده در درس‌های مجاز شما"

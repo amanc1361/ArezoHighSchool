@@ -24,7 +24,7 @@ export default async function RegisterPage({
   return (
     <section className="teacher-session">
       <PageHeader
-        title="دفتر جلسه"
+        title="ثبت حضور"
         back={{
           href: `/workspace/${encodeURIComponent(center)}/attendance` + (fromDaily ? "/daily?" + backQuery.toString() : ""),
           label: fromDaily ? "حضور روزانهٔ مدرسه" : "فهرست جلسات",

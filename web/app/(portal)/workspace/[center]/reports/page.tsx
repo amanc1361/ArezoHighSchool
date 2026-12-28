@@ -10,7 +10,7 @@ export default async function Page({
   const { center } = await params;
   const w = await currentWorkspace(center);
   return (
-    <section>
+    <section className="report-page">
       <PageHeader
         title="گزارش آموزشی"
         description="حضور در جلسات، وضعیت تکالیف و نتایج منتشرشدهٔ هر هنرجو"

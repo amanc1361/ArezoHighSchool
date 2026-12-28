@@ -67,8 +67,8 @@ export function ApprovalQueue({ center }: { center: string }) {
     <p role="status">{recipientCount.toLocaleString("fa")} گیرنده · {selected.size.toLocaleString("fa")} ارسال انتخاب‌شده از {detail.items.length.toLocaleString("fa")}؛ انتخاب‌ها در همهٔ صفحه‌های گیرندگان حفظ می‌شوند.</p>
     <ul className={styles.recipients}>{visible.slice((recipientPage-1)*20,recipientPage*20).map(({key,items,person})=><li key={key}>
      <label><input type="checkbox" disabled={locked} checked={items.every((r)=>selected.has(r.id))} onChange={(e)=>toggle(items.map((r)=>r.id),e.target.checked)} /><span><strong>{person.name}</strong><small>{audiences[person.audience]||person.audience}{person.subject?" · برای "+person.subject:""}</small></span></label>
-     <span>{items.map((r)=>r.channel==="sms"?"پیامک":"اعلان").join("، ")}</span>
-     <details><summary>متن دقیق پیام</summary>{items.map((r)=><div key={r.id}><strong>{r.channel==="sms"?"پیامک":"اعلان"}: {r.title}</strong><p>{r.body}</p><small>پایان اعتبار: {date(r.expiresAt)}</small></div>)}</details>
+     <span>{items.map((r)=>r.channel==="sms"?"پیامک":r.channel==="push"?"پوش":"اعلان").join("، ")}</span>
+     <details><summary>متن دقیق پیام</summary>{items.map((r)=><div key={r.id}><strong>{r.channel==="sms"?"پیامک":r.channel==="push"?"پوش":"اعلان"}: {r.title}</strong><p>{r.body}</p><small>پایان اعتبار: {date(r.expiresAt)}</small></div>)}</details>
      <button type="button" disabled={locked||items.every((r)=>!selected.has(r.id))} onClick={()=>toggle(items.map((r)=>r.id),false)}>کنار گذاشتن گیرنده</button>
     </li>)}</ul>
     {!visible.length&&<p>گیرنده‌ای با این جست‌وجو پیدا نشد.</p>}

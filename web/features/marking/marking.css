@@ -226,3 +226,124 @@
   .regrade-directory .record-list > :not(.record-list-context, .record-list-tools) { grid-column: 1 / -1; }
   .regrade-directory .record-list-tools { border-block-start: 0; border-radius: var(--control-radius); }
 }
+/* Area A professional layer: marking queue, studio, report card, reviewing (screen only). */
+@media screen {
+
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) { font-size:14px; line-height:1.7; color:var(--text); }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .workspace-page-heading { padding:16px 0 12px; margin:0; gap:4px; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .workspace-page-heading h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .workspace-page-heading p { font-size:12.5px; color:var(--secondary); margin:0; line-height:1.7; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) :is(h2) { font-size:16px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) :is(h3) { font-size:14px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) :is(button,.button,a.button) { min-height:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; border-radius:10px; font-size:14px; font-weight:600; line-height:1.4; box-shadow:none; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) :is(input,select):not([type="checkbox"]):not([type="radio"]):not([type="file"]) { min-height:44px; height:44px; padding:0 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; box-shadow:none; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) textarea { padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; line-height:1.8; box-shadow:none; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) label { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) label:has(> input[type="checkbox"]), .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) label:has(> input[type="radio"]) { font-size:14px; color:var(--text); }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) table { border-collapse:collapse; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) thead th { height:40px; padding:8px 12px; background:var(--canvas); color:var(--secondary); font-size:12.5px; font-weight:600; text-align:start; border-block-end:1px solid var(--border); vertical-align:middle; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) tbody :is(th,td) { height:56px; padding:8px 12px; font-size:14px; border-block-end:1px solid var(--border); vertical-align:middle; }
+
+
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list { border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:none; overflow:visible; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-context { padding:12px 16px 4px; gap:8px; background:transparent; border:0; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-context h2 { font-size:16px; font-weight:700; margin:0; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-total { padding:2px 10px; border-radius:999px; background:var(--selected); color:var(--action); font-size:12.5px; font-weight:600; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-context p { font-size:12.5px; color:var(--secondary); margin:0; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-tools { padding:8px 16px 12px; border:0; background:transparent; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-local-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-search { flex:1 1 240px; max-inline-size:420px; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-input { min-block-size:44px; height:44px; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list .record-list-input > input[type="search"] { min-block-size:42px; height:42px; border:0; font-size:14px; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-filter-group { align-items:center; gap:8px; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-filter > span { display:none; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-filter select { min-block-size:44px; height:44px; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-columns { min-height:40px; padding:0 16px; align-items:center; background:var(--canvas); border-block:1px solid var(--border); color:var(--secondary); font-size:12.5px; font-weight:600; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row { min-height:60px; padding:8px 16px; gap:4px 16px; align-items:center; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row h3 { font-size:14px; font-weight:650; line-height:1.6; margin:0; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row h3 a { min-block-size:0; padding:0; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row-description { font-size:12.5px; color:var(--secondary); line-height:1.6; margin-block-start:2px; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row-details { display:flex; flex-wrap:wrap; gap:4px 16px; align-items:center; margin:0; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row-details > div { display:flex; align-items:baseline; gap:6px; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row-details dt { font-size:12.5px; color:var(--secondary); line-height:1.6; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row-details dd { font-size:14px; font-weight:550; line-height:1.6; margin:0; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row-status { gap:4px; font-size:12.5px; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-status { min-block-size:26px; padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:600; line-height:1.6; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row-actions { gap:8px; align-items:center; justify-content:flex-end; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row-actions :is(a,button,.record-open) { min-block-size:40px; height:40px; padding:0 14px; border-radius:10px; font-size:14px; font-weight:600; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-empty { display:grid; justify-items:center; text-align:center; gap:8px; padding:32px 16px; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-empty-icon { display:grid; inline-size:36px; block-size:36px; border-radius:10px; background:var(--selected); color:var(--action); }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-empty h3 { font-size:16px; font-weight:700; margin:0; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-empty p { font-size:12.5px; color:var(--secondary); margin:0; }
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-footer { padding:12px 16px; }
+@media (max-width:700px) {
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list { border:0; background:transparent; border-radius:0; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-context { padding:14px 14px 4px; background:var(--surface); border:1px solid var(--border); border-block-end:0; border-radius:16px 16px 0 0; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list:not(:has(.record-list-tools)) .record-list-context { border-block-end:1px solid var(--border); border-radius:16px; padding-block-end:14px; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-tools { padding:8px 14px 14px; background:var(--surface); border:1px solid var(--border); border-block-start:0; border-radius:0 0 16px 16px; margin-block-end:8px; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-search { max-inline-size:none; flex-basis:100%; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-columns { display:none; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-items { display:grid; gap:8px; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-item { background:var(--surface); border:1px solid var(--border); border-radius:16px; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-item + .record-list-item { border-block-start:1px solid var(--border); }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row { grid-template-columns:minmax(0,1fr); grid-template-areas:"identity" "details" "status" "actions"; padding:14px; gap:8px; min-height:0; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list[data-layout="details"] .record-row { grid-template-areas:"identity" "details" "actions"; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list[data-layout="simple"] .record-row { grid-template-areas:"identity" "actions"; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list[data-layout="readonly"] .record-row { grid-template-areas:"identity" "details" "status"; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list[data-layout="metadata"] .record-row { grid-template-areas:"identity" "details"; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row-status { align-items:flex-start; flex-direction:row; flex-wrap:wrap; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row-actions { justify-content:stretch; padding-block-start:12px; border-block-start:1px solid var(--border); }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-row-actions :is(a,button,.record-open) { flex:1 1 auto; min-block-size:44px; height:44px; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-empty { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:32px 16px; }
+ .workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) .record-list-footer { padding:12px 0 0; }
+}
+
+.workspace-shell .workspace-body :is(.marking-queue,.regrade-directory,.reviewing-queue,.record-directory-page,.marking-card) { gap:12px; }
+.workspace-shell .workspace-body .marking-queue-back { display:inline-flex; align-items:center; min-height:40px; font-size:14px; font-weight:600; color:var(--action); }
+.workspace-shell .workspace-body .marking-card { padding:20px; margin-block-end:16px; border-radius:16px; box-shadow:none; }
+.workspace-shell .workspace-body .marking-card.stack { gap:16px; }
+.workspace-shell .workspace-body .marking-card h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+.workspace-shell .workspace-body .marking-card h2 { font-size:16px; font-weight:700; }
+.workspace-shell .workspace-body .marking-card h3 { font-size:14px; font-weight:700; }
+.workspace-shell .workspace-body .marking-state { display:inline-flex; align-items:center; min-height:32px; padding:4px 12px; border-radius:999px; background:var(--selected); color:var(--action); font-size:12.5px; font-weight:600; }
+.workspace-shell .workspace-body .marking-stage-tabs, .workspace-shell .workspace-body .marking-task-tabs { display:flex; flex-wrap:wrap; gap:8px; padding-block-end:12px; border-block-end:1px solid var(--border); }
+.workspace-shell .workspace-body .marking-stage-tabs button, .workspace-shell .workspace-body .marking-task-tabs button, .workspace-shell .workspace-body .marking-task-tabs a { min-height:40px; height:40px; padding-inline:14px; border-radius:10px; font-size:14px; font-weight:600; }
+.workspace-shell .workspace-body .marking-question-bar { align-items:end; gap:12px; }
+.workspace-shell .workspace-body .marking-question-bar > span { font-size:12.5px; color:var(--secondary); padding-block:12px; }
+.workspace-shell .workspace-body .marking-work { gap:24px; }
+.workspace-shell .workspace-body .marking-student-answer { padding-block:16px; font-size:15px; line-height:1.9; }
+.workspace-shell .workspace-body .marking-student-answer > p { min-block-size:0; }
+.workspace-shell .workspace-body .marking-fields { padding:16px; border-radius:16px; gap:12px; }
+.workspace-shell .workspace-body .marking-score-panel .marking-fields { padding:0; gap:16px; }
+.workspace-shell .workspace-body .marking-criterion { gap:8px; padding-block-end:16px; }
+.workspace-shell .workspace-body .marking-criterion > p, .workspace-shell .workspace-body .marking-input-hint { font-size:12.5px; color:var(--secondary); line-height:1.7; }
+.workspace-shell .workspace-body .marking-score-input { gap:8px; align-items:center; }
+.workspace-shell .workspace-body .marking-score-input > input { min-block-size:48px; height:48px; font-size:20px !important; font-weight:700; }
+.workspace-shell .workspace-body .marking-score-input > button { min-height:48px; height:48px; }
+.workspace-shell .workspace-body .marking-score-total strong { font-size:20px; color:var(--action); }
+.workspace-shell .workspace-body .marking-progress { gap:6px; font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .marking-release { padding-block:16px; gap:12px; }
+.workspace-shell .workspace-body .marking-result-score { padding-block:12px; font-size:14px; }
+.workspace-shell .workspace-body .marking-result-score strong { font-size:24px; color:var(--action); }
+.workspace-shell .workspace-body .marking-table-scroll { border:1px solid var(--border); border-radius:16px; background:var(--surface); overflow-x:auto; }
+.workspace-shell .workspace-body .marking-table-scroll table { font-size:14px; }
+.workspace-shell .workspace-body .marking-table-scroll thead th { height:40px; padding:8px 12px; }
+.workspace-shell .workspace-body .marking-table-scroll tbody :is(th,td) { height:56px; padding:8px 12px; }
+.workspace-shell .workspace-body .review-appeal { padding:16px; border-radius:16px; box-shadow:none; }
+.workspace-shell .workspace-body .review-answer { font-size:14px; line-height:1.8; }
+.workspace-shell .workspace-body .result-actions, .workspace-shell .workspace-body .exam-flow-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.workspace-shell .workspace-body .result-actions :is(button,a) { min-height:44px; height:44px; padding-inline:16px; border-radius:10px; font-size:14px; font-weight:600; }
+@media (max-width:700px) {
+ .workspace-shell .workspace-body .marking-card { padding:14px; margin-block-end:12px; }
+ .workspace-shell .workspace-body .marking-work { gap:16px; }
+ .workspace-shell .workspace-body .marking-stage-tabs button, .workspace-shell .workspace-body .marking-task-tabs button { flex:1 1 auto; }
+ .workspace-shell .workspace-body .marking-release > button, .workspace-shell .workspace-body .result-actions :is(button,a) { flex:1 1 100%; }
+ .workspace-shell .workspace-body .marking-table-scroll { border:0; background:transparent; overflow:visible; }
+ .workspace-shell .workspace-body .marking-report-scroll tbody tr { padding:14px; border-radius:16px; background:var(--surface); }
+}
+}
+@media screen {
+ .workspace-shell .workspace-body .marking-criterion > label { font-size:14px; color:var(--text); }
+ .workspace-shell .workspace-body .marking-question-bar > label { display:grid; gap:4px; }
+ .workspace-shell .workspace-body .marking-confirm { font-size:14px; color:var(--text); align-items:center; }
+}

@@ -16,7 +16,7 @@ export default async function ChangePage({
   )
     return <p>اختیار مشاهدهٔ تغییرات جلسه را ندارید.</p>;
   return (
-    <section>
+    <section className="planning-page">
       <PageHeader
         title="اصلاح تک‌جلسه و جبرانی"
         description="تغییر برنامه با حفظ سابقهٔ جلسهٔ اصلی و بررسی دوبارهٔ رزرو منابع"

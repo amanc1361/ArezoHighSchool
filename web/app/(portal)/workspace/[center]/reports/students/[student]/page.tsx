@@ -35,7 +35,7 @@ export default async function Page({
       `/workspace/${encodeURIComponent(center)}/reports/${value("returnSection") === "learning" ? "learning-overview" : "overview"}` +
       (backParams ? "?" + new URLSearchParams(backParams) : "");
   return (
-    <section>
+    <section className="report-page">
       <PageHeader
         title="گزارش فردی هنرجو"
         description="جزئیات با محدودهٔ انتخاب‌شده در نمای تجمیعی"
