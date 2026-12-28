@@ -1,0 +1,62 @@
+.oc{max-width:1180px;margin:0 auto;padding:8px 4px 40px}
+.oc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+.oc-head h1{font-size:26px;margin:0 0 6px;color:#241938}
+.oc-head p{margin:0;color:#6b6280;line-height:1.9}
+.oc-badge{background:#efe9fa;color:#712272;border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
+.oc-badge.on{background:#712272;color:#fff100}
+.oc-error{background:#fdecec;color:#8c1d18;border-radius:12px;padding:12px 16px}
+.oc-status{background:#eef7e6;color:#2f5d1f;border-radius:12px;padding:12px 16px}
+.oc-card{background:#fff;border:1px solid #e7e0f2;border-radius:16px;padding:20px;margin-bottom:16px}
+.oc-card h2{margin:0 0 14px;font-size:18px;color:#241938}
+.oc-session{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid #f0ebf8}
+.oc-session small{display:block;color:#6b6280;margin-top:4px}
+.oc button{border:1px solid #d9cfee;background:#fff;color:#712272;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.oc button:disabled{opacity:.45;cursor:not-allowed}
+.oc button.primary{background:#712272;color:#fff;border-color:#712272}
+.oc-settings label{display:block;margin:14px 0;font-weight:700;color:#241938}
+.oc-settings input[type=text],.oc-settings input:not([type]){display:block;width:100%;margin-top:6px}
+.oc-settings input{border:1px solid #d9cfee;border-radius:10px;padding:11px 12px;font:inherit;background:#fbfaff}
+.oc-settings label input{width:100%;box-sizing:border-box;margin-top:6px}
+.oc-switch{display:flex!important;align-items:center;gap:10px;background:#efe9fa;border-radius:12px;padding:14px}
+.oc-settings .oc-switch input{width:22px;height:22px;flex:0 0 22px;margin:0;accent-color:#712272}
+.oc-note{color:#6b6280;line-height:1.9}
+.oc-actions{display:flex;gap:10px;flex-wrap:wrap}
+.oc-log{color:#4c4364;line-height:2}
+.oc-empty{color:#6b6280}
+.oc-room{display:grid;grid-template-columns:1fr 320px;gap:16px}
+.oc-stage{background:#241938;border-radius:18px;min-height:420px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:12px;align-content:start}
+.oc-tile{margin:0;background:#372a52;border-radius:14px;overflow:hidden;position:relative;min-height:220px;display:flex;align-items:center;justify-content:center}
+.oc-tile.main{grid-column:span 2;min-height:340px}
+.oc-tile figcaption{position:absolute;bottom:10px;inset-inline-start:10px;background:rgba(36,25,56,.82);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px}
+.oc-video{width:100%;height:100%;object-fit:cover}
+.oc-audio{display:none}
+.oc-avatar{width:110px;height:110px;border-radius:50%;background:#712272;color:#fff100;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:800}
+.oc-avatar.alt{background:#155c98;color:#fff}
+.oc-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.oc-bar button.on{background:#712272;color:#fff}
+.oc-bar button.leave{background:#b3261e;color:#fff;border-color:#b3261e;margin-inline-start:auto}
+.oc-conn{color:#6b6280}
+.oc-side{background:#fff;border:1px solid #e7e0f2;border-radius:16px;padding:16px;display:flex;flex-direction:column;max-height:640px}
+.oc-side h2{font-size:16px;margin:4px 0 10px}
+.oc-people{list-style:none;margin:0 0 14px;padding:0;line-height:2.1;color:#372a52}
+.oc-chat{flex:1;overflow:auto;background:#fbfaff;border-radius:12px;padding:10px;margin-bottom:10px;min-height:140px}
+.oc-chat p{margin:6px 0;line-height:1.8}
+.oc-chat .mine{color:#712272}
+.oc-send{display:flex;gap:8px}
+.oc-send input{flex:1;border:1px solid #d9cfee;border-radius:10px;padding:10px;font:inherit;min-width:0}
+@media(max-width:820px){
+ .oc-room{grid-template-columns:1fr}
+ .oc-tile.main{grid-column:span 1;min-height:260px}
+ .oc-stage{min-height:300px}
+ .oc-bar button{flex:1 1 30%;padding:10px 6px}
+ .oc-bar button.leave{flex-basis:100%;margin:0}
+ .oc-head{flex-direction:column}
+}
+.oc-bar button.record{border-color:#e5b4b0;color:#b3261e}
+.oc-bar button.record.on{background:#b3261e;color:#fff;border-color:#b3261e}
+.oc-recording{display:flex;align-items:center;gap:8px;background:#fdecec;color:#8c1d18;border-radius:12px;padding:10px 14px;font-weight:700}
+.oc-rec-dot{width:11px;height:11px;border-radius:50%;background:#b3261e;flex:0 0 11px;animation:oc-pulse 1.2s ease-in-out infinite}
+@keyframes oc-pulse{50%{opacity:.25}}
+.oc-rec-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.oc-download{background:#712272;color:#fff;border-radius:10px;padding:10px 18px;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:820px){.oc-session{flex-wrap:wrap;gap:8px}.oc-rec-actions{width:100%}.oc-download{flex:1;justify-content:center}}

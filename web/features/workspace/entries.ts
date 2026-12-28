@@ -98,6 +98,12 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       title: "پشتیبان‌گیری",
       group: "مدیریت سامانه",
     });
+  if (w.onlineClass || w.grants.includes("onlineclass.manage"))
+    items.push({
+      href: base + "/online-class",
+      title: "کلاس آنلاین",
+      group: w.onlineClass ? "آموزش و برنامه‌ریزی" : "مدیریت سامانه",
+    });
   if (w.grants.includes("files.view"))
     items.push({
       href: base + "/files",

@@ -9,7 +9,7 @@ import styles from "./today.module.css";
 type S = components["schemas"];
 type Attention = { course: Course; activity: Activity; pending: number; unreleased: number };
 
-export function Today({ center, attendance, classroom, management, agenda }: { management?: boolean; agenda?: boolean; center: string; attendance: boolean; classroom: boolean }) {
+export function Today({ center, attendance, classroom, management, agenda, onlineClass }: { management?: boolean; agenda?: boolean; onlineClass?: boolean; center: string; attendance: boolean; classroom: boolean }) {
   const [sessions, setSessions] = useState<S["AttendanceSession"][] | null>(null);
   const [courses, setCourses] = useState<Course[]>([]);
   const [attention, setAttention] = useState<Attention[] | null>(null);
@@ -75,6 +75,7 @@ export function Today({ center, attendance, classroom, management, agenda }: { m
       <p>{next.classTitle} · {next.marked.toLocaleString("fa")} از {next.students.toLocaleString("fa")} هنرجو تعیین وضعیت شده‌اند</p>
       <div className={styles.heroRow}>
         <div className={styles.heroMeta}>{next.registerState === "finalized" ? "دفتر نهایی شده است" : "دفتر حضور باز است"}<span>{next.canRecord ? "ثبت حضور چند دقیقه طول می‌کشد" : "فقط مشاهدهٔ دفتر"}</span></div>
+        {onlineClass && <Link className={styles.heroButton} href={rootHref + "/online-class"}>ورود به کلاس آنلاین</Link>}
         <Link className={styles.heroButton} href={rootHref + "/attendance/" + next.id}>{next.canRecord ? "ثبت حضور" : "مشاهدهٔ دفتر"}</Link>
       </div>
     </div>}

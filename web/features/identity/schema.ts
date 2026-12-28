@@ -10648,6 +10648,7 @@ export interface components {
             features: components["schemas"]["Decision"][];
             hasMobile: boolean;
             smsAdmin: boolean;
+            onlineClass: boolean;
             hasFamilyLinks: boolean;
             hasAvatar?: boolean;
             avatarVersion?: number;
@@ -10730,21 +10731,21 @@ export interface components {
             id: string;
         };
         SmsSettings: {
-            username: string;
             sender: string;
             provider: string;
             template: string;
             hasKey: boolean;
             revision: number;
             local: boolean;
+            username: string;
         };
         SmsUpdate: {
-            username?: string;
             sender?: string;
             provider: string;
             template: string;
             key: string;
             revision: number;
+            username?: string;
         };
         MobileInvitation: {
             center: string;

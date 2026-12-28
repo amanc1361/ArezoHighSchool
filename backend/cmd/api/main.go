@@ -18,6 +18,7 @@ import (
 	"arezo/internal/marking"
 	"arezo/internal/mobile"
 	"arezo/internal/notifications"
+	"arezo/internal/onlineclass"
 	"arezo/internal/postgres"
 	"arezo/internal/questions"
 	"arezo/internal/questionword"
@@ -72,6 +73,7 @@ func main() {
 	handler = httpapi.ExamScheduleRoutes(handler, examschedule.Store{DB: db})
 	handler = httpapi.SharedFileRoutes(handler, sharedfiles.Store{DB: db})
 	handler = httpapi.BackupRoutes(handler, db, backup.FromEnv(db))
+	handler = httpapi.OnlineClassRoutes(handler, onlineclass.Store{DB: db})
 	handler = httpapi.NotificationRoutes(handler, notifications.Store{DB: db, Sender: sms, Push: push})
 	handler = httpapi.SiteRoutes(handler, content)
 	handler = httpapi.QuestionRoutes(handler, questions.Service{Repository: questionStore}, questionStore)

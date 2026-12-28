@@ -64,6 +64,7 @@
           "features",
           "hasMobile",
           "smsAdmin",
+          "onlineClass",
           "hasFamilyLinks"
         ],
         "properties": {
@@ -98,6 +99,9 @@
             "type": "boolean"
           },
           "smsAdmin": {
+            "type": "boolean"
+          },
+          "onlineClass": {
             "type": "boolean"
           },
           "hasFamilyLinks": {

@@ -24,6 +24,7 @@ type Workspace struct {
 	HasFamilyLinks  bool       `json:"hasFamilyLinks"`
 	HasMobile       bool       `json:"hasMobile"`
 	SMSAdmin        bool       `json:"smsAdmin"`
+	OnlineClass     bool       `json:"onlineClass"`
 	CandidateGroups bool       `json:"candidateGroups"`
 	Features        []Decision `json:"features"`
 	Grants          []string   `json:"grants"`

@@ -127,6 +127,11 @@ if [[ ! -f $BASE/shared/.env ]]; then
 fi
 # next/image writes optimized images at runtime as the unprivileged node user.
 install -d -m 755 -o 1000 -g 1000 "$BASE/shared/web-cache"
+# Online class secret: generate once, keep in shared .env.
+if ! grep -q '^LIVEKIT_API_SECRET=.' "$BASE/shared/.env" 2>/dev/null; then
+  sed -i '/^LIVEKIT_API_SECRET=/d' "$BASE/shared/.env" 2>/dev/null || true
+  printf 'LIVEKIT_API_SECRET=%s\n' "$(openssl rand -hex 32)" >> "$BASE/shared/.env"
+fi
 cat > "$DIRECTORY/compose.production.yaml" <<YAML
 x-backend: &backend
   image: arezo-backend:$RELEASE
@@ -145,6 +150,11 @@ x-backend: &backend
     VAPID_PRIVATE_KEY: \${VAPID_PRIVATE_KEY:-}
     VAPID_SUBJECT: \${VAPID_SUBJECT:-mailto:admin@localhost}
     BACKUP_DIR: /var/backups/arezo
+    LIVEKIT_URL: wss://live.$DOMAIN
+    LIVEKIT_API_KEY: \${LIVEKIT_API_KEY:-arezo}
+    LIVEKIT_API_SECRET: \${LIVEKIT_API_SECRET:-}
+    LIVEKIT_INTERNAL_URL: http://livekit:7880
+    RECORDINGS_DIR: /recordings
 services:
   db:
     image: postgres:16
@@ -174,7 +184,7 @@ services:
       COOKIE_SECURE: "true"
       SESSION_TTL: \${SESSION_TTL:-8h}
       WORD_CONVERTER_URL: http://doc-converter:8090/convert
-    volumes: [backups:/var/backups/arezo]
+    volumes: [backups:/var/backups/arezo, recordings:/recordings]
     networks: [default, word_conversion]
     depends_on:
       db: {condition: service_healthy}
@@ -211,6 +221,42 @@ services:
     volumes: ["$BASE/shared/web-cache:/app/web/.next/cache"]
     ports: ["127.0.0.1:3130:3000"]
     depends_on: [api]
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 128m
+    cpus: 0.25
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    logging: *logging
+    command: --bind 0.0.0.0 --port 7880 --udp-port-range 50000-50100 --tcp-port 7881 --use-external-ip --redis-host redis:6379
+    depends_on: [redis]
+    environment:
+      LIVEKIT_KEYS: "\${LIVEKIT_API_KEY:-arezo}: \${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET in .env}"
+    ports: ["7881:7881", "50000-50100:50000-50100/udp"]
+    mem_limit: 768m
+    cpus: 1.0
+  egress:
+    image: livekit/egress:latest
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      LIVEKIT_API_KEY: \${LIVEKIT_API_KEY:-arezo}
+      LIVEKIT_API_SECRET: \${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET in .env}
+      EGRESS_CONFIG_BODY: |
+        ws_url: ws://livekit:7880
+        insecure: true
+        local_directory: /recordings
+        redis: {address: redis:6379}
+        cpu_cost: {room_composite_cpu_cost: 1.0}
+        logging: {level: info}
+    volumes: [recordings:/recordings]
+    depends_on: [redis, livekit]
+    mem_limit: 1536m
+    cpus: 1.2
+    shm_size: 512m
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -224,6 +270,7 @@ services:
 volumes:
   records: {name: arezo_records}
   backups: {name: arezo_backups}
+  recordings: {name: arezo_recordings}
   caddy_data: {name: arezo_caddy_data}
   caddy_config: {name: arezo_caddy_config}
 networks:
@@ -239,6 +286,9 @@ $DOMAIN, www.$DOMAIN {
     }
     reverse_proxy web:3000
 }
+live.$DOMAIN {
+    reverse_proxy livekit:7880
+}
 CADDY
 compose "$DIRECTORY" config --quiet
 log 'Building the candidate before changing running application containers'
@@ -246,7 +296,7 @@ log 'Building the candidate before changing running application containers'
 compose "$DIRECTORY" build api
 compose "$DIRECTORY" build web
 compose "$DIRECTORY" build doc-converter
-compose "$DIRECTORY" pull db caddy
+compose "$DIRECTORY" pull db caddy livekit egress redis
 compose "$DIRECTORY" run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 compose "$DIRECTORY" up -d --wait db
 backup "$DIRECTORY"
@@ -271,7 +321,7 @@ SQL
   } | compose "$DIRECTORY" exec -T db psql -v ON_ERROR_STOP=1 -U arezo -d arezo
 fi
 log 'Starting production services'
-compose "$DIRECTORY" up -d --no-build --no-deps api worker doc-converter web
+compose "$DIRECTORY" up -d --no-build --no-deps api worker doc-converter web redis livekit egress
 READY=false
 for ((attempt=0; attempt<60; attempt++)); do
   if curl -fsS --max-time 5 http://127.0.0.1:3130/api/centers >/dev/null && \

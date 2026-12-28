@@ -8,6 +8,11 @@ x-backend: &backend
     VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
     VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@localhost}
     BACKUP_DIR: /var/backups/arezo
+    LIVEKIT_URL: ${LIVEKIT_URL:-ws://localhost:7880}
+    LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-arezo}
+    LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+    LIVEKIT_INTERNAL_URL: http://livekit:7880
+    RECORDINGS_DIR: /recordings
     DATABASE_URL: postgres://arezo:${DB_PASSWORD:?copy .env.example to .env}@db/arezo?sslmode=disable
 services:
   db:
@@ -24,6 +29,9 @@ services:
       retries: 20
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.25
   migrate:
     <<: *backend
     command: ["arezo-migrate"]
@@ -39,7 +47,7 @@ services:
       WORD_CONVERTER_URL: http://doc-converter:8090/convert
     depends_on:
       migrate: {condition: service_completed_successfully}
-    volumes: [backups:/var/backups/arezo]
+    volumes: [backups:/var/backups/arezo, recordings:/recordings]
     networks: [default, word_conversion]
   doc-converter:
     profiles: [word]
@@ -62,6 +70,34 @@ services:
     depends_on:
       migrate: {condition: service_completed_successfully}
     volumes: [backups:/var/backups/arezo]
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    command: --bind 0.0.0.0 --port 7880 --udp-port-range 50000-50100 --tcp-port 7881 --use-external-ip --redis-host redis:6379
+    depends_on: [redis]
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-arezo}: ${LIVEKIT_API_SECRET:-change-me-livekit-secret-at-least-32-chars}"
+    ports: ["127.0.0.1:7880:7880", "7881:7881", "50000-50100:50000-50100/udp"]
+    mem_limit: 768m
+    cpus: 1.0
+  egress:
+    image: livekit/egress:latest
+    restart: unless-stopped
+    environment:
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-arezo}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-change-me-livekit-secret-at-least-32-chars}
+      EGRESS_CONFIG_BODY: |
+        ws_url: ws://livekit:7880
+        insecure: true
+        local_directory: /recordings
+        redis: {address: redis:6379}
+        cpu_cost: {room_composite_cpu_cost: 1.0}
+        logging: {level: info}
+    volumes: [recordings:/recordings]
+    depends_on: [redis, livekit]
+    mem_limit: 1536m
+    cpus: 1.2
+    shm_size: 512m
   web:
     build: {context: ".", dockerfile: web/Dockerfile}
     ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
@@ -69,6 +105,7 @@ services:
 volumes:
   records:
   backups:
+  recordings:
 
 networks:
   word_conversion:
