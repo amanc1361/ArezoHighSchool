@@ -2,6 +2,7 @@ package main
 
 import (
 	"arezo/internal/attempts"
+	"arezo/internal/backup"
 	"arezo/internal/marking"
 	"arezo/internal/mobile"
 	"arezo/internal/notifications"
@@ -41,6 +42,21 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	backupSvc := backup.FromEnv(db)
+	go func() {
+		t := time.NewTicker(time.Minute)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+				if e := backupSvc.Tick(ctx); e != nil && ctx.Err() == nil {
+					log.Print("Automatic backup failed: ", e)
+				}
+			}
+		}
+	}()
 	go func() {
 		poll := time.NewTicker(time.Second)
 		defer poll.Stop()

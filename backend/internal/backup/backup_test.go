@@ -1,0 +1,95 @@
+package backup
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func fakeTools(t *testing.T) (dump, restore string) {
+	t.Helper()
+	dir := t.TempDir()
+	dump = filepath.Join(dir, "pg_dump")
+	// pg_dump -Fc ... -f <path> <url>: write a fake dump to the -f path.
+	script := "#!/bin/sh\nout=\"\"\nprev=\"\"\nfor a in \"$@\"; do if [ \"$prev\" = \"-f\" ]; then out=\"$a\"; fi; prev=\"$a\"; done\nprintf 'FAKE-DUMP' > \"$out\"\n"
+	if err := os.WriteFile(dump, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	restore = filepath.Join(dir, "pg_restore")
+	if err := os.WriteFile(restore, []byte("#!/bin/sh\necho restored \"$@\" >> "+filepath.Join(dir, "restore.log")+"\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return dump, restore
+}
+
+func TestCreateListRestoreDelete(t *testing.T) {
+	dump, restore := fakeTools(t)
+	svc := &Service{Dir: t.TempDir(), DatabaseURL: "postgres://x", DumpBin: dump, RestoreBin: restore}
+	ctx := context.Background()
+	meta, err := svc.Create(ctx, "manual", "manager")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if meta.SHA256 == "" || meta.Size == 0 || meta.Database == 0 {
+		t.Fatalf("bad meta %+v", meta)
+	}
+	list, err := svc.List()
+	if err != nil || len(list) != 1 || list[0].Name != meta.Name {
+		t.Fatalf("list %v %v", list, err)
+	}
+	// Restore takes a safety backup first, then runs pg_restore.
+	safety, err := svc.Restore(ctx, meta.Name, "manager")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if safety.Kind != "pre-restore" {
+		t.Fatalf("safety kind %s", safety.Kind)
+	}
+	list, _ = svc.List()
+	if len(list) != 2 {
+		t.Fatalf("expected safety backup too, got %d", len(list))
+	}
+	// Tampered archive is rejected by checksum.
+	p := filepath.Join(svc.Dir, meta.Name)
+	data, _ := os.ReadFile(p)
+	data[len(data)-5] ^= 0xff
+	os.WriteFile(p, data, 0o640)
+	if _, err := svc.Restore(ctx, meta.Name, "manager"); err == nil {
+		t.Fatal("tampered backup restored")
+	}
+	if err := svc.Delete(meta.Name); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := svc.Open(meta.Name); err == nil {
+		t.Fatal("deleted backup still openable")
+	}
+	if _, err := svc.Restore(ctx, "../etc/passwd", "manager"); err == nil {
+		t.Fatal("path traversal accepted")
+	}
+}
+
+func TestUploadRejectsGarbage(t *testing.T) {
+	dump, restore := fakeTools(t)
+	svc := &Service{Dir: t.TempDir(), DatabaseURL: "postgres://x", DumpBin: dump, RestoreBin: restore}
+	if _, err := svc.Upload(context.Background(), strings.NewReader("not a backup"), "manager"); err == nil {
+		t.Fatal("garbage upload accepted")
+	}
+	meta, err := svc.Create(context.Background(), "manual", "manager")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, _, err := svc.Open(meta.Name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	up, err := svc.Upload(context.Background(), f, "manager")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if up.Kind != "uploaded" {
+		t.Fatalf("kind %s", up.Kind)
+	}
+}

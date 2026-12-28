@@ -32,25 +32,25 @@ type SettingsChange struct {
 	Revision int64   `json:"revision"`
 }
 
-func (s *Service) adminTransaction(ctx context.Context, token string) (*sql.Tx, error) {
+func (s *Service) adminTransaction(ctx context.Context, token string) (*sql.Tx, string, error) {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	var ok int
-	err = tx.QueryRowContext(ctx, `SELECT 1 FROM sessions s JOIN memberships m USING(account_id,center) JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=$1 AND s.expires_at>now() AND m.deleted_at IS NULL AND m.active AND m.role='admin' AND a.username=$2 FOR SHARE OF m`, sessionHash(token), s.admin).Scan(&ok)
+	var actor string
+	err = tx.QueryRowContext(ctx, `SELECT a.username FROM sessions s JOIN memberships m USING(account_id,center) JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=$1 AND s.expires_at>now() AND m.deleted_at IS NULL AND m.active AND ((m.role='admin' AND a.username=$2) OR EXISTS(SELECT FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center AND ep.code='sms.manage')) FOR SHARE OF m`, sessionHash(token), s.admin).Scan(&actor)
 	if err != nil {
 		tx.Rollback()
 		if err == sql.ErrNoRows {
-			return nil, Denied
+			return nil, "", Denied
 		}
-		return nil, err
+		return nil, "", err
 	}
-	return tx, nil
+	return tx, actor, nil
 }
 func (s *Service) Settings(ctx context.Context, token string) (Settings, error) {
 	v := Settings{Local: s.Local}
-	tx, err := s.adminTransaction(ctx, token)
+	tx, _, err := s.adminTransaction(ctx, token)
 	if err != nil {
 		return v, err
 	}
@@ -62,7 +62,7 @@ func (s *Service) Settings(ctx context.Context, token string) (Settings, error) 
 var templatePattern = regexp.MustCompile("^[A-Za-z0-9-]{1,80}$")
 
 func (s *Service) SaveSettings(ctx context.Context, token string, p SettingsChange) error {
-	tx, err := s.adminTransaction(ctx, token)
+	tx, actor, err := s.adminTransaction(ctx, token)
 	if err != nil {
 		return err
 	}
@@ -105,7 +105,7 @@ func (s *Service) SaveSettings(ctx context.Context, token string, p SettingsChan
  SET provider=$1,template=$2,secret=$3,sender=COALESCE($5,sender),username=$6,
      otp_revision=CASE WHEN provider<>$1 OR template<>$2 OR secret IS DISTINCT FROM $3 OR username<>$6
                        THEN revision+1 ELSE otp_revision END,
-     revision=revision+1,updated_by=$4,updated_at=now()`, p.Provider, p.Template, secret, s.admin, p.Sender, p.Username)
+     revision=revision+1,updated_by=$4,updated_at=now()`, p.Provider, p.Template, secret, actor, p.Sender, p.Username)
 	if err != nil {
 		return err
 	}

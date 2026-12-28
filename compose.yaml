@@ -7,6 +7,7 @@ x-backend: &backend
     VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
     VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
     VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@localhost}
+    BACKUP_DIR: /var/backups/arezo
     DATABASE_URL: postgres://arezo:${DB_PASSWORD:?copy .env.example to .env}@db/arezo?sslmode=disable
 services:
   db:
@@ -38,6 +39,7 @@ services:
       WORD_CONVERTER_URL: http://doc-converter:8090/convert
     depends_on:
       migrate: {condition: service_completed_successfully}
+    volumes: [backups:/var/backups/arezo]
     networks: [default, word_conversion]
   doc-converter:
     profiles: [word]
@@ -59,12 +61,14 @@ services:
       SESSION_CLEANUP_INTERVAL: ${SESSION_CLEANUP_INTERVAL:-15m}
     depends_on:
       migrate: {condition: service_completed_successfully}
+    volumes: [backups:/var/backups/arezo]
   web:
     build: {context: ".", dockerfile: web/Dockerfile}
     ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
     depends_on: [api]
 volumes:
   records:
+  backups:
 
 networks:
   word_conversion:

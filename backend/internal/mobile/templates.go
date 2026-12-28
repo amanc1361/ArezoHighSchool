@@ -66,7 +66,7 @@ func (t *SmsTemplate) validate() error {
 }
 
 func (s *Service) Templates(ctx context.Context, token string) ([]SmsTemplate, error) {
-	tx, err := s.adminTransaction(ctx, token)
+	tx, _, err := s.adminTransaction(ctx, token)
 	if err != nil {
 		return nil, err
 	}
@@ -96,17 +96,17 @@ func (s *Service) SaveTemplate(ctx context.Context, token string, t SmsTemplate)
 	if err := t.validate(); err != nil {
 		return t, err
 	}
-	tx, err := s.adminTransaction(ctx, token)
+	tx, actor, err := s.adminTransaction(ctx, token)
 	if err != nil {
 		return t, err
 	}
 	defer tx.Rollback()
 	raw, _ := json.Marshal(t.Variables)
 	if t.ID == "" {
-		err = tx.QueryRowContext(ctx, "INSERT INTO sms_templates(name,body_id,body,variables,updated_by) VALUES($1,$2,$3,$4,$5) RETURNING id::text", t.Name, t.BodyID, t.Body, raw, s.admin).Scan(&t.ID)
+		err = tx.QueryRowContext(ctx, "INSERT INTO sms_templates(name,body_id,body,variables,updated_by) VALUES($1,$2,$3,$4,$5) RETURNING id::text", t.Name, t.BodyID, t.Body, raw, actor).Scan(&t.ID)
 	} else {
 		var id string
-		err = tx.QueryRowContext(ctx, "UPDATE sms_templates SET name=$2,body_id=$3,body=$4,variables=$5,updated_by=$6,updated_at=now() WHERE id::text=$1 RETURNING id::text", t.ID, t.Name, t.BodyID, t.Body, raw, s.admin).Scan(&id)
+		err = tx.QueryRowContext(ctx, "UPDATE sms_templates SET name=$2,body_id=$3,body=$4,variables=$5,updated_by=$6,updated_at=now() WHERE id::text=$1 RETURNING id::text", t.ID, t.Name, t.BodyID, t.Body, raw, actor).Scan(&id)
 		if errors.Is(err, sql.ErrNoRows) {
 			return t, Denied
 		}
@@ -121,7 +121,7 @@ func (s *Service) SaveTemplate(ctx context.Context, token string, t SmsTemplate)
 }
 
 func (s *Service) DeleteTemplate(ctx context.Context, token, id string) error {
-	tx, err := s.adminTransaction(ctx, token)
+	tx, _, err := s.adminTransaction(ctx, token)
 	if err != nil {
 		return err
 	}
@@ -137,7 +137,7 @@ func (s *Service) DeleteTemplate(ctx context.Context, token, id string) error {
 }
 
 func (s *Service) Mappings(ctx context.Context, token string) ([]TemplateMapping, error) {
-	tx, err := s.adminTransaction(ctx, token)
+	tx, _, err := s.adminTransaction(ctx, token)
 	if err != nil {
 		return nil, err
 	}
@@ -185,7 +185,7 @@ func (s *Service) SaveMapping(ctx context.Context, token string, m TemplateMappi
 			return Invalid
 		}
 	}
-	tx, err := s.adminTransaction(ctx, token)
+	tx, actor, err := s.adminTransaction(ctx, token)
 	if err != nil {
 		return err
 	}
@@ -206,7 +206,7 @@ func (s *Service) SaveMapping(ctx context.Context, token string, m TemplateMappi
 		_, err = tx.ExecContext(ctx, `INSERT INTO sms_template_mappings(event_kind,template_id,variable_sources,updated_by)
 		 SELECT $1,id,$3,$4 FROM sms_templates WHERE id::text=$2
 		 ON CONFLICT(event_kind) DO UPDATE SET template_id=EXCLUDED.template_id,variable_sources=EXCLUDED.variable_sources,updated_by=EXCLUDED.updated_by,updated_at=now()`,
-			m.EventKind, m.TemplateID, raw, s.admin)
+			m.EventKind, m.TemplateID, raw, actor)
 	}
 	if err != nil {
 		return err
@@ -253,7 +253,7 @@ func (s *Service) TestTemplate(ctx context.Context, token, id string, p Template
 	if phone == "" || len(p.Values) > 10 {
 		return TemplateTestResult{}, Invalid
 	}
-	tx, err := s.adminTransaction(ctx, token)
+	tx, _, err := s.adminTransaction(ctx, token)
 	if err != nil {
 		return TemplateTestResult{}, err
 	}

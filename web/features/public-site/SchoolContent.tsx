@@ -10,7 +10,7 @@ import {
 import { ContactDetails } from "./ContactDetails";
 import { Contact } from "./Contact";
 import { Icon, type IconName } from "./Icon";
-import { HeroSlider, HomeSections } from "./HomeSections";
+import { HomeSections } from "./HomeSections";
 type Card = [string, string, string, string?, IconName?];
 function Cards({ rows,brand }: { rows: Card[];brand:Brand }) {
   return (
@@ -120,7 +120,6 @@ export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];c
           <div className="wrap">
             <Showcase />
           </div>
-          <div className="inner section"><HeroSlider content={content} /></div>
           <HomeSections content={content} />
           <section className="inner section">
             <h2>{content.texts.copy53.value}</h2>

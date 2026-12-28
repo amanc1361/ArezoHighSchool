@@ -4,6 +4,7 @@ import (
 	"arezo/internal/academy"
 	"arezo/internal/attempts"
 	"arezo/internal/attendance"
+	"arezo/internal/backup"
 	"arezo/internal/calendar"
 	"arezo/internal/classroom"
 	"arezo/internal/deletion"
@@ -22,6 +23,7 @@ import (
 	"arezo/internal/questionword"
 	"arezo/internal/reports"
 	"arezo/internal/sessions"
+	"arezo/internal/sharedfiles"
 	"arezo/internal/sitecontent"
 	"arezo/internal/tasks"
 	"arezo/internal/timetable"
@@ -68,6 +70,8 @@ func main() {
 	handler = httpapi.AcademyRoutes(handler, academy.Store{DB: db})
 	handler = httpapi.TaskRoutes(handler, tasks.Store{DB: db})
 	handler = httpapi.ExamScheduleRoutes(handler, examschedule.Store{DB: db})
+	handler = httpapi.SharedFileRoutes(handler, sharedfiles.Store{DB: db})
+	handler = httpapi.BackupRoutes(handler, db, backup.FromEnv(db))
 	handler = httpapi.NotificationRoutes(handler, notifications.Store{DB: db, Sender: sms, Push: push})
 	handler = httpapi.SiteRoutes(handler, content)
 	handler = httpapi.QuestionRoutes(handler, questions.Service{Repository: questionStore}, questionStore)

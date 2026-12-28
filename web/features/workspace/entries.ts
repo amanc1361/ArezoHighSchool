@@ -92,6 +92,18 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       title: finance ? "شهریه و اقساط" : "شهریهٔ من",
       group: finance ? "مدیریت سامانه" : "هنرجویان و خانواده",
     });
+  if (w.grants.includes("system.backup"))
+    items.push({
+      href: base + "/backup",
+      title: "پشتیبان‌گیری",
+      group: "مدیریت سامانه",
+    });
+  if (w.grants.includes("files.view"))
+    items.push({
+      href: base + "/files",
+      title: "فایل‌های آموزشی",
+      group: "آموزش و برنامه‌ریزی",
+    });
   if (w.grants.includes("tasks.manage") || w.grants.includes("tasks.mine"))
     items.push({
       href: base + "/tasks",

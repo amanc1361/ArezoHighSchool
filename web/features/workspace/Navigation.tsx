@@ -18,7 +18,7 @@ export const groupIcons: Record<string, string> = {
 const mobileIcons: Record<string, string> = {
   classroom: "education", attendance: "checked", "attendance/daily": "checked",
   "calendar/agenda": "calendar", exams: "exam", "exam-schedule": "calendar", family: "students",
-  tuition: "notebook", reports: "bars", members: "users", tasks: "checked",
+  tuition: "notebook", files: "notebook", reports: "bars", members: "users", tasks: "checked",
 };
 export function Navigation({
   items,

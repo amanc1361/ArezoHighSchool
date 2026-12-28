@@ -3,9 +3,9 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -o /bin/arezo-api ./cmd/api && CGO_ENABLED=0 go build -o /bin/arezo-migrate ./cmd/migrate && CGO_ENABLED=0 go build -o /bin/arezo-worker ./cmd/worker
+RUN CGO_ENABLED=0 go build -o /bin/arezo-api ./cmd/api && CGO_ENABLED=0 go build -o /bin/arezo-migrate ./cmd/migrate && CGO_ENABLED=0 go build -o /bin/arezo-worker ./cmd/worker && CGO_ENABLED=0 go build -o /bin/arezo-backup ./cmd/backup
 FROM alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
-RUN adduser -D arezo
+RUN apk add --no-cache postgresql16-client tzdata && adduser -D arezo && mkdir -p /var/backups/arezo && chown arezo:arezo /var/backups/arezo
 COPY --from=build /bin/arezo-* /usr/local/bin/
 USER arezo
 CMD ["arezo-api"]

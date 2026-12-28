@@ -49,7 +49,7 @@ func (s Identity) Issue(ctx context.Context, user, password, center string, hash
 func (s Identity) Current(ctx context.Context, hash []byte, center string) (identity.Workspace, error) {
 	var w identity.Workspace
 	var decisions []byte
-	err := s.DB.QueryRowContext(ctx, `SELECT c.slug,c.title,c.description,a.display_name,r.code,r.title,a.avatar IS NOT NULL,COALESCE(extract(epoch FROM a.avatar_updated_at)::bigint,0),COALESCE(a.profile_settings->>'density','comfortable'),ARRAY(SELECT ep.code FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center ORDER BY ep.code),a.mobile IS NOT NULL,(m.role='admin' AND a.username=$3),c.candidate_groups_enabled,EXISTS(
+	err := s.DB.QueryRowContext(ctx, `SELECT c.slug,c.title,c.description,a.display_name,r.code,r.title,a.avatar IS NOT NULL,COALESCE(extract(epoch FROM a.avatar_updated_at)::bigint,0),COALESCE(a.profile_settings->>'density','comfortable'),ARRAY(SELECT ep.code FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center ORDER BY ep.code),a.mobile IS NOT NULL,((m.role='admin' AND a.username=$3) OR EXISTS(SELECT FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center AND ep.code='sms.manage')),c.candidate_groups_enabled,EXISTS(
  SELECT FROM guardian_links gl
  JOIN memberships sm ON sm.account_id=gl.student_id AND sm.center=gl.center
  WHERE gl.center=m.center AND gl.guardian_id=m.account_id AND gl.active AND gl.deleted_at IS NULL
