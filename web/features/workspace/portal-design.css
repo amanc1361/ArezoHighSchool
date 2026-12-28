@@ -450,9 +450,9 @@
   .workspace-shell .workspace-body .password-settings-form > button { justify-self: end; min-width: 160px; }
   .workspace-shell .workspace-body .password-control { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
   .workspace-shell .workspace-body .password-control > label { margin: 0; }
-  .workspace-shell .workspace-body .password-control-field input { width: 100%; height: 44px; min-height: 44px; padding-inline: 12px 48px; box-sizing: border-box; }
+  .workspace-shell .workspace-body .password-control-field input { width: 100%; height: 44px; min-height: 44px; padding: 0 12px 0 52px !important; text-align: left; box-sizing: border-box; }
   .workspace-shell .workspace-body .password-control-field button.password-control-toggle {
-    position: absolute; inset-inline-end: 2px; top: 50%; transform: translateY(-50%);
+    position: absolute; left: 2px; right: auto; top: 50%; transform: translateY(-50%);
     width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 10px;
     background: transparent; color: var(--secondary);
   }
