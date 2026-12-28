@@ -474,6 +474,9 @@
           },
           "local": {
             "type": "boolean"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
@@ -482,7 +485,8 @@
           "sender",
           "hasKey",
           "revision",
-          "local"
+          "local",
+          "username"
         ]
       },
       "SmsUpdate": {
@@ -502,6 +506,9 @@
           },
           "revision": {
             "type": "integer"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [

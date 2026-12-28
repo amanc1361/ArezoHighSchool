@@ -10730,6 +10730,7 @@ export interface components {
             id: string;
         };
         SmsSettings: {
+            username: string;
             sender: string;
             provider: string;
             template: string;
@@ -10738,6 +10739,7 @@ export interface components {
             local: boolean;
         };
         SmsUpdate: {
+            username?: string;
             sender?: string;
             provider: string;
             template: string;

@@ -59,7 +59,7 @@ func TestSharedNotificationLine(t *testing.T) {
 	if err = service.SaveSettings(ctx, "gateway-test", change); err != nil {
 		t.Fatal(err)
 	}
-	if state, _ := service.SendNotification(ctx, "09000000000", "test"); state != "blocked" {
+	if state, _, _ := service.SendNotification(ctx, "09000000000", "test", "grade.released", nil); state != "blocked" {
 		t.Fatal(state)
 	}
 	change.Key = ""
@@ -69,7 +69,7 @@ func TestSharedNotificationLine(t *testing.T) {
 		if err = service.SaveSettings(ctx, "gateway-test", change); err != nil {
 			t.Fatal(err)
 		}
-		state, id := service.SendNotification(ctx, "09000000000", "test")
+		state, id, _ := service.SendNotification(ctx, "09000000000", "test", "grade.released", nil)
 		if state != "accepted" || id != "321" || gateway.sender != line {
 			t.Fatal(state, id, gateway.sender)
 		}

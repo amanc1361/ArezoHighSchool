@@ -144,14 +144,14 @@ func (s Store) Dispatch(ctx context.Context) error {
 	if e != nil {
 		return e
 	}
-	var id, event, channel, body, phone, tz, title, kind, audience, entity, subjectUser, offering, attempt, center string
+	var id, event, channel, body, phone, tz, title, kind, audience, entity, subjectUser, offering, attempt, center, centerTitle, recipientName, subjectName string
 	var cfgraw []byte
 	var allowed, current, ruleCurrent, optedOut bool
 	var attempts int
 	var account int64
 	var expires time.Time
-	e = tx.QueryRowContext(ctx, `SELECT d.id,e.id,d.channel,d.body,COALESCE(a.mobile,''),d.attempts,d.expires_at,e.config,c.timezone,notification_recipient_allowed(e.id,d.account_id,d.audience,d.subject_id),notification_event_current(e.id),COALESCE(r.revision=e.rule_revision AND (r.config->>'enabled')::boolean,false),COALESCE((a.profile_settings->>(CASE d.channel WHEN 'sms' THEN 'notifySms' WHEN 'push' THEN 'notifyPush' ELSE 'notifyInApp' END))::boolean,true)=false,d.account_id,d.title,e.kind,d.audience,e.entity_id::text,COALESCE(sa.username,''),COALESCE((SELECT la.offering_id::text FROM learning_activities la WHERE la.center=e.center AND la.id=e.entity_id AND e.kind IN('activity.published','activity.cancelled','submission.received','grade.released')),''),COALESCE((SELECT ms.attempt_id::text FROM marking_sheets ms WHERE ms.center=e.center AND ms.id=e.entity_id),''),e.center
- FROM notification_deliveries d JOIN notification_events e ON e.id=d.event_id JOIN accounts a ON a.id=d.account_id LEFT JOIN accounts sa ON sa.id=d.subject_id JOIN centers c ON c.slug=e.center LEFT JOIN notification_rules r ON r.center=e.center AND r.kind=e.kind WHERE d.state='pending' AND (NOT d.requires_approval OR (d.approved_at IS NOT NULL AND d.approved_by IS NOT NULL)) AND (d.due_at<=now() OR d.expires_at<=now()) AND ($1='' OR e.center=$1) ORDER BY d.due_at,d.id LIMIT 1 FOR UPDATE OF d SKIP LOCKED`, s.Center).Scan(&id, &event, &channel, &body, &phone, &attempts, &expires, &cfgraw, &tz, &allowed, &current, &ruleCurrent, &optedOut, &account, &title, &kind, &audience, &entity, &subjectUser, &offering, &attempt, &center)
+	e = tx.QueryRowContext(ctx, `SELECT d.id,e.id,d.channel,d.body,COALESCE(a.mobile,''),d.attempts,d.expires_at,e.config,c.timezone,notification_recipient_allowed(e.id,d.account_id,d.audience,d.subject_id),notification_event_current(e.id),COALESCE(r.revision=e.rule_revision AND (r.config->>'enabled')::boolean,false),COALESCE((a.profile_settings->>(CASE d.channel WHEN 'sms' THEN 'notifySms' WHEN 'push' THEN 'notifyPush' ELSE 'notifyInApp' END))::boolean,true)=false,d.account_id,d.title,e.kind,d.audience,e.entity_id::text,COALESCE(sa.username,''),COALESCE((SELECT la.offering_id::text FROM learning_activities la WHERE la.center=e.center AND la.id=e.entity_id AND e.kind IN('activity.published','activity.cancelled','submission.received','grade.released')),''),COALESCE((SELECT ms.attempt_id::text FROM marking_sheets ms WHERE ms.center=e.center AND ms.id=e.entity_id),''),e.center,c.title,a.display_name,COALESCE(sa.display_name,'')
+ FROM notification_deliveries d JOIN notification_events e ON e.id=d.event_id JOIN accounts a ON a.id=d.account_id LEFT JOIN accounts sa ON sa.id=d.subject_id JOIN centers c ON c.slug=e.center LEFT JOIN notification_rules r ON r.center=e.center AND r.kind=e.kind WHERE d.state='pending' AND (NOT d.requires_approval OR (d.approved_at IS NOT NULL AND d.approved_by IS NOT NULL)) AND (d.due_at<=now() OR d.expires_at<=now()) AND ($1='' OR e.center=$1) ORDER BY d.due_at,d.id LIMIT 1 FOR UPDATE OF d SKIP LOCKED`, s.Center).Scan(&id, &event, &channel, &body, &phone, &attempts, &expires, &cfgraw, &tz, &allowed, &current, &ruleCurrent, &optedOut, &account, &title, &kind, &audience, &entity, &subjectUser, &offering, &attempt, &center, &centerTitle, &recipientName, &subjectName)
 	if errors.Is(e, sql.ErrNoRows) {
 		return tx.Commit()
 	}
@@ -242,7 +242,10 @@ func (s Store) Dispatch(ctx context.Context) error {
 	if e = tx.Commit(); e != nil {
 		return e
 	}
-	state, providerID := s.Sender.SendNotification(ctx, phone, body)
+	state, providerID, providerDetail := s.Sender.SendNotification(ctx, phone, body, kind, map[string]string{
+		"event": title, "center": centerTitle, "date": now.Format("2006-01-02 15:04"),
+		"recipient": recipientName, "subject": subjectName, "title": title, "body": body,
+	})
 	if !contains([]string{"accepted", "simulated", "failed", "uncertain", "blocked"}, state) {
 		state = "uncertain"
 	}
@@ -255,6 +258,9 @@ func (s Store) Dispatch(ctx context.Context) error {
 	}
 	defer tx.Rollback()
 	detail := map[string]string{"accepted": "ارائه‌دهنده پیامک را پذیرفت؛ تحویل به گوشی تأیید نشده است.", "simulated": "ارسال شبیه‌سازی شد؛ پیامک واقعی ارسال نشد.", "failed": "ارائه‌دهنده درخواست را رد کرد.", "uncertain": "نتیجهٔ درخواست نامشخص است؛ پیش از ارسال مجدد بررسی کنید.", "blocked": "سرویس پیامک غیرفعال یا فاقد تنظیمات معتبر است."}[state]
+	if providerDetail != "" {
+		detail += " " + providerDetail
+	}
 	due := time.Now().Add(time.Duration((attempts+1)*(attempts+1)) * time.Minute)
 	if state == "failed" && attempts+1 < cfg.MaxAttempts && due.Before(expires) {
 		state = "pending"

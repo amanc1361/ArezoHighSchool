@@ -10,7 +10,7 @@ import (
 )
 
 type Sender interface {
-	SendNotification(context.Context, string, string) (string, string)
+	SendNotification(context.Context, string, string, string, map[string]string) (string, string, string)
 }
 type Store struct {
 	Center string
