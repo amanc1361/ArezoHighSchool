@@ -36,6 +36,74 @@ var (
 	Busy     = errors.New("یک عملیات پشتیبان‌گیری یا بازیابی در حال انجام است؛ کمی صبر کنید.")
 )
 
+// Failure is an operational error whose Persian message is safe and useful
+// to show to the system manager (the wrapped cause is only logged).
+type Failure struct {
+	Msg string
+	Err error
+}
+
+func (e *Failure) Error() string       { return e.Msg }
+func (e *Failure) Unwrap() error       { return e.Err }
+func fail(msg string, err error) error { return &Failure{Msg: msg, Err: err} }
+
+// wrapErr turns low-level filesystem/tool errors into clear Persian guidance.
+func wrapErr(err error) error {
+	if err == nil {
+		return nil
+	}
+	var f *Failure
+	if errors.As(err, &f) || errors.Is(err, Invalid) || errors.Is(err, NotFound) || errors.Is(err, Busy) {
+		return err
+	}
+	switch {
+	case errors.Is(err, os.ErrPermission):
+		return fail("پوشهٔ پشتیبان روی سرور قابل نوشتن نیست؛ مجوز والیوم پشتیبان را بررسی کنید و سرویس api را دوباره بسازید.", err)
+	case strings.Contains(err.Error(), "no space left"):
+		return fail("فضای دیسک سرور برای ساخت پشتیبان کافی نیست؛ فضا آزاد کنید و دوباره تلاش کنید.", err)
+	case errors.Is(err, exec.ErrNotFound):
+		return fail("ابزار pg_dump روی سرور پیدا نشد؛ ایمیج api باید با postgresql-client دوباره ساخته شود.", err)
+	default:
+		return fail("ساخت پشتیبان انجام نشد؛ جزئیات خطا در لاگ سرویس api ثبت شد.", err)
+	}
+}
+
+// Status reports whether backups can actually be created on this server.
+type Status struct {
+	Ready       bool   `json:"ready"`
+	Dir         string `json:"dir"`
+	Writable    bool   `json:"writable"`
+	DumpTool    bool   `json:"dumpTool"`
+	RestoreTool bool   `json:"restoreTool"`
+	Message     string `json:"message,omitempty"`
+}
+
+func (s *Service) Status() Status {
+	st := Status{Dir: s.Dir}
+	if err := s.ensureDir(); err == nil {
+		probe := filepath.Join(s.Dir, ".write-probe")
+		if f, err := os.OpenFile(probe, os.O_CREATE|os.O_WRONLY, 0o600); err == nil {
+			f.Close()
+			os.Remove(probe)
+			st.Writable = true
+		}
+	}
+	_, derr := exec.LookPath(s.DumpBin)
+	st.DumpTool = derr == nil
+	_, rerr := exec.LookPath(s.RestoreBin)
+	st.RestoreTool = rerr == nil
+	st.Ready = st.Writable && st.DumpTool && st.RestoreTool
+	if !st.Ready {
+		switch {
+		case !st.Writable:
+			st.Message = "پوشهٔ پشتیبان روی سرور قابل نوشتن نیست؛ والیوم backups و مجوز آن را بررسی کنید."
+		case !st.DumpTool || !st.RestoreTool:
+			st.Message = "ابزار pg_dump/pg_restore در ایمیج api نیست؛ ایمیج را دوباره بسازید."
+		}
+	}
+	return st
+}
+
 var nameRe = regexp.MustCompile(`^arezo-backup-[0-9]{8}-[0-9]{6}(-[0-9]+)?\.tar\.gz$`)
 
 type Meta struct {
@@ -72,7 +140,24 @@ func FromEnv(db *sql.DB) *Service {
 	if dir == "" {
 		dir = "/var/backups/arezo"
 	}
-	return &Service{DB: db, DatabaseURL: os.Getenv("DATABASE_URL"), Dir: dir, DumpBin: "pg_dump", RestoreBin: "pg_restore"}
+	dump, restore := "pg_dump", "pg_restore"
+	if _, err := exec.LookPath(dump); err != nil {
+		for _, cand := range []string{"pg_dump16", "/usr/libexec/postgresql16/pg_dump", "/usr/lib/postgresql/16/bin/pg_dump"} {
+			if _, err := exec.LookPath(cand); err == nil {
+				dump = cand
+				break
+			}
+		}
+	}
+	if _, err := exec.LookPath(restore); err != nil {
+		for _, cand := range []string{"pg_restore16", "/usr/libexec/postgresql16/pg_restore", "/usr/lib/postgresql/16/bin/pg_restore"} {
+			if _, err := exec.LookPath(cand); err == nil {
+				restore = cand
+				break
+			}
+		}
+	}
+	return &Service{DB: db, DatabaseURL: os.Getenv("DATABASE_URL"), Dir: dir, DumpBin: dump, RestoreBin: restore}
 }
 
 func (s *Service) ensureDir() error { return os.MkdirAll(s.Dir, 0o750) }
@@ -106,7 +191,8 @@ func (s *Service) Create(ctx context.Context, kind, by string) (Meta, error) {
 		return Meta{}, err
 	}
 	defer unlock()
-	return s.createLocked(ctx, kind, by)
+	meta, err := s.createLocked(ctx, kind, by)
+	return meta, wrapErr(err)
 }
 
 func (s *Service) createLocked(ctx context.Context, kind, by string) (Meta, error) {
@@ -118,9 +204,9 @@ func (s *Service) createLocked(ctx context.Context, kind, by string) (Meta, erro
 
 	dumpPath := filepath.Join(tmp, "database.dump")
 	cmd := exec.CommandContext(ctx, s.DumpBin, "-Fc", "--no-owner", "--no-privileges", "-f", dumpPath)
-	cmd.Env = append(os.Environ(), "PGDATABASE="+s.DatabaseURL)
+	cmd.Env = append(os.Environ(), "PGDATABASE="+s.DatabaseURL, "PGCONNECT_TIMEOUT=15")
 	if out, err := cmd.CombinedOutput(); err != nil {
-		return Meta{}, fmt.Errorf("pg_dump failed: %v: %s", err, strings.TrimSpace(string(out)))
+		return Meta{}, fail("گرفتن خروجی از دیتابیس (pg_dump) ناموفق بود؛ اتصال دیتابیس و نسخهٔ ابزار پشتیبان را بررسی کنید. جزئیات در لاگ api است.", fmt.Errorf("pg_dump failed: %v: %s", err, strings.TrimSpace(string(out))))
 	}
 	dumpInfo, err := os.Stat(dumpPath)
 	if err != nil || dumpInfo.Size() == 0 {
@@ -538,7 +624,7 @@ func (s *Service) Restore(ctx context.Context, name, by string) (Meta, error) {
 		"--single-transaction", filepath.Join(tmp, "database.dump"))
 	cmd.Env = append(os.Environ(), "PGDATABASE="+s.DatabaseURL)
 	if out, err := cmd.CombinedOutput(); err != nil {
-		return safety, fmt.Errorf("pg_restore failed: %v: %s", err, strings.TrimSpace(string(out)))
+		return safety, fail("بازیابی دیتابیس (pg_restore) ناموفق بود؛ جزئیات در لاگ api ثبت شد.", fmt.Errorf("pg_restore failed: %v: %s", err, strings.TrimSpace(string(out))))
 	}
 	return safety, nil
 }

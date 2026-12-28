@@ -2,6 +2,7 @@ package backup
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -91,5 +92,22 @@ func TestUploadRejectsGarbage(t *testing.T) {
 	}
 	if up.Kind != "uploaded" {
 		t.Fatalf("kind %s", up.Kind)
+	}
+}
+
+func TestFailureMessagesAndStatus(t *testing.T) {
+	err := wrapErr(os.ErrPermission)
+	var f *Failure
+	if !errors.As(err, &f) || !strings.Contains(f.Msg, "قابل نوشتن نیست") {
+		t.Fatalf("permission message: %v", err)
+	}
+	dump, restore := fakeTools(t)
+	svc := &Service{Dir: t.TempDir(), DumpBin: dump, RestoreBin: restore}
+	if st := svc.Status(); !st.Ready || !st.Writable {
+		t.Fatalf("status %+v", st)
+	}
+	svc.DumpBin = "pg_dump-does-not-exist-xyz"
+	if st := svc.Status(); st.Ready || st.Message == "" {
+		t.Fatalf("missing tool status %+v", st)
 	}
 }

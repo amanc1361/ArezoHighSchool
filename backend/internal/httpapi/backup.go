@@ -3,12 +3,15 @@ package httpapi
 import (
 	"arezo/internal/access"
 	"arezo/internal/backup"
+	"context"
 	"crypto/sha256"
 	"database/sql"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"strconv"
+	"time"
 )
 
 // BackupRoutes serves /api/centers/{center}/backups for the system manager.
@@ -45,7 +48,13 @@ func BackupRoutes(base http.Handler, db *sql.DB, svc *backup.Service) http.Handl
 			case errors.Is(err, backup.Busy):
 				problem(w, 409, err.Error())
 			default:
-				internal(w, err)
+				var f *backup.Failure
+				if errors.As(err, &f) {
+					log.Printf("backup: %v", f.Err)
+					problem(w, 500, f.Msg)
+				} else {
+					internal(w, err)
+				}
 			}
 		})
 	}
@@ -54,11 +63,13 @@ func BackupRoutes(base http.Handler, db *sql.DB, svc *backup.Service) http.Handl
 		if err != nil {
 			return err
 		}
-		output(w, 200, map[string]any{"items": list, "settings": svc.GetSettings(r.Context())})
+		output(w, 200, map[string]any{"items": list, "settings": svc.GetSettings(r.Context()), "status": svc.Status()})
 		return nil
 	})
 	handle("POST "+root, func(w http.ResponseWriter, r *http.Request, user string) error {
-		meta, err := svc.Create(r.Context(), "manual", user)
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 30*time.Minute)
+		defer cancel()
+		meta, err := svc.Create(ctx, "manual", user)
 		if err == nil {
 			output(w, 201, meta)
 		}
@@ -107,7 +118,9 @@ func BackupRoutes(base http.Handler, db *sql.DB, svc *backup.Service) http.Handl
 		if !decodeRecord(w, r, &body) || body.Confirm != "بازیابی" {
 			return backup.Invalid
 		}
-		safety, err := svc.Restore(r.Context(), r.PathValue("name"), user)
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 30*time.Minute)
+		defer cancel()
+		safety, err := svc.Restore(ctx, r.PathValue("name"), user)
 		if err == nil {
 			output(w, 200, map[string]any{"ok": true, "safetyBackup": safety.Name})
 		}

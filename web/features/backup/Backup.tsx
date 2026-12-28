@@ -8,7 +8,7 @@ type Meta = {
   size: number; sha256: string; databaseSize: number; filesCount: number; filesSize: number;
 };
 type Settings = { enabled: boolean; hour: number; retention: number };
-type Data = { items: Meta[]; settings: Settings };
+type Data = { items: Meta[]; settings: Settings; status?: { ready: boolean; message?: string } };
 
 const fa = (v: string | number) => String(v).replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 const sizeLabel = (n: number) =>
@@ -81,6 +81,7 @@ export function Backup({ center }: { center: string }) {
         <button className="bk-primary" disabled={busy} onClick={create}>ساخت پشتیبان همین حالا</button>
       </div>
       {error && <p className="bk-alert" role="alert">{error}</p>}
+      {data?.status && !data.status.ready && <p className="bk-alert" role="alert">{data.status.message || "پشتیبان‌گیری روی سرور آماده نیست."}</p>}
       {status && <p className="bk-status" role="status">{status}</p>}
       {!data && !error && <p className="bk-loading">در حال بارگذاری…</p>}
       {data && (

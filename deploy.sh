@@ -144,6 +144,7 @@ x-backend: &backend
     VAPID_PUBLIC_KEY: \${VAPID_PUBLIC_KEY:-}
     VAPID_PRIVATE_KEY: \${VAPID_PRIVATE_KEY:-}
     VAPID_SUBJECT: \${VAPID_SUBJECT:-mailto:admin@localhost}
+    BACKUP_DIR: /var/backups/arezo
 services:
   db:
     image: postgres:16
@@ -173,6 +174,7 @@ services:
       COOKIE_SECURE: "true"
       SESSION_TTL: \${SESSION_TTL:-8h}
       WORD_CONVERTER_URL: http://doc-converter:8090/convert
+    volumes: [backups:/var/backups/arezo]
     networks: [default, word_conversion]
     depends_on:
       db: {condition: service_healthy}
@@ -182,6 +184,7 @@ services:
     environment:
       <<: *environment
       SESSION_CLEANUP_INTERVAL: \${SESSION_CLEANUP_INTERVAL:-15m}
+    volumes: [backups:/var/backups/arezo]
     depends_on:
       db: {condition: service_healthy}
   doc-converter:
@@ -220,6 +223,7 @@ services:
     depends_on: [web]
 volumes:
   records: {name: arezo_records}
+  backups: {name: arezo_backups}
   caddy_data: {name: arezo_caddy_data}
   caddy_config: {name: arezo_caddy_config}
 networks:
