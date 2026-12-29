@@ -174,3 +174,30 @@
     flex-basis: 100%;
   }
 }
+
+/* Area B professional: year rows 56-64px */
+@media screen {
+  .summary { gap: 12px; min-height: 64px; padding: 10px 16px; box-sizing: border-box; }
+  .identity { gap: 12px; }
+  .identity h3 { margin: 0 0 2px; font-size: 14px; font-weight: 700; line-height: 1.6; }
+  .icon { width: 40px; height: 40px; border-radius: 10px; }
+  .icon svg { width: 20px; height: 20px; }
+  .range { font-size: 12.5px; line-height: 1.7; }
+  .metadata { gap: 24px; }
+  .metadata div { gap: 2px; }
+  .metadata dt { font-size: 12px; }
+  .metadata dd { font-size: 14px; font-weight: 600; }
+  .status { min-height: 26px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .periods { grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 12px 16px; }
+  .periodLabel { font-size: 12.5px; padding-block: 8px; }
+  .periods ul { gap: 0; }
+  .periods li { gap: 12px; min-height: 44px; padding-block: 6px; }
+  .periods li + li { padding-top: 6px; }
+  .periodTitle { font-size: 14px; font-weight: 600; }
+  .empty { margin: 0; padding-block: 8px; font-size: 12.5px; }
+  @media (max-width: 750px) {
+    .summary { gap: 10px; padding: 14px; }
+    .metadata { gap: 20px; }
+    .periods { padding: 12px 14px; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  }
+}

@@ -384,3 +384,66 @@
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+
+/* Stage 4 tasks harmonization */
+.tasks { display: grid; gap: 14px; }
+.tasks .views, .tasks .tools, .tasks .actions, .tasks .pair { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tasks .views button, .tasks .tools button, .tasks .actions button, .tasks .pair button { height: 52px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding-inline: 18px; font-weight: 800; }
+.tasks .panel, .tasks .boardItem, .tasks .row { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 18px; box-shadow: 0 10px 30px rgb(36 25 56 / .06); }
+.tasks input, .tasks select { height: 52px; border-radius: 999px; padding-inline: 18px; }
+
+/* Area C professional compact redo */
+@media screen {
+  .tasks.tasks { display:grid; gap:12px; font-size:14px; color:var(--text); }
+  .tasks.tasks .heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:0; }
+  .tasks.tasks .heading h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+  .tasks.tasks h2 { font-size:16px; font-weight:700; margin:0; }
+  .tasks.tasks small { font-size:12.5px; color:var(--secondary); }
+  .tasks.tasks .back { min-height:44px; display:inline-flex; align-items:center; font-size:12.5px; font-weight:700; color:var(--action); }
+  .tasks.tasks .views { display:flex; flex-wrap:nowrap; gap:4px; overflow-x:auto; padding:4px; background:var(--canvas); border:1px solid var(--border); border-radius:16px; }
+  .tasks.tasks .views button { height:44px; min-height:44px; flex:1 0 auto; display:inline-flex; align-items:center; justify-content:center; border:0; border-radius:10px; background:transparent; color:var(--secondary); padding:0 16px; font-size:14px; font-weight:700; box-shadow:none; }
+  .tasks.tasks .views button[aria-pressed=true] { background:var(--surface); color:var(--action); box-shadow:inset 0 -3px 0 var(--highlight); }
+  .tasks.tasks .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0; }
+  .tasks.tasks .tools :is(input,select) { height:44px; min-height:44px; border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:0 12px; font-size:14px; }
+  .tasks.tasks .tools input { flex:1 1 220px; }
+  .tasks.tasks .tools button, .tasks.tasks .actions button { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; box-shadow:none; }
+  .tasks.tasks :is(.list,.panel,.calendar) { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:0; overflow:hidden; }
+  .tasks.tasks .panel { padding:16px; display:grid; gap:12px; }
+  .tasks.tasks .row { display:grid; grid-template-columns:minmax(0,1fr) 11rem 8.5rem auto; align-items:center; gap:8px 16px; min-height:64px; padding:8px 16px; background:transparent; border:0; border-radius:0; box-shadow:none; text-align:start; inline-size:100%; }
+  .tasks.tasks .list .row + .row { border-block-start:1px solid var(--border); }
+  .tasks.tasks .row:hover { background:var(--canvas); }
+  .tasks.tasks .state { border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:700; background:var(--selected); color:var(--action); white-space:nowrap; justify-self:start; }
+  .tasks.tasks .board { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; align-items:start; }
+  .tasks.tasks .board > section { background:var(--canvas); border:1px solid var(--border); border-radius:16px; padding:12px; display:grid; gap:8px; }
+  .tasks.tasks .boardItem { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:14px; display:grid; gap:8px; }
+  .tasks.tasks .month { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px; border-block-end:1px solid var(--border); }
+  .tasks.tasks .month button { height:44px; min-height:44px; border-radius:10px; padding:0 14px; font-weight:700; }
+  .tasks.tasks .grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
+  .tasks.tasks .day { min-height:64px; padding:8px; border-block-end:1px solid var(--border); border-inline-end:1px solid var(--border); font-size:12.5px; }
+  .tasks.tasks .day button { min-height:44px; inline-size:100%; border-radius:10px; font-size:12.5px; }
+  .tasks.tasks .pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .tasks.tasks .detail { display:grid; gap:12px; }
+  .tasks.tasks :is(input,select):not([type=checkbox]):not([type=file]) { height:44px; min-height:44px; border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:0 12px; font-size:14px; }
+  .tasks.tasks textarea { border:1px solid var(--border); border-radius:10px; padding:12px; font-size:14px; background:var(--surface); }
+  .tasks.tasks .actions { position:sticky; bottom:12px; z-index:6; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px 16px; }
+  .tasks.tasks .warning { border:1px solid var(--border); border-inline-start:4px solid var(--highlight); border-radius:16px; padding:12px 16px; font-size:14px; margin:0; background:var(--surface); }
+  .tasks.tasks .empty { border:1px dashed var(--border); border-radius:16px; box-shadow:none; padding:24px 16px; text-align:center; color:var(--secondary); background:var(--surface); }
+  .tasks.tasks .file span:first-child { min-height:44px; display:inline-flex; align-items:center; border-radius:10px; padding:0 16px; }
+  @media (max-width:750px) {
+    .tasks.tasks .row { grid-template-columns:minmax(0,1fr) auto; padding:14px; }
+    .tasks.tasks .panel { padding:14px; }
+    .tasks.tasks .tools :is(input,select,button) { flex:1 1 100%; }
+    .tasks.tasks .actions { bottom:calc(76px + env(safe-area-inset-bottom)); padding:12px 14px; }
+    .tasks.tasks .actions button { flex:1; }
+  }
+}
+
+/* Unified tabs sample A: segmented purple */
+@media screen {
+  .tasks.tasks .views { display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; padding:6px; background:var(--selected); border:0; border-radius:16px; }
+  .tasks.tasks .views::-webkit-scrollbar { display:none; }
+  .tasks.tasks .views button { flex:1 0 auto; height:48px; min-height:48px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 18px; background:transparent; border:0; border-radius:11px; color:var(--secondary); font-size:14px; font-weight:700; white-space:nowrap; box-shadow:none; }
+  .tasks.tasks .views button:hover { background:rgb(255 255 255 / .55); color:var(--text); }
+  .tasks.tasks .views button[aria-pressed=true] { background:var(--action); color:var(--on-dark); box-shadow:0 6px 16px rgb(113 34 114 / .28); }
+  @media (max-width:820px){ .tasks.tasks .views button { height:46px; min-height:46px; padding:0 16px; } }
+}

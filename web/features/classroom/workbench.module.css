@@ -187,3 +187,25 @@
     min-block-size: 48px;
   }
 }
+
+/* Register navigation as simple chip row */
+.workbench.registerWorkbench .registerCourse { grid-column: 1 / -1; }
+.registerWorkbench .registerNavigation { grid-column: 1 / -1; grid-row: auto; position: static; }
+.registerWorkbench .registerNavigation :global(.learning-tabs) { position: static; width: auto; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; background: transparent; border: 0; padding: 0; margin: 0; }
+.registerWorkbench .registerNavigation :global(.learning-tabs) button { width: auto; flex: 0 0 auto; border-radius: 999px; min-height: 48px; padding-inline: 18px; font-weight: 800; }
+
+/* Area C professional compact redo */
+@media screen {
+  .workbench.workbench { display:grid; gap:12px; font-size:14px; color:var(--text); }
+  .workbench.workbench .rows { list-style:none; margin:0; padding:0; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; overflow:hidden; }
+  .workbench.workbench .rows > li { min-height:64px; padding:12px 16px; display:grid; gap:4px; align-content:center; background:transparent; border:0; border-radius:0; box-shadow:none; }
+  .workbench.workbench .rows > li + li { border-block-start:1px solid var(--border); }
+  .workbench.workbench .rows h2 { font-size:14px; font-weight:700; margin:0; line-height:1.6; }
+  .workbench.workbench .rows :global(.learning-card-footer) { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+  .workbench.workbench .rows small { font-size:12.5px; color:var(--secondary); }
+  .workbench.workbench :is(button,input,select) { min-height:44px; font-size:14px; }
+  .workbench.workbench :is(input,select) { height:44px; border:1px solid var(--border); border-radius:10px; padding:0 12px; background:var(--surface); }
+  .workbench.workbench .loading { padding:16px; font-size:14px; color:var(--secondary); }
+  .workbench.registerWorkbench .registerNavigation :global(.learning-tabs) button { height:44px; min-height:44px; border-radius:999px; padding:0 16px; font-size:14px; }
+  @media (max-width:750px) { .workbench.workbench .rows > li { padding:14px; } }
+}

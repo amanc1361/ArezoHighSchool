@@ -2,6 +2,7 @@ import { PageHeader } from "../../../../../features/workspace/PageHeader";
 import { SiteEditor } from "../../../../../features/identity/SiteEditor";
 import { currentWorkspace } from "../../../../../features/identity/server";
 import { siteDocument } from "../../../../../features/public-site/server";
+import "../../../../../features/identity/site-editor.css";
 export default async function SitePage({
   params,
 }: {

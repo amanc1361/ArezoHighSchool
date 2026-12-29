@@ -73,3 +73,114 @@
 @media (hover:hover) {
   .teacher-register.teacher-register .teacher-status button:not([aria-pressed=true]):hover { background: var(--selected); }
 }
+
+/* Design: progress card, scrolling filter chips, mockup student rows */
+@media screen {
+  .teacher-register section.attendance-overview { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; }
+  .teacher-register .attendance-filter-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .teacher-register .attendance-filter-chips button { flex: none; }
+  .teacher-register .attendance-roster-tools > button { width: 100%; min-height: 52px; border-radius: 16px; margin-top: 10px; font-weight: 800; }
+  .teacher-register .teacher-status { display: flex; width: 100%; }
+  .teacher-register .teacher-status button { flex: 1; min-height: 52px; }
+  @media (max-width: 600px) {
+    .teacher-register li:has(.attendance-avatar) select { display: none; }
+  }
+}
+@media screen {
+  .teacher-register .attendance-filter-chips { max-width: 100%; }
+  .teacher-register .attendance-roster-tools, .teacher-register .attendance-roster { min-width: 0; max-width: 100%; }
+}
+
+@media screen {
+  .teacher-register .attendance-roster { background: transparent; border: 0; box-shadow: none; padding: 0; }
+  .teacher-register .attendance-roster-heading { margin: 22px 0 10px; }
+  .teacher-register ul:has(> li .attendance-avatar) { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; overflow: hidden; padding: 0; }
+  .teacher-register li:has(.attendance-avatar) { border: 0; border-radius: 0; margin: 0; padding: 16px 18px; }
+  .teacher-register li:has(.attendance-avatar) + li:has(.attendance-avatar) { border-top: 1px solid var(--border); }
+  @media (max-width: 600px) {
+    .teacher-register li:has(.attendance-avatar) input[type="checkbox"] { display: none; }
+  }
+}
+
+/* Modern attendance register */
+@media screen {
+  .teacher-register .attendance-subtitle { color: var(--secondary); margin: 0 0 14px; font-size: .95rem; }
+  .teacher-register section.attendance-overview { background: transparent; border: 0; box-shadow: none; padding: 0; }
+  .attendance-progress-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 20px; box-shadow: 0 10px 30px rgb(36 25 56 / .06); }
+  .attendance-progress-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .attendance-progress-head span { color: var(--action); font-weight: 800; white-space: nowrap; }
+  .attendance-progress-card progress { width: 100%; height: 12px; margin-block: 14px 10px; accent-color: var(--action); }
+  .attendance-counts { display: flex; gap: 8px; flex-wrap: wrap; font-size: .85rem; color: var(--secondary); }
+  .attendance-counts span { background: var(--canvas); border-radius: 999px; padding: 4px 12px; font-weight: 700; }
+  .attendance-counts .count-present { background: #e4f3e8; color: #1e7a3c; }
+  .attendance-counts .count-absent { background: #fde8e8; color: #b42318; }
+  .attendance-counts .count-late { background: #fff4cc; color: #8a6d00; }
+  .teacher-register .attendance-search input { border-radius: 999px; padding-inline: 20px; background: var(--surface); }
+  .teacher-register .attendance-search-submit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .teacher-register .teacher-status { background: var(--canvas); border-radius: 999px; padding: 4px; gap: 4px; }
+  .teacher-register.teacher-register .teacher-status button { border-radius: 999px; border: 0; background: transparent; font-weight: 800; }
+  .teacher-register.teacher-register .teacher-status button[aria-pressed=true]:nth-child(1) { background: #e4f3e8; color: #1e7a3c; box-shadow: inset 0 0 0 1px #1e7a3c; }
+  .teacher-register.teacher-register .teacher-status button[aria-pressed=true]:nth-child(2) { background: #fde8e8; color: #b42318; box-shadow: inset 0 0 0 1px #b42318; }
+  .teacher-register.teacher-register .teacher-status button[aria-pressed=true]:nth-child(3) { background: #fff4cc; color: #8a6d00; box-shadow: inset 0 0 0 1px #d9a400; }
+  .teacher-register .attendance-savebar { border-radius: 24px; box-shadow: 0 16px 40px rgb(36 25 56 / .18); }
+}
+
+/* Simpler attendance register */
+@media screen {
+  .teacher-register .attendance-lead, .teacher-register .attendance-roster-heading { display: none; }
+  .teacher-register .attendance-search { margin-top: 18px; }
+  .teacher-register li:has(.attendance-avatar) { padding: 14px 16px; }
+  .teacher-register .attendance-savebar { bottom: 96px; }
+}
+
+/* Alignment pass */
+@media screen {
+  .teacher-register .attendance-roster-tools { display: grid; gap: 12px; }
+  .teacher-register .attendance-filter-chips { display: flex; gap: 8px; align-items: stretch; }
+  .teacher-register .attendance-filter-chips button { height: 50px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .teacher-register .attendance-roster-tools > button { height: 54px; display: flex; align-items: center; justify-content: center; margin: 0; }
+  .teacher-register .teacher-status { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .teacher-register.teacher-register .teacher-status button { height: 52px; display: flex; align-items: center; justify-content: center; }
+  .teacher-register .attendance-search input { height: 54px; }
+  .teacher-register .attendance-savebar { align-items: center; }
+  .teacher-register .attendance-savebar button { height: 54px; display: inline-flex; align-items: center; justify-content: center; }
+}
+
+/* Area C professional compact redo */
+@media screen {
+  .workspace-shell .teacher-register { font-size:14px; color:var(--text); }
+  /* Segmented present/absent/late: equal thirds, 44px, shared baseline */
+  .workspace-shell .teacher-register .teacher-status { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); inline-size:100%; padding:0; gap:0; background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; box-shadow:none; }
+  .workspace-shell .teacher-register.teacher-register .teacher-status button { height:44px; min-height:44px; min-width:0; display:flex; align-items:center; justify-content:center; padding:0 4px; border:0; border-radius:0; background:var(--surface); color:var(--secondary); font-size:14px; font-weight:700; line-height:1; white-space:nowrap; box-shadow:none; }
+  .workspace-shell .teacher-register.teacher-register .teacher-status button + button { border-inline-start:1px solid var(--border); }
+  .workspace-shell .teacher-register.teacher-register .teacher-status button:hover:not(:disabled) { background:var(--canvas); color:var(--text); }
+  .workspace-shell .teacher-register.teacher-register .teacher-status button[aria-pressed=true]:nth-child(1) { background:#e4f3e8; color:#1e7a3c; box-shadow:inset 0 -3px 0 #1e7a3c; }
+  .workspace-shell .teacher-register.teacher-register .teacher-status button[aria-pressed=true]:nth-child(2) { background:#fde8e8; color:#b42318; box-shadow:inset 0 -3px 0 #b42318; }
+  .workspace-shell .teacher-register.teacher-register .teacher-status button[aria-pressed=true]:nth-child(3) { background:var(--attention); color:var(--text); box-shadow:inset 0 -3px 0 var(--highlight); }
+  /* Compact progress summary bar */
+  .workspace-shell .teacher-register .attendance-progress-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:12px 16px; }
+  .workspace-shell .teacher-register .attendance-progress-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 12px; }
+  .workspace-shell .teacher-register .attendance-progress-head strong { font-size:14px; font-weight:700; }
+  .workspace-shell .teacher-register .attendance-progress-head span { font-size:12.5px; color:var(--secondary); font-weight:700; white-space:nowrap; }
+  .workspace-shell .teacher-register .attendance-progress-card progress { inline-size:100%; block-size:8px; margin:8px 0; accent-color:var(--action); }
+  .workspace-shell .teacher-register .attendance-counts { display:flex; flex-wrap:wrap; gap:8px; font-size:12.5px; }
+  .workspace-shell .teacher-register .attendance-counts span { border-radius:999px; padding:2px 10px; font-weight:700; background:var(--canvas); color:var(--secondary); }
+  .workspace-shell .teacher-register .attendance-subtitle { font-size:12.5px; color:var(--secondary); margin:0 0 8px; }
+  /* Toolbar: search + filter chips + bulk action, all 44 aligned */
+  .workspace-shell .teacher-register .attendance-search input { height:44px; min-height:44px; border-radius:10px; padding-inline:12px; font-size:14px; }
+  .workspace-shell .teacher-register .attendance-filter-chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .workspace-shell .teacher-register .attendance-filter-chips button { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; padding:0 14px; font-size:12.5px; font-weight:700; white-space:nowrap; box-shadow:none; }
+  .workspace-shell .teacher-register .attendance-filter-chips button[aria-pressed=true] { background:var(--action); border-color:var(--action); color:var(--surface); }
+  .workspace-shell .teacher-register .attendance-roster-tools > button { height:44px; min-height:44px; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; }
+  /* Sticky save bar */
+  .workspace-shell .teacher-register .attendance-savebar { position:sticky; bottom:12px; z-index:6; display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--action); border-radius:16px; box-shadow:none; padding:12px 16px; }
+  .workspace-shell .teacher-register .attendance-savebar > div { flex:1; min-width:140px; }
+  .workspace-shell .teacher-register .attendance-savebar strong { font-size:14px; }
+  .workspace-shell .teacher-register .attendance-savebar button { height:44px; min-height:44px; border-radius:10px; padding:0 20px; font-size:14px; font-weight:700; }
+  @media (max-width:750px) {
+    .workspace-shell .teacher-register .attendance-progress-card { padding:14px; }
+    .workspace-shell .teacher-register .attendance-savebar { bottom:calc(76px + env(safe-area-inset-bottom)); padding:12px 14px; }
+    .workspace-shell .teacher-register .attendance-savebar button { flex:1; }
+    .workspace-shell .teacher-register .attendance-filter-chips { flex-wrap:nowrap; overflow-x:auto; padding-block-end:4px; }
+  }
+}

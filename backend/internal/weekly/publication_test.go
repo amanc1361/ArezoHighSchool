@@ -190,6 +190,9 @@ func TestAtomicPublication(t *testing.T) {
 	if e != nil || len(printed.Sessions) != 1 || printed.Sessions[0].ClassID == "" || len(printed.Sessions[0].InstructorIDs) != 1 {
 		t.Fatal(printed, e)
 	}
+	if len(printed.Students) != 1 || printed.Students[0].Name == "" || len(printed.Sessions[0].StudentIDs) != 1 || printed.Sessions[0].StudentIDs[0] != printed.Students[0].ID {
+		t.Fatal("print students", printed.Students, printed.Sessions[0].StudentIDs)
+	}
 	if _, e = pub.Print(ctx, sh, c, published.ID); !errors.Is(e, access.Denied) {
 		t.Fatal("student print access", e)
 	}

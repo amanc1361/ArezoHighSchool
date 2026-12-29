@@ -150,6 +150,9 @@ export function Screen({
   useEffect(() => {
     heading.current?.focus();
   }, [view.position, reviewing, Boolean(view.receipt)]);
+  useEffect(() => {
+    document.querySelector('.exam-grid [aria-current="step"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [view.position]);
   async function request(url: string, init?: RequestInit) {
     const r = await fetch(url, { cache: "no-store", signal:AbortSignal.timeout(30000), ...init });
     if (!r.ok) {
@@ -412,12 +415,43 @@ export function Screen({
       </article>
     );
   const section = view.sections?.find((s) => s.questions.includes(q.id));
+  const disabled = busy || waiting || conflict || finalizing || seconds === 0;
+  const toggleFlag = () => setFlagged((old) => old.includes(q.id) ? old.filter((id) => id !== q.id) : [...old, q.id]);
   return (
-    <article className="candidate-card stack candidate-active">
+    <article className="candidate-card candidate-active exam-hybrid">
+      <aside className="exam-side">
       <header className="candidate-exam-header">
-        <div><h1>{view.title}</h1><p>{answered.toLocaleString("fa")} از {view.questions.length.toLocaleString("fa")} سؤال دارای پاسخ ثبت‌شده</p><progress aria-label="پیشرفت پاسخ‌گویی" value={answered} max={view.questions.length} /></div>
+        <div><h1>{view.title}</h1><p>{answered.toLocaleString("fa")} از {view.questions.length.toLocaleString("fa")} سؤال دارای پاسخ ثبت‌شده</p></div>
         <div className="candidate-timer" data-urgent={seconds<=300 || undefined}><span>زمان باقی‌مانده</span><strong role="timer" aria-live="off"><bdi>{Math.floor(seconds/60).toLocaleString("fa")}:{String(seconds%60).padStart(2,"0").replace(/\d/g,(d)=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)])}</bdi></strong></div>
+        <progress aria-label="پیشرفت پاسخ‌گویی" value={answered} max={view.questions.length} />
       </header>
+      <div className="exam-chips" aria-label="وضعیت آزمون">
+        <span className="exam-chip exam-chip-now">سؤال {(view.position+1).toLocaleString("fa")} از {view.questions.length.toLocaleString("fa")}</span>
+        <span className="exam-chip exam-chip-done">{answered.toLocaleString("fa")} پاسخ داده شده</span>
+        <span className="exam-chip exam-chip-flag">{flagged.length.toLocaleString("fa")} نشان‌دار</span>
+      </div>
+      {view.backtracking && (
+        <nav aria-label="انتخاب سؤال" className="candidate-overview exam-grid">
+          {view.questions.map((question, i) => (
+            <button type="button" aria-current={i === view.position ? "step" : undefined} key={question.id}
+              data-answered={hasAnswer(view.answers[question.id])} data-flagged={flagged.includes(question.id) || undefined}
+              aria-label={`سؤال ${(i + 1).toLocaleString("fa")}، ${hasAnswer(view.answers[question.id]) ? "دارای پاسخ ثبت‌شده" : "بدون پاسخ ثبت‌شده"}${i === view.position ? "، سؤال فعلی" : ""}${flagged.includes(question.id) ? "، برای مرور" : ""}`}
+              disabled={disabled}
+              onClick={async() => {if(await save(i))setReviewing(false)}}>
+              {(i + 1).toLocaleString("fa")}
+            </button>
+          ))}
+        </nav>
+      )}
+      <ul className="exam-legend" aria-hidden="true">
+        <li><i data-kind="answered" />پاسخ داده شده</li>
+        <li><i data-kind="current" />سؤال فعلی</li>
+        <li><i data-kind="flagged" />نشان‌دار برای بازبینی</li>
+        <li><i data-kind="empty" />بدون پاسخ</li>
+      </ul>
+      <button type="button" className="exam-submit" disabled={disabled} onClick={()=>void prepareReview()}>بررسی و تحویل آزمون</button>
+      </aside>
+      <div className="exam-main">
       <p className="visually-hidden" role="status">{seconds<=300?(seconds>0?"کمتر از پنج دقیقه برای پاسخ‌گویی باقی مانده است.":"زمان پاسخ‌گویی پایان یافته است."):""}</p>
       <ExamSteps steps={["پاسخ به سؤال‌ها", "بررسی و تحویل"]} current={reviewing?1:0}/>
       {message && <p className="exam-flow-note" role="status">{message}</p>}
@@ -436,10 +470,6 @@ export function Screen({
         {view.questions.length.toLocaleString("fa")} ·{" "}
         {(q.points100 / 100).toLocaleString("fa")} نمره
       </h2>
-      {view.backtracking && <button type="button" className="exam-flow-secondary candidate-flag"
-        aria-pressed={flagged.includes(q.id)} onClick={() => setFlagged((old) => old.includes(q.id) ? old.filter((id) => id !== q.id) : [...old, q.id])}>
-        نشانه‌گذاری برای مرور
-      </button>}
       {section && (
         <div>
           <h3>{section.title}</h3>
@@ -467,42 +497,22 @@ export function Screen({
           imageBase={api + "/images/"}
           fileBase={api + "/files/"}
         />
-        <div className="candidate-actions">
-          <button type="submit" disabled={busy || conflict || finalizing || seconds === 0}>
-            {busy ? "در حال ذخیره…" : waiting ? "پیگیری ذخیره" : view.position < view.questions.length-1 ? "ذخیره و سؤال بعدی" : "ذخیره و بررسی نهایی"}
-          </button>
-          <button type="button" className="exam-flow-secondary" disabled={busy || waiting || conflict || finalizing || seconds === 0} onClick={()=>void save()}>فقط ذخیرهٔ پاسخ</button>
-          {view.backtracking && view.position > 0 && (
-            <button
-              type="button"
-              disabled={busy || waiting || conflict || finalizing || seconds === 0}
-              onClick={() => save(view.position - 1)}
-            >
-              ذخیره و سؤال قبلی
+        <div className="candidate-actions exam-actionbar">
+          {view.backtracking && view.position > 0 ? (
+            <button type="button" className="exam-flow-secondary exam-prev" disabled={disabled} onClick={() => save(view.position - 1)}>سؤال قبلی</button>
+          ) : <span className="exam-prev" aria-hidden="true" />}
+          {view.backtracking && (
+            <button type="button" className="exam-flow-secondary candidate-flag" aria-pressed={flagged.includes(q.id)} onClick={toggleFlag}>
+              {flagged.includes(q.id) ? "نشان‌دار شد" : "نشان‌دار کن"}
             </button>
           )}
-
+          <button type="submit" className="exam-next" disabled={busy || conflict || finalizing || seconds === 0}>
+            {busy ? "در حال ذخیره…" : waiting ? "پیگیری ذخیره" : view.position < view.questions.length-1 ? "ذخیره و سؤال بعدی" : "ذخیره و بررسی نهایی"}
+          </button>
         </div>
+        <button type="button" className="exam-flow-secondary exam-save-only" disabled={disabled} onClick={()=>void save()}>فقط ذخیرهٔ پاسخ</button>
       </form>
-      <div className="exam-flow-actions"><button type="button" className="exam-flow-secondary" disabled={busy||waiting||conflict||finalizing||seconds===0} onClick={()=>void prepareReview()}>بررسی پاسخ‌ها و تحویل آزمون</button></div>
       </div>
-      {view.backtracking && (
-        <details className="exam-flow-details" open={reviewing}><summary>فهرست سؤال‌ها · {unanswered.toLocaleString("fa")} بدون پاسخ ثبت‌شده</summary><nav aria-label="انتخاب سؤال" className="candidate-overview">
-          {view.questions.map((q, i) => (
-            <button
-              type="button"
-              aria-current={i === view.position ? "step" : undefined}
-              key={q.id}
-              data-answered={hasAnswer(view.answers[q.id])}
-              aria-label={`سؤال ${(i + 1).toLocaleString("fa")}، ${hasAnswer(view.answers[q.id]) ? "دارای پاسخ ثبت‌شده" : "بدون پاسخ ثبت‌شده"}${i === view.position ? "، سؤال فعلی" : ""}${flagged.includes(q.id) ? "، برای مرور" : ""}`}
-              disabled={busy || waiting || conflict || finalizing || seconds === 0}
-              onClick={async() => {if(await save(i))setReviewing(false)}}
-            >
-              {(i + 1).toLocaleString("fa")} {hasAnswer(view.answers[q.id]) ? "ثبت‌شده" : "بدون پاسخ"}{flagged.includes(q.id) && " · برای مرور"}
-            </button>
-          ))}
-        </nav></details>
-      )}
       <details className="exam-flow-details" open={conflict||finalizing||seconds===0 ? true : undefined}>
         <summary>دریافت وضعیت ذخیره‌شده و رفع مشکل ارتباط</summary>
         {(dirty || waiting || finalizing) && (
@@ -549,6 +559,7 @@ export function Screen({
         </button>
         <button type="button" className="exam-flow-secondary" disabled={busy||finalizing} onClick={()=>{setReviewing(false);F(false)}}>بازگشت به سؤال‌ها</button>
       </section>
+      </div>
     </article>
   );
 }

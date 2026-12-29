@@ -3,15 +3,15 @@ import type { Entry } from "./Navigation";
 const titles: Record<string, string> = {
   classroom: "درس‌ها", attendance: "حضور", "attendance/daily": "حضور روزانه",
   "calendar/agenda": "برنامه", tasks: "کارها", family: "فرزندان",
-  exams: "آزمون‌ها", reports: "گزارش‌ها", marking: "تصحیح", members: "کاربران",
+  exams: "آزمون‌ها", "exam-schedule": "برنامه امتحانات", reports: "گزارش‌ها", marking: "تصحیح", members: "اعضا", tuition: "شهریه",
 };
 
 const priorities: Record<string, string[]> = {
-  teacher: ["classroom", "attendance", "marking", "exams", "calendar/agenda"],
-  student: ["exams", "classroom", "calendar/agenda", "tasks"],
-  guardian: ["family", "tasks"],
-  deputy: ["attendance/daily", "attendance", "calendar/agenda", "tasks"],
-  admin: ["reports", "attendance/daily", "members", "exams"],
+  teacher: ["classroom", "attendance", "calendar/agenda"],
+  student: ["classroom", "exams", "calendar/agenda"],
+  guardian: ["family", "calendar/agenda", "tuition"],
+  deputy: ["attendance/daily", "attendance", "calendar/agenda"],
+  admin: ["members", "reports", "calendar/agenda"],
 };
 
 export function workspaceShortcuts(items: Entry[], role: string, root: string) {

@@ -30,7 +30,7 @@ export default async function Queue({
     );
   if (!data) return <p>اختیار بازبینی مستقل و بررسی اعتراض را ندارید.</p>;
   return (
-    <section className="stack record-directory-page">
+    <section className="stack record-directory-page reviewing-queue">
       <PageHeader title="بازبینی و اعتراض" description="درخواست‌های بی‌نام، بازبینی مستقل و پیگیری پاسخ اعتراض" />
       <RecordList key={data.page} title="درخواست‌های بازبینی" total={data.total} page={data.page} pageSize={data.pageSize}
         search filters={[{ value: "review", label: "بازبینی دوم" }, { value: "appeal", label: "اعتراض هنرجو" }]}

@@ -3,12 +3,15 @@ import { useState } from "react";
 import type { SiteContent, SiteDocument } from "../public-site/content";
 type Work = SiteContent["works"][number];
 const tabs = [
+  ["slides", "اسلایدر صفحهٔ اصلی"],
+  ["news", "اخبار"],
+  ["notices", "اطلاعیه‌ها"],
+  ["works", "نگارخانه"],
   ["branding", "نشان و هویت"],
   ["hero", "معرفی صفحهٔ اصلی"],
   ["contact", "اطلاعات تماس"],
   ["texts", "متن صفحات"],
   ["navigation", "منو"],
-  ["works", "نگارخانه"],
   ["programs", "رشته‌ها"],
   ["events", "رویدادها"],
 ] as const;
@@ -22,7 +25,7 @@ export function SiteEditor({
   center?:string;
 }) {
   const [doc, D] = useState(initial),
-    [tab, T] = useState<(typeof tabs)[number][0]>("texts"),
+    [tab, T] = useState<(typeof tabs)[number][0]>("slides"),
     [selected, S] = useState(0),
     [search, Q] = useState(""),
     [busy, B] = useState(false),
@@ -111,7 +114,7 @@ export function SiteEditor({
           : c[tab].map((item, i) => ({
               id: String(i),
               title: item.title,
-              subtitle: "",
+              subtitle: "published" in item ? (item.published ? "منتشر شده" : "پیش‌نویس") : "",
             }));
   const index = Math.min(selected, Math.max(0, items.length - 1)),
     item = items[index];
@@ -128,6 +131,12 @@ export function SiteEditor({
         });
       if (tab === "programs")
         copy.programs.push({ title: "رشتهٔ جدید", description: "", art: 0 });
+      if (tab === "slides")
+        copy.slides.push({ title: "اسلاید جدید", description: "", media: "/assets/art.webp", kind: "image", href: "/gallery", published: true });
+      if (tab === "news")
+        copy.news.push({ title: "خبر جدید", description: "", image: "/assets/art.webp", date: "", href: "/news", published: true });
+      if (tab === "notices")
+        copy.notices.push({ title: "اطلاعیهٔ جدید", description: "", date: "", href: "", published: true });
       if (tab === "events")
         copy.events.push({
           title: "رویداد جدید",
@@ -136,6 +145,28 @@ export function SiteEditor({
         });
     });
     S(items.length);
+  }
+  async function upload(file: File, apply: (url: string) => void) {
+    const data = new FormData();
+    data.set("image", file);
+    B(true);
+    try {
+      const r = await fetch(api + "/media", { method: "POST", body: data });
+      if (!r.ok) { M((await r.json()).message); return; }
+      const result = await r.json();
+      edit((copy) => apply.call(copy, result.url));
+    } catch { M("بارگذاری انجام نشد."); } finally { B(false); }
+  }
+  const listTabs = ["slides", "news", "notices", "works", "programs", "events", "navigation"] as const;
+  function move(dir: number) {
+    const j = index + dir;
+    if (j < 0 || j >= items.length) return;
+    edit((copy) => {
+      const arr = copy[tab as (typeof listTabs)[number]] as unknown[];
+      [arr[index], arr[j]] = [arr[j], arr[index]];
+      if (tab === "works") copy.programs.forEach((pr) => { if (pr.art === index) pr.art = j; else if (pr.art === j) pr.art = index; });
+    });
+    S(j);
   }
   return (
     <section className="cms-editor">
@@ -218,6 +249,7 @@ export function SiteEditor({
             <>
               <h2>{item.title}</h2>
               {tab==="contact"&&<>
+                {field("نام شهرستان (یک بار تنظیم می‌شود؛ در سربرگ برگهٔ سؤال چاپ می‌شود)",c.county??"",(v)=>edit((copy)=>{copy.county=v}))}
                 {field("شمارهٔ تماس",c.contact.phone,(v)=>edit((copy)=>{copy.contact.phone=v}))}
                 {field("ایمیل دفتر",c.contact.email,(v)=>edit((copy)=>{copy.contact.email=v}))}
                 {field("نشانی",c.contact.address,(v)=>edit((copy)=>{copy.contact.address=v}),true)}
@@ -374,6 +406,44 @@ export function SiteEditor({
                   </label>
                 </>
               )}
+              {(tab === "slides" || tab === "news" || tab === "notices") && (() => {
+                const it = c[tab][index];
+                if (!it) return null;
+                const set = (key: string, v: string | boolean) => edit((copy) => { (copy[tab][index] as unknown as Record<string, unknown>)[key] = v; });
+                return <>
+                  <label className="cms-field cms-toggle">
+                    <input type="checkbox" checked={it.published} onChange={(e) => set("published", e.target.checked)} />
+                    نمایش در سایت (منتشر شده)
+                  </label>
+                  {field("عنوان", it.title, (v) => set("title", v))}
+                  {field("توضیح", it.description, (v) => set("description", v), true)}
+                  {tab !== "slides" && field("تاریخ (مثل ۱۴۰۵/۰۹/۲۰)", (it as { date: string }).date, (v) => set("date", v))}
+                  {field("پیوند مقصد (اختیاری، مثل /news)", it.href, (v) => set("href", v))}
+                  {tab === "slides" && <>
+                    <label className="cms-field">نوع اسلاید
+                      <select value={c.slides[index].kind} onChange={(e) => set("kind", e.target.value)}>
+                        <option value="image">عکس</option><option value="video">ویدیو</option>
+                      </select>
+                    </label>
+                    {field("نشانی عکس یا ویدیو", c.slides[index].media, (v) => set("media", v))}
+                    {c.slides[index].kind === "video"
+                      ? <video className="cms-image" src={c.slides[index].media} controls muted playsInline />
+                      : <img className="cms-image" src={c.slides[index].media} alt={it.title} />}
+                    <label className="cms-field">بارگذاری عکس (PNG/JPEG تا ۳ مگابایت) یا ویدیو (MP4/WebM تا ۳۰ مگابایت)
+                      <input type="file" accept="image/png,image/jpeg,video/mp4,video/webm"
+                        onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f, function (this: SiteContent, url: string) { this.slides[index].media = url; this.slides[index].kind = f.type.startsWith("video") ? "video" : "image"; }); }} />
+                    </label>
+                  </>}
+                  {tab === "news" && <>
+                    {field("نشانی تصویر خبر", c.news[index].image, (v) => set("image", v))}
+                    {c.news[index].image && <img className="cms-image" src={c.news[index].image} alt={it.title} />}
+                    <label className="cms-field">بارگذاری تصویر خبر
+                      <input type="file" accept="image/png,image/jpeg"
+                        onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f, function (this: SiteContent, url: string) { this.news[index].image = url; }); }} />
+                    </label>
+                  </>}
+                </>;
+              })()}
               {tab === "events" && (
                 <>
                   {field("عنوان رویداد", c.events[index].title, (v) =>
@@ -398,6 +468,12 @@ export function SiteEditor({
                 </>
               )}
               {!["texts","branding","hero","contact"].includes(tab) && (
+                <div className="cms-row-actions">
+                  <button type="button" className="secondary-action" disabled={index === 0} onClick={() => move(-1)}>↑ بالاتر</button>
+                  <button type="button" className="secondary-action" disabled={index >= items.length - 1} onClick={() => move(1)}>↓ پایین‌تر</button>
+                </div>
+              )}
+              {!["texts","branding","hero","contact"].includes(tab) && (
                 <button
                   type="button"
                   className="secondary-action"
@@ -415,7 +491,16 @@ export function SiteEditor({
                     edit((copy) => {
                       if (tab === "navigation")
                         copy.navigation.splice(index, 1);
-                      if (tab === "events") copy.events.splice(index, 1);
+                      if (tab === "slides") copy.slides.splice(index, 1);
+                      if (tab === "news") copy.news.splice(index, 1);
+                      if (tab === "notices") copy.notices.splice(index, 1);
+                      if (tab === "slides")
+        copy.slides.push({ title: "اسلاید جدید", description: "", media: "/assets/art.webp", kind: "image", href: "/gallery", published: true });
+      if (tab === "news")
+        copy.news.push({ title: "خبر جدید", description: "", image: "/assets/art.webp", date: "", href: "/news", published: true });
+      if (tab === "notices")
+        copy.notices.push({ title: "اطلاعیهٔ جدید", description: "", date: "", href: "", published: true });
+      if (tab === "events") copy.events.splice(index, 1);
                       if (tab === "programs") copy.programs.splice(index, 1);
                       if (tab === "works") {
                         copy.works.splice(index, 1);

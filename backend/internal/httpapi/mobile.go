@@ -89,6 +89,72 @@ func MobileRoutes(base http.Handler, s *mobile.Service) http.Handler {
 		}
 		return e
 	})
+	handle("GET /api/sms/templates", func(w http.ResponseWriter, r *http.Request, t string) error {
+		v, e := s.Templates(r.Context(), t)
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
+	handle("POST /api/sms/templates", func(w http.ResponseWriter, r *http.Request, t string) error {
+		var p mobile.SmsTemplate
+		if !decodeMobile(w, r, &p) {
+			return mobile.Invalid
+		}
+		v, e := s.SaveTemplate(r.Context(), t, p)
+		if e == nil {
+			output(w, 201, v)
+		}
+		return e
+	})
+	handle("PUT /api/sms/templates/{id}", func(w http.ResponseWriter, r *http.Request, t string) error {
+		var p mobile.SmsTemplate
+		if !decodeMobile(w, r, &p) {
+			return mobile.Invalid
+		}
+		p.ID = r.PathValue("id")
+		v, e := s.SaveTemplate(r.Context(), t, p)
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
+	handle("DELETE /api/sms/templates/{id}", func(w http.ResponseWriter, r *http.Request, t string) error {
+		e := s.DeleteTemplate(r.Context(), t, r.PathValue("id"))
+		if e == nil {
+			w.WriteHeader(204)
+		}
+		return e
+	})
+	handle("POST /api/sms/templates/{id}/test", func(w http.ResponseWriter, r *http.Request, t string) error {
+		var p mobile.TemplateTest
+		if !decodeMobile(w, r, &p) {
+			return mobile.Invalid
+		}
+		v, e := s.TestTemplate(r.Context(), t, r.PathValue("id"), p)
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
+	handle("GET /api/sms/mappings", func(w http.ResponseWriter, r *http.Request, t string) error {
+		v, e := s.Mappings(r.Context(), t)
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
+	handle("PUT /api/sms/mappings", func(w http.ResponseWriter, r *http.Request, t string) error {
+		var p mobile.TemplateMapping
+		if !decodeMobile(w, r, &p) {
+			return mobile.Invalid
+		}
+		e := s.SaveMapping(r.Context(), t, p)
+		if e == nil {
+			w.WriteHeader(204)
+		}
+		return e
+	})
 	return mux
 }
 func decodeMobile(w http.ResponseWriter, r *http.Request, v any) bool {
@@ -96,7 +162,7 @@ func decodeMobile(w http.ResponseWriter, r *http.Request, v any) bool {
 	if typ != "application/json" {
 		return false
 	}
-	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192))
+	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 65536))
 	d.DisallowUnknownFields()
 	return d.Decode(v) == nil && d.Decode(&struct{}{}) == io.EOF
 }

@@ -26,6 +26,7 @@ export function SessionList({ center }: { center: string }) {
   const [contextReady, setContextReady] = useState(false);
   const [today, setToday] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [range, setRange] = useState("امروز");
   const root = api(center);
   async function load(a: string, b: string, query: string, p = 1) {
     const n = ++generation.current;
@@ -95,11 +96,12 @@ export function SessionList({ center }: { center: string }) {
   return (
     <div className={`attendance-page ${styles.directory}`}>
       <div className="attendance-actions" role="group" aria-label="بازهٔ سریع جلسات">
-        {[["امروز", 0, 0], ["فردا", 1, 1], ["هفت روز آینده", 0, 6]].map(([label, from, to]) => <button type="button" key={label} disabled={!today || busy} onClick={() => {
+        {[["امروز", 0, 0], ["فردا", 1, 1], ["هفت روز آینده", 0, 6]].map(([label, from, to]) => <button type="button" key={label} aria-pressed={range === label} disabled={!today || busy} onClick={() => { setRange(String(label));
           const a = addDays(today, Number(from)), b = addDays(today, Number(to));
           S(a); E(b); Q(""); void load(a, b, "");
         }}>{label}</button>)}
       </div>
+      <details className="attendance-filter-details"><summary>بازهٔ دیگر و جست‌وجو</summary>
       <form
         className="attendance-filters"
         onSubmit={submit}
@@ -145,6 +147,7 @@ export function SessionList({ center }: { center: string }) {
         فقط جلسات قطعی در این دفتر نمایش داده می‌شوند. ثبت پس از شروع و
         نهایی‌سازی پس از پایان جلسه ممکن است.
       </p>
+      </details>
       {error && (
         <div role="alert" className="attendance-error">
           {error}
@@ -172,7 +175,7 @@ export function SessionList({ center }: { center: string }) {
       {data && (
         <>
           <div className={styles.resultHeading}>
-            <h2>جلسات شما</h2>
+            <h2>{range === "امروز" ? "جلسه‌های امروز" : "جلسه‌ها"}</h2>
             <span>
               {data.total.toLocaleString("fa")} جلسه در محدودهٔ دسترسی شما
             </span>
@@ -180,16 +183,10 @@ export function SessionList({ center }: { center: string }) {
           <ul className={styles.sessions} aria-label="جلسات حضور و غیاب">
             {data.items.map((s) => (
               <li key={s.id} className={styles.row}>
-                <div className="attendance-session-date">
-                  <strong>{date(s.date)}</strong>
-                  <bdi>
-                    {clock(s.startMinute)}–{clock(s.endMinute)}
-                  </bdi>
-                </div>
                 <div className="attendance-session-title">
                   <h2>{s.title}</h2>
                   <p>
-                    {s.classTitle} · {s.teachers.join("، ")}
+                    {s.classTitle} · {date(s.date)} · <bdi>{clock(s.startMinute)}–{clock(s.endMinute)}</bdi>
                   </p>
                 </div>
                 <div className="attendance-session-summary">
@@ -204,7 +201,7 @@ export function SessionList({ center }: { center: string }) {
                   aria-label={`دفتر جلسهٔ ${s.title}، ${s.classTitle}، ${date(s.date)}، ${clock(s.startMinute)}`}
                   href={`/workspace/${encodeURIComponent(center)}/attendance/${s.id}`}
                 >
-                  دفتر جلسه ←
+                  {s.registerState === "finalized" ? "مشاهدهٔ دفتر" : "ثبت حضور"}
                 </Link>
               </li>
             ))}

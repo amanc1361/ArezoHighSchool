@@ -22,9 +22,9 @@ test("ورود دو مرکز، نقش جاری، بازخوانی و خروج ر
       await page.getByLabel("نام کاربری").fill("roya");
       await page.getByLabel("رمز عبور").fill("Arezo-demo-1405");
       await page.getByRole("button", { name: "ورود", exact: true }).click();
-      await page.getByRole("heading", { name: "میز کار دبیر" }).waitFor();
+      await page.getByRole("heading", { name: /سلام/ }).waitFor();
       await page.reload();
-      await page.getByRole("heading", { name: "میز کار دبیر" }).waitFor();
+      await page.getByRole("heading", { name: /سلام/ }).waitFor();
       await page.goto("/workspace/academy");
       await page
         .getByRole("heading", { name: "ورود به مرکز لازم است" })
@@ -36,7 +36,7 @@ test("ورود دو مرکز، نقش جاری، بازخوانی و خروج ر
       await page.getByLabel("نام کاربری").fill("roya");
       await page.getByLabel("رمز عبور").fill("Arezo-demo-1405");
       await page.getByRole("button", { name: "ورود", exact: true }).click();
-      await page.getByRole("heading", { name: "میز کار هنرجو" }).waitFor();
+      await page.getByRole("heading", { name: /سلام/ }).waitFor();
       assert.ok(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

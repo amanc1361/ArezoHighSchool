@@ -76,7 +76,7 @@ export default async function PublishedPage({
           className={styles.printAction}
           href={root + "publications/" + id + "/print"}
         >
-          چاپ / ذخیرهٔ PDF <span aria-hidden="true">←</span>
+          چاپ برنامهٔ کلاس، دبیر، دانش‌آموز یا مدرسه <span aria-hidden="true">←</span>
         </Link>
         <p className={styles.note}>
           انتشار در{" "}

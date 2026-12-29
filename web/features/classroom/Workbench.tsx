@@ -181,7 +181,7 @@ export function Workbench({ center, id }: { center: string; id: string }) {
             <div>
               <h2>{c.title}</h2>
               <p>
-                {c.classTitle} · {tab === "register" ? c.yearTitle : date(c.startsOn) + " تا " + date(c.endsOn)}
+                {c.classTitle} · {c.yearTitle}
               </p>
             </div>
             {tab !== "register" && <span className="learning-badge">
@@ -189,14 +189,12 @@ export function Workbench({ center, id }: { center: string; id: string }) {
             </span>}
           </section>
           <div className={styles.registerNavigation}>
-          <details open={tab !== "register"} key={tab === "register" ? "register" : "sections"}>
-          <summary>بخش‌های درس</summary>
           <nav className="learning-tabs" aria-label="بخش‌های میزکار درس">
             {[
               ...(c.staff ? [{ id: "register", title: "دفتر کلاس" }] : []),
-              { id: "activities", title: "تکالیف و ارزیابی" },
-              { id: "sessions", title: "جلسات و حضور و غیاب" },
-              { id: "grades", title: "دفتر نمره" },
+              { id: "activities", title: "تکلیف‌ها" },
+              { id: "sessions", title: "جلسه‌ها" },
+              { id: "grades", title: "نمره‌ها" },
             ].map((t) => (
               <button
                 type="button"
@@ -206,15 +204,23 @@ export function Workbench({ center, id }: { center: string; id: string }) {
                 disabled={registerBlocked && tab !== t.id}
                 onClick={() => switchTab(t.id)}
               >
-                {t.id === "activities" ? "تکالیف" : t.id === "sessions" ? "جلسات" : t.id === "grades" ? "خلاصه نمره" : t.title}
+                {t.title}
               </button>
             ))}
           </nav>
-          </details>
           </div>
           {tab === "register" && <ClassRegister center={center} course={c} onStateChange={blockRegister} />}
           {tab === "activities" && (
             <>
+              {activities?.items[0] && <div className="course-hero">
+                <span className="course-hero-tag"><i />{activities.items[0].kind === "assignment" ? "تکلیف در پیش" : "ارزیابی در پیش"} · موعد {date(activities.items[0].dueAt.slice(0, 10))}</span>
+                <h3>{activities.items[0].title}</h3>
+                <p>{c.title} · سقف نمره {score(activities.items[0].maxScore)}</p>
+                <div className="course-hero-row">
+                  <div className="course-hero-meta">{stateTitle(activities.items[0].state)}<span>{c.staff ? activities.items[0].submitted.toLocaleString("fa") + " تحویل ثبت شده" : "برای تحویل یا مشاهده باز کنید"}</span></div>
+                  <Link className="course-hero-button" href={href + "/activities/" + activities.items[0].id}>{c.staff ? "بررسی تحویل‌ها" : "تحویل تکلیف"}</Link>
+                </div>
+              </div>}
               <div className="learning-toolbar">
                 <form
                   className="learning-search"

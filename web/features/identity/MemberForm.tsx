@@ -26,6 +26,7 @@ export function MemberForm({
   const [grants, setGrants] = useState(member.grants);
   const [category, setCategory] = useState(permissions[0]?.category || "");
   const [role, setRole] = useState(member.role);
+  const [mobile, setMobile] = useState("");
   const [search, setSearch] = useState("");
   const categories = [...new Set(permissions.map((p) => p.category))];
   const [message, setMessage] = useState("");
@@ -39,6 +40,7 @@ export function MemberForm({
       role,
       active,
       grants,
+      ...(mobile.trim() ? { mobile: mobile.trim() } : {}),
     };
     setBusy(true);
     try {
@@ -84,6 +86,7 @@ export function MemberForm({
         <div className="access-name">
           <h2>{member.name}</h2>
           <bdi dir="ltr">@{member.username}</bdi>
+          {member.mobile && <bdi dir="ltr">{member.mobile}</bdi>}
         </div>
         <span className="access-status" data-active={active}>
           {active ? "عضویت فعال" : "عضویت غیرفعال"}
@@ -124,6 +127,19 @@ export function MemberForm({
                 </option>
               ))}
             </select>
+          </label>
+          <label className="access-role">
+            شماره موبایل (فقط مدیر سامانه)
+            <input
+              name="mobile"
+              dir="ltr"
+              inputMode="tel"
+              autoComplete="off"
+              placeholder={member.mobile || "09xxxxxxxxx"}
+              value={mobile}
+              onChange={(e) => setMobile(e.target.value)}
+            />
+            <small>برای تغییر شماره، شمارهٔ جدید را وارد کنید؛ خالی بماند یعنی بدون تغییر. کاربر خودش نمی‌تواند شماره‌اش را عوض کند.</small>
           </label>
           <label className="access-activation">
             <input

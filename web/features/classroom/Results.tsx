@@ -95,8 +95,10 @@ export function LearnerResults({
     <>
       <div className="learning-result-cards">
         {items.map((p) => (
-          <article key={p.accountId}>
+          <article key={p.accountId} className="review-row">
+            <span className="review-avatar" aria-hidden>{p.name.charAt(0)}</span>
             <h3>{p.name}</h3>
+            <span className={p.review ? "review-pill review-pill-done" : "review-pill"}>{p.review ? "بررسی‌شده" : p.submissionVersion ? "منتظر بررسی" : "تحویل‌نشده"}</span>
             <p>
               {p.submissionVersion
                 ? `تحویل نسخهٔ ${p.submissionVersion.toLocaleString("fa")}`

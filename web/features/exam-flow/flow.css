@@ -19,3 +19,25 @@
 .exam-flow-steps+*{margin-block-start:20px}
 @media(max-width:600px){.exam-flow-steps{gap:4px 12px;font-size:.8rem}.exam-flow-steps li{gap:6px}.exam-flow-actions>button{flex:1 1 160px}}
 @media print{.exam-flow-steps,.exam-flow-actions,.exam-flow-details:not([data-print-content]){display:none!important}}
+/* Area A professional layer: exam flow chrome (screen only). */
+@media screen {
+.workspace-shell .workspace-body .exam-flow-steps { gap:8px 16px; font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .exam-flow-steps li { min-block-size:32px; gap:8px; }
+.workspace-shell .workspace-body .exam-flow-steps li > span { inline-size:24px; block-size:24px; font-size:12.5px; font-weight:600; }
+.workspace-shell .workspace-body .exam-flow-heading { gap:12px; align-items:center; }
+.workspace-shell .workspace-body .exam-flow-heading h1 { font-size:24px; font-weight:700; line-height:1.5; }
+.workspace-shell .workspace-body .exam-flow-heading h2 { font-size:16px; font-weight:700; }
+.workspace-shell .workspace-body .exam-flow-heading p { font-size:12.5px; color:var(--secondary); margin-block-start:4px; line-height:1.7; }
+.workspace-shell .workspace-body .exam-flow-note { padding:12px 16px; border-radius:10px; font-size:14px; line-height:1.8; background:var(--canvas); }
+.workspace-shell .workspace-body .exam-flow-actions { gap:8px; align-items:center; }
+.workspace-shell .workspace-body .exam-flow-actions :is(a,button) { min-block-size:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; padding-inline:16px; border-radius:10px; font-size:14px; font-weight:600; }
+.workspace-shell .workspace-body .exam-flow-details { padding-block:8px; }
+.workspace-shell .workspace-body .exam-flow-details > summary { min-block-size:44px; padding-block:10px; font-size:14px; font-weight:600; color:var(--action); }
+.workspace-shell .workspace-body .exam-flow-empty { padding:32px 16px; text-align:center; }
+.workspace-shell .workspace-body .exam-flow-empty h2 { font-size:16px; }
+.workspace-shell .workspace-body .exam-flow-empty p { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .exam-flow-steps + * { margin-block-start:16px; }
+@media (max-width:700px) {
+ .workspace-shell .workspace-body .exam-flow-actions > :is(button,a) { flex:1 1 140px; }
+}
+}

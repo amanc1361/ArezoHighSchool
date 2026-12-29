@@ -10408,6 +10408,221 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/centers/{center}/exam-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExamScheduleWorkspace"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Outside exam schedule scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid exam schedule */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExamScheduleInput"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Outside exam schedule scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid exam schedule */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/centers/{center}/exam-schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExamScheduleInput"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Outside exam schedule scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid exam schedule */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    center: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Outside exam schedule scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -10433,7 +10648,11 @@ export interface components {
             features: components["schemas"]["Decision"][];
             hasMobile: boolean;
             smsAdmin: boolean;
+            onlineClass: boolean;
             hasFamilyLinks: boolean;
+            hasAvatar?: boolean;
+            avatarVersion?: number;
+            density?: string;
         };
         Error: {
             message: string;
@@ -10448,6 +10667,7 @@ export interface components {
             active: boolean;
             revision: number;
             grants: string[];
+            mobile?: string;
         };
         Member: {
             username: string;
@@ -10457,6 +10677,7 @@ export interface components {
             revision: number;
             grants: string[];
             decisions: components["schemas"]["Decision"][];
+            mobile?: string;
         };
         Directory: {
             members: components["schemas"]["Member"][];
@@ -10516,6 +10737,7 @@ export interface components {
             hasKey: boolean;
             revision: number;
             local: boolean;
+            username: string;
         };
         SmsUpdate: {
             sender?: string;
@@ -10523,6 +10745,7 @@ export interface components {
             template: string;
             key: string;
             revision: number;
+            username?: string;
         };
         MobileInvitation: {
             center: string;
@@ -12350,10 +12573,16 @@ export interface components {
             /** Format: uuid */
             classId: string;
             instructorIds: string[];
+            studentIds: string[];
+        };
+        PrintStudent: {
+            id: string;
+            name: string;
         };
         PrintDocument: {
             publication: components["schemas"]["Publication"];
             sessions: components["schemas"]["PrintSession"][];
+            students: components["schemas"]["PrintStudent"][];
         };
         AttendanceSession: {
             id: string;
@@ -12792,6 +13021,7 @@ export interface components {
         };
         ReportLearningRow: {
             id: string;
+            offeringId: string;
             courseTitle: string;
             classTitle: string;
             title: string;
@@ -12811,6 +13041,16 @@ export interface components {
             feedback: string;
             releasedAt: string;
             status: string;
+        };
+        ReportCourseStanding: {
+            offeringId: string;
+            courseTitle: string;
+            classTitle: string;
+            average: number;
+            classAverage: number;
+            rank: number;
+            classSize: number;
+            scored: number;
         };
         ReportLearningSummary: {
             total: number;
@@ -12836,6 +13076,7 @@ export interface components {
             };
             checkedAt: string;
             labels: components["schemas"]["ReportLabels"];
+            standings: components["schemas"]["ReportCourseStanding"][];
         };
         ReportExport: {
             attendance: components["schemas"]["ReportAttendanceReport"] | null;
@@ -14249,6 +14490,37 @@ export interface components {
             requestId: string;
             expectedRevision: number;
             value: components["schemas"]["InstructorAvailabilityInput"];
+        };
+        ExamScheduleInput: {
+            /** @enum {string} */
+            term: "first" | "second" | "shahrivar";
+            subject: string;
+            classLabel: string;
+            /** Format: date */
+            examDate: string;
+            startMinute: number;
+            duration: number;
+            room: string;
+            note: string;
+        };
+        ExamScheduleItem: {
+            id: string;
+            /** @enum {string} */
+            term: "first" | "second" | "shahrivar";
+            subject: string;
+            classLabel: string;
+            /** Format: date */
+            examDate: string;
+            startMinute: number;
+            duration: number;
+            room: string;
+            note: string;
+        };
+        ExamScheduleWorkspace: {
+            manager: boolean;
+            centerTitle: string;
+            classes: string[];
+            items: components["schemas"]["ExamScheduleItem"][];
         };
     };
     responses: {

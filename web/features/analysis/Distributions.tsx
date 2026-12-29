@@ -1,30 +1,98 @@
-import {Chart} from "../charts/Chart";
 import type { components } from "../identity/schema";
-const number = (n: number) => n.toLocaleString("fa", { maximumFractionDigits: 1 });
-type Row = { id: string; label: string; count: number; percent: number | null };
-function DistributionTable({ caption, label, rows }: { caption: string; label: string; rows: Row[] }) {
- return <table className="analysis-distribution-table"><caption>{caption}</caption><thead><tr><th scope="col">{label}</th><th scope="col">تعداد</th><th scope="col">درصد</th></tr></thead><tbody>{rows.map(row => <tr key={row.id}><th scope="row">{row.label}</th><td>{number(row.count)}</td><td>{row.percent === null ? <span className="analysis-hint">دادهٔ ناکافی</span> : <div className="analysis-proportion"><span>{number(row.percent)}٪</span><span className="analysis-bar" aria-hidden="true"><span style={{ inlineSize: Math.min(100, Math.max(0, row.percent)) + "%" }} /></span></div>}</td></tr>)}</tbody></table>;
-}
-const bands: Record<string, string> = {
- "negative": "کمتر از صفر",
- "zero-to-25": "از صفر تا کمتر از ۲۵٪",
- "25-to-50": "از ۲۵ تا کمتر از ۵۰٪",
- "50-to-75": "از ۵۰ تا کمتر از ۷۵٪",
- "75-to-100": "از ۷۵ تا ۱۰۰٪",
- "above-100": "بیشتر از ۱۰۰٪",
+import { Donut, fa, clampPct } from "./Visuals";
+
+const bands: Record<string, { short: string; full: string }> = {
+  "negative": { short: "منفی", full: "کمتر از صفر" },
+  "zero-to-25": { short: "۰–۲۵٪", full: "از صفر تا کمتر از ۲۵٪" },
+  "25-to-50": { short: "۲۵–۵۰٪", full: "از ۲۵ تا کمتر از ۵۰٪" },
+  "50-to-75": { short: "۵۰–۷۵٪", full: "از ۵۰ تا کمتر از ۷۵٪" },
+  "75-to-100": { short: "۷۵–۱۰۰٪", full: "از ۷۵ تا ۱۰۰٪" },
+  "above-100": { short: "+۱۰۰٪", full: "بیشتر از ۱۰۰٪" },
 };
+const bandTone = ["av-hist-blue", "av-hist-blue", "av-hist-magenta", "av-hist-magenta", "av-hist-purple", "av-hist-yellow"];
+
 export function ScoreDistribution({ data, minimum }: { data: components["schemas"]["ScoreDistribution"]; minimum: number }) {
- return <section className="analysis-score-distribution"><h2>توزیع نمرهٔ کل</h2><p>مبنای این بخش، آخرین کارنامهٔ کامل و منتشرشده با نسخهٔ کلید انتخابی برای هر هنرجو است؛ ثبت ارائهٔ تک‌تک سؤال‌ها شرط ورود به این توزیع نیست.</p>
- <dl className="analysis-score-summary"><div><dt>کارنامهٔ قابل محاسبه</dt><dd>{number(data.released)}</dd></div><div><dt>بدون کارنامهٔ کامل هم‌نسخه</dt><dd>{number(data.pending)}</dd></div><div><dt>میانگین نسبی نمره</dt><dd>{data.meanPercent === null ? "دادهٔ ناکافی" : number(data.meanPercent) + "٪"}</dd></div></dl>
- <Chart title="نمودار توزیع تعداد کارنامه‌ها" description="هر ستون تعداد کارنامه‌های معتبر در یک بازهٔ نمرهٔ نسبی است؛ جدول زیر نمودار، مرز دقیق بازه‌ها را نشان می‌دهد." points={data.bands.map(b=>({id:b.id,label:bands[b.id]??b.id,value:b.count,count:b.count}))} unit="" kind="bar"/>
- <DistributionTable caption="بازه‌های نمرهٔ نسبی؛ نمرهٔ کل تقسیم بر بارم کل" label="بازهٔ نمره" rows={data.bands.map(b => ({ ...b, label: bands[b.id] ?? b.id }))} />
- <p className="analysis-hint">درصد هر بازه از {number(data.released)} کارنامهٔ قابل محاسبه است؛ موارد فاقد کارنامهٔ کامل خارج از مخرج‌اند. درصد و میانگین فقط با حداقل {number(minimum)} کارنامه نمایش داده می‌شوند.</p>
- </section>;
+  const max = Math.max(1, ...data.bands.map((b) => b.count));
+  const top = data.bands.reduce((a, b) => (b.count > (a?.count ?? -1) ? b : a), data.bands[0]);
+  return (
+    <section className="av-card analysis-score-distribution" aria-labelledby="av-score-title">
+      <header className="av-card-head">
+        <h2 id="av-score-title">توزیع نمره‌ها</h2>
+        <span className="av-chip">{fa(data.released, 0)} کارنامهٔ معتبر</span>
+      </header>
+      <div className="av-score-layout">
+        <div className="av-score-side">
+          <Donut value={data.meanPercent}
+            label={data.meanPercent === null ? "—" : `${fa(data.meanPercent)}٪`}
+            sub="میانگین نمره" tone="purple" size={118} />
+          <dl className="av-mini-kpis">
+            <div><dt>کارنامهٔ معتبر</dt><dd>{fa(data.released, 0)}</dd></div>
+            <div><dt>بدون کارنامهٔ کامل</dt><dd>{fa(data.pending, 0)}</dd></div>
+          </dl>
+          {data.meanPercent === null && (
+            <p className="av-note">میانگین با حداقل {fa(minimum, 0)} کارنامه نمایش داده می‌شود.</p>
+          )}
+        </div>
+        <div className="av-hist" role="img"
+          aria-label={"نمودار توزیع نمره: " + data.bands.map((b) => `${bands[b.id]?.full ?? b.id}: ${fa(b.count, 0)} کارنامه`).join("، ")}>
+          {data.bands.map((b, i) => (
+            <div key={b.id} className={`av-hist-col${top && b.id === top.id && b.count > 0 ? " is-top" : ""}`}
+              title={`${bands[b.id]?.full ?? b.id}: ${fa(b.count, 0)} کارنامه${b.percent === null ? "" : ` (${fa(b.percent)}٪)`}`}>
+              <span className="av-hist-count">{b.count ? fa(b.count, 0) : ""}</span>
+              <span className="av-hist-track">
+                <span className={`av-hist-bar ${bandTone[i % bandTone.length]}`}
+                  style={{ blockSize: `${Math.max(b.count ? 6 : 0, (b.count / max) * 100)}%` }} />
+              </span>
+              <span className="av-hist-label">{bands[b.id]?.short ?? b.id}</span>
+              <span className="av-hist-pct">{b.percent === null ? "—" : `${fa(b.percent)}٪`}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <details className="av-details">
+        <summary>مبنای محاسبه و جدول دقیق</summary>
+        <div>
+          <p>مبنا، آخرین کارنامهٔ کامل و منتشرشده با نسخهٔ کلید انتخابی برای هر هنرجوست؛ ثبت ارائهٔ تک‌تک سؤال‌ها شرط ورود نیست. درصد هر بازه از {fa(data.released, 0)} کارنامهٔ معتبر است و موارد فاقد کارنامهٔ کامل خارج از مخرج‌اند. درصد و میانگین فقط با حداقل {fa(minimum, 0)} کارنامه نمایش داده می‌شوند.</p>
+          <table className="analysis-distribution-table">
+            <caption>بازه‌های نمرهٔ نسبی؛ نمرهٔ کل تقسیم بر بارم کل</caption>
+            <thead><tr><th scope="col">بازهٔ نمره</th><th scope="col">تعداد</th><th scope="col">درصد</th></tr></thead>
+            <tbody>{data.bands.map((b) => (
+              <tr key={b.id}><th scope="row">{bands[b.id]?.full ?? b.id}</th><td>{fa(b.count, 0)}</td>
+                <td>{b.percent === null ? "دادهٔ ناکافی" : `${fa(b.percent)}٪`}</td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  );
 }
+
 export function OptionDistribution({ question, minimum }: { question: components["schemas"]["QuestionAnalysis"]; minimum: number }) {
- if (!question.options.length) return null;
- return <section className="analysis-option-distribution"><h3>توزیع انتخاب گزینه‌ها</h3>
- <DistributionTable caption={"گزینه‌های همین نسخهٔ سؤال؛ مخرج " + number(question.observed) + " ارائهٔ ثبت‌شده"} label="گزینه" rows={question.options.map(o => ({ ...o, label: o.text }))} />
- <p className="analysis-hint">{question.kind === "multiple_choice" ? "هر هنرجو می‌تواند چند گزینه انتخاب کند؛ مجموع درصدها ممکن است از ۱۰۰ بیشتر شود. " : "هر پاسخ، حداکثر در یک گزینه شمرده می‌شود. "}پاسخ سفید در مخرج ارائه باقی می‌ماند؛ ارائه‌نشده‌ها خارج از مخرج‌اند. درصد با کمتر از {number(minimum)} ارائه نمایش داده نمی‌شود.</p>
- </section>;
+  if (!question.options.length) return null;
+  const max = Math.max(1, ...question.options.map((o) => o.count));
+  return (
+    <section className="av-sub analysis-option-distribution" aria-label="توزیع انتخاب گزینه‌ها">
+      <h3>گزینه‌ها <small>از {fa(question.observed, 0)} ارائهٔ ثبت‌شده</small></h3>
+      <ul className="av-options">
+        {question.options.map((o) => (
+          <li key={o.id} className={o.count === max && o.count > 0 ? "is-top" : undefined}>
+            <span className="av-option-text" title={o.text}>{o.text}</span>
+            <span className="av-option-track" aria-hidden="true">
+              <span style={{ inlineSize: `${(o.count / max) * 100}%` }} />
+            </span>
+            <span className="av-option-num">
+              <b>{fa(o.count, 0)}</b>
+              <small>{o.percent === null ? "دادهٔ ناکافی" : `${fa(clampPct(o.percent))}٪`}</small>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="av-note">
+        {question.kind === "multiple_choice"
+          ? "انتخاب چندگزینه‌ای است؛ مجموع درصدها ممکن است از ۱۰۰ بیشتر شود."
+          : "هر پاسخ حداکثر در یک گزینه شمرده می‌شود."}
+        {" "}سفید در مخرج می‌ماند؛ درصد با کمتر از {fa(minimum, 0)} ارائه نمایش داده نمی‌شود.
+      </p>
+    </section>
+  );
 }

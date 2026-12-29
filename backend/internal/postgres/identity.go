@@ -49,7 +49,7 @@ func (s Identity) Issue(ctx context.Context, user, password, center string, hash
 func (s Identity) Current(ctx context.Context, hash []byte, center string) (identity.Workspace, error) {
 	var w identity.Workspace
 	var decisions []byte
-	err := s.DB.QueryRowContext(ctx, `SELECT c.slug,c.title,c.description,a.display_name,r.code,r.title,ARRAY(SELECT ep.code FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center ORDER BY ep.code),a.mobile IS NOT NULL,(m.role='admin' AND a.username=$3),c.candidate_groups_enabled,EXISTS(
+	err := s.DB.QueryRowContext(ctx, `SELECT c.slug,c.title,c.description,a.display_name,r.code,r.title,a.avatar IS NOT NULL,COALESCE(extract(epoch FROM a.avatar_updated_at)::bigint,0),COALESCE(a.profile_settings->>'density','comfortable'),ARRAY(SELECT ep.code FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center ORDER BY ep.code),a.mobile IS NOT NULL,((m.role='admin' AND a.username=$3) OR EXISTS(SELECT FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center AND ep.code='sms.manage')),c.candidate_groups_enabled,COALESCE((SELECT enabled FROM online_class_settings WHERE center=m.center),false),EXISTS(
  SELECT FROM guardian_links gl
  JOIN memberships sm ON sm.account_id=gl.student_id AND sm.center=gl.center
  WHERE gl.center=m.center AND gl.guardian_id=m.account_id AND gl.active AND gl.deleted_at IS NULL
@@ -57,7 +57,7 @@ func (s Identity) Current(ctx context.Context, hash []byte, center string) (iden
  AND (now() AT TIME ZONE c.timezone)::date BETWEEN gl.starts_on AND gl.ends_on), `+memberDecisions+`
  FROM sessions s JOIN memberships m USING(account_id,center) JOIN accounts a ON a.id=m.account_id
  JOIN centers c ON c.slug=m.center JOIN roles r ON r.code=m.role
- WHERE s.token_hash=$1 AND c.slug=$2 AND m.deleted_at IS NULL AND m.active AND s.expires_at>now()`, hash, center, os.Getenv("SMS_ADMIN_USERNAME")).Scan(&w.Center.Slug, &w.Center.Title, &w.Center.Description, &w.Name, &w.Role, &w.RoleTitle, pq.Array(&w.Grants), &w.HasMobile, &w.SMSAdmin, &w.CandidateGroups, &w.HasFamilyLinks, &decisions)
+ WHERE s.token_hash=$1 AND c.slug=$2 AND m.deleted_at IS NULL AND m.active AND s.expires_at>now()`, hash, center, os.Getenv("SMS_ADMIN_USERNAME")).Scan(&w.Center.Slug, &w.Center.Title, &w.Center.Description, &w.Name, &w.Role, &w.RoleTitle, &w.HasAvatar, &w.AvatarVersion, &w.Density, pq.Array(&w.Grants), &w.HasMobile, &w.SMSAdmin, &w.CandidateGroups, &w.OnlineClass, &w.HasFamilyLinks, &decisions)
 	if errors.Is(err, sql.ErrNoRows) {
 		err = identity.ErrDenied
 	}

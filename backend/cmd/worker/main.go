@@ -2,6 +2,7 @@ package main
 
 import (
 	"arezo/internal/attempts"
+	"arezo/internal/backup"
 	"arezo/internal/marking"
 	"arezo/internal/mobile"
 	"arezo/internal/notifications"
@@ -37,6 +38,25 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	push, err := notifications.PushFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+	backupSvc := backup.FromEnv(db)
+	go func() {
+		t := time.NewTicker(time.Minute)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+				if e := backupSvc.Tick(ctx); e != nil && ctx.Err() == nil {
+					log.Print("Automatic backup failed: ", e)
+				}
+			}
+		}
+	}()
 	go func() {
 		poll := time.NewTicker(time.Second)
 		defer poll.Stop()
@@ -54,7 +74,7 @@ func main() {
 				if e := (tasks.Store{DB: db}).Overdue(ctx); e != nil && ctx.Err() == nil {
 					log.Print("Task deadlines unavailable")
 				}
-				if e := (notifications.Store{DB: db, Sender: sms}).Tick(ctx); e != nil && ctx.Err() == nil {
+				if e := (notifications.Store{DB: db, Sender: sms, Push: push}).Tick(ctx); e != nil && ctx.Err() == nil {
 					log.Print("Notification queue unavailable")
 				}
 				if e := sms.Dispatch(ctx); e != nil && ctx.Err() == nil {

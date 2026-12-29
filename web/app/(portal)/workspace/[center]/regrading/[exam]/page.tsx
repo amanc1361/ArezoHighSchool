@@ -9,5 +9,5 @@ export default async function Regrade({ params }: { params: Promise<{ center: st
  const { center, exam } = await params;
  const data = await candidateData<components["schemas"]["RegradeExam"]>(center, "/regrading/" + encodeURIComponent(exam));
  if (!data) return <p>آزمون یا اختیار اصلاح کلید در دسترس نیست.</p>;
- return <section className="stack"><PageHeader title={data.title} description="اصلاح کلید و پیش‌نمایش بازتصحیح" back={{ href: `/workspace/${encodeURIComponent(center)}/regrading`, label: "آزمون‌های بازتصحیح" }} /><RegradeEditor center={center} initial={data} /></section>;
+ return <section className="stack regrade-page"><PageHeader title={data.title} description="اصلاح کلید و پیش‌نمایش بازتصحیح" back={{ href: `/workspace/${encodeURIComponent(center)}/regrading`, label: "آزمون‌های بازتصحیح" }} /><RegradeEditor center={center} initial={data} /></section>;
 }

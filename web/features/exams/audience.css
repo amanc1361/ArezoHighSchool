@@ -301,3 +301,59 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
+/* Area A professional layer: audience picker rows (screen only). */
+@media screen {
+
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) { font-size:14px; line-height:1.7; color:var(--text); }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .workspace-page-heading { padding:16px 0 12px; margin:0; gap:4px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .workspace-page-heading h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .workspace-page-heading p { font-size:12.5px; color:var(--secondary); margin:0; line-height:1.7; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) :is(h2) { font-size:16px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) :is(h3) { font-size:14px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) :is(button,.button,a.button) { min-height:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; border-radius:10px; font-size:14px; font-weight:600; line-height:1.4; box-shadow:none; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) :is(input,select):not([type="checkbox"]):not([type="radio"]):not([type="file"]) { min-height:44px; height:44px; padding:0 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; box-shadow:none; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) textarea { padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; line-height:1.8; box-shadow:none; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) label { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) label:has(> input[type="checkbox"]), .workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) label:has(> input[type="radio"]) { font-size:14px; color:var(--text); }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) table { border-collapse:collapse; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) thead th { height:40px; padding:8px 12px; background:var(--canvas); color:var(--secondary); font-size:12.5px; font-weight:600; text-align:start; border-block-end:1px solid var(--border); vertical-align:middle; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) tbody :is(th,td) { height:56px; padding:8px 12px; font-size:14px; border-block-end:1px solid var(--border); vertical-align:middle; }
+
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) { gap:16px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-heading { gap:12px; align-items:center; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-eyebrow { font-size:12.5px; color:var(--action); font-weight:600; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-heading h2 { margin:2px 0 0 !important; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-total { min-width:0; padding:8px 12px; border-radius:10px; background:var(--selected); color:var(--action); font-size:20px; font-weight:700; gap:2px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-total small { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-tabs { padding:4px; gap:4px; border-radius:10px; background:var(--canvas); border:1px solid var(--border); }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-tabs button { min-height:40px; height:40px; padding:0 12px !important; border-radius:10px !important; font-size:14px !important; font-weight:600; gap:8px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-tabs button span { padding:0 8px; border-radius:999px; font-size:12.5px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-source-list { gap:12px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-source-results { gap:0; border:1px solid var(--border); border-radius:16px; background:var(--surface); overflow:auto; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-choice { min-height:56px; padding:8px 12px; border:0; border-radius:0; gap:12px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-choice + .audience-choice { border-block-start:1px solid var(--border); }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-choice strong { font-size:14px; font-weight:650; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-choice small { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-empty { padding:32px 16px; border-radius:16px; text-align:center; font-size:14px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-empty p { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-pagination { font-size:12.5px; color:var(--secondary); align-items:center; gap:8px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-pagination button { min-height:40px; height:40px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-chip { min-height:36px; height:36px; padding:0 12px !important; border-radius:999px !important; font-size:12.5px !important; font-weight:600; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-review { padding-block-start:16px; gap:12px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-count { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-people { border-radius:16px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-people li { min-height:56px; padding:8px 12px; gap:8px 12px; align-items:center; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-people li > div:first-child { font-size:14px; gap:2px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-people bdi { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-people li span { padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:600; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-year-confirm, .workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-error { padding:12px 16px; border-radius:10px; font-size:14px; }
+.workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review).exam-audience-review { padding:16px; border-radius:16px; box-shadow:none; }
+@media (max-width:700px) {
+ .workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-people li { padding:14px; align-items:flex-start; flex-direction:column; }
+ .workspace-shell .workspace-body :is(.audience-panel,.exam-audience-review) .audience-choice { padding:10px 12px; }
+}
+}
+@media screen {
+ .workspace-shell .workspace-body .audience-panel .audience-choice { font-size:14px; color:var(--text); }
+ .workspace-shell .workspace-body .audience-panel .audience-selected summary { min-block-size:44px; padding-block:10px; font-size:14px; font-weight:600; color:var(--action); }
+}

@@ -72,8 +72,9 @@ export function AnswerFields({
       <fieldset disabled={busy} className="candidate-answer">
         <legend>پاسخ شما — {kinds[kind].label}</legend>
         {family === "choice" &&
-          (q.body as S["QuestionChoiceBody"]).options.map((o) => (
+          (q.body as S["QuestionChoiceBody"]).options.map((o, index) => (
             <div className="candidate-choice" key={o.id}>
+              <span className="candidate-choice-letter" aria-hidden="true">{["الف","ب","ج","د","ه","و"][index] ?? (index+1).toLocaleString("fa")}</span>
               <input
                 id={id + o.id}
                 name={id + "choice"}
@@ -91,6 +92,7 @@ export function AnswerFields({
                 }
               />
               <label htmlFor={id + o.id}>{o.text}</label>
+              {a.selected?.includes(o.id) && <span className="candidate-choice-mark" aria-hidden="true">✓ انتخاب شد</span>}
             </div>
           ))}
         {family === "truth" &&

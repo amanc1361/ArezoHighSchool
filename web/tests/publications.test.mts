@@ -326,19 +326,24 @@ test("انتشار اتمیک و تقویم شخصی و لغو آینده", { ti
     if (process.env.AREZO_TEST_ATTENDANCE === "true")
       await attendanceAcceptance(page, pubId);
     await page
-      .getByRole("link", { name: "چاپ برنامهٔ کلاس، دبیر یا مدرسه ←" })
+      .getByRole("link", { name: "چاپ برنامهٔ کلاس، دبیر، دانش‌آموز یا مدرسه ←" })
       .click();
-    await page.locator(".print-day tbody tr").waitFor();
-    const rowCount = await page.locator(".print-day tbody tr").count();
+    await page.locator(".sched-grid .sched-session").first().waitFor();
+    const rowCount = await page.locator(".sched-grid .sched-session").count();
     assert.ok(rowCount > 0);
     await page.getByLabel("نوع برنامه", { exact: true }).selectOption("class");
     await page.getByLabel("کلاس", { exact: true }).selectOption({ index: 1 });
-    assert.equal(await page.locator(".print-day tbody tr").count(), rowCount);
+    assert.equal(await page.locator(".sched-grid .sched-session").count(), rowCount);
     await page
       .getByLabel("نوع برنامه", { exact: true })
       .selectOption("teacher");
     await page.getByLabel("دبیر", { exact: true }).selectOption({ index: 1 });
-    assert.equal(await page.locator(".print-day tbody tr").count(), rowCount);
+    assert.equal(await page.locator(".sched-grid .sched-session").count(), rowCount);
+    await page
+      .getByLabel("نوع برنامه", { exact: true })
+      .selectOption("student");
+    await page.getByLabel("دانش‌آموز", { exact: true }).selectOption({ index: 1 });
+    assert.equal(await page.locator(".sched-grid .sched-session").count(), rowCount);
     await page.screenshot({
       path: "/tmp/arezo-publications/print-desktop.png",
       fullPage: true,

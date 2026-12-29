@@ -9,7 +9,7 @@ import styles from "./today.module.css";
 type S = components["schemas"];
 type Attention = { course: Course; activity: Activity; pending: number; unreleased: number };
 
-export function Today({ center, attendance, classroom, management, agenda }: { management?: boolean; agenda?: boolean; center: string; attendance: boolean; classroom: boolean }) {
+export function Today({ center, attendance, classroom, management, agenda, onlineClass }: { management?: boolean; agenda?: boolean; onlineClass?: boolean; center: string; attendance: boolean; classroom: boolean }) {
   const [sessions, setSessions] = useState<S["AttendanceSession"][] | null>(null);
   const [courses, setCourses] = useState<Course[]>([]);
   const [attention, setAttention] = useState<Attention[] | null>(null);
@@ -66,37 +66,63 @@ export function Today({ center, attendance, classroom, management, agenda }: { m
     return Number(parts.find((p) => p.type === "hour")?.value) * 60 + Number(parts.find((p) => p.type === "minute")?.value);
   };
   const next = sessions?.find((s) => s.state !== "cancelled" && s.endMinute > minute(s.timezone));
-  return <section className={management ? "school-today" : styles.today} aria-label="امروز من">
-    {attendance && <div className="school-sessions">
-      <header><h2>{management && <NavIcon name="checked"/>}امروز من</h2>
-      {management && <Link href={rootHref + (agenda ? "/calendar/agenda" : "/attendance")}>{agenda ? "برنامهٔ من" : "همهٔ جلسات"} ←</Link>}</header>
-      {sessionError ? <p role="alert">{sessionError} <button type="button" onClick={() => retry((n) => n + 1)}>دریافت دوباره</button></p> : sessions === null ? <p role="status">در حال دریافت کلاس‌های امروز…</p> : <>
-        {!sessions.length && <p>امروز جلسه‌ای در برنامهٔ شما نیست. {!management && <Link href={rootHref + "/attendance"}>دیدن روزهای دیگر</Link>}</p>}
-        {!!sessions.length && !next && <p>جلسهٔ جاری یا بعدیِ برقرار برای امروز ندارید؛ دفتر جلسات قبلی در دسترس است.</p>}
-        <ul className={styles.rows}>{sessions.map((s) => <li key={s.id} data-current={s.id === next?.id}>
-          <div><strong>{s.title} · {s.classTitle}</strong><p>{clock(s.startMinute)} تا {clock(s.endMinute)} · {s.state === "cancelled" ? "لغوشده" : s.id === next?.id ? s.startMinute <= minute(s.timezone) ? "کلاس جاری" : "کلاس بعدی" : s.registerState === "finalized" ? "دفتر نهایی‌شده" : "دفتر باز"}</p>{s.state !== "cancelled" && <small>{s.marked.toLocaleString("fa")} از {s.students.toLocaleString("fa")} هنرجو تعیین وضعیت شده‌اند</small>}</div>
-          {s.state !== "cancelled" && <Link className={s.id === next?.id ? "button" : ""} href={rootHref + "/attendance/" + s.id}>{s.canRecord ? "ثبت حضور" : "مشاهدهٔ دفتر"}</Link>}
+  const pendingTotal = attention?.reduce((sum, item) => sum + item.pending, 0) ?? 0;
+  const unreleasedTotal = attention?.reduce((sum, item) => sum + item.unreleased, 0) ?? 0;
+  return <section className={(management ? "school-today " : "") + styles.today + " today-panel"} aria-label="امروز من">
+    {attendance && next && <div className={styles.hero}>
+      <span className={styles.tag}><i />{next.startMinute <= minute(next.timezone) ? "جلسهٔ جاری" : "جلسهٔ بعدی"} · {clock(next.startMinute)} تا {clock(next.endMinute)}</span>
+      <h2>{next.title}</h2>
+      <p>{next.classTitle} · {next.marked.toLocaleString("fa")} از {next.students.toLocaleString("fa")} هنرجو تعیین وضعیت شده‌اند</p>
+      <div className={styles.heroRow}>
+        <div className={styles.heroMeta}>{next.registerState === "finalized" ? "دفتر نهایی شده است" : "دفتر حضور باز است"}<span>{next.canRecord ? "ثبت حضور چند دقیقه طول می‌کشد" : "فقط مشاهدهٔ دفتر"}</span></div>
+        {onlineClass && <Link className={styles.heroButton} href={rootHref + "/online-class"}>ورود به کلاس آنلاین</Link>}
+        <Link className={styles.heroButton} href={rootHref + "/attendance/" + next.id}>{next.canRecord ? "ثبت حضور" : "مشاهدهٔ دفتر"}</Link>
+      </div>
+    </div>}
+    {attendance && sessions !== null && !next && <div className={styles.hero}>
+      <span className={styles.tag}><i />امروز</span>
+      <h2>{pendingTotal ? "تحویل‌هایی منتظر بررسی شماست" : "روز آرامی در پیش دارید"}</h2>
+      <p>{pendingTotal ? `${pendingTotal.toLocaleString("fa")} تحویل منتظر ارزیابی و ${unreleasedTotal.toLocaleString("fa")} نمرهٔ آمادهٔ انتشار دارید.` : "جلسهٔ جاری یا بعدی و کار فوری ندارید."}</p>
+      <div className={styles.heroRow}>
+        <div className={styles.heroMeta}>{sessions.length ? "جلسه‌های امروز تمام شده‌اند" : "امروز جلسه‌ای ندارید"}<span>برنامهٔ روزهای دیگر را ببینید</span></div>
+        <Link className={styles.heroButton} href={rootHref + (agenda ? "/calendar/agenda" : "/attendance")}>برنامهٔ من</Link>
+      </div>
+    </div>}
+    <div className={styles.stats}>
+      <div className={styles.stat}><b>{sessions ? sessions.filter((s) => s.state !== "cancelled").length.toLocaleString("fa") : "…"}</b><span>جلسهٔ امروز</span></div>
+      <div className={styles.stat + (pendingTotal ? " " + styles.statHot : "")}><b>{attention ? pendingTotal.toLocaleString("fa") : "…"}</b><span>تحویل منتظر</span></div>
+      <div className={styles.stat}><b>{attention ? unreleasedTotal.toLocaleString("fa") : "…"}</b><span>نمرهٔ آماده</span></div>
+    </div>
+    {attendance && (sessions === null || sessionError || sessions.length > 0) && <div className="school-sessions">
+      <div className={styles.sectionHead}><h3>جلسه‌های امروز</h3>
+      <Link href={rootHref + (agenda ? "/calendar/agenda" : "/attendance")}>{agenda ? "برنامهٔ من" : "همهٔ جلسات"} ←</Link></div>
+      {sessionError ? <p className={styles.empty} role="alert">{sessionError} <button type="button" onClick={() => retry((n) => n + 1)}>دریافت دوباره</button></p> : sessions === null ? <p className={styles.empty} role="status">در حال دریافت کلاس‌های امروز…</p> : !sessions.length ? <p className={styles.empty}>امروز جلسه‌ای در برنامهٔ شما نیست. <Link href={rootHref + "/attendance"}>دیدن روزهای دیگر</Link></p> : <>
+        {!next && <p className={styles.empty}>جلسهٔ جاری یا بعدیِ برقرار برای امروز ندارید؛ دفتر جلسات قبلی در دسترس است.</p>}
+        <ul className={styles.rows}>{sessions.map((s) => <li key={s.id}>
+          <span className={styles.time}><b>{clock(s.startMinute)}</b><small>تا {clock(s.endMinute)}</small></span>
+          <div className={styles.rowInfo}><strong>{s.title}</strong><p>{s.classTitle} · {s.state === "cancelled" ? "لغوشده" : s.registerState === "finalized" ? "دفتر نهایی‌شده" : `${s.marked.toLocaleString("fa")} از ${s.students.toLocaleString("fa")} هنرجو تعیین وضعیت شده‌اند`}</p></div>
+          {s.state === "cancelled" ? <span className={styles.pill}>لغوشده</span> : s.id === next?.id ? <span className={styles.pillNow}>{s.startMinute <= minute(s.timezone) ? "الان" : "بعدی"}</span> : s.registerState === "finalized" ? <span className={styles.pillDone}>تمام شد</span> : <Link className={styles.rowLink} href={rootHref + "/attendance/" + s.id}>{s.canRecord ? "ثبت حضور" : "مشاهدهٔ دفتر"}</Link>}
         </li>)}</ul>
       </>}
     </div>}
-    {classroom && <div className="school-review">
-      {!attendance && <h2>امروز من</h2>}
+    {classroom && (attention === null || workError || attention.length > 0) && <div className="school-review">
+      <div className={styles.sectionHead}><h3>نیازمند بررسی</h3>
+        {attention && attention.length > 0 && <span className={styles.pillSoon}>{attention.length.toLocaleString("fa")} مورد</span>}</div>
+      {workError ? <p className={styles.empty} role="alert">{workError} <button type="button" onClick={() => retry((n) => n + 1)}>دریافت دوباره</button></p> : attention === null ? <p className={styles.empty} role="status">در حال دریافت تحویل‌ها و نمره‌ها…</p> : !attention.length ? <p className={styles.empty}>همه‌چیز به‌روز است؛ تحویل منتظر ارزیابی یا نمرهٔ آمادهٔ انتشار ندارید.</p> : <ul className={styles.rows}>{attention.map(({ course, activity: a, pending, unreleased }) => <li key={a.id}>
+        <span className={styles.tile}><NavIcon name="exam" /></span>
+        <div className={styles.rowInfo}><strong>{a.title}</strong><p>{course.title} · {course.classTitle} · موعد {date(a.dueAt.slice(0, 10))}</p><small>{pending > 0 ? `${pending.toLocaleString("fa")} مورد منتظر ارزیابی` : ""}{pending > 0 && unreleased > 0 ? " · " : ""}{unreleased > 0 ? `${unreleased.toLocaleString("fa")} نتیجهٔ منتشرنشده` : ""}</small></div>
+        <Link className={styles.rowLink} href={base(center) + "/" + course.id + "?tab=register&registerMode=grades&activity=" + a.id}>دفتر نمره</Link>
+      </li>)}</ul>}
       {courses.length > 0 && <details className={styles.courseActions}><summary>ثبت حضور، نمره و تکلیف به تفکیک درس</summary>
         <ul className={styles.rows}>{courses.map((course) => {
           const href = base(center) + "/" + course.id;
-          return <li key={course.id}><strong>{course.title} · {course.classTitle}</strong><div>
-            <Link href={href + "?tab=register&registerMode=attendance"}>دفتر حضور</Link>
-            {course.canGrade && <Link href={href + "?tab=register&registerMode=grades"}>دفتر نمره</Link>}
-            {course.canAssign && <Link href={href + "/activities/new"}>تعریف تکلیف</Link>}
+          return <li key={course.id}><div className={styles.rowInfo}><strong>{course.title} · {course.classTitle}</strong></div><div className={styles.rowActions}>
+            <Link className={styles.rowLink} href={href + "?tab=register&registerMode=attendance"}>دفتر حضور</Link>
+            {course.canGrade && <Link className={styles.rowLink} href={href + "?tab=register&registerMode=grades"}>دفتر نمره</Link>}
+            {course.canAssign && <Link className={styles.rowLink} href={href + "/activities/new"}>تعریف تکلیف</Link>}
           </div></li>;
         })}</ul>
       </details>}
-      <header><h3>{management && <NavIcon name="exam"/>}نیازمند بررسی</h3>
-        {management && attention && <b>{attention.length.toLocaleString("fa")}</b>}</header>
-      {workError ? <p role="alert">{workError} <button type="button" onClick={() => retry((n) => n + 1)}>دریافت دوباره</button></p> : attention === null ? <p role="status">در حال دریافت تحویل‌ها و نمره‌ها…</p> : !attention.length ? <p>تحویل منتظر ارزیابی یا نمرهٔ آمادهٔ انتشار پیدا نشد.</p> : <ul className={styles.rows}>{attention.map(({ course, activity: a, pending, unreleased }) => <li key={a.id}>
-        <div><strong>{a.title}</strong><p>{course.title} · {course.classTitle} · موعد {date(a.dueAt.slice(0, 10))}</p><small>{pending > 0 ? `${pending.toLocaleString("fa")} مورد منتظر ارزیابی` : ""}{pending > 0 && unreleased > 0 ? " · " : ""}{unreleased > 0 ? `${unreleased.toLocaleString("fa")} نتیجهٔ منتشرنشده` : ""}</small></div>
-        <Link href={base(center) + "/" + course.id + "?tab=register&registerMode=grades&activity=" + a.id}>بازکردن دفتر نمره</Link>
-      </li>)}</ul>}
     </div>}
   </section>;
 }

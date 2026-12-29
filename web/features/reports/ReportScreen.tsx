@@ -507,6 +507,11 @@ export function ReportScreen({
                 >
                   {exporting ? "آماده‌سازی…" : "دریافت CSV همهٔ ردیف‌ها"}
                 </button>
+                {data.authority.canExport && (["weekly","monthly","yearly"] as const).map((period) => (
+                  <a key={period} className="report-print-link" target="_blank" rel="noopener noreferrer" href={`/workspace/${encodeURIComponent(center)}/reports/report-card?period=${period}&student=${encodeURIComponent(data.authority.student)}&family=${data.authority.family ? 1 : 0}`}>
+                    چاپ کارنامهٔ {period === "weekly" ? "هفتگی" : period === "monthly" ? "ماهانه" : "سالانه"}
+                  </a>
+                ))}
                 {data.authority.canExport && (
                   <PrintLink
                     center={center}

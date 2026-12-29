@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SiteContent } from "./content";
 import { academySubjects, brandAssets, brands, type Brand } from "./brands";
+import { HeroSlider, HomeSections } from "./HomeSections";
 export function BrandQuickLinks({brand,className=""}:{brand:Brand;className?:string}) {
   return <nav className={"brand-quick-links "+className} aria-label={"دسترسی‌های پرکاربرد "+brand.title}>
     <Link href={brand.root+"/admission"}>ثبت‌نام</Link><Link href={brand.root+"/contact"}>تماس با ما</Link><Link href={"/login/"+brand.center}>ورود به سامانه</Link>
@@ -17,5 +18,7 @@ export function BrandHome({brand,content}:{brand:typeof brands.mahour;content:Si
       <div className="brand-course-hitboxes">{academySubjects.map((subject,index)=><Link key={subject} style={{flex:[68,72,69,48,54,134][index]}} href={brand.root+"/programs?subject="+encodeURIComponent(subject)} aria-label={"دوره‌های "+subject}><span className="brand-sr-only">{subject}</span></Link>)}</div>
       </>:<div className="brand-course-text-links">{content.programs.map((program,index)=><Link key={index} href={brand.root+"/program/"+index}>{program.title}</Link>)}</div>}
     </nav>
+    <div className="inner section"><HeroSlider content={content} /></div>
+    <HomeSections content={content} />
   </div>;
 }

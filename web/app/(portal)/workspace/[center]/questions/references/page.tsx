@@ -29,7 +29,7 @@ export default async function Page({
   ]);
   if (!data) return <p>اختیار مشاهدهٔ مرجع‌ها را ندارید.</p>;
   return (
-    <section className="stack">
+    <section className="stack question-references">
       <PageHeader
         title="مرجع‌های مشترک سؤال"
         description="یک متن یا تصویر، قابل استفاده در چند سؤال با نسخهٔ ثابت"

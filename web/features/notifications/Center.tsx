@@ -256,7 +256,7 @@ export function NotificationCenter({
     if (filter === "enabled") return true;
     if (filter === "both")
       return (
-        config.channels.includes("sms") && config.channels.includes("inapp")
+        config.channels.length > 1
       );
     return config.channels.includes(filter);
   });
@@ -364,7 +364,8 @@ export function NotificationCenter({
                     <option value="enabled">فعال‌ها</option>
                     <option value="sms">پیامک فعال</option>
                     <option value="inapp">اعلان داخلی فعال</option>
-                    <option value="both">هر دو کانال فعال</option>
+                    <option value="push">پوش فعال</option>
+                    <option value="both">چند کانال فعال</option>
                     <option value="disabled">غیرفعال‌ها</option>
                   </select>
                 </div>
@@ -408,7 +409,7 @@ export function NotificationCenter({
                               {r.config.enabled
                                 ? r.config.channels
                                     .map((key) =>
-                                      key === "sms" ? "پیامک" : "اعلان داخلی",
+                                      key === "sms" ? "پیامک" : key === "push" ? "پوش" : "اعلان داخلی",
                                     )
                                     .join(" و ")
                                 : "غیرفعال"}
@@ -531,6 +532,7 @@ export function NotificationCenter({
                         <legend>کانال‌های ارسال</legend>
                         {[
                           ["inapp", "اعلان داخل برنامه"],
+                          ["push", "اعلان مرورگر (پوش)"],
                           ["sms", "پیامک"],
                         ].map(([key, title]) => (
                           <label className={styles.check} key={key}>

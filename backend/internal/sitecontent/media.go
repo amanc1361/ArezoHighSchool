@@ -10,12 +10,25 @@ import (
 )
 
 func (s Service) Upload(ctx context.Context, token string, data []byte) (string, error) {
-	cfg, kind, e := image.DecodeConfig(bytes.NewReader(data))
-	if e != nil || len(data) > 3<<20 || cfg.Width > 12000 || cfg.Height > 12000 || cfg.Width*cfg.Height > 36000000 {
-		return "", Invalid
+	mime := ""
+	if len(data) > 12 && string(data[4:8]) == "ftyp" {
+		mime = "video/mp4"
+	} else if len(data) > 4 && data[0] == 0x1a && data[1] == 0x45 && data[2] == 0xdf && data[3] == 0xa3 {
+		mime = "video/webm"
 	}
-	if kind != "png" && kind != "jpeg" {
-		return "", Invalid
+	if mime != "" {
+		if len(data) > 30<<20 {
+			return "", Invalid
+		}
+	} else {
+		cfg, kind, e := image.DecodeConfig(bytes.NewReader(data))
+		if e != nil || len(data) > 3<<20 || cfg.Width > 12000 || cfg.Height > 12000 || cfg.Width*cfg.Height > 36000000 {
+			return "", Invalid
+		}
+		if kind != "png" && kind != "jpeg" {
+			return "", Invalid
+		}
+		mime = "image/" + kind
 	}
 	tx, e := s.DB.BeginTx(ctx, nil)
 	if e != nil {
@@ -27,7 +40,7 @@ func (s Service) Upload(ctx context.Context, token string, data []byte) (string,
 		return "", e
 	}
 	var id string
-	e = tx.QueryRowContext(ctx, "INSERT INTO site_media(mime,data,actor,center) VALUES($1,$2,$3,$4) RETURNING id", "image/"+kind, data, actor, s.center()).Scan(&id)
+	e = tx.QueryRowContext(ctx, "INSERT INTO site_media(mime,data,actor,center) VALUES($1,$2,$3,$4) RETURNING id", mime, data, actor, s.center()).Scan(&id)
 	if e != nil {
 		return "", e
 	}

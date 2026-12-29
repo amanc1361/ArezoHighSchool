@@ -10,5 +10,5 @@ export default async function Batch({ params }: { params: Promise<{ center: stri
  const { center, id } = await params;
  const [data, workspace] = await Promise.all([candidateData<components["schemas"]["RegradeBatch"]>(center, "/regrading/batches/" + encodeURIComponent(id)), currentWorkspace(center)]);
  if (!data) return <p>این پیش‌نمایش در دسترس حساب شما نیست.</p>;
- return <section className="stack"><PageHeader title={data.title} description={data.appliedAt ? "بازتصحیح ثبت‌شده" : "پیش‌نمایش اثر تغییر کلید"} /><RegradeBatch center={center} initial={data} canOpenMarking={!!workspace?.grants.some((grant) => ["answers.grade", "results.publish"].includes(grant))} /></section>;
+ return <section className="stack regrade-page"><PageHeader title={data.title} description={data.appliedAt ? "بازتصحیح ثبت‌شده" : "پیش‌نمایش اثر تغییر کلید"} /><RegradeBatch center={center} initial={data} canOpenMarking={!!workspace?.grants.some((grant) => ["answers.grade", "results.publish"].includes(grant))} /></section>;
 }

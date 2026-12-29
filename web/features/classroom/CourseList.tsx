@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Pagination } from "../attendance/Pagination";
-import { RecordList } from "../workspace/RecordList";
 import { CourseCard } from "./CourseCard";
 import { NavIcon } from "../workspace/NavIcon";
 import { root, read, type Course, type Page } from "./types";
@@ -136,17 +135,17 @@ export function CourseList({ center }: { center: string }) {
       )}
       {data && (
         <>
-          <RecordList headingRef={heading} key={data.page + applied} title={applied ? `درس‌های مطابق «${applied}»` : "درس‌های من"}
-            total={data.total} page={data.page} pageSize={data.pageSize}
-            columns={["درس", "کلاس و سال", "نوع درس", "عملیات"]}
-            items={data.items.map((course) => ({ id: course.id, searchText: course.title, content: <CourseCard center={center} course={course} /> }))}
-            footer={<>
-              {data.total > 0 && !data.items.length && <button type="button" disabled={busy} onClick={() => void load(applied, 1, true)}>بازگشت به صفحهٔ اول</button>}
-              <Pagination page={data.page} total={data.total} size={data.pageSize} disabled={busy} label="صفحه‌بندی درس‌ها" onChange={(page) => void load(applied, page, true)} />
-            </>}
-            emptyTitle={data.total > 0 && !data.items.length ? "این صفحه دیگر رکوردی ندارد" : applied ? "درسی با این جست‌وجو پیدا نشد" : "هنوز درسی برای نمایش وجود ندارد"}
-            emptyDescription={center === "academy" ? applied ? "نام کوتاه‌تر دوره را جست‌وجو کنید." : "دوره‌های مربی و ثبت‌نام‌های کارآموز در این بخش نمایش داده می‌شوند." : applied ? "نام کوتاه‌تر یا نام کلاس و سال تحصیلی را جست‌وجو کنید." : "درس‌های تخصیص‌یافتهٔ دبیر و انتخاب واحد هنرجو در این بخش نمایش داده می‌شوند."}
-          />
+          <div className="course-list-head">
+            <h2 ref={heading} tabIndex={-1}>{applied ? `درس‌های مطابق «${applied}»` : "همهٔ درس‌ها"}</h2>
+            <span>{data.total.toLocaleString("fa")} {center === "academy" ? "دوره" : "درس"}</span>
+          </div>
+          {data.items.length ? <ul className="course-rows">{data.items.map((course) => <CourseCard key={course.id} center={center} course={course} />)}</ul>
+          : <div className="course-empty">
+              <strong>{data.total > 0 ? "این صفحه دیگر رکوردی ندارد" : applied ? "درسی با این جست‌وجو پیدا نشد" : "هنوز درسی برای نمایش وجود ندارد"}</strong>
+              <p>{center === "academy" ? applied ? "نام کوتاه‌تر دوره را جست‌وجو کنید." : "دوره‌های مربی و ثبت‌نام‌های کارآموز در این بخش نمایش داده می‌شوند." : applied ? "نام کوتاه‌تر یا نام کلاس و سال تحصیلی را جست‌وجو کنید." : "درس‌های تخصیص‌یافتهٔ دبیر و انتخاب واحد هنرجو در این بخش نمایش داده می‌شوند."}</p>
+              {data.total > 0 && <button type="button" disabled={busy} onClick={() => void load(applied, 1, true)}>بازگشت به صفحهٔ اول</button>}
+            </div>}
+          <Pagination page={data.page} total={data.total} size={data.pageSize} disabled={busy} label="صفحه‌بندی درس‌ها" onChange={(page) => void load(applied, page, true)} />
         </>
       )}
     </div>

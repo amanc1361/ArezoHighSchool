@@ -533,3 +533,90 @@
 .report-person .insight-person-link{display:inline-flex;align-items:center;min-block-size:44px;margin-inline-start:12px}
 
 .report-record:focus { outline: 2px solid var(--action); outline-offset: 3px; scroll-margin-block: 110px; }
+/* Area A professional layer: reports, overview, learning overview (screen only; print untouched). */
+@media screen {
+
+.workspace-shell .workspace-body :is(.report-page,.student-report) { font-size:14px; line-height:1.7; color:var(--text); }
+.workspace-shell .workspace-body :is(.report-page,.student-report) .workspace-page-heading { padding:16px 0 12px; margin:0; gap:4px; }
+.workspace-shell .workspace-body :is(.report-page,.student-report) .workspace-page-heading h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+.workspace-shell .workspace-body :is(.report-page,.student-report) .workspace-page-heading p { font-size:12.5px; color:var(--secondary); margin:0; line-height:1.7; }
+.workspace-shell .workspace-body :is(.report-page,.student-report) :is(h2) { font-size:16px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body :is(.report-page,.student-report) :is(h3) { font-size:14px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body :is(.report-page,.student-report) :is(button,.button,a.button) { min-height:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; border-radius:10px; font-size:14px; font-weight:600; line-height:1.4; box-shadow:none; }
+.workspace-shell .workspace-body :is(.report-page,.student-report) :is(input,select):not([type="checkbox"]):not([type="radio"]):not([type="file"]) { min-height:44px; height:44px; padding:0 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; box-shadow:none; }
+.workspace-shell .workspace-body :is(.report-page,.student-report) textarea { padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; line-height:1.8; box-shadow:none; }
+.workspace-shell .workspace-body :is(.report-page,.student-report) label { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.report-page,.student-report) label:has(> input[type="checkbox"]), .workspace-shell .workspace-body :is(.report-page,.student-report) label:has(> input[type="radio"]) { font-size:14px; color:var(--text); }
+.workspace-shell .workspace-body :is(.report-page,.student-report) table { border-collapse:collapse; }
+.workspace-shell .workspace-body :is(.report-page,.student-report) thead th { height:40px; padding:8px 12px; background:var(--canvas); color:var(--secondary); font-size:12.5px; font-weight:600; text-align:start; border-block-end:1px solid var(--border); vertical-align:middle; }
+.workspace-shell .workspace-body :is(.report-page,.student-report) tbody :is(th,td) { height:56px; padding:8px 12px; font-size:14px; border-block-end:1px solid var(--border); vertical-align:middle; }
+
+.workspace-shell .workspace-body :is(.report-page,.student-report) { gap:12px; }
+.workspace-shell .workspace-body .report-navigation { display:flex; flex-wrap:wrap; gap:8px; margin-block:0 12px; }
+.workspace-shell .workspace-body .report-navigation a { min-height:40px; height:40px; padding-inline:14px; border-radius:10px; font-size:14px; font-weight:600; }
+.workspace-shell .workspace-body .report-student-select, .workspace-shell .workspace-body .report-person, .workspace-shell .workspace-body .report-filters, .workspace-shell .workspace-body .attendance-trend { padding:16px; border-radius:16px; box-shadow:none; }
+.workspace-shell .workspace-body .report-student-select { gap:16px; }
+.workspace-shell .workspace-body .report-student-select p { font-size:12.5px; color:var(--secondary); line-height:1.7; margin:0; }
+.workspace-shell .workspace-body .report-person { gap:12px; align-items:center; }
+.workspace-shell .workspace-body .report-person h2 { font-size:16px; margin-block:2px; }
+.workspace-shell .workspace-body .report-person :is(small,span) { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .report-tabs { gap:8px; }
+.workspace-shell .workspace-body .report-tabs button { min-height:40px; height:40px; padding-inline:14px; border-radius:10px; font-size:14px; font-weight:600; }
+.workspace-shell .workspace-body .report-filter-grid { gap:12px; align-items:end; }
+.workspace-shell .workspace-body .report-filter-grid > label { gap:4px; }
+.workspace-shell .workspace-body .report-filter-grid :is(select,input) { height:44px; min-height:44px; }
+.workspace-shell .workspace-body .report-filter-footer { gap:12px; align-items:center; padding-block-start:12px; margin-block-start:12px; }
+.workspace-shell .workspace-body .report-filter-footer small { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .student-report .report-clear { min-height:40px; height:40px; font-size:12.5px; margin:0; padding-inline:8px; }
+.workspace-shell .workspace-body .report-summary { gap:8px; margin-block:12px; }
+.workspace-shell .workspace-body .report-summary > div { padding:12px; border-radius:10px; background:var(--canvas); }
+.workspace-shell .workspace-body .report-summary dt { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .report-summary dd { font-size:20px; font-weight:700; color:var(--action); margin-block-start:4px; font-variant-numeric:tabular-nums; }
+.workspace-shell .workspace-body .report-quick-filters { gap:8px; margin-block:12px; }
+.workspace-shell .workspace-body .student-report .report-quick-filters button { min-height:56px; height:auto; padding:8px 12px; border-radius:10px; font-size:14px; }
+.workspace-shell .workspace-body .report-quick-filters strong { font-size:20px; }
+.workspace-shell .workspace-body .report-result-heading { gap:12px; align-items:center; }
+.workspace-shell .workspace-body .report-result-heading h2 { font-size:16px; margin:0; }
+.workspace-shell .workspace-body .report-result-heading p { font-size:12.5px; color:var(--secondary); margin:0; }
+.workspace-shell .workspace-body .report-records, .workspace-shell .workspace-body .overview-student-list { display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin-block:12px; background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+.workspace-shell .workspace-body .report-record { padding:12px 16px; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.workspace-shell .workspace-body .report-records .report-record + .report-record, .workspace-shell .workspace-body .overview-student-list .report-record + .report-record { border-block-start:1px solid var(--border); }
+.workspace-shell .workspace-body .report-record-heading { gap:8px 12px; align-items:center; }
+.workspace-shell .workspace-body .report-record h3 { font-size:14px; font-weight:650; margin:0; }
+.workspace-shell .workspace-body .report-record-heading p { font-size:12.5px; color:var(--secondary); margin-block-start:2px; }
+.workspace-shell .workspace-body .report-badge { padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:600; white-space:nowrap; }
+.workspace-shell .workspace-body .report-details { gap:12px; margin-block-start:12px; padding-block-start:12px; }
+.workspace-shell .workspace-body .report-details dt { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .report-details dd { font-size:14px; font-weight:550; margin-block-start:2px; }
+.workspace-shell .workspace-body .overview-student-stats { gap:12px; padding-block-start:12px; margin-block-start:12px; }
+.workspace-shell .workspace-body .overview-student-stats dt { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .overview-student-stats dd { font-size:14px; font-weight:650; margin-block-start:2px; }
+.workspace-shell .workspace-body .overview-student-link { min-height:40px; height:40px; display:inline-flex; align-items:center; padding-inline:12px; border:1px solid var(--border); border-radius:10px; font-size:14px; font-weight:600; color:var(--action); text-decoration:none; }
+.workspace-shell .workspace-body .report-feedback { padding:12px 16px; border-radius:10px; margin-block:12px; font-size:14px; }
+.workspace-shell .workspace-body .report-note { font-size:12.5px; color:var(--secondary); line-height:1.7; }
+.workspace-shell .workspace-body .report-empty { padding:32px 16px; text-align:center; border-radius:16px; background:var(--surface); }
+.workspace-shell .workspace-body .report-empty h2 { font-size:16px; }
+.workspace-shell .workspace-body .report-empty p { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .report-error { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:12px 16px; border-radius:10px; font-size:14px; }
+.workspace-shell .workspace-body .report-scope-context { padding:12px 16px; border-radius:10px; gap:12px; align-items:center; font-size:14px; }
+.workspace-shell .workspace-body .report-print-link { min-height:40px; height:40px; padding-inline:14px; border-radius:10px; font-size:14px; font-weight:600; }
+.workspace-shell .workspace-body .attendance-trend { margin-block:12px; }
+.workspace-shell .workspace-body .attendance-trend-heading h3 { font-size:16px; }
+.workspace-shell .workspace-body .attendance-trend-heading :is(p,small) { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .attendance-trend-legend { gap:8px 16px; margin-block:12px; }
+.workspace-shell .workspace-body .attendance-trend-legend li { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .attendance-trend-week { gap:16px; padding-block:12px; align-items:center; }
+.workspace-shell .workspace-body .student-report .attendance-trend-range { min-height:48px; height:auto; padding:8px 12px; border-radius:10px; font-size:14px; font-weight:600; }
+.workspace-shell .workspace-body .attendance-trend-values p { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .student-report .attendance-pagination { gap:12px; align-items:center; margin-block:12px; font-size:12.5px; color:var(--secondary); }
+@media (max-width:700px) {
+ .workspace-shell .workspace-body .report-navigation a { flex:1 1 auto; }
+ .workspace-shell .workspace-body .report-student-select, .workspace-shell .workspace-body .report-person, .workspace-shell .workspace-body .report-filters, .workspace-shell .workspace-body .attendance-trend { padding:14px; }
+ .workspace-shell .workspace-body .report-tabs button { flex:1; }
+ .workspace-shell .workspace-body .report-records, .workspace-shell .workspace-body .overview-student-list { border:0; background:transparent; overflow:visible; gap:8px; }
+ .workspace-shell .workspace-body .report-record { padding:14px; background:var(--surface); border:1px solid var(--border); border-radius:16px; }
+ .workspace-shell .workspace-body .report-result-heading :is(button,.report-print-link) { inline-size:100%; }
+ .workspace-shell .workspace-body .report-filter-footer { align-items:stretch; }
+ .workspace-shell .workspace-body .report-filter-footer button { inline-size:100%; }
+}
+}

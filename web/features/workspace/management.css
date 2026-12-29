@@ -188,3 +188,84 @@
 }
 .workspace-shell:has(.school-home) .workspace-sidebar > nav > .workspace-link > .workspace-nav-icon { display:none; }
 .workspace-shell:has(.school-home) .workspace-sidebar .school-home-icon { display:inline-flex; }
+
+
+/* Area B professional: manager today, compact stat cards, unified shell (screen only) */
+@media screen {
+  .workspace-shell:has(.school-home) .workspace-body { padding-inline: clamp(16px, 2.5vw, 32px); }
+  .workspace-shell:has(.school-home) .workspace-body > .workspace-topbar {
+    background: transparent; min-height: 56px; margin: 0 0 16px; padding: 8px 0;
+  }
+  .workspace-shell:has(.school-home) :is(.workspace-center img, .workspace-brand img) { display: block; }
+  .workspace-shell:has(.school-home) .workspace-account-avatar { width: 36px; height: 36px; }
+  .workspace-shell:has(.school-home) .workspace-sidebar > nav > :is(a, details > summary) { min-height: 40px; height: 40px; }
+  .workspace-shell:has(.school-home) .workspace-brand { padding-bottom: 14px; margin: 0; }
+  .workspace-shell:has(.school-home) .workspace-brand > span { display: block; font-size: 16px; }
+  .workspace-shell:has(.school-home) .workspace-side-end > a:first-child { background: transparent; color: var(--stage-label); font-weight: 400; }
+  .workspace-shell:has(.school-home) .workspace-side-end > a:first-child:hover { background: var(--stage-plum); color: var(--on-dark); }
+  .workspace-shell:has(.school-home) .workspace-sidebar > nav > .workspace-link > .workspace-nav-icon { display: block; }
+  .workspace-shell:has(.school-home) .workspace-sidebar .school-home-icon { display: none; }
+  .dashboard.school-home { gap: 16px; }
+  .school-home h2 { font-size: 16px; font-weight: 700; }
+  .school-home h3 { font-size: 14px; font-weight: 700; }
+  .workspace-shell .school-home > .workspace-page-heading h1 { font-size: 24px; font-weight: 700; }
+  .workspace-shell .school-home > .workspace-page-heading p { margin-top: 2px; font-size: 12.5px; color: var(--secondary); }
+  .school-home .school-stats { gap: 12px; margin-top: 0; }
+  .school-home :is(.school-metrics, .school-charts, .school-today) { gap: 12px; }
+  .school-home .school-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+  .school-home .school-metrics > * {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 88px; height: 100%; padding: 14px 16px; box-sizing: border-box;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: none;
+  }
+  .school-home .school-metrics h3 { font-size: 12.5px; font-weight: 500; color: var(--secondary); }
+  .school-home .school-metrics strong { display: block; margin-top: 4px; font-size: 28px; font-weight: 700; line-height: 1.35; }
+  .school-home .school-metrics i {
+    display: grid; place-items: center; flex: none; width: 40px; height: 40px;
+    border-radius: 10px; background: var(--selected); color: var(--action); font-style: normal;
+  }
+  .school-home .school-metrics > :first-child { background: var(--navigation); color: var(--on-dark); border-color: var(--navigation); }
+  .school-home .school-metrics > :first-child h3 { color: var(--stage-label); }
+  .school-home .school-metrics > :first-child i { background: var(--highlight); color: var(--text); }
+  .school-home .school-panel, .school-home .school-today > div {
+    padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: none;
+  }
+  .school-home .school-panel { min-height: 0; }
+  .school-home .school-today > div { min-height: 0; }
+  .school-home .school-empty { padding: 24px 0; font-size: 14px; }
+  .school-home .school-plot { min-height: 168px; margin: 12px 30px 24px 0; }
+  .school-home .school-ring { width: 132px; }
+  .school-home .school-ring strong { font-size: 28px; }
+  .school-home .school-quick h2 { margin: 0 0 12px; }
+  .school-home .dashboard-shortcuts { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .school-home .dashboard-shortcuts > a { min-height: 56px; height: auto; padding: 10px 14px; border-radius: 16px; }
+  .school-home .dashboard-section-title { margin: 0 0 12px; }
+  .school-home .dashboard-search { width: min(360px, 100%); }
+  .school-home .school-tabs { margin: 0; padding-inline: 16px; border-bottom: 1px solid var(--border); }
+  .school-home .school-tabs button { min-height: 40px; padding: 0 12px; border-radius: 0; background: transparent; font-size: 14px; }
+  .school-home .dashboard-group { margin: 0; padding: 12px 16px; }
+  .school-home .dashboard-group > div { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  @media (max-width: 1100px) {
+    .school-home .school-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .school-home .school-metrics > * { min-height: 84px; padding: 14px 16px; }
+  }
+  @media (max-width: 750px) {
+    .workspace-shell:has(.school-home) .workspace-body { padding-inline: 14px; }
+    .workspace-shell:has(.school-home) .workspace-body > .workspace-topbar { min-height: 52px; margin-bottom: 12px; }
+    .dashboard.school-home { gap: 12px; }
+    .school-home :is(.school-metrics, .school-charts, .school-today, .school-stats) { gap: 8px; }
+    .school-home .school-metrics > * { min-height: 80px; padding: 14px; align-items: center; }
+    .school-home .school-metrics i { position: static; width: 36px; height: 36px; }
+    .school-home .school-metrics strong { margin-top: 2px; font-size: 24px; }
+    .school-home :is(.school-panel, .school-today > div) { padding: 14px; }
+    .school-home .school-plot { min-height: 144px; }
+    .school-home .dashboard-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .school-home .dashboard-shortcuts > a { min-height: 52px; padding: 8px 12px; }
+    .school-home .dashboard-group { padding: 12px 14px; }
+    .school-home .dashboard-group > div { grid-template-columns: 1fr; }
+    .school-home .school-tabs { padding-inline: 14px; }
+  }
+  @media (max-width: 430px) {
+    .school-home .dashboard-shortcuts { grid-template-columns: 1fr; }
+  }
+}

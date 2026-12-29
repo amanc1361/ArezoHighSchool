@@ -243,3 +243,27 @@
     flex-wrap: wrap;
   }
 }
+
+/* Area C professional compact redo */
+@media screen {
+  .page.page { display:grid; gap:12px; font-size:14px; color:var(--text); }
+  .overview.overview { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:16px; display:grid; gap:12px; }
+  .facts.facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:0; margin:0; border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+  .facts.facts > div { min-height:56px; padding:8px 16px; display:grid; align-content:center; gap:0; }
+  .facts.facts dt { font-size:12.5px; color:var(--secondary); }
+  .facts.facts dd { margin:0; font-size:14px; font-weight:700; }
+  .sectionHeading.sectionHeading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+  .sectionHeading.sectionHeading h2 { font-size:16px; font-weight:700; margin:0; }
+  .sessions.sessions { display:grid; gap:0; background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+  .session.session, .lesson.lesson { min-height:64px; padding:8px 16px; display:grid; align-content:center; gap:4px; background:transparent; border:0; border-radius:0; box-shadow:none; }
+  .session.session + .session.session, .lesson.lesson + .lesson.lesson { border-block-start:1px solid var(--border); }
+  .time.time { font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .meta.meta, .note.note { font-size:12.5px; color:var(--secondary); }
+  .state.state { border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:700; background:var(--selected); color:var(--action); white-space:nowrap; }
+  .actions.actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .actions.actions :is(button,a) { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; }
+  .disclosure.disclosure { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:0 16px; }
+  .disclosure.disclosure > summary { min-height:56px; display:flex; align-items:center; cursor:pointer; font-size:14px; font-weight:700; }
+  .empty.empty { border:1px dashed var(--border); border-radius:16px; padding:24px 16px; text-align:center; color:var(--secondary); }
+  @media (max-width:750px) { .overview.overview { padding:14px; } .session.session, .lesson.lesson { padding:14px; } .actions.actions :is(button,a) { flex:1; } }
+}

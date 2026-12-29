@@ -92,6 +92,24 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       title: finance ? "شهریه و اقساط" : "شهریهٔ من",
       group: finance ? "مدیریت سامانه" : "هنرجویان و خانواده",
     });
+  if (w.grants.includes("system.backup"))
+    items.push({
+      href: base + "/backup",
+      title: "پشتیبان‌گیری",
+      group: "مدیریت سامانه",
+    });
+  if (w.onlineClass || w.grants.includes("onlineclass.manage"))
+    items.push({
+      href: base + "/online-class",
+      title: "کلاس آنلاین",
+      group: w.onlineClass ? "آموزش و برنامه‌ریزی" : "مدیریت سامانه",
+    });
+  if (w.grants.includes("files.view"))
+    items.push({
+      href: base + "/files",
+      title: "فایل‌های آموزشی",
+      group: "آموزش و برنامه‌ریزی",
+    });
   if (w.grants.includes("tasks.manage") || w.grants.includes("tasks.mine"))
     items.push({
       href: base + "/tasks",
@@ -124,6 +142,15 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       href: base + "/exams",
       group: "سنجش و آزمون",
       title: w.role === "student" ? "آزمون‌های من" : "آزمون‌ها",
+    });
+  if (
+    w.grants.includes("exams.schedule.view") ||
+    w.grants.includes("exams.schedule.manage")
+  )
+    items.push({
+      href: base + "/exam-schedule",
+      group: "سنجش و آزمون",
+      title: "برنامهٔ امتحانات",
     });
   if (
     w.grants.includes("answers.grade") ||

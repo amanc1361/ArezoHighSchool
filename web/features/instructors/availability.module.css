@@ -119,3 +119,25 @@
     flex: 1 1 auto;
   }
 }
+
+/* Area B professional: availability form, compact */
+@media screen {
+  .form { border-radius: 16px; box-shadow: none; overflow: clip; }
+  .header, .footer { gap: 12px; padding: 14px 16px; }
+  .heading { gap: 10px; }
+  .heading h2 { font-size: 16px; font-weight: 700; line-height: 1.6; }
+  .heading p, .footer p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.7; }
+  .icon { inline-size: 40px; block-size: 40px; border-radius: 10px; }
+  .icon svg { inline-size: 20px; block-size: 20px; }
+  .year { gap: 6px; font-size: 13px; font-weight: 600; }
+  .fields { gap: 12px; padding: 16px; }
+  .fields :global(.instructor-days) { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .footer .error { border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .actions { align-items: center; }
+  .actions button { min-height: 44px; }
+  @media (max-width: 750px) {
+    .header, .footer { padding: 14px; }
+    .fields { padding: 14px; }
+    .fields :global(.instructor-days) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+}

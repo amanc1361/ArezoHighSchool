@@ -86,7 +86,7 @@ func (s Identity) Directory(ctx context.Context, hash []byte, center string, q i
 	if err = tx.QueryRowContext(ctx, "SELECT count(*)"+filter, center, search, q.Username).Scan(&d.Total); err != nil {
 		return d, err
 	}
-	rows, err := tx.QueryContext(ctx, "SELECT a.username,a.display_name,m.role,m.active,m.grants,m.revision,"+memberDecisions+filter+" ORDER BY a.display_name,a.id LIMIT $4 OFFSET $5", center, search, q.Username, d.PageSize, (q.Page-1)*d.PageSize)
+	rows, err := tx.QueryContext(ctx, "SELECT a.username,a.display_name,CASE WHEN COALESCE((a.profile_settings->>'showMobile')::boolean,false) THEN COALESCE(a.mobile,'') ELSE '' END,m.role,m.active,m.grants,m.revision,"+memberDecisions+filter+" ORDER BY a.display_name,a.id LIMIT $4 OFFSET $5", center, search, q.Username, d.PageSize, (q.Page-1)*d.PageSize)
 
 	if err != nil {
 		return d, err
@@ -95,7 +95,7 @@ func (s Identity) Directory(ctx context.Context, hash []byte, center string, q i
 	for rows.Next() {
 		var m identity.Member
 		var decisions []byte
-		if err = rows.Scan(&m.Username, &m.Name, &m.Role, &m.Active, pq.Array(&m.Grants), &m.Revision, &decisions); err != nil {
+		if err = rows.Scan(&m.Username, &m.Name, &m.Mobile, &m.Role, &m.Active, pq.Array(&m.Grants), &m.Revision, &decisions); err != nil {
 			return d, err
 		}
 		if err = json.Unmarshal(decisions, &m.Decisions); err != nil {
@@ -147,6 +147,33 @@ func (s Identity) ChangeMember(ctx context.Context, hash []byte, center, user st
 	}
 	if _, err = tx.ExecContext(ctx, "SELECT set_config('arezo.actor',$1,true)", actor); err != nil {
 		return err
+	}
+	if p.Mobile != nil {
+		// Manager-only mobile change (members.manage authorized above).
+		if _, err = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", "arezo.identity."+center); err != nil {
+			return err
+		}
+		var occupied bool
+		if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT FROM memberships m JOIN accounts a ON a.id=m.account_id
+		 WHERE m.center=$2 AND m.account_id<>$3 AND (m.username=$1 OR a.mobile=$1))
+		 OR EXISTS(SELECT FROM mobile_invitations WHERE center=$2 AND mobile=$1 AND deleted_at IS NULL AND expires>now())
+		 OR EXISTS(SELECT FROM academy_login_aliases WHERE center=$2 AND alias=$1)`,
+			*p.Mobile, center, id).Scan(&occupied); err != nil {
+			return err
+		}
+		if occupied {
+			return identity.ErrConflict
+		}
+		if _, err = tx.ExecContext(ctx, "UPDATE accounts SET mobile=$1 WHERE id=$2", *p.Mobile, id); err != nil {
+			var pg *pq.Error
+			if errors.As(err, &pg) && pg.Code == "23505" {
+				return identity.ErrConflict
+			}
+			if errors.As(err, &pg) && pg.Code == "23514" {
+				return identity.ErrInvalid
+			}
+			return err
+		}
 	}
 	_, err = tx.ExecContext(ctx, "UPDATE memberships SET role=$1,active=$2,grants=$3 WHERE account_id=$4 AND center=$5", p.Role, *p.Active, pq.Array(p.Grants), id, center)
 	var pg *pq.Error

@@ -15,8 +15,8 @@ export default async function SmsPage({
   const canApprove = workspace.grants.includes("notifications.approve");
   const manager = manageEvents || workspace.smsAdmin || canApprove;
   return (
-    <section>
-      <PageHeader title={manager ? "مدیریت پیام" : "پیام‌های من"} />
+    <section className="area-c-sms">
+      <PageHeader title={manager ? "مدیریت پیام" : "پیام‌ها"} description={manager ? undefined : "اعلان‌ها و پیام‌های سامانه"} />
       {manager ? (
         <NotificationCenter
           key={center}

@@ -75,7 +75,13 @@ func Default(kind string) Config {
 	if strings.HasPrefix(kind, "exam.") || strings.HasPrefix(kind, "tuition.") {
 		a = []string{"student"}
 	}
-	return Config{AttendanceStatuses: []string{"present", "absent", "late", "excused"}, Channels: []string{"inapp"}, Audiences: a, Title: "{event}", Body: "{center}؛ {event}. برای مشاهدهٔ جزئیات وارد سامانه شوید.", SMS: "{center}؛ {event}. جزئیات در سامانه.", Weekdays: []int{0, 1, 2, 3, 4, 5, 6}, ExpireHours: 48, MaxAttempts: 3}
+	channels := []string{"inapp"}
+	// Push is on by default for time-sensitive events; SMS stays opt-in.
+	if strings.HasPrefix(kind, "attendance.") || strings.HasPrefix(kind, "session.") ||
+		kind == "grade.released" || kind == "exam.result" {
+		channels = append(channels, "push")
+	}
+	return Config{AttendanceStatuses: []string{"present", "absent", "late", "excused"}, Channels: channels, Audiences: a, Title: "{event}", Body: "{center}؛ {event}. برای مشاهدهٔ جزئیات وارد سامانه شوید.", SMS: "{center}؛ {event}. جزئیات در سامانه.", Weekdays: []int{0, 1, 2, 3, 4, 5, 6}, ExpireHours: 48, MaxAttempts: 3}
 }
 func (c Config) Validate(scope string) error {
 	if scope == "attendance" && (len(c.AttendanceStatuses) == 0 || len(c.AttendanceStatuses) > 4) {
@@ -91,7 +97,7 @@ func (c Config) Validate(scope string) error {
 	if c.DelayMinutes < 0 || c.DelayMinutes > 10080 || c.QuietStart < 0 || c.QuietStart > 1439 || c.QuietEnd < 0 || c.QuietEnd > 1439 || c.ExpireHours < 1 || c.ExpireHours > 168 || c.MaxAttempts < 1 || c.MaxAttempts > 5 {
 		return Invalid
 	}
-	if len(c.Weekdays) == 0 || len(c.Weekdays) > 7 || len(c.Channels) == 0 || len(c.Channels) > 2 || len(c.Audiences) == 0 || len(c.Audiences) > 4 {
+	if len(c.Weekdays) == 0 || len(c.Weekdays) > 7 || len(c.Channels) == 0 || len(c.Channels) > 3 || len(c.Audiences) == 0 || len(c.Audiences) > 4 {
 		return Invalid
 	}
 	seen := map[int]bool{}
@@ -108,7 +114,7 @@ func (c Config) Validate(scope string) error {
 	if scope == "task" {
 		allowedAudiences = []string{"owner", "helper"}
 	}
-	for _, p := range []struct{ values, allowed []string }{{c.Channels, []string{"inapp", "sms"}}, {c.Audiences, allowedAudiences}} {
+	for _, p := range []struct{ values, allowed []string }{{c.Channels, []string{"inapp", "sms", "push"}}, {c.Audiences, allowedAudiences}} {
 		seen := map[string]bool{}
 		for _, v := range p.values {
 			if !contains(p.allowed, v) || seen[v] {

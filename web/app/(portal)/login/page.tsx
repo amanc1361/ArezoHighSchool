@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export default async function CenterSelection() {
   const centers = await listCenters();
   return (
-    <div className="hero">
+    <div className="hero center-selection">
       <section className="stack">
         <h1>مرکز آموزشی خود را انتخاب کنید</h1>
         {centers.map((c) => (

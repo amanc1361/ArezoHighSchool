@@ -282,3 +282,106 @@
   width: 100%;
   font: inherit;
 }
+
+/* Stage 5 harmonization: tidy alignment, desktop + mobile */
+@media screen {
+  button, .button, a.button, [role="button"] { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; line-height: 1.4; vertical-align: middle; }
+  input:not([type="checkbox"]):not([type="radio"]), select { min-height: 48px; border-radius: 14px; padding-inline: 14px; vertical-align: middle; }
+  textarea { border-radius: 14px; padding: 12px 14px; }
+  label { gap: 6px; }
+  .card { border-radius: 20px; }
+  table th, table td { padding: 12px; vertical-align: middle; }
+  [class*="toolbar"], [class*="actions"], [class*="filters"] { align-items: center; gap: 10px; }
+  [class*="toolbar"] button, [class*="actions"] button, [class*="toolbar"] a, [class*="actions"] a { height: 48px; }
+  [class*="chips"] button, [class*="tabs"] button { height: 48px; display: inline-flex; align-items: center; justify-content: center; }
+  @media (max-width: 750px) {
+    button, .button, a.button { min-height: 50px; }
+    input:not([type="checkbox"]):not([type="radio"]), select { min-height: 50px; width: 100%; }
+    table { display: block; overflow-x: auto; }
+  }
+}
+
+/* Area C professional compact redo */
+@media screen {
+ .workspace-shell .planning-page { font-size:14px; color:var(--text); }
+ .workspace-shell .planning-page .workspace-page-heading { margin:0 0 12px; }
+ .workspace-shell .planning-page .workspace-page-heading h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+ .workspace-shell .planning-page .workspace-page-heading p { font-size:12.5px; color:var(--secondary); margin:4px 0 0; }
+ .workspace-shell .planning-page :is(button,.button) { min-height:44px; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; line-height:1.5; box-shadow:none; }
+ .workspace-shell .planning-page :is(input,select):not([type=checkbox]):not([type=radio]) { height:44px; min-height:44px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); padding:0 12px; font-size:14px; box-shadow:none; }
+ .workspace-shell .planning-page textarea { border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); padding:12px; font-size:14px; box-shadow:none; }
+ .workspace-shell .planning-page :is(input,select,textarea):focus-visible { outline:2px solid var(--action); outline-offset:1px; border-color:var(--action); }
+ .workspace-shell .planning-page label { font-size:12.5px; color:var(--secondary); gap:4px; }
+ .workspace-shell .planning-page h2 { font-size:16px; font-weight:700; line-height:1.6; color:var(--text); }
+ .workspace-shell .planning-page h3 { font-size:14px; font-weight:700; line-height:1.6; color:var(--text); }
+ .workspace-shell .planning-page small { font-size:12.5px; color:var(--secondary); }
+
+ .workspace-shell .planning-page { display:grid; gap:12px; }
+ .workspace-shell .planning-page .ui-section-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:0; }
+ .workspace-shell .planning-page .ui-section-main h2 { font-size:16px; font-weight:700; margin:0; }
+ .workspace-shell .planning-page .ui-section-main p { font-size:12.5px; color:var(--secondary); margin:4px 0 0; }
+ .workspace-shell .planning-page .ui-section-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+ .workspace-shell .planning-page .ui-section-actions :is(button,a,select) { height:44px; min-height:44px; border-radius:10px; font-size:14px; }
+ .workspace-shell .planning-page .ui-list-panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:0; overflow:hidden; }
+ .workspace-shell .planning-page .ui-list-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; padding:12px 16px; border-block-end:1px solid var(--border); background:var(--surface); }
+ .workspace-shell .planning-page .ui-list-toolbar form { display:flex; flex-wrap:wrap; gap:8px; align-items:end; }
+ .workspace-shell .planning-page .ui-list-toolbar label { display:grid; gap:4px; font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .planning-page .ui-list-toolbar :is(input,select) { height:44px; min-height:44px; }
+ .workspace-shell .planning-page .ui-list-toolbar :is(button,a) { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; }
+ .workspace-shell .planning-page .ui-list-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+ .workspace-shell .planning-page .record-list { display:grid; }
+ .workspace-shell .planning-page .record-list-context { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; padding:12px 16px; border-block-end:1px solid var(--border); }
+ .workspace-shell .planning-page .record-list-context h2 { font-size:16px; font-weight:700; margin:0; }
+ .workspace-shell .planning-page .record-list-total { font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .planning-page .record-list-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 16px; border-block-end:1px solid var(--border); }
+ .workspace-shell .planning-page .record-list-tools :is(input,select,button) { height:44px; min-height:44px; border-radius:10px; font-size:14px; }
+ .workspace-shell .planning-page .record-list-columns { display:grid; gap:16px; padding:8px 16px; background:var(--canvas); border-block-end:1px solid var(--border); font-size:12.5px; font-weight:700; color:var(--secondary); }
+ .workspace-shell .planning-page .record-list-item + .record-list-item { border-block-start:1px solid var(--border); }
+ .workspace-shell .planning-page .record-row { display:grid; align-items:center; gap:8px 16px; min-height:64px; padding:8px 16px; background:var(--surface); border:0; border-radius:0; box-shadow:none; }
+ .workspace-shell .planning-page .record-row:hover { background:var(--canvas); }
+ .workspace-shell .planning-page .record-row-identity h3 { font-size:14px; font-weight:700; margin:0; line-height:1.6; }
+ .workspace-shell .planning-page .record-row-description { font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .planning-page .record-row-details { display:flex; flex-wrap:wrap; gap:4px 16px; margin:0; font-size:12.5px; }
+ .workspace-shell .planning-page .record-row-details dt { color:var(--secondary); }
+ .workspace-shell .planning-page .record-row-details dd { margin:0; font-weight:700; font-variant-numeric:tabular-nums; }
+ .workspace-shell .planning-page .record-row-status { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .planning-page .record-status { border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:700; white-space:nowrap; background:var(--selected); color:var(--action); }
+ .workspace-shell .planning-page .record-row-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+ .workspace-shell .planning-page .record-row-actions :is(button,a) { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:0 14px; font-size:14px; font-weight:700; }
+ .workspace-shell .planning-page .record-open { height:44px; min-height:44px; display:inline-flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:10px; padding:0 14px; font-size:14px; font-weight:700; color:var(--action); background:var(--surface); text-decoration:none; }
+ .workspace-shell .planning-page .record-list-empty, .workspace-shell .planning-page .planning-empty { border:1px dashed var(--border); border-radius:16px; box-shadow:none; padding:24px 16px; text-align:center; font-size:14px; color:var(--secondary); background:var(--surface); }
+ .workspace-shell .planning-page .planning-empty h2 { font-size:16px; font-weight:700; color:var(--text); margin:0 0 4px; }
+ .workspace-shell .planning-page .planning-empty :is(button,a) { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:0 20px; font-weight:700; margin-block-start:12px; }
+ .workspace-shell .planning-page nav.planning-tabs, .workspace-shell .planning-page .planning-tabs { display:flex; flex-wrap:nowrap; gap:8px; overflow-x:auto; padding-block-end:4px; }
+ .workspace-shell .planning-page .planning-tabs :is(a,button) { height:44px; min-height:44px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:999px; background:var(--surface); color:var(--secondary); padding:0 16px; font-size:14px; font-weight:700; text-decoration:none; box-shadow:none; }
+ .workspace-shell .planning-page .planning-tabs :is(a,button)[aria-current], .workspace-shell .planning-page .planning-tabs :is(a,button)[aria-pressed=true] { background:var(--action); border-color:var(--action); color:var(--surface); }
+ .workspace-shell .planning-page table { inline-size:100%; border-collapse:separate; border-spacing:0; font-size:14px; font-variant-numeric:tabular-nums; }
+ .workspace-shell .planning-page table :is(th,td) { padding:8px 12px; border-block-end:1px solid var(--border); vertical-align:middle; text-align:start; }
+ .workspace-shell .planning-page table th { background:var(--canvas); font-size:12.5px; font-weight:700; color:var(--secondary); }
+ .workspace-shell .planning-page table tbody tr { min-height:56px; }
+ @media (max-width:750px) {
+   .workspace-shell .planning-page .record-row { padding:14px; }
+   .workspace-shell .planning-page .ui-list-toolbar, .workspace-shell .planning-page .record-list-context, .workspace-shell .planning-page .record-list-tools { padding:12px 14px; }
+   .workspace-shell .planning-page .ui-list-toolbar form, .workspace-shell .planning-page .ui-list-toolbar label { inline-size:100%; }
+   .workspace-shell .planning-page .record-list-columns { display:none; }
+ }
+
+ .workspace-shell .planning-page .calendar-year-context { display:flex; flex-wrap:wrap; gap:4px 16px; align-items:center; min-height:44px; padding:8px 16px; background:var(--surface); border:1px solid var(--border); border-radius:16px; font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .planning-page .calendar-note { font-size:12.5px; color:var(--secondary); margin:0; padding:12px 16px; }
+ .workspace-shell .planning-page .calendar-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:16px; }
+ .workspace-shell .planning-page .calendar-history summary { min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--action); font-size:14px; font-weight:700; }
+
+}
+
+/* Area C supplement: blackout form + history */
+@media screen {
+  .workspace-shell .planning-page :is(.calendar-history-trigger,.calendar-check) { min-height:44px; display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:700; color:var(--action); cursor:pointer; }
+  .workspace-shell .planning-page .calendar-check { color:var(--text); }
+  .workspace-shell .planning-page .calendar-check input { inline-size:20px; block-size:20px; accent-color:var(--action); flex:none; }
+  .workspace-shell .planning-page .calendar-scope-options { display:flex; flex-wrap:wrap; gap:8px; }
+  .workspace-shell .planning-page .calendar-scope-options label { min-height:44px; display:inline-flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:999px; padding:0 14px; font-size:14px; color:var(--text); cursor:pointer; }
+  .workspace-shell .planning-page .calendar-scope-options label:has(input:checked) { background:var(--selected); border-color:var(--action); color:var(--action); font-weight:700; }
+  .workspace-shell .planning-page .calendar-history-content { padding:12px 16px; border:1px solid var(--border); border-radius:16px; background:var(--canvas); font-size:12.5px; color:var(--secondary); display:grid; gap:8px; }
+  .workspace-shell .planning-page .calendar-card-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .workspace-shell .planning-page .calendar-card-actions :is(button,a) { height:44px; min-height:44px; border-radius:10px; padding:0 16px; font-weight:700; }
+}

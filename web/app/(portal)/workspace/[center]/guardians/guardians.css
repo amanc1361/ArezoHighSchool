@@ -541,3 +541,151 @@ body > dialog.education-dialog.record-dialog-wide .education-fields:has(> .guard
     padding: 18px 16px;
   }
 }
+
+/* Stage 3: guardian, aligned */
+@media screen {
+  .family-welcome { background: linear-gradient(135deg, var(--dark, #442a64), var(--action)); color: var(--on-dark, #fff); border-radius: 26px; padding: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .family-welcome h2, .family-welcome p, .family-welcome .planning-eyebrow { color: inherit; }
+  .guardian-count { text-align: center; background: rgb(255 255 255 / .14); border-radius: 20px; padding: 14px 20px; }
+  .guardian-count strong { display: block; font-size: 1.8rem; }
+  .family-search > div { display: flex; gap: 10px; align-items: stretch; }
+  .family-search input { flex: 1; height: 54px; border-radius: 999px; padding-inline: 20px; }
+  .family-search button { height: 54px; border-radius: 999px; padding-inline: 24px; font-weight: 800; }
+  .family-grid { display: grid; gap: 14px; }
+  .family-child { border-radius: 24px; padding: 20px; display: grid; gap: 12px; }
+  .family-child-heading { display: flex; align-items: center; gap: 12px; }
+  .family-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--selected); color: var(--action); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; }
+  .family-child .family-open { display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 999px; font-weight: 800; text-decoration: none; }
+}
+@media screen {
+  .family-welcome { flex-wrap: wrap; }
+  .family-welcome .guardian-count, .family-welcome .guardian-count strong, .family-welcome .guardian-count small { color: #fff; }
+}
+
+/* Area B professional: guardians + family, compact (screen only) */
+@media screen {
+  .workspace-shell .workspace-body .guardian-scopes { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .workspace-shell .workspace-body .guardian-scopes > span {
+    display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px;
+    border-radius: 999px; background: var(--selected); color: var(--action); font-size: 12px; font-weight: 600;
+  }
+  .workspace-shell .workspace-body .guardian-scopes > small { font-size: 12.5px; color: var(--secondary); }
+  .workspace-shell .workspace-body .guardian-filter a { font-size: 13px; font-weight: 600; color: var(--action); text-decoration: none; }
+  .workspace-shell .workspace-body .guardian-person-pair { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; min-width: 0; }
+  .workspace-shell .workspace-body .guardian-person-pair strong { font-size: 16px; font-weight: 700; }
+  .workspace-shell .workspace-body .guardian-person-pair :is(small, bdi) { font-size: 12.5px; color: var(--secondary); }
+  .workspace-shell .workspace-body .guardian-connection { font-size: 18px; color: var(--secondary); }
+  .workspace-shell .workspace-body .guardian-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+  .workspace-shell .workspace-body .guardian-summary > div {
+    display: grid; align-content: start; gap: 8px; padding: 14px 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: none;
+  }
+  .workspace-shell .workspace-body .guardian-summary > div > small { font-size: 12.5px; color: var(--secondary); }
+  .workspace-shell .workspace-body .guardian-summary > div > strong:not(.guardian-status) { font-size: 14px; font-weight: 600; line-height: 1.7; }
+  .workspace-shell .workspace-body :is(.guardian-explanation, .family-scope-note) {
+    padding: 12px 16px; border: 1px solid var(--border); border-radius: 16px;
+    background: var(--canvas); font-size: 14px; line-height: 1.8; color: var(--secondary);
+  }
+  .workspace-shell .workspace-body :is(.guardian-explanation, .family-scope-note) p { margin: 0; font-size: 14px; }
+  .workspace-shell .workspace-body .guardian-section-heading {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 12px;
+  }
+  .workspace-shell .workspace-body .guardian-section-heading h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  .workspace-shell .workspace-body .guardian-section-heading > span { font-size: 12.5px; color: var(--secondary); }
+  .workspace-shell .workspace-body .guardian-history {
+    margin: 0; padding: 4px 16px; list-style: none;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: none;
+  }
+  .workspace-shell .workspace-body .guardian-history li {
+    display: flex; align-items: flex-start; gap: 12px; min-height: 56px; padding: 12px 0;
+    border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1.7;
+  }
+  .workspace-shell .workspace-body .guardian-history li:last-child { border-bottom: 0; }
+  .workspace-shell .workspace-body .guardian-history-dot { width: 10px; height: 10px; flex: none; margin-top: 8px; border-radius: 999px; background: var(--action); }
+  .workspace-shell .workspace-body .guardian-history :is(small, time) { font-size: 12.5px; color: var(--secondary); }
+  .workspace-shell .workspace-body .guardian-event-reason { margin: 4px 0 0; font-size: 14px; }
+  .workspace-shell .workspace-body .guardian-event-diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+  .workspace-shell .workspace-body .guardian-event-diff > div { padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--canvas); }
+  .workspace-shell .workspace-body .guardian-event-diff p { margin: 4px 0 0; font-size: 14px; }
+  /* Family (guardian today) */
+  .workspace-shell .workspace-body .family-welcome {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 16px; border: 0; border-radius: 16px; box-shadow: none;
+    background: linear-gradient(135deg, var(--dark), var(--action)); color: var(--on-dark);
+  }
+  .workspace-shell .workspace-body .family-welcome h2 { margin: 2px 0; font-size: 20px; font-weight: 700; color: var(--on-dark); }
+  .workspace-shell .workspace-body .family-welcome p { margin: 0; font-size: 14px; color: var(--stage-label); }
+  .workspace-shell .workspace-body .family-welcome .planning-eyebrow { color: var(--stage-label); }
+  .workspace-shell .workspace-body .family-welcome .guardian-count {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px;
+    border: 1px solid var(--stage-outline); border-radius: 10px; background: transparent; text-align: start;
+  }
+  .workspace-shell .workspace-body .family-welcome .guardian-count strong { display: inline; font-size: 20px; font-weight: 700; color: var(--on-dark); }
+  .workspace-shell .workspace-body .family-welcome .guardian-count small { font-size: 12.5px; color: var(--stage-label); }
+  .workspace-shell .workspace-body .family-search { display: block; margin: 0; }
+  .workspace-shell .workspace-body .family-search > label[for] {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .workspace-shell .workspace-body .family-search > div { display: flex; align-items: center; gap: 8px; margin: 0; max-width: 560px; }
+  .workspace-shell .workspace-body .family-search input { flex: 1; min-width: 0; height: 44px; min-height: 44px; padding: 0 14px; border-radius: 10px; font-size: 14px; }
+  .workspace-shell .workspace-body .family-search button { flex: none; height: 44px; min-height: 44px; padding: 0 20px; border-radius: 10px; font-weight: 600; }
+  .workspace-shell .workspace-body .family-search > div > a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 13px; font-weight: 600; color: var(--action); text-decoration: none; }
+  .workspace-shell .workspace-body .family-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-items: stretch; }
+  .workspace-shell .workspace-body .family-child {
+    display: grid; gap: 10px; align-content: start; padding: 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: none;
+  }
+  .workspace-shell .workspace-body .family-child-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .workspace-shell .workspace-body .family-avatar {
+    display: grid; place-items: center; width: 44px; height: 44px; flex: none;
+    border-radius: 999px; background: var(--selected); color: var(--action); font-size: 17px; font-weight: 700;
+  }
+  .workspace-shell .workspace-body .family-child h2 { margin: 0; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+  .workspace-shell .workspace-body .family-child small { font-size: 12.5px; color: var(--secondary); }
+  .workspace-shell .workspace-body .family-dates { margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--secondary); }
+  .workspace-shell .workspace-body .family-child .family-open,
+  .workspace-shell .workspace-body .family-open {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 44px; height: auto; margin-top: auto; padding: 8px 14px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+    color: var(--action); font-size: 14px; font-weight: 600; text-decoration: none; box-sizing: border-box;
+  }
+  .workspace-shell .workspace-body .family-open:hover { background: var(--selected); border-color: var(--action); }
+  .workspace-shell .workspace-body .family-section {
+    display: grid; gap: 12px; padding: 16px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 16px; box-shadow: none;
+  }
+  .workspace-shell .workspace-body .family-education { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+  .workspace-shell .workspace-body .family-education > div { padding: 12px; border-radius: 10px; background: var(--canvas); }
+  .workspace-shell .workspace-body .family-education dt { font-size: 12.5px; color: var(--secondary); }
+  .workspace-shell .workspace-body .family-education dd { margin: 4px 0 0; font-size: 14px; font-weight: 600; }
+  .workspace-shell .workspace-body .family-activities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .workspace-shell .workspace-body .family-activities article { padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+  .workspace-shell .workspace-body .family-activities h3 { margin: 0; font-size: 14px; font-weight: 700; }
+  .workspace-shell .workspace-body .family-activities p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.8; color: var(--secondary); }
+  .workspace-shell .workspace-body .family-empty-section { margin: 0; padding: 16px; text-align: center; font-size: 14px; color: var(--secondary); }
+  /* Link dialog scope choices */
+  body > dialog.education-dialog .guardian-relationship-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+  body > dialog.education-dialog .guardian-scope-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  body > dialog.education-dialog .guardian-scope-fields > label {
+    display: flex; align-items: flex-start; gap: 8px; min-height: 64px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer; box-sizing: border-box;
+  }
+  body > dialog.education-dialog .guardian-scope-fields > label:has(input:checked) { background: var(--selected); border-color: var(--action); }
+  body > dialog.education-dialog .guardian-scope-fields strong { font-size: 14px; font-weight: 600; }
+  body > dialog.education-dialog .guardian-scope-fields small { font-size: 12.5px; line-height: 1.7; color: var(--secondary); }
+  @media (max-width: 900px) {
+    .workspace-shell .workspace-body .guardian-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 750px) {
+    .workspace-shell .workspace-body .family-welcome { padding: 14px; }
+    .workspace-shell .workspace-body .family-welcome h2 { font-size: 18px; }
+    .workspace-shell .workspace-body .family-grid { grid-template-columns: 1fr; gap: 8px; }
+    .workspace-shell .workspace-body .family-child { padding: 14px; }
+    .workspace-shell .workspace-body .family-section { padding: 14px; }
+    .workspace-shell .workspace-body :is(.family-education, .family-activities, .guardian-summary, .guardian-event-diff) { grid-template-columns: 1fr; }
+    .workspace-shell .workspace-body .guardian-history { padding-inline: 14px; }
+    .workspace-shell .workspace-body .guardian-detail-heading { align-items: stretch; flex-direction: column; }
+    body > dialog.education-dialog :is(.guardian-relationship-row, .guardian-scope-fields) { grid-template-columns: 1fr; }
+  }
+}

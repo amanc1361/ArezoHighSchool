@@ -4,20 +4,20 @@
   color: var(--ink);
 }
 .school-site-header-inner {
-  inline-size: min(1280px, calc(100% - 96px));
+  inline-size: min(1200px, calc(100% - 48px));
   margin-inline: auto;
   border-block-end: 2px solid var(--brand-blue);
 }
 .school-site-identity {
-  min-block-size: 104px;
+  min-block-size: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
+  gap: 24px;
 }
 .school-site-wordmark {
   display: block;
-  inline-size: min(560px, 52%);
+  inline-size: min(440px, 52%);
   min-inline-size: 0;
   flex-shrink: 1;
 }
@@ -31,7 +31,7 @@
 .school-site-account {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
   flex-shrink: 0;
 }
 .school-site-switch {
@@ -62,7 +62,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  column-gap: 30px;
+  column-gap: 24px;
   row-gap: 0;
   padding-block: 4px;
 }
@@ -81,14 +81,14 @@
   border-block-end-color: currentColor;
 }
 .school-site-footer {
-  inline-size: min(1280px, calc(100% - 96px));
+  inline-size: min(1200px, calc(100% - 48px));
   margin-inline: auto;
   min-block-size: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding-block: 24px;
+  gap: 16px;
+  padding-block: 16px;
   border-block-start: 2px solid var(--brand-blue);
   background: transparent;
 }
@@ -153,10 +153,10 @@
   .school-site-footer .brand-footer-logo img { inline-size: 38px; block-size: 58px; }
 }
 @media (max-width: 1200px) and (min-width: 751px) {
-  .school-site-header-inner,.school-site-footer { inline-size: calc(100% - 64px); }
+  .school-site-header-inner,.school-site-footer { inline-size: calc(100% - 48px); }
 }
 @media (max-width: 750px) {
-  .school-site-header-inner,.school-site-footer { inline-size: calc(100% - 40px); }
+  .school-site-header-inner,.school-site-footer { inline-size: calc(100% - 32px); }
 }
 @media (max-width: 360px) {
   .school-site-account { gap: 8px; }

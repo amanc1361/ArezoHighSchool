@@ -3,7 +3,8 @@ import Link from "next/link";
 export const metadata = {
   title: "مراکز آموزش هنر آرزو",
   description: "سامانهٔ آموزشی هنرستان و آموزشگاه آرزو؛ برنامهٔ درسی، کلاس‌ها و آزمون‌ها",
-  icons: { icon: "/assets/logo.webp" },
+  icons: { icon: "/assets/logo.webp", apple: "/assets/icon-192.png" },
+  manifest: "/manifest.webmanifest",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

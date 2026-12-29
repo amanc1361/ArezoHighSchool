@@ -19,9 +19,9 @@ type fakeSender struct {
 	calls int
 }
 
-func (s *fakeSender) SendNotification(context.Context, string, string) (string, string) {
+func (s *fakeSender) SendNotification(context.Context, string, string, string, map[string]string) (string, string, string) {
 	s.calls++
-	return s.state, "provider-test"
+	return s.state, "provider-test", ""
 }
 func TestNotificationCenterPostgres(t *testing.T) {
 	url := os.Getenv("AREZO_TEST_DATABASE_URL")

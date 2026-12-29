@@ -1146,3 +1146,145 @@
     padding: 16px;
   }
 }
+
+/* Stage 5 harmonization: tidy alignment, desktop + mobile */
+@media screen {
+  button, .button, a.button, [role="button"] { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; line-height: 1.4; vertical-align: middle; }
+  input:not([type="checkbox"]):not([type="radio"]), select { min-height: 48px; border-radius: 14px; padding-inline: 14px; vertical-align: middle; }
+  textarea { border-radius: 14px; padding: 12px 14px; }
+  label { gap: 6px; }
+  .card { border-radius: 20px; }
+  table th, table td { padding: 12px; vertical-align: middle; }
+  [class*="toolbar"], [class*="actions"], [class*="filters"] { align-items: center; gap: 10px; }
+  [class*="toolbar"] button, [class*="actions"] button, [class*="toolbar"] a, [class*="actions"] a { height: 48px; }
+  [class*="chips"] button, [class*="tabs"] button { height: 48px; display: inline-flex; align-items: center; justify-content: center; }
+  @media (max-width: 750px) {
+    button, .button, a.button { min-height: 50px; }
+    input:not([type="checkbox"]):not([type="radio"]), select { min-height: 50px; width: 100%; }
+    table { display: block; overflow-x: auto; }
+  }
+}
+
+/* Area C professional compact redo */
+@media screen {
+ .workspace-shell .planning-page { font-size:14px; color:var(--text); }
+ .workspace-shell .planning-page .workspace-page-heading { margin:0 0 12px; }
+ .workspace-shell .planning-page .workspace-page-heading h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+ .workspace-shell .planning-page .workspace-page-heading p { font-size:12.5px; color:var(--secondary); margin:4px 0 0; }
+ .workspace-shell .planning-page :is(button,.button) { min-height:44px; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; line-height:1.5; box-shadow:none; }
+ .workspace-shell .planning-page :is(input,select):not([type=checkbox]):not([type=radio]) { height:44px; min-height:44px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); padding:0 12px; font-size:14px; box-shadow:none; }
+ .workspace-shell .planning-page textarea { border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); padding:12px; font-size:14px; box-shadow:none; }
+ .workspace-shell .planning-page :is(input,select,textarea):focus-visible { outline:2px solid var(--action); outline-offset:1px; border-color:var(--action); }
+ .workspace-shell .planning-page label { font-size:12.5px; color:var(--secondary); gap:4px; }
+ .workspace-shell .planning-page h2 { font-size:16px; font-weight:700; line-height:1.6; color:var(--text); }
+ .workspace-shell .planning-page h3 { font-size:14px; font-weight:700; line-height:1.6; color:var(--text); }
+ .workspace-shell .planning-page small { font-size:12.5px; color:var(--secondary); }
+
+ .workspace-shell .planning-page { display:grid; gap:12px; }
+ .workspace-shell .planning-page .ui-section-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:0; }
+ .workspace-shell .planning-page .ui-section-main h2 { font-size:16px; font-weight:700; margin:0; }
+ .workspace-shell .planning-page .ui-section-main p { font-size:12.5px; color:var(--secondary); margin:4px 0 0; }
+ .workspace-shell .planning-page .ui-section-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+ .workspace-shell .planning-page .ui-section-actions :is(button,a,select) { height:44px; min-height:44px; border-radius:10px; font-size:14px; }
+ .workspace-shell .planning-page .ui-list-panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:0; overflow:hidden; }
+ .workspace-shell .planning-page .ui-list-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; padding:12px 16px; border-block-end:1px solid var(--border); background:var(--surface); }
+ .workspace-shell .planning-page .ui-list-toolbar form { display:flex; flex-wrap:wrap; gap:8px; align-items:end; }
+ .workspace-shell .planning-page .ui-list-toolbar label { display:grid; gap:4px; font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .planning-page .ui-list-toolbar :is(input,select) { height:44px; min-height:44px; }
+ .workspace-shell .planning-page .ui-list-toolbar :is(button,a) { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; }
+ .workspace-shell .planning-page .ui-list-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+ .workspace-shell .planning-page .record-list { display:grid; }
+ .workspace-shell .planning-page .record-list-context { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; padding:12px 16px; border-block-end:1px solid var(--border); }
+ .workspace-shell .planning-page .record-list-context h2 { font-size:16px; font-weight:700; margin:0; }
+ .workspace-shell .planning-page .record-list-total { font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .planning-page .record-list-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 16px; border-block-end:1px solid var(--border); }
+ .workspace-shell .planning-page .record-list-tools :is(input,select,button) { height:44px; min-height:44px; border-radius:10px; font-size:14px; }
+ .workspace-shell .planning-page .record-list-columns { display:grid; gap:16px; padding:8px 16px; background:var(--canvas); border-block-end:1px solid var(--border); font-size:12.5px; font-weight:700; color:var(--secondary); }
+ .workspace-shell .planning-page .record-list-item + .record-list-item { border-block-start:1px solid var(--border); }
+ .workspace-shell .planning-page .record-row { display:grid; align-items:center; gap:8px 16px; min-height:64px; padding:8px 16px; background:var(--surface); border:0; border-radius:0; box-shadow:none; }
+ .workspace-shell .planning-page .record-row:hover { background:var(--canvas); }
+ .workspace-shell .planning-page .record-row-identity h3 { font-size:14px; font-weight:700; margin:0; line-height:1.6; }
+ .workspace-shell .planning-page .record-row-description { font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .planning-page .record-row-details { display:flex; flex-wrap:wrap; gap:4px 16px; margin:0; font-size:12.5px; }
+ .workspace-shell .planning-page .record-row-details dt { color:var(--secondary); }
+ .workspace-shell .planning-page .record-row-details dd { margin:0; font-weight:700; font-variant-numeric:tabular-nums; }
+ .workspace-shell .planning-page .record-row-status { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .planning-page .record-status { border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:700; white-space:nowrap; background:var(--selected); color:var(--action); }
+ .workspace-shell .planning-page .record-row-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+ .workspace-shell .planning-page .record-row-actions :is(button,a) { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:0 14px; font-size:14px; font-weight:700; }
+ .workspace-shell .planning-page .record-open { height:44px; min-height:44px; display:inline-flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:10px; padding:0 14px; font-size:14px; font-weight:700; color:var(--action); background:var(--surface); text-decoration:none; }
+ .workspace-shell .planning-page .record-list-empty, .workspace-shell .planning-page .planning-empty { border:1px dashed var(--border); border-radius:16px; box-shadow:none; padding:24px 16px; text-align:center; font-size:14px; color:var(--secondary); background:var(--surface); }
+ .workspace-shell .planning-page .planning-empty h2 { font-size:16px; font-weight:700; color:var(--text); margin:0 0 4px; }
+ .workspace-shell .planning-page .planning-empty :is(button,a) { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:0 20px; font-weight:700; margin-block-start:12px; }
+ .workspace-shell .planning-page nav.planning-tabs, .workspace-shell .planning-page .planning-tabs { display:flex; flex-wrap:nowrap; gap:8px; overflow-x:auto; padding-block-end:4px; }
+ .workspace-shell .planning-page .planning-tabs :is(a,button) { height:44px; min-height:44px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:999px; background:var(--surface); color:var(--secondary); padding:0 16px; font-size:14px; font-weight:700; text-decoration:none; box-shadow:none; }
+ .workspace-shell .planning-page .planning-tabs :is(a,button)[aria-current], .workspace-shell .planning-page .planning-tabs :is(a,button)[aria-pressed=true] { background:var(--action); border-color:var(--action); color:var(--surface); }
+ .workspace-shell .planning-page table { inline-size:100%; border-collapse:separate; border-spacing:0; font-size:14px; font-variant-numeric:tabular-nums; }
+ .workspace-shell .planning-page table :is(th,td) { padding:8px 12px; border-block-end:1px solid var(--border); vertical-align:middle; text-align:start; }
+ .workspace-shell .planning-page table th { background:var(--canvas); font-size:12.5px; font-weight:700; color:var(--secondary); }
+ .workspace-shell .planning-page table tbody tr { min-height:56px; }
+ @media (max-width:750px) {
+   .workspace-shell .planning-page .record-row { padding:14px; }
+   .workspace-shell .planning-page .ui-list-toolbar, .workspace-shell .planning-page .record-list-context, .workspace-shell .planning-page .record-list-tools { padding:12px 14px; }
+   .workspace-shell .planning-page .ui-list-toolbar form, .workspace-shell .planning-page .ui-list-toolbar label { inline-size:100%; }
+   .workspace-shell .planning-page .record-list-columns { display:none; }
+ }
+
+ .workspace-shell .planning-page .weekly-back { min-height:44px; display:inline-flex; align-items:center; font-size:12.5px; font-weight:700; color:var(--action); }
+ .workspace-shell .planning-page .weekly-page-heading h2, .workspace-shell .planning-page .weekly-section-heading h2 { font-size:16px; font-weight:700; margin:0; }
+ .workspace-shell .planning-page .weekly-badge { border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:700; background:var(--selected); color:var(--action); white-space:nowrap; }
+ .workspace-shell .planning-page .weekly-list-toolbar, .workspace-shell .planning-page .weekly-board-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; padding:12px 16px; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; }
+ .workspace-shell .planning-page :is(.weekly-list-toolbar,.weekly-board-toolbar) :is(button,a,input,select) { height:44px; min-height:44px; border-radius:10px; font-size:14px; }
+ .workspace-shell .planning-page .weekly-view-switch { display:grid; grid-auto-flow:column; gap:4px; padding:4px; background:var(--canvas); border:1px solid var(--border); border-radius:16px; }
+ .workspace-shell .planning-page .weekly-view-switch button { height:44px; min-height:44px; border:0; border-radius:10px; background:transparent; color:var(--secondary); padding:0 14px; font-weight:700; }
+ .workspace-shell .planning-page .weekly-view-switch button[aria-pressed=true] { background:var(--surface); color:var(--action); box-shadow:inset 0 -3px 0 var(--highlight); }
+ .workspace-shell .planning-page .weekly-plan-cards { display:grid; gap:0; background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+ .workspace-shell .planning-page .weekly-plan-card { min-height:64px; padding:8px 16px; display:grid; align-content:center; gap:4px; background:transparent; border:0; border-radius:0; box-shadow:none; }
+ .workspace-shell .planning-page .weekly-plan-card + .weekly-plan-card { border-block-start:1px solid var(--border); }
+ .workspace-shell .planning-page .weekly-card-counts { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .planning-page .weekly-setup, .workspace-shell .planning-page .weekly-board, .workspace-shell .planning-page .weekly-analysis, .workspace-shell .planning-page .weekly-history, .workspace-shell .planning-page .weekly-report, .workspace-shell .planning-page .weekly-occurrences { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:16px; display:grid; gap:12px; }
+ .workspace-shell .planning-page .weekly-form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+ .workspace-shell .planning-page .weekly-grid-wrap { border:1px solid var(--border); border-radius:16px; overflow:auto; background:var(--surface); }
+ .workspace-shell .planning-page .weekly-grid :is(th,td) { padding:4px; }
+ .workspace-shell .planning-page .weekly-cell { min-height:64px; padding:8px; border-radius:10px; font-size:12.5px; line-height:1.6; }
+ .workspace-shell .planning-page .weekly-cell-time { font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--secondary); }
+ .workspace-shell .planning-page .weekly-class-chips { display:flex; flex-wrap:wrap; gap:8px; }
+ .workspace-shell .planning-page .weekly-class-chips button { height:44px; min-height:44px; border-radius:999px; padding:0 14px; font-size:14px; font-weight:700; }
+ .workspace-shell .planning-page .weekly-progress { display:grid; gap:4px; font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .planning-page .weekly-progress progress { inline-size:100%; block-size:8px; accent-color:var(--action); }
+ .workspace-shell .planning-page .weekly-save { position:sticky; bottom:12px; z-index:6; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--action); border-radius:16px; box-shadow:none; padding:12px 16px; }
+ .workspace-shell .planning-page .weekly-save-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+ .workspace-shell .planning-page .weekly-save :is(button,a) { height:44px; min-height:44px; border-radius:10px; padding:0 20px; font-weight:700; }
+ .workspace-shell .planning-page .occurrence-list { display:grid; gap:0; }
+ .workspace-shell .planning-page .occurrence-card { min-height:64px; padding:8px 16px; display:grid; align-content:center; gap:4px; background:transparent; border:0; border-radius:0; box-shadow:none; }
+ .workspace-shell .planning-page .occurrence-card + .occurrence-card { border-block-start:1px solid var(--border); }
+ .workspace-shell .planning-page .occurrence-meta { font-size:12.5px; color:var(--secondary); }
+ .workspace-shell .planning-page :is(.weekly-error,.weekly-notice,.weekly-warning,.weekly-hint) { border:1px solid var(--border); border-radius:16px; padding:12px 16px; font-size:14px; margin:0; }
+ .workspace-shell .planning-page .weekly-warning { border-inline-start:4px solid var(--highlight); }
+ .workspace-shell .planning-page .weekly-empty { border:1px dashed var(--border); border-radius:16px; padding:24px 16px; text-align:center; color:var(--secondary); }
+ @media (max-width:750px) {
+   .workspace-shell .planning-page .weekly-plan-card, .workspace-shell .planning-page .occurrence-card { padding:14px; }
+   .workspace-shell .planning-page :is(.weekly-setup,.weekly-board,.weekly-analysis,.weekly-history,.weekly-report,.weekly-occurrences) { padding:14px; }
+   .workspace-shell .planning-page .weekly-save { bottom:calc(76px + env(safe-area-inset-bottom)); padding:12px 14px; }
+   .workspace-shell .planning-page .weekly-save :is(button,a) { flex:1; }
+ }
+
+}
+
+/* Area C supplement: cell panel, goals, snapshot */
+@media screen {
+  .workspace-shell .planning-page .weekly-cell-panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:16px; display:grid; gap:12px; }
+  .workspace-shell .planning-page .weekly-panel-section { display:grid; gap:8px; padding-block-end:12px; border-block-end:1px solid var(--border); }
+  .workspace-shell .planning-page .weekly-panel-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; min-height:56px; padding:8px 0; border-block-end:1px solid var(--border); font-size:14px; }
+  .workspace-shell .planning-page .weekly-panel-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .workspace-shell .planning-page .weekly-panel-actions :is(button,a) { height:44px; min-height:44px; border-radius:10px; padding:0 16px; font-weight:700; }
+  .workspace-shell .planning-page .weekly-slot-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; }
+  .workspace-shell .planning-page .weekly-slot-choices :is(button,label) { min-height:56px; display:flex; align-items:center; justify-content:center; gap:8px; border:1px solid var(--border); border-radius:16px; padding:8px 12px; font-size:14px; color:var(--text); cursor:pointer; }
+  .workspace-shell .planning-page .weekly-snapshot { background:var(--canvas); border:1px solid var(--border); border-radius:16px; padding:12px 16px; font-size:12.5px; color:var(--secondary); }
+  .workspace-shell .planning-page .weekly-goals-wrap { border:1px solid var(--border); border-radius:16px; overflow:auto; background:var(--surface); }
+  .workspace-shell .planning-page .weekly-checkbox { min-height:44px; display:flex; align-items:center; gap:8px; font-size:14px; color:var(--text); cursor:pointer; }
+  .workspace-shell .planning-page .weekly-checkbox input { inline-size:20px; block-size:20px; accent-color:var(--action); flex:none; }
+  .workspace-shell .planning-page :is(.weekly-grid-help,.weekly-keyboard-help,.weekly-transfer,.weekly-confirm,.weekly-complete-hint) { border:1px solid var(--border); border-radius:16px; padding:12px 16px; font-size:12.5px; color:var(--secondary); }
+  .workspace-shell .planning-page .weekly-confirm { border-inline-start:4px solid var(--highlight); color:var(--text); font-size:14px; }
+  @media (max-width:750px) { .workspace-shell .planning-page .weekly-cell-panel { padding:14px; } .workspace-shell .planning-page .weekly-panel-actions :is(button,a) { flex:1; } }
+}

@@ -815,3 +815,159 @@
 @media (max-width: 850px) {
   .exam-create .exam-review-grid { grid-template-columns: minmax(0, 1fr); }
 }
+/* Area A professional layer: exam index, builder, preview (screen only). */
+@media screen {
+
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) { font-size:14px; line-height:1.7; color:var(--text); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .workspace-page-heading { padding:16px 0 12px; margin:0; gap:4px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .workspace-page-heading h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .workspace-page-heading p { font-size:12.5px; color:var(--secondary); margin:0; line-height:1.7; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) :is(h2) { font-size:16px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) :is(h3) { font-size:14px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) :is(button,.button,a.button) { min-height:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; border-radius:10px; font-size:14px; font-weight:600; line-height:1.4; box-shadow:none; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) :is(input,select):not([type="checkbox"]):not([type="radio"]):not([type="file"]) { min-height:44px; height:44px; padding:0 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; box-shadow:none; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) textarea { padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; line-height:1.8; box-shadow:none; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) label { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) label:has(> input[type="checkbox"]), .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) label:has(> input[type="radio"]) { font-size:14px; color:var(--text); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) table { border-collapse:collapse; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) thead th { height:40px; padding:8px 12px; background:var(--canvas); color:var(--secondary); font-size:12.5px; font-weight:600; text-align:start; border-block-end:1px solid var(--border); vertical-align:middle; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) tbody :is(th,td) { height:56px; padding:8px 12px; font-size:14px; border-block-end:1px solid var(--border); vertical-align:middle; }
+
+
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list { border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:none; overflow:visible; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-context { padding:12px 16px 4px; gap:8px; background:transparent; border:0; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-context h2 { font-size:16px; font-weight:700; margin:0; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-total { padding:2px 10px; border-radius:999px; background:var(--selected); color:var(--action); font-size:12.5px; font-weight:600; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-context p { font-size:12.5px; color:var(--secondary); margin:0; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-tools { padding:8px 16px 12px; border:0; background:transparent; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-local-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-search { flex:1 1 240px; max-inline-size:420px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-input { min-block-size:44px; height:44px; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list .record-list-input > input[type="search"] { min-block-size:42px; height:42px; border:0; font-size:14px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-filter-group { align-items:center; gap:8px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-filter > span { display:none; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-filter select { min-block-size:44px; height:44px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-columns { min-height:40px; padding:0 16px; align-items:center; background:var(--canvas); border-block:1px solid var(--border); color:var(--secondary); font-size:12.5px; font-weight:600; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row { min-height:60px; padding:8px 16px; gap:4px 16px; align-items:center; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row h3 { font-size:14px; font-weight:650; line-height:1.6; margin:0; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row h3 a { min-block-size:0; padding:0; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row-description { font-size:12.5px; color:var(--secondary); line-height:1.6; margin-block-start:2px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row-details { display:flex; flex-wrap:wrap; gap:4px 16px; align-items:center; margin:0; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row-details > div { display:flex; align-items:baseline; gap:6px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row-details dt { font-size:12.5px; color:var(--secondary); line-height:1.6; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row-details dd { font-size:14px; font-weight:550; line-height:1.6; margin:0; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row-status { gap:4px; font-size:12.5px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-status { min-block-size:26px; padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:600; line-height:1.6; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row-actions { gap:8px; align-items:center; justify-content:flex-end; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row-actions :is(a,button,.record-open) { min-block-size:40px; height:40px; padding:0 14px; border-radius:10px; font-size:14px; font-weight:600; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-empty { display:grid; justify-items:center; text-align:center; gap:8px; padding:32px 16px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-empty-icon { display:grid; inline-size:36px; block-size:36px; border-radius:10px; background:var(--selected); color:var(--action); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-empty h3 { font-size:16px; font-weight:700; margin:0; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-empty p { font-size:12.5px; color:var(--secondary); margin:0; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-footer { padding:12px 16px; }
+@media (max-width:700px) {
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list { border:0; background:transparent; border-radius:0; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-context { padding:14px 14px 4px; background:var(--surface); border:1px solid var(--border); border-block-end:0; border-radius:16px 16px 0 0; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list:not(:has(.record-list-tools)) .record-list-context { border-block-end:1px solid var(--border); border-radius:16px; padding-block-end:14px; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-tools { padding:8px 14px 14px; background:var(--surface); border:1px solid var(--border); border-block-start:0; border-radius:0 0 16px 16px; margin-block-end:8px; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-search { max-inline-size:none; flex-basis:100%; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-columns { display:none; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-items { display:grid; gap:8px; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-item { background:var(--surface); border:1px solid var(--border); border-radius:16px; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-item + .record-list-item { border-block-start:1px solid var(--border); }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row { grid-template-columns:minmax(0,1fr); grid-template-areas:"identity" "details" "status" "actions"; padding:14px; gap:8px; min-height:0; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list[data-layout="details"] .record-row { grid-template-areas:"identity" "details" "actions"; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list[data-layout="simple"] .record-row { grid-template-areas:"identity" "actions"; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list[data-layout="readonly"] .record-row { grid-template-areas:"identity" "details" "status"; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list[data-layout="metadata"] .record-row { grid-template-areas:"identity" "details"; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row-status { align-items:flex-start; flex-direction:row; flex-wrap:wrap; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row-actions { justify-content:stretch; padding-block-start:12px; border-block-start:1px solid var(--border); }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-row-actions :is(a,button,.record-open) { flex:1 1 auto; min-block-size:44px; height:44px; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-empty { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:32px 16px; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .record-list-footer { padding:12px 0 0; }
+}
+
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) { gap:12px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-index-heading { align-items:center; gap:8px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-index-heading .workspace-page-heading { padding:16px 0 0; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-index-actions { align-items:center; gap:8px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-index-actions :is(a,.button,.exam-secondary) { min-block-size:44px; height:44px; display:inline-flex; align-items:center; padding:0 16px; border-radius:10px; font-size:14px; font-weight:600; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-index-search { align-items:center; gap:8px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-index-search :is(input,button) { min-block-size:44px; height:44px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-index-search > a { display:inline-flex; align-items:center; min-height:44px; padding-inline:8px; font-size:14px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-hero { border-radius:16px; padding:16px; margin:0; box-shadow:none; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-hero h2 { font-size:16px; margin-block:8px 4px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-hero p { font-size:12.5px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-hero-row { margin-block-start:12px; gap:12px; align-items:center; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-hero-button { min-height:44px; height:44px; padding-inline:16px; border-radius:10px; font-size:14px; font-weight:700; background:var(--highlight); color:var(--text); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-list { gap:0; background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-list article { min-height:60px; padding:8px 16px; gap:8px 16px; border:0; border-radius:0; box-shadow:none; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-list article + article { border-block-start:1px solid var(--border); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-list h2 { font-size:14px; font-weight:650; margin:0; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-list p { font-size:12.5px; color:var(--secondary); margin-block-start:2px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-status { padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:600; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-empty { padding:32px 16px; border-radius:16px; text-align:center; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-editor, .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview).exam-preview, .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-preview { border-radius:16px; box-shadow:none; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-editor-top { padding:12px 16px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-editor-top > p { font-size:12.5px; color:var(--secondary); margin-block-end:8px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-tabs { gap:8px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-tabs button { min-height:40px; height:40px; padding-inline:14px; border-radius:10px; font-size:14px; font-weight:600; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-section { padding:16px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-section h2 { margin-block-end:12px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-section-heading span { padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:600; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-editor label { margin-block-end:12px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-editor :is(input,textarea,select):not([type="checkbox"]) { margin-block-start:4px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-order { padding:16px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-order > div { padding:12px; border-radius:10px; margin-block-end:8px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-order button { min-height:40px; height:40px; padding-inline:12px; border-radius:10px; font-size:14px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-bank-item { padding:12px; border-radius:10px; margin-block-start:8px; gap:12px; align-items:center; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-bank-item strong { font-size:14px; line-height:1.7; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-bank-item small { font-size:12.5px; color:var(--secondary); margin-block-start:2px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-picker-pages { margin-block-start:12px; font-size:12.5px; color:var(--secondary); align-items:center; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-save-bar { position:sticky; inset-block-end:0; z-index:5; padding:12px 16px; gap:8px; align-items:center; background:var(--surface); border-block-start:1px solid var(--border); box-shadow:0 -6px 20px rgb(36 25 56 / .08); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-save-bar p { font-size:12.5px; color:var(--secondary); margin:0; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-save-bar > div { display:flex; gap:8px; align-items:center; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-preview-header { padding:16px; gap:12px; align-items:center; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-preview-header h2 { font-size:16px; margin-block:4px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-preview-header p { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-metrics { gap:8px; padding:0 16px 16px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-metrics > div { padding:12px; border-radius:10px; background:var(--canvas); border:1px solid var(--border); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-metrics strong { font-size:20px; font-weight:700; color:var(--action); font-variant-numeric:tabular-nums; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-metrics span { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-schedule-summary { gap:12px; padding:12px 16px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-schedule-summary small { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-schedule-summary :is(strong,bdi) { font-size:14px; font-weight:600; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-policy, .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-warning { padding:12px 16px; font-size:14px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-instructions { padding:12px 16px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-review-grid { gap:16px; padding:16px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-review-grid nav { gap:8px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-review-grid nav button { min-height:56px; height:auto; padding:8px 12px; border-radius:10px; text-align:start; justify-content:flex-start; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-overview dl { gap:8px; padding:12px; border-radius:10px; background:var(--canvas); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-overview dt { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-overview dd { font-size:14px; font-weight:600; margin-block-start:2px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-quota { padding:16px; border-radius:16px; gap:12px; }
+.workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-builder-actions { gap:8px; align-items:center; margin-block:8px; }
+.workspace-shell .workspace-body .exam-publish-dialog { border-radius:16px; padding:20px; box-shadow:none; }
+.workspace-shell .workspace-body .exam-publish-dialog h2 { font-size:16px; }
+.workspace-shell .workspace-body .exam-publish-dialog p { font-size:14px; }
+@media (max-width:700px) {
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-index-actions { inline-size:100%; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-index-actions :is(a,.button) { flex:1; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-hero-row { flex-wrap:wrap; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-hero-button { flex:1; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-list { border:0; background:transparent; overflow:visible; display:grid; gap:8px; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-list article { padding:14px; border:1px solid var(--border); border-radius:16px; align-items:flex-start; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-section, .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-order, .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-preview-header, .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-review-grid { padding:14px; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-metrics { padding:0 14px 14px; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-save-bar { padding:12px 14px; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-save-bar > div { inline-size:100%; }
+ .workspace-shell .workspace-body :is(.exam-index,.exam-create,.exam-editor,.exam-preview) .exam-save-bar button { flex:1; }
+}
+}
+@media screen {
+ .workspace-shell .workspace-body :is(.exam-editor,.exam-preview) .exam-bank-item { font-size:14px; color:var(--text); }
+ .workspace-shell .workspace-body :is(.exam-editor,.exam-preview) .exam-audience-option { font-size:14px; color:var(--text); }
+ .workspace-shell .workspace-body .exam-editor .exam-selected-users button { min-height:36px; height:36px; padding-inline:12px; border-radius:999px; font-size:12.5px; font-weight:600; }
+ .workspace-shell .workspace-body .exam-overview summary { min-block-size:44px; padding-block:10px; font-size:14px; font-weight:600; }
+ .workspace-shell .workspace-body .exam-queue-link { min-block-size:40px; height:40px; display:inline-flex; align-items:center; padding-inline:12px; font-size:14px; font-weight:600; color:var(--action); }
+}

@@ -451,3 +451,80 @@
     font-size: 0.85rem;
   }
 }
+
+/* Design: session rows */
+@media screen {
+  .attendance-page a.attendance-link { text-decoration: none; }
+  .attendance-page li:has(> .attendance-session-date) { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px 14px; }
+  .attendance-session-date { grid-row: 1 / span 2; }
+  .attendance-session-summary { grid-column: 2; }
+  .attendance-page .attendance-link { grid-column: 3; grid-row: 1 / span 2; }
+}
+
+/* Modern attendance session cards */
+@media screen {
+  .attendance-page li:has(> .attendance-session-date) { border-radius: 24px; padding: 20px; box-shadow: 0 10px 30px rgb(36 25 56 / .06); }
+  .attendance-session-date { background: var(--selected); color: var(--action); border-radius: 18px; padding: 12px 8px; }
+  .attendance-page .attendance-link { background: var(--action); color: var(--on-dark); border-radius: 999px; padding-inline: 20px; }
+}
+
+@media screen {
+  .attendance-page ul li:has(> .attendance-session-date) { display: grid; grid-template-columns: 84px 1fr auto; grid-template-rows: auto auto; align-items: center; }
+  .attendance-page .attendance-session-date { grid-column: 1; grid-row: 1 / span 2; }
+  .attendance-page .attendance-session-title { grid-column: 2; grid-row: 1; }
+  .attendance-page .attendance-session-summary { grid-column: 2; grid-row: 2; justify-items: start; }
+  .attendance-page li .attendance-link { grid-column: 3; grid-row: 1 / span 2; }
+  @media (max-width: 600px) {
+    .attendance-page ul li:has(> .attendance-session-date) { grid-template-columns: 76px 1fr; }
+    .attendance-page li .attendance-link { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 8px; }
+  }
+}
+
+@media screen {
+  .attendance-page ul li:has(> .attendance-session-title) { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-items: center; gap: 8px 14px; }
+  .attendance-page .attendance-session-title { grid-column: 1; grid-row: 1; }
+  .attendance-page .attendance-session-summary { grid-column: 1; grid-row: 2; justify-items: start; }
+  .attendance-page li:has(> .attendance-session-title) .attendance-link { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+@media screen {
+  .attendance-page .attendance-range-chips { display: flex; gap: 8px; align-items: stretch; }
+  .attendance-page .attendance-range-chips button { height: 52px; display: inline-flex; align-items: center; justify-content: center; }
+  .attendance-page li .attendance-link { height: 52px; display: inline-flex; align-items: center; justify-content: center; }
+}
+
+/* Area C professional compact redo */
+@media screen {
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) { font-size:14px; color:var(--text); }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .workspace-page-heading { margin:0 0 12px; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .workspace-page-heading h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .workspace-page-heading p { font-size:12.5px; color:var(--secondary); margin:4px 0 0; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) :is(button,.button) { min-height:44px; border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; line-height:1.5; box-shadow:none; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) :is(input,select):not([type=checkbox]):not([type=radio]) { height:44px; min-height:44px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); padding:0 12px; font-size:14px; box-shadow:none; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) textarea { border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); padding:12px; font-size:14px; box-shadow:none; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) :is(input,select,textarea):focus-visible { outline:2px solid var(--action); outline-offset:1px; border-color:var(--action); }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) label { font-size:12.5px; color:var(--secondary); gap:4px; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) h2 { font-size:16px; font-weight:700; line-height:1.6; color:var(--text); }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) h3 { font-size:14px; font-weight:700; line-height:1.6; color:var(--text); }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) small { font-size:12.5px; color:var(--secondary); }
+
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .workspace-back { min-height:44px; display:inline-flex; align-items:center; font-size:12.5px; font-weight:700; color:var(--action); }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) :is(.attendance-roster,.attendance-finalization,.attendance-history,.attendance-overview) { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:16px; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) :is(.attendance-error,.attendance-notice,.attendance-warning,.attendance-hint) { border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:12px 16px; font-size:14px; margin:0 0 12px; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .attendance-warning { border-inline-start:4px solid var(--highlight); background:var(--surface); }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .attendance-empty { border:1px dashed var(--border); border-radius:16px; box-shadow:none; padding:24px 16px; font-size:14px; color:var(--secondary); text-align:center; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .attendance-badge { border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:700; white-space:nowrap; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .attendance-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .attendance-actions :is(button,a) { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; padding:0 16px; font-size:14px; font-weight:700; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .attendance-pagination { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; padding:12px 0 0; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .attendance-pagination :is(button,a) { height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; padding:0 12px; font-size:14px; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .attendance-avatar { inline-size:36px; block-size:36px; flex:none; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; background:var(--selected); color:var(--action); font-weight:700; font-size:14px; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .attendance-student-name { display:grid; gap:0; line-height:1.5; min-width:0; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .attendance-student-name strong { font-size:14px; font-weight:700; overflow-wrap:anywhere; }
+ .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .attendance-student-name small { font-size:12.5px; }
+ @media (max-width:750px) {
+   .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) :is(.attendance-roster,.attendance-finalization,.attendance-history,.attendance-overview) { padding:14px; }
+   .workspace-shell :is(.attendance-list-page,.attendance-daily-page,.teacher-session) .attendance-actions :is(button,a) { flex:1 1 auto; }
+ }
+
+}

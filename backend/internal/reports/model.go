@@ -108,6 +108,7 @@ type AttendanceReport struct {
 }
 type LearningRow struct {
 	ID                string `json:"id"`
+	OfferingID        string `json:"offeringId"`
 	CourseTitle       string `json:"courseTitle"`
 	ClassTitle        string `json:"classTitle"`
 	Title             string `json:"title"`
@@ -140,12 +141,25 @@ type LearningSummary struct {
 	Unreleased  int `json:"unreleased"`
 	Cancelled   int `json:"cancelled"`
 }
+// CourseStanding compares the student with classmates in the same offering:
+// aggregate only, never other students' names or individual scores.
+type CourseStanding struct {
+	OfferingID   string  `json:"offeringId"`
+	CourseTitle  string  `json:"courseTitle"`
+	ClassTitle   string  `json:"classTitle"`
+	Average      float64 `json:"average"`
+	ClassAverage float64 `json:"classAverage"`
+	Rank         int     `json:"rank"`
+	ClassSize    int     `json:"classSize"`
+	Scored       int     `json:"scored"`
+}
 type LearningReport struct {
 	Labels    Labels            `json:"labels"`
 	Authority Authority         `json:"authority"`
 	Query     Query             `json:"query"`
 	Summary   LearningSummary   `json:"summary"`
 	Rows      Page[LearningRow] `json:"rows"`
+	Standings []CourseStanding  `json:"standings"`
 	CheckedAt string            `json:"checkedAt"`
 }
 type Export struct {

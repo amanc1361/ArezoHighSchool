@@ -27,7 +27,7 @@ export async function Versions({
             description={date(v.startsOn) + " تا " + date(v.endsOn)}
             details={[{ label: "جلسه", value: v.sessions.toLocaleString("fa") }, { label: "لغوشده", value: v.cancelled.toLocaleString("fa") }]}
             status={<><RecordStatus tone={v.status === "published" ? "info" : "attention"}>{v.status === "published" ? "منتشرشده" : "آینده لغوشده"}</RecordStatus><small>از نسخهٔ طرح {v.planRevision.toLocaleString("fa")}</small></>}
-            actions={<RecordOpen href={root + "publications/" + v.id}>نسخه و جلسات</RecordOpen>}
+            actions={<><RecordOpen href={root + "publications/" + v.id}>نسخه و جلسات</RecordOpen><RecordOpen href={root + "publications/" + v.id + "/print"}>چاپ برنامه</RecordOpen></>}
           />
         }))}
         emptyTitle="هنوز نسخه‌ای از این طرح منتشر نشده است"

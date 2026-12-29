@@ -104,3 +104,590 @@
 .analysis-reliability bdi, .analysis-discrimination bdi { font-variant-numeric: tabular-nums; }
 
 .analysis-related a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: 16px; border: 1px solid var(--border); border-radius: var(--control-radius); text-underline-offset: 4px; }
+/* Area A professional layer: analysis index + exam analysis (screen only). */
+@media screen {
+
+.workspace-shell .workspace-body .analysis { font-size:14px; line-height:1.7; color:var(--text); }
+.workspace-shell .workspace-body .analysis .workspace-page-heading { padding:16px 0 12px; margin:0; gap:4px; }
+.workspace-shell .workspace-body .analysis .workspace-page-heading h1 { font-size:24px; font-weight:700; line-height:1.5; margin:0; }
+.workspace-shell .workspace-body .analysis .workspace-page-heading p { font-size:12.5px; color:var(--secondary); margin:0; line-height:1.7; }
+.workspace-shell .workspace-body .analysis :is(h2) { font-size:16px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body .analysis :is(h3) { font-size:14px; font-weight:700; line-height:1.6; }
+.workspace-shell .workspace-body .analysis :is(button,.button,a.button) { min-height:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; border-radius:10px; font-size:14px; font-weight:600; line-height:1.4; box-shadow:none; }
+.workspace-shell .workspace-body .analysis :is(input,select):not([type="checkbox"]):not([type="radio"]):not([type="file"]) { min-height:44px; height:44px; padding:0 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; box-shadow:none; }
+.workspace-shell .workspace-body .analysis textarea { padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-size:14px; line-height:1.8; box-shadow:none; }
+.workspace-shell .workspace-body .analysis label { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .analysis label:has(> input[type="checkbox"]), .workspace-shell .workspace-body .analysis label:has(> input[type="radio"]) { font-size:14px; color:var(--text); }
+.workspace-shell .workspace-body .analysis table { border-collapse:collapse; }
+.workspace-shell .workspace-body .analysis thead th { height:40px; padding:8px 12px; background:var(--canvas); color:var(--secondary); font-size:12.5px; font-weight:600; text-align:start; border-block-end:1px solid var(--border); vertical-align:middle; }
+.workspace-shell .workspace-body .analysis tbody :is(th,td) { height:56px; padding:8px 12px; font-size:14px; border-block-end:1px solid var(--border); vertical-align:middle; }
+
+
+.workspace-shell .workspace-body .analysis .record-list { border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:none; overflow:visible; }
+.workspace-shell .workspace-body .analysis .record-list-context { padding:12px 16px 4px; gap:8px; background:transparent; border:0; }
+.workspace-shell .workspace-body .analysis .record-list-context h2 { font-size:16px; font-weight:700; margin:0; }
+.workspace-shell .workspace-body .analysis .record-list-total { padding:2px 10px; border-radius:999px; background:var(--selected); color:var(--action); font-size:12.5px; font-weight:600; }
+.workspace-shell .workspace-body .analysis .record-list-context p { font-size:12.5px; color:var(--secondary); margin:0; }
+.workspace-shell .workspace-body .analysis .record-list-tools { padding:8px 16px 12px; border:0; background:transparent; }
+.workspace-shell .workspace-body .analysis .record-list-local-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.workspace-shell .workspace-body .analysis .record-list-search { flex:1 1 240px; max-inline-size:420px; }
+.workspace-shell .workspace-body .analysis .record-list-input { min-block-size:44px; height:44px; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.workspace-shell .workspace-body .analysis .record-list .record-list-input > input[type="search"] { min-block-size:42px; height:42px; border:0; font-size:14px; }
+.workspace-shell .workspace-body .analysis .record-list-filter-group { align-items:center; gap:8px; }
+.workspace-shell .workspace-body .analysis .record-list-filter > span { display:none; }
+.workspace-shell .workspace-body .analysis .record-list-filter select { min-block-size:44px; height:44px; }
+.workspace-shell .workspace-body .analysis .record-list-columns { min-height:40px; padding:0 16px; align-items:center; background:var(--canvas); border-block:1px solid var(--border); color:var(--secondary); font-size:12.5px; font-weight:600; }
+.workspace-shell .workspace-body .analysis .record-row { min-height:60px; padding:8px 16px; gap:4px 16px; align-items:center; }
+.workspace-shell .workspace-body .analysis .record-row h3 { font-size:14px; font-weight:650; line-height:1.6; margin:0; }
+.workspace-shell .workspace-body .analysis .record-row h3 a { min-block-size:0; padding:0; }
+.workspace-shell .workspace-body .analysis .record-row-description { font-size:12.5px; color:var(--secondary); line-height:1.6; margin-block-start:2px; }
+.workspace-shell .workspace-body .analysis .record-row-details { display:flex; flex-wrap:wrap; gap:4px 16px; align-items:center; margin:0; }
+.workspace-shell .workspace-body .analysis .record-row-details > div { display:flex; align-items:baseline; gap:6px; }
+.workspace-shell .workspace-body .analysis .record-row-details dt { font-size:12.5px; color:var(--secondary); line-height:1.6; }
+.workspace-shell .workspace-body .analysis .record-row-details dd { font-size:14px; font-weight:550; line-height:1.6; margin:0; }
+.workspace-shell .workspace-body .analysis .record-row-status { gap:4px; font-size:12.5px; }
+.workspace-shell .workspace-body .analysis .record-status { min-block-size:26px; padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:600; line-height:1.6; }
+.workspace-shell .workspace-body .analysis .record-row-actions { gap:8px; align-items:center; justify-content:flex-end; }
+.workspace-shell .workspace-body .analysis .record-row-actions :is(a,button,.record-open) { min-block-size:40px; height:40px; padding:0 14px; border-radius:10px; font-size:14px; font-weight:600; }
+.workspace-shell .workspace-body .analysis .record-list-empty { display:grid; justify-items:center; text-align:center; gap:8px; padding:32px 16px; }
+.workspace-shell .workspace-body .analysis .record-list-empty-icon { display:grid; inline-size:36px; block-size:36px; border-radius:10px; background:var(--selected); color:var(--action); }
+.workspace-shell .workspace-body .analysis .record-list-empty h3 { font-size:16px; font-weight:700; margin:0; }
+.workspace-shell .workspace-body .analysis .record-list-empty p { font-size:12.5px; color:var(--secondary); margin:0; }
+.workspace-shell .workspace-body .analysis .record-list-footer { padding:12px 16px; }
+@media (max-width:700px) {
+ .workspace-shell .workspace-body .analysis .record-list { border:0; background:transparent; border-radius:0; }
+ .workspace-shell .workspace-body .analysis .record-list-context { padding:14px 14px 4px; background:var(--surface); border:1px solid var(--border); border-block-end:0; border-radius:16px 16px 0 0; }
+ .workspace-shell .workspace-body .analysis .record-list:not(:has(.record-list-tools)) .record-list-context { border-block-end:1px solid var(--border); border-radius:16px; padding-block-end:14px; }
+ .workspace-shell .workspace-body .analysis .record-list-tools { padding:8px 14px 14px; background:var(--surface); border:1px solid var(--border); border-block-start:0; border-radius:0 0 16px 16px; margin-block-end:8px; }
+ .workspace-shell .workspace-body .analysis .record-list-search { max-inline-size:none; flex-basis:100%; }
+ .workspace-shell .workspace-body .analysis .record-list-columns { display:none; }
+ .workspace-shell .workspace-body .analysis .record-list-items { display:grid; gap:8px; }
+ .workspace-shell .workspace-body .analysis .record-list-item { background:var(--surface); border:1px solid var(--border); border-radius:16px; }
+ .workspace-shell .workspace-body .analysis .record-list-item + .record-list-item { border-block-start:1px solid var(--border); }
+ .workspace-shell .workspace-body .analysis .record-row { grid-template-columns:minmax(0,1fr); grid-template-areas:"identity" "details" "status" "actions"; padding:14px; gap:8px; min-height:0; }
+ .workspace-shell .workspace-body .analysis .record-list[data-layout="details"] .record-row { grid-template-areas:"identity" "details" "actions"; }
+ .workspace-shell .workspace-body .analysis .record-list[data-layout="simple"] .record-row { grid-template-areas:"identity" "actions"; }
+ .workspace-shell .workspace-body .analysis .record-list[data-layout="readonly"] .record-row { grid-template-areas:"identity" "details" "status"; }
+ .workspace-shell .workspace-body .analysis .record-list[data-layout="metadata"] .record-row { grid-template-areas:"identity" "details"; }
+ .workspace-shell .workspace-body .analysis .record-row-status { align-items:flex-start; flex-direction:row; flex-wrap:wrap; }
+ .workspace-shell .workspace-body .analysis .record-row-actions { justify-content:stretch; padding-block-start:12px; border-block-start:1px solid var(--border); }
+ .workspace-shell .workspace-body .analysis .record-row-actions :is(a,button,.record-open) { flex:1 1 auto; min-block-size:44px; height:44px; }
+ .workspace-shell .workspace-body .analysis .record-list-empty { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:32px 16px; }
+ .workspace-shell .workspace-body .analysis .record-list-footer { padding:12px 0 0; }
+}
+
+.workspace-shell .workspace-body .analysis { gap:16px; }
+.workspace-shell .workspace-body .analysis .analysis-related { display:flex; flex-wrap:wrap; gap:8px; }
+.workspace-shell .workspace-body .analysis .analysis-related a { min-block-size:40px; height:40px; padding-inline:14px; border-radius:10px; font-size:14px; font-weight:600; color:var(--action); text-decoration:none; }
+.workspace-shell .workspace-body .analysis .analysis-overview { background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+.workspace-shell .workspace-body .analysis .analysis-overview > div { padding:14px 16px; }
+.workspace-shell .workspace-body .analysis .analysis dt { font-size:12.5px; color:var(--secondary); }
+.workspace-shell .workspace-body .analysis .analysis-overview dd { font-size:24px; font-weight:700; color:var(--action); margin-block-start:4px; }
+.workspace-shell .workspace-body .analysis .analysis-toolbar { gap:12px; align-items:center; }
+.workspace-shell .workspace-body .analysis .analysis-toolbar form { gap:8px; align-items:center; }
+.workspace-shell .workspace-body .analysis .analysis-toolbar :is(select,button) { min-height:44px; height:44px; }
+.workspace-shell .workspace-body .analysis .analysis-toolbar p { font-size:12.5px; color:var(--secondary); margin:0; }
+.workspace-shell .workspace-body .analysis .analysis-method { padding:16px; border:1px solid var(--border); border-radius:16px; background:var(--info); font-size:14px; line-height:1.8; }
+.workspace-shell .workspace-body .analysis .analysis-method h2 { margin-block-end:8px; }
+.workspace-shell .workspace-body .analysis .analysis-empty { padding:32px 16px; text-align:center; font-size:14px; color:var(--secondary); background:var(--surface); border:1px solid var(--border); border-radius:16px; }
+.workspace-shell .workspace-body .analysis .analysis-questions { gap:0; background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+.workspace-shell .workspace-body .analysis .analysis-question { padding:16px; border-block-end:1px solid var(--border); }
+.workspace-shell .workspace-body .analysis .analysis-questions li:last-child .analysis-question { border-block-end:0; }
+.workspace-shell .workspace-body .analysis .analysis-question header { gap:12px; }
+.workspace-shell .workspace-body .analysis .analysis-question h2 { font-size:15px; font-weight:650; line-height:1.8; margin:0; }
+.workspace-shell .workspace-body .analysis .analysis-meta { font-size:12.5px; color:var(--secondary); margin-block-end:4px; }
+.workspace-shell .workspace-body .analysis .analysis-status { padding:2px 10px; border-radius:999px; background:var(--selected); color:var(--action); font-size:12.5px; font-weight:600; white-space:nowrap; }
+.workspace-shell .workspace-body .analysis .analysis-coverage { margin-block:12px; font-size:14px; }
+.workspace-shell .workspace-body .analysis .analysis-counts { gap:8px; margin-block:12px; }
+.workspace-shell .workspace-body .analysis .analysis-counts > div { padding:10px 12px; background:var(--canvas); border:1px solid var(--border); border-radius:10px; }
+.workspace-shell .workspace-body .analysis .analysis-counts dd { font-size:20px; font-weight:700; margin-block-start:2px; }
+.workspace-shell .workspace-body .analysis .analysis-outcomes { gap:8px 20px; font-size:14px; }
+.workspace-shell .workspace-body .analysis .analysis-rate { margin-block-start:12px; font-size:14px; }
+.workspace-shell .workspace-body .analysis .analysis-hint { font-size:12.5px; color:var(--secondary); margin-block-start:4px; }
+.workspace-shell .workspace-body .analysis .analysis .exam-list { gap:0; background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+.workspace-shell .workspace-body .analysis .analysis .exam-list article { min-height:60px; padding:8px 16px; gap:8px 16px; }
+.workspace-shell .workspace-body .analysis .analysis .exam-list h2 { font-size:14px; font-weight:650; margin:0; }
+.workspace-shell .workspace-body .analysis .analysis-score-distribution, .workspace-shell .workspace-body .analysis .analysis-reliability { padding-block:16px; }
+.workspace-shell .workspace-body .analysis .analysis-score-distribution h2, .workspace-shell .workspace-body .analysis .analysis-reliability h2 { font-size:16px; margin-block-end:8px; }
+.workspace-shell .workspace-body .analysis .analysis-score-summary { gap:8px; margin-block:16px; }
+.workspace-shell .workspace-body .analysis .analysis-score-summary > div { padding:10px 12px; background:var(--canvas); border:1px solid var(--border); border-radius:10px; }
+.workspace-shell .workspace-body .analysis .analysis-score-summary dd { font-size:20px; font-weight:700; }
+.workspace-shell .workspace-body .analysis .analysis-distribution-table { font-size:14px; margin-block:8px; }
+.workspace-shell .workspace-body .analysis .analysis-distribution-table caption { font-size:12.5px; color:var(--secondary); padding-block-end:8px; }
+.workspace-shell .workspace-body .analysis .analysis-distribution-table thead th { height:40px; padding:8px 12px; background:var(--canvas); }
+.workspace-shell .workspace-body .analysis .analysis-distribution-table tbody :is(th,td) { height:56px; padding:8px 12px; }
+.workspace-shell .workspace-body .analysis .analysis-bar { block-size:6px; border-radius:999px; }
+.workspace-shell .workspace-body .analysis .analysis-rubric { margin-block-start:20px; }
+.workspace-shell .workspace-body .analysis .analysis-rubric-empty, .workspace-shell .workspace-body .analysis .analysis-statistic-note { padding:12px 16px; border-radius:10px; font-size:14px; }
+.workspace-shell .workspace-body .analysis .analysis-criteria li { padding-block:16px; }
+.workspace-shell .workspace-body .analysis .analysis-criteria-counts { gap:8px; margin-block:12px; }
+.workspace-shell .workspace-body .analysis .analysis-criteria-counts dd { font-size:20px; font-weight:700; }
+.workspace-shell .workspace-body .analysis .analysis-statistic-method summary { min-block-size:44px; padding-block:10px; font-size:14px; font-weight:600; color:var(--action); }
+@media (max-width:700px) {
+ .workspace-shell .workspace-body .analysis .analysis-overview > div { padding:14px; }
+ .workspace-shell .workspace-body .analysis .analysis-toolbar form { inline-size:100%; }
+ .workspace-shell .workspace-body .analysis .analysis-toolbar select { flex:1; min-inline-size:0; }
+ .workspace-shell .workspace-body .analysis .analysis-question { padding:14px; }
+ .workspace-shell .workspace-body .analysis .analysis-questions { border:0; background:transparent; overflow:visible; display:grid; gap:8px; }
+ .workspace-shell .workspace-body .analysis .analysis-questions > li { background:var(--surface); border:1px solid var(--border); border-radius:16px; }
+ .workspace-shell .workspace-body .analysis .analysis-question { border-block-end:0; }
+}
+}
+
+/* ===== Visual analysis layer (screen): KPI cards, donut/bar charts,
+   difficulty heatmap, group bars, ranking podium. Brand palette only:
+   purple #712272 / magenta #90278e / yellow #fff100 / paper #f8f6f0 /
+   ink #241938 / blue #155c98 / lavender #efe9fa. ===== */
+@media screen {
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) {
+  --av-purple: #712272; --av-magenta: #90278e; --av-blue: #155c98;
+  --av-yellow: #fff100; --av-lav: #efe9fa; --av-paper: #f8f6f0;
+  --av-ink: #241938; --av-border: #e5dfeb; --av-muted: #655d70;
+  gap: 14px; min-inline-size: 0;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-visually-hidden {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* --- cards & headings --- */
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-card {
+  background: #fff; border: 1px solid var(--av-border); border-radius: 18px;
+  padding: 18px; min-inline-size: 0;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px 14px; flex-wrap: wrap; margin-block-end: 14px;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-card-head h2 {
+  font-size: 17px; font-weight: 800; color: var(--av-ink); margin: 0; line-height: 1.6;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-card-head h2 small {
+  font-size: 12.5px; font-weight: 600; color: var(--av-muted);
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-block-size: 28px;
+  padding: 2px 12px; border-radius: 999px; background: var(--av-lav);
+  color: var(--av-purple); font-size: 12.5px; font-weight: 700; white-space: nowrap;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-chip-easy { background: #e3eef7; color: var(--av-blue); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-chip-medium { background: #f6e3f5; color: var(--av-magenta); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-chip-hard { background: var(--av-purple); color: #fff; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-chip-none { background: var(--av-paper); color: var(--av-muted); border: 1px dashed var(--av-border); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-chip-best { background: var(--av-yellow); color: var(--av-ink); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-note {
+  font-size: 12.5px; color: var(--av-muted); line-height: 1.8; margin: 10px 0 0;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-alert {
+  padding: 12px 16px; border-radius: 12px; background: #fffbe0;
+  border: 1px solid #e8dd8a; color: var(--av-ink); font-size: 14px; line-height: 1.8; margin: 0;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-empty-inline {
+  padding: 14px 16px; border-radius: 12px; background: var(--av-lav);
+  color: var(--av-purple); font-size: 14px; line-height: 1.8; margin: 0;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-empty {
+  display: grid; justify-items: center; text-align: center; gap: 8px; padding: 26px 18px;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-empty h2 { font-size: 16px; font-weight: 800; margin: 0; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-empty p { font-size: 13.5px; color: var(--av-muted); margin: 0; max-inline-size: 52ch; line-height: 1.9; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-empty-meter { inline-size: min(320px, 100%); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-btn-link {
+  display: inline-flex; align-items: center; justify-content: center; block-size: 44px;
+  padding-inline: 18px; border-radius: 10px; background: var(--av-purple); color: #fff;
+  font-size: 14px; font-weight: 700; text-decoration: none;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-details {
+  border: 1px solid var(--av-border); border-radius: 14px; background: #fff; padding: 0 16px;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-card .av-details { border: 0; padding: 0; margin-block-start: 14px; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-details > summary {
+  display: flex; align-items: center; min-block-size: 44px; cursor: pointer;
+  font-size: 13.5px; font-weight: 700; color: var(--av-purple); list-style: none;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-details > summary::after {
+  content: "▾"; margin-inline-start: auto; font-size: 14px; transition: transform .2s;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-details[open] > summary::after { transform: rotate(180deg); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-details > div {
+  padding-block-end: 14px; font-size: 13.5px; line-height: 1.9; color: var(--av-ink); max-inline-size: 78ch;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-details p { margin: 0 0 8px; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-details ul { margin: 0 0 8px; padding-inline-start: 20px; list-style: disc; }
+
+/* --- sticky toolbar: tabs + key version --- */
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-toolbar {
+  position: sticky; top: 8px; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px 14px; flex-wrap: wrap;
+  padding: 8px; border-radius: 16px; background: rgba(255,255,255,.94);
+  border: 1px solid var(--av-border); backdrop-filter: blur(6px);
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-tabs {
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-tab {
+  display: inline-flex; align-items: center; justify-content: center; block-size: 44px;
+  padding-inline: 16px; border-radius: 10px; font-size: 14px; font-weight: 700;
+  color: var(--av-purple); text-decoration: none; background: var(--av-lav);
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) a.av-tab:hover { background: #e2d5f4; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-tab.is-current {
+  background: var(--av-purple); color: #fff; box-shadow: inset 0 -3px 0 var(--av-yellow);
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-keyform {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-keyform label {
+  font-size: 12.5px; font-weight: 700; color: var(--av-muted);
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-keyform select {
+  block-size: 44px; min-block-size: 44px; padding-inline: 12px; border-radius: 10px;
+  border: 1px solid var(--av-border); background: #fff; font-size: 14px; font-weight: 600;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-keyform button {
+  block-size: 44px; min-block-size: 44px; padding-inline: 20px; border-radius: 10px;
+  border: 0; background: var(--av-magenta); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+
+/* --- KPI cards --- */
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpis {
+  display: grid; grid-template-columns: minmax(250px, 1.5fr) repeat(4, minmax(0, 1fr)); gap: 10px;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpis-4 {
+  grid-template-columns: minmax(250px, 1.5fr) repeat(3, minmax(0, 1fr));
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi {
+  display: grid; align-content: center; gap: 2px; padding: 14px 16px;
+  background: #fff; border: 1px solid var(--av-border); border-radius: 16px; min-inline-size: 0;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi > span {
+  font-size: 12.5px; font-weight: 600; color: var(--av-muted);
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi > strong {
+  font-size: 30px; font-weight: 800; line-height: 1.25; color: var(--av-purple);
+  font-variant-numeric: tabular-nums;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi > small { font-size: 12px; color: var(--av-muted); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi-best { background: var(--av-yellow); border-color: #e8dd8a; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi-best > strong { color: var(--av-ink); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi-best > span { color: var(--av-ink); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi-hero {
+  display: flex; align-items: center; gap: 16px;
+  background: linear-gradient(135deg, var(--av-purple), var(--av-magenta));
+  border-color: var(--av-purple); color: #fff;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi-hero-text { display: grid; gap: 2px; min-inline-size: 0; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi-hero-text strong {
+  font-size: 30px; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi-hero-text strong small { font-size: 15px; font-weight: 600; opacity: .85; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi-hero-text span { font-size: 13.5px; font-weight: 600; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi-hero-text small { font-size: 12px; opacity: .85; line-height: 1.7; }
+
+/* --- donut --- */
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-donut { position: relative; flex: none; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-donut svg {
+  inline-size: 100%; block-size: 100%; transform: rotate(-90deg);
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-donut circle {
+  fill: none; stroke-width: 11; stroke-linecap: round;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-donut-track { stroke: var(--av-lav); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi-hero .av-donut-track { stroke: rgba(255,255,255,.28); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-tone-purple { stroke: var(--av-purple); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-tone-magenta { stroke: var(--av-magenta); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-tone-blue { stroke: var(--av-blue); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-tone-yellow { stroke: var(--av-yellow); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-donut-centre {
+  position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 0;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-donut-centre strong {
+  font-size: 21px; font-weight: 800; line-height: 1.3; color: var(--av-ink); font-variant-numeric: tabular-nums;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi-hero .av-donut-centre strong { color: #fff; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-donut-centre small {
+  font-size: 11px; font-weight: 600; color: var(--av-muted); line-height: 1.5;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi-hero .av-donut-centre small { color: rgba(255,255,255,.88); }
+
+/* --- mini KPIs / meters / stacked bars --- */
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-mini-kpis {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-mini-kpis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-mini-kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-mini-kpis > div {
+  padding: 10px 12px; border-radius: 12px; background: var(--av-paper);
+  border: 1px solid var(--av-border); display: grid; gap: 1px; align-content: center;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-mini-kpis dt { font-size: 12px; font-weight: 600; color: var(--av-muted); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-mini-kpis dd {
+  margin: 0; font-size: 20px; font-weight: 800; color: var(--av-ink); font-variant-numeric: tabular-nums; line-height: 1.35;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-meter {
+  display: block; block-size: 10px; border-radius: 999px; background: var(--av-lav); overflow: hidden;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-meter > span {
+  display: block; block-size: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--av-magenta), var(--av-purple));
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-stackwrap { display: grid; gap: 8px; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-stack {
+  display: flex; block-size: 18px; border-radius: 999px; overflow: hidden; background: var(--av-lav);
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-stack-seg { display: block; block-size: 100%; min-inline-size: 3px; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-seg-full { background: var(--av-purple); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-seg-partial { background: var(--av-yellow); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-seg-zero { background: var(--av-blue); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-seg-none { background: var(--av-lav); }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-legend {
+  display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none;
+  font-size: 12.5px; color: var(--av-muted);
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-legend b { color: var(--av-ink); font-variant-numeric: tabular-nums; }
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-dot {
+  inline-size: 10px; block-size: 10px; border-radius: 3px; display: inline-block;
+  border: 1px solid rgba(36,25,56,.18);
+}
+}
+
+@media screen {
+/* --- list hero --- */
+.workspace-shell .workspace-body .analysis .av-hero {
+  display: flex; align-items: center; gap: 14px 22px; flex-wrap: wrap;
+  padding: 16px 18px; border-radius: 18px; color: #fff;
+  background: linear-gradient(120deg, var(--av-purple), var(--av-magenta) 70%, var(--av-blue));
+}
+.workspace-shell .workspace-body .analysis .av-hero-kpi { display: grid; gap: 0; text-align: center; padding-inline-end: 20px; border-inline-end: 1px solid rgba(255,255,255,.35); }
+.workspace-shell .workspace-body .analysis .av-hero-kpi strong { font-size: 40px; font-weight: 800; line-height: 1.2; color: var(--av-yellow); font-variant-numeric: tabular-nums; }
+.workspace-shell .workspace-body .analysis .av-hero-kpi span { font-size: 12.5px; font-weight: 600; }
+.workspace-shell .workspace-body .analysis .av-hero-guide {
+  display: flex; gap: 10px; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; flex: 1; min-inline-size: 240px;
+}
+.workspace-shell .workspace-body .analysis .av-hero-guide li {
+  display: grid; gap: 1px; padding: 10px 14px; border-radius: 12px;
+  background: rgba(255,255,255,.14); min-inline-size: 140px; flex: 1;
+}
+.workspace-shell .workspace-body .analysis .av-hero-guide b { font-size: 14px; }
+.workspace-shell .workspace-body .analysis .av-hero-guide span { font-size: 12px; opacity: .9; line-height: 1.7; }
+.workspace-shell .workspace-body .analysis .av-hero-link {
+  display: inline-flex; align-items: center; gap: 8px; block-size: 44px; padding-inline: 16px;
+  border-radius: 10px; background: var(--av-yellow); color: var(--av-ink);
+  font-size: 13.5px; font-weight: 800; text-decoration: none;
+}
+.workspace-shell .workspace-body .analysis .av-row-link {
+  display: inline-flex; align-items: center; justify-content: center; block-size: 40px; min-block-size: 40px;
+  padding-inline: 14px; border-radius: 10px; background: var(--av-lav); color: var(--av-purple);
+  font-size: 13.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.workspace-shell .workspace-body .analysis .av-row-link:hover { background: #e2d5f4; }
+
+/* --- heatmap --- */
+.workspace-shell .workspace-body .analysis .av-heat-summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-end: 14px;
+}
+.workspace-shell .workspace-body .analysis .av-heat-extreme {
+  display: inline-flex; align-items: center; min-block-size: 28px; padding: 2px 12px;
+  border-radius: 999px; border: 1px solid var(--av-border); background: var(--av-paper);
+  color: var(--av-ink); font-size: 12.5px; font-weight: 700; text-decoration: none;
+}
+.workspace-shell .workspace-body .analysis .av-heat-extreme:hover { border-color: var(--av-magenta); color: var(--av-purple); }
+.workspace-shell .workspace-body .analysis .av-heatmap {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 8px; margin: 0; padding: 0; list-style: none;
+}
+.workspace-shell .workspace-body .analysis .av-heat-cell {
+  position: relative; display: grid; place-content: center; text-align: center; gap: 0;
+  aspect-ratio: 1 / .82; border-radius: 14px; text-decoration: none;
+  border: 1px solid transparent; transition: transform .15s;
+}
+.workspace-shell .workspace-body .analysis .av-heat-cell:hover { transform: translateY(-2px); }
+.workspace-shell .workspace-body .analysis .av-heat-cell b { font-size: 19px; font-weight: 800; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.workspace-shell .workspace-body .analysis .av-heat-cell small { font-size: 12px; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.workspace-shell .workspace-body .analysis .av-heat-cell i {
+  position: absolute; top: 7px; inset-inline-end: 7px; inline-size: 9px; block-size: 9px;
+  border-radius: 50%; background: var(--av-yellow); border: 1.5px solid var(--av-ink);
+}
+.workspace-shell .workspace-body .analysis .av-heat-easy { background: #dbe9f5; color: var(--av-blue); border-color: #b9d2e8; }
+.workspace-shell .workspace-body .analysis .av-heat-medium { background: #f3d7f1; color: var(--av-magenta); border-color: #e3b3e0; }
+.workspace-shell .workspace-body .analysis .av-heat-hard { background: var(--av-purple); color: #fff; border-color: var(--av-purple); }
+.workspace-shell .workspace-body .analysis .av-heat-hard small { color: var(--av-yellow); }
+.workspace-shell .workspace-body .analysis .av-heat-none { background: var(--av-paper); color: var(--av-muted); border-color: var(--av-border); border-style: dashed; }
+
+/* --- two-column chart row --- */
+.workspace-shell .workspace-body .analysis .av-two-col {
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; align-items: start;
+}
+.workspace-shell .workspace-body .analysis .av-score-layout {
+  display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 18px; align-items: center;
+}
+.workspace-shell .workspace-body .analysis .av-score-side { display: grid; justify-items: center; gap: 12px; }
+.workspace-shell .workspace-body .analysis .av-score-side .av-mini-kpis { inline-size: 100%; }
+.workspace-shell .workspace-body .analysis .av-hist {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end;
+}
+.workspace-shell .workspace-body .analysis .av-hist-col { display: grid; justify-items: center; gap: 4px; min-inline-size: 0; }
+.workspace-shell .workspace-body .analysis .av-hist-count {
+  font-size: 15px; font-weight: 800; color: var(--av-ink); min-block-size: 22px; font-variant-numeric: tabular-nums;
+}
+.workspace-shell .workspace-body .analysis .av-hist-track {
+  display: flex; align-items: flex-end; inline-size: 100%; max-inline-size: 58px; block-size: 148px;
+  border-block-end: 2px solid var(--av-border);
+}
+.workspace-shell .workspace-body .analysis .av-hist-bar {
+  display: block; inline-size: 100%; border-radius: 8px 8px 0 0; min-block-size: 0;
+}
+.workspace-shell .workspace-body .analysis .av-hist-blue { background: var(--av-blue); opacity: .55; }
+.workspace-shell .workspace-body .analysis .av-hist-magenta { background: var(--av-magenta); opacity: .75; }
+.workspace-shell .workspace-body .analysis .av-hist-purple { background: var(--av-purple); }
+.workspace-shell .workspace-body .analysis .av-hist-yellow { background: var(--av-yellow); border: 1px solid #e0d060; border-block-end: 0; }
+.workspace-shell .workspace-body .analysis .av-hist-col.is-top .av-hist-bar { box-shadow: inset 0 5px 0 var(--av-yellow); }
+.workspace-shell .workspace-body .analysis .av-hist-label { font-size: 12px; font-weight: 700; color: var(--av-ink); white-space: nowrap; }
+.workspace-shell .workspace-body .analysis .av-hist-pct { font-size: 11.5px; color: var(--av-muted); font-variant-numeric: tabular-nums; }
+.workspace-shell .workspace-body .analysis .av-rel-layout { display: grid; justify-items: center; gap: 14px; }
+.workspace-shell .workspace-body .analysis .av-rel-layout .av-mini-kpis { inline-size: 100%; }
+
+/* --- question cards --- */
+.workspace-shell .workspace-body .analysis .av-questions {
+  display: grid; gap: 14px; margin: 0; padding: 0; list-style: none;
+}
+.workspace-shell .workspace-body .analysis .av-question-anchor { scroll-margin-block-start: 84px; }
+.workspace-shell .workspace-body .analysis .av-q-head {
+  display: flex; align-items: flex-start; gap: 14px; margin-block-end: 16px;
+}
+.workspace-shell .workspace-body .analysis .av-q-num {
+  flex: none; display: grid; place-content: center; inline-size: 48px; block-size: 48px;
+  border-radius: 14px; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums;
+  border: 1px solid transparent;
+}
+.workspace-shell .workspace-body .analysis .av-q-title { flex: 1; min-inline-size: 0; }
+.workspace-shell .workspace-body .analysis .av-q-title .av-meta {
+  font-size: 12.5px; font-weight: 600; color: var(--av-muted); margin: 0 0 2px;
+}
+.workspace-shell .workspace-body .analysis .av-q-title h2 {
+  font-size: 16px; font-weight: 700; line-height: 1.85; margin: 0;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.workspace-shell .workspace-body .analysis .av-q-main {
+  display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 18px; align-items: center;
+}
+.workspace-shell .workspace-body .analysis .av-q-score { display: grid; justify-items: center; gap: 4px; }
+.workspace-shell .workspace-body .analysis .av-q-stats { display: grid; gap: 12px; min-inline-size: 0; }
+.workspace-shell .workspace-body .analysis .av-coverage { display: grid; gap: 6px; font-size: 13px; color: var(--av-muted); }
+.workspace-shell .workspace-body .analysis .av-coverage b { color: var(--av-ink); font-variant-numeric: tabular-nums; }
+
+/* --- sub-sections inside question card --- */
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-sub {
+  margin-block-start: 16px; padding-block-start: 14px; border-block-start: 1px dashed var(--av-border);
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-sub > h3 {
+  font-size: 14.5px; font-weight: 800; color: var(--av-ink); margin: 0 0 10px; line-height: 1.7;
+}
+.workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-sub > h3 small {
+  font-size: 12px; font-weight: 600; color: var(--av-muted);
+}
+.workspace-shell .workspace-body .analysis .av-options { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.workspace-shell .workspace-body .analysis .av-options li {
+  display: grid; grid-template-columns: minmax(110px, 1.2fr) minmax(0, 2fr) 76px;
+  align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; background: var(--av-paper);
+}
+.workspace-shell .workspace-body .analysis .av-options li.is-top { background: var(--av-lav); outline: 1px solid #d8c8ef; }
+.workspace-shell .workspace-body .analysis .av-option-text {
+  font-size: 13.5px; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.workspace-shell .workspace-body .analysis .av-options li.is-top .av-option-text { font-weight: 700; color: var(--av-purple); }
+.workspace-shell .workspace-body .analysis .av-option-track {
+  display: block; block-size: 14px; border-radius: 999px; background: #fff;
+  border: 1px solid var(--av-border); overflow: hidden;
+}
+.workspace-shell .workspace-body .analysis .av-option-track > span {
+  display: block; block-size: 100%; border-radius: 999px; background: var(--av-blue); opacity: .65;
+}
+.workspace-shell .workspace-body .analysis .av-options li.is-top .av-option-track > span {
+  background: linear-gradient(90deg, var(--av-magenta), var(--av-purple)); opacity: 1;
+}
+.workspace-shell .workspace-body .analysis .av-option-num { display: grid; text-align: end; gap: 0; }
+.workspace-shell .workspace-body .analysis .av-option-num b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.workspace-shell .workspace-body .analysis .av-option-num small { font-size: 11.5px; color: var(--av-muted); font-variant-numeric: tabular-nums; }
+
+/* discrimination scale */
+.workspace-shell .workspace-body .analysis .av-disc-head {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-block-end: 10px;
+}
+.workspace-shell .workspace-body .analysis .av-disc-head h3 { font-size: 14.5px; font-weight: 800; margin: 0; }
+.workspace-shell .workspace-body .analysis .av-disc-value {
+  margin-inline-start: auto; font-size: 22px; font-weight: 800; color: var(--av-purple);
+  font-variant-numeric: tabular-nums; line-height: 1.3;
+}
+.workspace-shell .workspace-body .analysis .av-disc-scale {
+  position: relative; display: flex; block-size: 16px; border-radius: 999px; overflow: visible;
+}
+.workspace-shell .workspace-body .analysis .av-disc-zone { display: block; block-size: 100%; }
+.workspace-shell .workspace-body .analysis .av-disc-good { flex: 35; background: var(--av-purple); border-start-start-radius: 999px; border-end-start-radius: 999px; }
+.workspace-shell .workspace-body .analysis .av-disc-weak { flex: 15; background: #e8c9e7; }
+.workspace-shell .workspace-body .analysis .av-disc-neg { flex: 50; background: var(--av-blue); opacity: .45; border-start-end-radius: 999px; border-end-end-radius: 999px; }
+.workspace-shell .workspace-body .analysis .av-disc-marker {
+  position: absolute; top: 50%; inline-size: 14px; block-size: 14px; border-radius: 50%;
+  background: var(--av-yellow); border: 2.5px solid var(--av-ink); transform: translateY(-50%);
+}
+.workspace-shell .workspace-body .analysis .av-disc-labels {
+  display: flex; justify-content: space-between; font-size: 11.5px; color: var(--av-muted);
+  margin-block-start: 5px; font-variant-numeric: tabular-nums;
+}
+
+/* rubric criteria */
+.workspace-shell .workspace-body .analysis .av-criteria {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 10px; margin: 10px 0 0; padding: 0; list-style: none;
+}
+.workspace-shell .workspace-body .analysis .av-criterion {
+  display: grid; gap: 10px; align-content: start; padding: 14px;
+  border: 1px solid var(--av-border); border-radius: 14px; background: var(--av-paper);
+}
+.workspace-shell .workspace-body .analysis .av-criterion-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+}
+.workspace-shell .workspace-body .analysis .av-criterion-head :is(h4, h5) {
+  font-size: 14px; font-weight: 700; line-height: 1.8; margin: 0;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.workspace-shell .workspace-body .analysis .av-criterion-mean {
+  display: grid; text-align: end; flex: none; font-size: 22px; font-weight: 800;
+  color: var(--av-purple); line-height: 1.3; font-variant-numeric: tabular-nums;
+}
+.workspace-shell .workspace-body .analysis .av-criterion-mean small { font-size: 11.5px; font-weight: 600; color: var(--av-muted); }
+.workspace-shell .workspace-body .analysis .analysis-rubric-group { margin-block-start: 12px; }
+.workspace-shell .workspace-body .analysis .analysis-rubric-group > h4 { font-size: 14px; font-weight: 800; margin: 0 0 4px; }
+
+/* --- responsive --- */
+@media (max-width: 1020px) {
+  .workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi-hero { grid-column: 1 / -1; }
+  .workspace-shell .workspace-body .analysis .av-two-col { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-card { padding: 14px; border-radius: 16px; }
+  .workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-toolbar { top: 6px; padding: 6px; }
+  .workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-tabs { inline-size: 100%; }
+  .workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-tab { flex: 1; padding-inline: 6px; font-size: 13px; }
+  .workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-keyform { inline-size: 100%; }
+  .workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-keyform select { flex: 1; min-inline-size: 0; }
+  .workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-kpi > strong { font-size: 24px; }
+  .workspace-shell .workspace-body .analysis .av-hero-kpi { border-inline-end: 0; padding-inline-end: 0; }
+  .workspace-shell .workspace-body .analysis .av-hero-link { inline-size: 100%; justify-content: center; }
+  .workspace-shell .workspace-body .analysis .av-score-layout { grid-template-columns: 1fr; }
+  .workspace-shell .workspace-body .analysis .av-score-side { grid-template-columns: auto 1fr; justify-items: stretch; align-items: center; }
+  .workspace-shell .workspace-body .analysis .av-hist-track { block-size: 104px; }
+  .workspace-shell .workspace-body .analysis .av-heatmap { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
+  .workspace-shell .workspace-body .analysis .av-q-main { grid-template-columns: 1fr; }
+  .workspace-shell .workspace-body .analysis .av-q-score { grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 12px; }
+  .workspace-shell .workspace-body .analysis .av-mini-kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace-shell .workspace-body .analysis .av-options li { grid-template-columns: minmax(0, 1fr) 64px; }
+  .workspace-shell .workspace-body .analysis .av-option-track { grid-column: 1 / -1; order: 3; }
+  .workspace-shell .workspace-body .analysis .av-question-anchor { scroll-margin-block-start: 128px; }
+}
+}

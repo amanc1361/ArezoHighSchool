@@ -2,6 +2,8 @@ package httpapi
 
 import (
 	"arezo/internal/sitecontent"
+	"bytes"
+	"time"
 	"encoding/json"
 	"errors"
 	"io"
@@ -22,7 +24,7 @@ func SiteRoutes(base http.Handler, s sitecontent.Service) http.Handler {
 		w.Header().Set("Content-Type", mime)
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "public,max-age=31536000,immutable")
-		w.Write(data)
+		http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(data))
 	})
 	upload := func(w http.ResponseWriter, r *http.Request) {
 		c, e := r.Cookie(cookieName)
@@ -30,9 +32,9 @@ func SiteRoutes(base http.Handler, s sitecontent.Service) http.Handler {
 			problem(w, 403, "وارد حساب مجاز شوید.")
 			return
 		}
-		r.Body = http.MaxBytesReader(w, r.Body, 4<<20)
-		if e = r.ParseMultipartForm(4 << 20); e != nil {
-			problem(w, 422, "تصویر باید PNG یا JPEG و حداکثر ۳ مگابایت باشد.")
+		r.Body = http.MaxBytesReader(w, r.Body, 32<<20)
+		if e = r.ParseMultipartForm(32 << 20); e != nil {
+			problem(w, 422, "تصویر PNG یا JPEG تا ۳ مگابایت، یا ویدیو MP4/WebM تا ۳۰ مگابایت باشد.")
 			return
 		}
 		defer r.MultipartForm.RemoveAll()
@@ -42,7 +44,7 @@ func SiteRoutes(base http.Handler, s sitecontent.Service) http.Handler {
 			return
 		}
 		defer file.Close()
-		data, e := io.ReadAll(io.LimitReader(file, (3<<20)+1))
+		data, e := io.ReadAll(io.LimitReader(file, (30<<20)+1))
 		if e != nil {
 			problem(w, 422, "فایل خوانده نشد.")
 			return
@@ -51,7 +53,7 @@ func SiteRoutes(base http.Handler, s sitecontent.Service) http.Handler {
 		store.Center = r.PathValue("center")
 		path, e := store.Upload(r.Context(), c.Value, data)
 		if e != nil {
-			problem(w, 422, "تصویر یا دسترسی معتبر نیست.")
+			problem(w, 422, "فایل یا دسترسی معتبر نیست.")
 			return
 		}
 		output(w, 201, map[string]string{"url": path})

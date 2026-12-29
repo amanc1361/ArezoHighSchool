@@ -141,3 +141,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Area C professional compact redo */
+@media screen {
+  .work.work { display:grid; gap:12px; font-size:14px; color:var(--text); }
+  .work.work h2 { font-size:16px; font-weight:700; margin:0 0 8px; }
+  .work.work :is(button,input,select) { min-height:44px; font-size:14px; }
+  .work.work :is(input,select) { height:44px; border:1px solid var(--border); border-radius:10px; padding:0 12px; background:var(--surface); }
+  .work.work .loading { padding:16px; font-size:14px; color:var(--secondary); }
+  .work.work .history summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-size:14px; font-weight:700; }
+}

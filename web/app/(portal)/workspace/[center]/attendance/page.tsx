@@ -14,10 +14,10 @@ export default async function AttendancePage({
   if (!w?.grants.some((g) => ["attendance.view","attendance.manage","attendance.reopen","attendance.record"].includes(g)))
     return <p>اختیار مشاهدهٔ دفتر جلسات را ندارید.</p>;
   return (
-    <section>
+    <section className="attendance-list-page">
       <PageHeader
-        title="اجرای جلسات و حضور و غیاب"
-        description="دفتر جلسات قطعی، ثبت وضعیت هنرجویان و نهایی‌سازی با سابقهٔ اصلاح"
+        title="ثبت حضور"
+        description="جلسهٔ امروز را انتخاب کنید و حضور هنرجویان را ثبت کنید"
       />
       <SessionList center={center} />
     </section>

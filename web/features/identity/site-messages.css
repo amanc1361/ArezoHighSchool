@@ -1,1 +1,125 @@
-.site-message-inbox{display:grid;gap:16px}.site-message-inbox fieldset{display:flex;flex-wrap:wrap;gap:12px;align-items:end;border:0;padding:0}.site-message-inbox label{display:grid;gap:8px;flex:1 1 200px}.site-message-inbox button,.site-message-inbox input,.site-message-inbox select{min-height:44px}.site-message-item{padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);min-width:0}.site-message-item header,.site-message-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.site-message-item summary{min-height:44px;padding-block:10px;cursor:pointer}.site-message-item :is(p,small){overflow-wrap:anywhere}.site-message-body{white-space:pre-wrap;line-height:2}.site-message-item time{color:var(--secondary);font-size:.85rem}
+/* Site contact-message inbox: scoped only (no global control leakage). */
+@media screen {
+  .workspace-shell .workspace-body .site-message-inbox {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    font-size: var(--font-body);
+  }
+  .workspace-shell .site-message-inbox > form fieldset {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px auto auto;
+    gap: 12px;
+    align-items: end;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    min-width: 0;
+  }
+  .workspace-shell .site-message-inbox label {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    font-weight: 600;
+  }
+  .workspace-shell .site-message-inbox :is(input, select) {
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .workspace-shell .site-message-inbox button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: var(--control-radius);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .workspace-shell .site-message-inbox fieldset button[type="button"],
+  .workspace-shell .site-message-inbox .site-message-actions button {
+    background: var(--surface);
+    color: var(--action);
+    border: 1px solid var(--border);
+  }
+  .workspace-shell .site-message-inbox fieldset button[type="button"]:hover,
+  .workspace-shell .site-message-inbox .site-message-actions button:hover { background: var(--selected); }
+  .workspace-shell .site-message-inbox > p { margin: 0; color: var(--secondary); font-size: var(--font-meta); }
+  .workspace-shell .site-message-inbox .site-message-item {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: none;
+  }
+  .workspace-shell .site-message-item > header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .workspace-shell .site-message-item > header strong { font-size: var(--font-body); font-weight: 700; }
+  .workspace-shell .site-message-item > header span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--selected);
+    color: var(--action);
+    font-size: var(--font-meta);
+    font-weight: 700;
+  }
+  .workspace-shell .site-message-item time {
+    margin-inline-start: auto;
+    color: var(--secondary);
+    font-size: var(--font-meta);
+  }
+  .workspace-shell .site-message-item p { margin: 0; overflow-wrap: anywhere; }
+  .workspace-shell .site-message-item details { border-top: 1px solid var(--border); }
+  .workspace-shell .site-message-item summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .workspace-shell .site-message-item .site-message-body {
+    white-space: pre-wrap;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+  }
+  .workspace-shell .site-message-item small { font-size: var(--font-meta); color: var(--secondary); overflow-wrap: anywhere; }
+  .workspace-shell .site-message-item .site-message-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  @media (max-width: 750px) {
+    .workspace-shell .site-message-inbox > form fieldset {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      padding: 16px;
+    }
+    .workspace-shell .site-message-inbox > form label:first-child { grid-column: 1 / -1; }
+    .workspace-shell .site-message-inbox :is(input, select) { font-size: 16px; }
+    .workspace-shell .site-message-item { padding: 16px; }
+    .workspace-shell .site-message-item time { margin-inline-start: 0; }
+    .workspace-shell .site-message-item .site-message-actions button { flex: 1 1 0; }
+  }
+}

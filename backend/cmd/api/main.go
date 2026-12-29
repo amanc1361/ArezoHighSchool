@@ -4,23 +4,27 @@ import (
 	"arezo/internal/academy"
 	"arezo/internal/attempts"
 	"arezo/internal/attendance"
+	"arezo/internal/backup"
 	"arezo/internal/calendar"
 	"arezo/internal/classroom"
 	"arezo/internal/deletion"
 	"arezo/internal/education"
 	"arezo/internal/enrollment"
 	"arezo/internal/exams"
+	"arezo/internal/examschedule"
 	"arezo/internal/guardians"
 	"arezo/internal/httpapi"
 	"arezo/internal/identity"
 	"arezo/internal/marking"
 	"arezo/internal/mobile"
 	"arezo/internal/notifications"
+	"arezo/internal/onlineclass"
 	"arezo/internal/postgres"
 	"arezo/internal/questions"
 	"arezo/internal/questionword"
 	"arezo/internal/reports"
 	"arezo/internal/sessions"
+	"arezo/internal/sharedfiles"
 	"arezo/internal/sitecontent"
 	"arezo/internal/tasks"
 	"arezo/internal/timetable"
@@ -52,6 +56,10 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	push, err := notifications.PushFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
 	content := sitecontent.Service{DB: db}
 	if err = content.Initialize(context.Background()); err != nil {
 		log.Fatal(err)
@@ -62,7 +70,11 @@ func main() {
 	handler = httpapi.TuitionRoutes(handler, tuition.Store{DB: db})
 	handler = httpapi.AcademyRoutes(handler, academy.Store{DB: db})
 	handler = httpapi.TaskRoutes(handler, tasks.Store{DB: db})
-	handler = httpapi.NotificationRoutes(handler, notifications.Store{DB: db, Sender: sms})
+	handler = httpapi.ExamScheduleRoutes(handler, examschedule.Store{DB: db})
+	handler = httpapi.SharedFileRoutes(handler, sharedfiles.Store{DB: db})
+	handler = httpapi.BackupRoutes(handler, db, backup.FromEnv(db))
+	handler = httpapi.OnlineClassRoutes(handler, onlineclass.Store{DB: db})
+	handler = httpapi.NotificationRoutes(handler, notifications.Store{DB: db, Sender: sms, Push: push})
 	handler = httpapi.SiteRoutes(handler, content)
 	handler = httpapi.QuestionRoutes(handler, questions.Service{Repository: questionStore}, questionStore)
 	wordStore := questionword.Store{DB: db}

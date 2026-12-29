@@ -46,6 +46,37 @@ func NotificationRoutes(base http.Handler, s notifications.Store) http.Handler {
 		})
 	}
 	root := "/api/centers/{center}/notifications"
+	handle("GET "+root+"/push", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		v, e := s.PushStatus(r.Context(), h, r.PathValue("center"), r.URL.Query().Get("endpoint"))
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
+	handle("POST "+root+"/push", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var p notifications.PushSubscription
+		if !decodeRecord(w, r, &p) {
+			return notifications.Invalid
+		}
+		if e := s.SubscribePush(r.Context(), h, r.PathValue("center"), p, r.UserAgent()); e != nil {
+			return e
+		}
+		w.WriteHeader(204)
+		return nil
+	})
+	handle("DELETE "+root+"/push", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var p struct {
+			Endpoint string `json:"endpoint"`
+		}
+		if !decodeRecord(w, r, &p) {
+			return notifications.Invalid
+		}
+		if e := s.UnsubscribePush(r.Context(), h, r.PathValue("center"), p.Endpoint); e != nil {
+			return e
+		}
+		w.WriteHeader(204)
+		return nil
+	})
 	handle("GET "+root+"/rules", func(w http.ResponseWriter, r *http.Request, h []byte) error {
 		v, e := s.Rules(r.Context(), h, r.PathValue("center"))
 		if e == nil {
