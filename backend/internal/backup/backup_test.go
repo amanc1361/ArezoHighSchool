@@ -111,3 +111,35 @@ func TestFailureMessagesAndStatus(t *testing.T) {
 		t.Fatalf("missing tool status %+v", st)
 	}
 }
+
+func TestPgEnvParsesURI(t *testing.T) {
+	env, ok := pgEnv("postgres://arezo:s3cret@db:5432/arezo?sslmode=disable")
+	if !ok {
+		t.Fatal("URI not parsed")
+	}
+	joined := strings.Join(env, "\n")
+	for _, want := range []string{"PGHOST=db", "PGPORT=5432", "PGUSER=arezo", "PGPASSWORD=s3cret", "PGDATABASE=arezo", "PGSSLMODE=disable"} {
+		if !strings.Contains(joined, want) {
+			t.Fatalf("missing %s in %v", want, env)
+		}
+	}
+	if strings.Contains(joined, "PGDATABASE=postgres://") {
+		t.Fatal("URI leaked into PGDATABASE (libpq does not expand it there)")
+	}
+	env, ok = pgEnv("host=db user=arezo password='a b' dbname=arezo sslmode=disable")
+	if !ok || !strings.Contains(strings.Join(env, "\n"), "PGPASSWORD=a b") {
+		t.Fatalf("keyword DSN: %v %v", ok, env)
+	}
+}
+
+func TestToolFailureScrubsPassword(t *testing.T) {
+	svc := &Service{DatabaseURL: "postgres://arezo:s3cret@db/arezo?sslmode=disable"}
+	err := svc.toolFailure("pg_dump", []byte("pg_dump: error: connection to server at \"db\" failed: password s3cret rejected"), errors.New("exit status 1"))
+	var f *Failure
+	if !errors.As(err, &f) {
+		t.Fatal("not a Failure")
+	}
+	if strings.Contains(f.Msg, "s3cret") || !strings.Contains(f.Msg, "علت دقیق") {
+		t.Fatalf("message not scrubbed/detailed: %s", f.Msg)
+	}
+}

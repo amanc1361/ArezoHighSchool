@@ -21,6 +21,20 @@ const dayTime = (iso: string) => new Intl.DateTimeFormat("fa-IR", { day: "numeri
 const mb = (n: number) => n ? fa((n / 1048576).toFixed(n > 10485760 ? 0 : 1)) + " مگابایت" : "";
 const recLabel = (st: string) => st === "ready" ? "آمادهٔ دانلود" : st === "failed" ? "ناموفق" : st === "stopping" ? "در حال آماده‌سازی…" : "در حال ضبط";
 
+const I = ({ d }: { d: string }) => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>);
+const icons = {
+  mic: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5 11a7 7 0 0 0 14 0M12 18v3",
+  cam: "M3 8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM16 11l5-3v8l-5-3",
+  share: "M12 15V4m0 0L8 8m4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4",
+  hand: "M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5v-1a1.5 1.5 0 0 1 3 0V11m0-6a1.5 1.5 0 0 1 3 0v7m0-4a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.3L4 13.5c-.4-1 .8-2 1.7-1.3L8 14",
+  rec: "M12 12h.01M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Z",
+  low: "M4 18v-3m5 3V12m5 6V8m5 10V5",
+  leave: "M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3m7 14 5-5-5-5m5 5H9",
+  users: "M16 20v-1.5c0-2-1.8-3.5-4-3.5s-4 1.5-4 3.5V20m8-11a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+  chat: "M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z",
+};
+const initial = (name: string) => name.replace(/\s*\(.*\)$/, "").trim().charAt(0) || "؟";
+
 export function OnlineClass({ center, mock }: { center: string; mock?: boolean }) {
   const root = "/api/centers/" + encodeURIComponent(center) + "/online-class";
   const [data, setData] = useState<Data | null>(null);
@@ -57,7 +71,8 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
       setData({ enabled: true, recordingEnabled: true, canManage: true, role: "teacher", name: "رؤیا احمدی", sessions: [], settings: { enabled: true, recordingEnabled: true, url: "wss://live.example.ir", apiKey: "arezo", hasSecret: true, ready: true } });
       setJoin({ url: "", token: "", room: "mock", title: "ریاضی دهم", teacher: true, sessionId: "mock", recordingEnabled: true, canRecord: true });
       setRecordings([{ id: "mock1", title: "ریاضی دهم", classTitle: "دهم الف", status: "ready", size: 48234496, durationSeconds: 2700, startedAt: new Date().toISOString(), canDelete: true }]);
-      setConnected(true); setMic(true); setCam(true);
+      setConnected(true); setMic(true); setCam(true); setLow(true);
+      setRec({ id: "mockrec", title: "ریاضی دهم", classTitle: "دهم الف", status: "recording", size: 0, durationSeconds: 0, startedAt: new Date().toISOString(), canDelete: false });
       setPeople(["رؤیا احمدی (دبیر)", "سارا امینی", "مریم کریمی", "زهرا محمدی"]);
       setHands(["سارا امینی"]);
       setForm({ enabled: true, recordingEnabled: true, url: "wss://live.example.ir", apiKey: "arezo", apiSecret: "" });
@@ -192,7 +207,7 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
 
   return (
     <section className="oc">
-      <header className="oc-head">
+      <header className={"oc-head" + (join ? " in-room" : "")}>
         <div>
           <h1>کلاس آنلاین</h1>
           <p>{data?.enabled ? "کلاس زنده با صدا، تصویر و اشتراک صفحه؛ با اینترنت ضعیف حالت کم‌مصرف را روشن کنید." : "این بخش فعلاً غیرفعال است و کاربران آن را نمی‌بینند. فقط مدیر اصلی می‌تواند فعالش کند."}</p>
@@ -205,31 +220,39 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
       {join ? (
         <div className="oc-room">
           <div className="oc-stage-wrap">
+            <div className="oc-roombar">
+              <div className="oc-roomtitle"><span className={"oc-live-dot" + (connected ? " on" : "")} /><div><strong>{join.title}</strong><small>{connected ? "کلاس در حال برگزاری است" : "در حال اتصال…"}</small></div></div>
+              <div className="oc-roommeta">
+                {rec && <span className="oc-rec-pill"><span className="oc-rec-dot" /> در حال ضبط</span>}
+                {low && <span className="oc-low-pill">حالت کم‌مصرف</span>}
+                <span className="oc-count-pill"><I d={icons.users} /> {fa(people.length)} نفر</span>
+              </div>
+            </div>
             <div className="oc-stage" ref={stageRef}>
-              {mock && <figure className="oc-tile main"><div className="oc-avatar">ر</div><figcaption>رؤیا احمدی · در حال ارائه</figcaption></figure>}
-              {mock && <figure className="oc-tile"><div className="oc-avatar alt">س</div><figcaption>سارا امینی</figcaption></figure>}
+              {mock && <figure className="oc-tile main"><div className="oc-avatar">ر</div><figcaption><span className="oc-tile-name">رؤیا احمدی</span><span className="oc-tile-role">دبیر · در حال ارائه</span></figcaption></figure>}
+              {mock && <figure className="oc-tile"><div className="oc-avatar alt">س</div><figcaption><span className="oc-tile-name">سارا امینی</span><span className="oc-tile-hand">✋ دست بلند کرده</span></figcaption></figure>}
+              {mock && <figure className="oc-tile"><div className="oc-avatar alt2">م</div><figcaption><span className="oc-tile-name">مریم کریمی</span></figcaption></figure>}
+              {mock && <figure className="oc-tile"><div className="oc-avatar alt3">ز</div><figcaption><span className="oc-tile-name">زهرا محمدی</span></figcaption></figure>}
             </div>
             <div className="oc-bar">
-              <button type="button" className={mic ? "on" : ""} onClick={() => toggle("mic")}>{mic ? "میکروفون روشن" : "میکروفون خاموش"}</button>
-              <button type="button" className={cam ? "on" : ""} onClick={() => toggle("cam")}>{cam ? "دوربین روشن" : "دوربین خاموش"}</button>
-              {join.teacher && <button type="button" className={sharing ? "on" : ""} onClick={() => toggle("share")}>اشتراک صفحه</button>}
-              {!join.teacher && <button type="button" className={hand ? "on" : ""} onClick={toggleHand}>✋ دست بلند کردن</button>}
+              <button type="button" className={"oc-ctl" + (mic ? " on" : " off")} aria-pressed={mic} onClick={() => toggle("mic")}><I d={icons.mic} /><span>{mic ? "میکروفون" : "بی‌صدا"}</span></button>
+              <button type="button" className={"oc-ctl" + (cam ? " on" : " off")} aria-pressed={cam} onClick={() => toggle("cam")}><I d={icons.cam} /><span>دوربین</span></button>
+              {join.teacher && <button type="button" className={"oc-ctl" + (sharing ? " on" : "")} aria-pressed={sharing} onClick={() => toggle("share")}><I d={icons.share} /><span>اشتراک صفحه</span></button>}
+              {!join.teacher && <button type="button" className={"oc-ctl" + (hand ? " on" : "")} aria-pressed={hand} onClick={toggleHand}><I d={icons.hand} /><span>دست بلند کردن</span></button>}
               {join.recordingEnabled && join.canRecord && (
-                <button type="button" className={"record" + (rec ? " on" : "")} disabled={recBusy} onClick={toggleRecording}>
-                  {rec ? "⏹ توقف ضبط" : "⏺ شروع ضبط"}
-                </button>
+                <button type="button" className={"oc-ctl record" + (rec ? " on" : "")} disabled={recBusy} onClick={toggleRecording}><I d={icons.rec} /><span>{rec ? "توقف ضبط" : "شروع ضبط"}</span></button>
               )}
-              <button type="button" className={low ? "on" : ""} onClick={() => setLow(!low)}>اینترنت ضعیف</button>
-              <button type="button" className="leave" onClick={leave}>خروج از کلاس</button>
+              <button type="button" className={"oc-ctl" + (low ? " on" : "")} aria-pressed={low} onClick={() => setLow(!low)}><I d={icons.low} /><span>اینترنت ضعیف</span></button>
+              <button type="button" className="oc-ctl leave" onClick={leave}><I d={icons.leave} /><span>خروج</span></button>
             </div>
-            <p className="oc-conn">{connected ? "متصل به «" + join.title + "»" : "در حال اتصال…"}{low ? " · حالت کم‌مصرف روشن است؛ کیفیت تصویر پایین و صدا در اولویت است." : ""}</p>
+            {low && <p className="oc-conn">حالت کم‌مصرف روشن است؛ کیفیت تصویر پایین آمده و صدا در اولویت است.</p>}
             {rec && <p className="oc-recording" role="status"><span className="oc-rec-dot" /> این کلاس در حال ضبط است{rec.status === "stopping" ? " و فایل در حال آماده‌سازی است" : ""}.</p>}
           </div>
           <aside className="oc-side">
-            <h2>حاضران ({fa(people.length)})</h2>
-            <ul className="oc-people">{people.map((p) => <li key={p}>{p}{hands.includes(p) ? " ✋" : ""}</li>)}</ul>
-            <h2>گفت‌وگو</h2>
-            <div className="oc-chat">{chat.map((m, i) => <p key={i} className={m.mine ? "mine" : ""}><strong>{m.from}:</strong> {m.text}</p>)}</div>
+            <h2><I d={icons.users} /> حاضران <span className="oc-side-count">{fa(people.length)}</span></h2>
+            <ul className="oc-people">{people.map((p) => <li key={p}><span className="oc-person-avatar">{initial(p)}</span><span className="oc-person-name">{p}</span>{hands.includes(p) && <span className="oc-hand-badge">✋ دست بلند کرده</span>}</li>)}</ul>
+            <h2><I d={icons.chat} /> گفت‌وگو</h2>
+            <div className="oc-chat">{chat.length ? chat.map((m, i) => <div key={i} className={"oc-msg" + (m.mine ? " mine" : "")}><strong>{m.from}</strong><p>{m.text}</p></div>) : <p className="oc-empty">هنوز پیامی نیست.</p>}</div>
             <form className="oc-send" onSubmit={sendChat}>
               <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="پیام بنویسید…" aria-label="پیام" />
               <button type="submit">ارسال</button>
@@ -275,11 +298,11 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
               <h2>تنظیمات مدیر اصلی</h2>
               <label className="oc-switch">
                 <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} />
-                کلاس آنلاین برای کاربران فعال و نمایش داده شود
+                <span><strong>فعال‌سازی کلاس آنلاین</strong><small>برای دبیر و دانش‌آموزها نمایش داده شود</small></span><span className="oc-toggle" aria-hidden="true" />
               </label>
               <label className="oc-switch">
                 <input type="checkbox" checked={form.recordingEnabled} onChange={(e) => setForm({ ...form, recordingEnabled: e.target.checked })} />
-                ضبط کلاس برای دبیر فعال باشد (فایل ضبط در «ضبط‌های کلاس» برای همان کلاس قابل دانلود است)
+                <span><strong>ضبط کلاس برای دبیر</strong><small>فایل ضبط در «ضبط‌های کلاس» برای همان کلاس قابل دانلود است</small></span><span className="oc-toggle" aria-hidden="true" />
               </label>
               <label>نشانی سرور LiveKit
                 <input dir="ltr" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="wss://live.arezoo-art-academy.ir" />

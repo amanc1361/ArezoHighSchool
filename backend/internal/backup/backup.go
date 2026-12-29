@@ -18,6 +18,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -162,6 +163,145 @@ func FromEnv(db *sql.DB) *Service {
 
 func (s *Service) ensureDir() error { return os.MkdirAll(s.Dir, 0o750) }
 
+// pgCommand builds a pg_dump/pg_restore invocation for s.DatabaseURL.
+//
+// The connection settings are passed as separate PG* environment variables.
+// Putting the whole URI in PGDATABASE does NOT work: libpq treats the value
+// of PGDATABASE as a plain database name and never expands a URI there
+// (unlike a --dbname argument), so pg_dump tried to connect to a database
+// literally named "postgres://..." on the default socket and failed.
+func (s *Service) pgCommand(ctx context.Context, bin string, args ...string) *exec.Cmd {
+	env, ok := pgEnv(s.DatabaseURL)
+	if strings.Contains(filepath.Base(bin), "pg_restore") {
+		// pg_restore refuses to run without an explicit -d/--dbname,
+		// even when PGDATABASE is set.
+		dbname := s.DatabaseURL
+		for _, kv := range env {
+			if strings.HasPrefix(kv, "PGDATABASE=") {
+				dbname = strings.TrimPrefix(kv, "PGDATABASE=")
+			}
+		}
+		if dbname != "" {
+			args = append([]string{"--dbname=" + dbname}, args...)
+		}
+	}
+	if !ok && s.DatabaseURL != "" && !strings.Contains(filepath.Base(bin), "pg_restore") {
+		// Unparseable here: let libpq expand it via --dbname instead.
+		args = append([]string{"--dbname=" + s.DatabaseURL}, args...)
+	}
+	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd.Env = env
+	return cmd
+}
+
+// pgEnv parses a postgres:// URI or keyword/value DSN into PG* variables.
+func pgEnv(databaseURL string) ([]string, bool) {
+	// Start from the process environment without stale PG* settings.
+	var env []string
+	for _, kv := range os.Environ() {
+		if !strings.HasPrefix(kv, "PG") {
+			env = append(env, kv)
+		}
+	}
+	env = append(env, "PGCONNECT_TIMEOUT=15")
+	set := func(key, value string) {
+		if value != "" {
+			env = append(env, key+"="+value)
+		}
+	}
+	if strings.Contains(databaseURL, "://") {
+		u, err := url.Parse(databaseURL)
+		if err != nil || u.Host == "" {
+			return env, false
+		}
+		set("PGHOST", u.Hostname())
+		set("PGPORT", u.Port())
+		if u.User != nil {
+			set("PGUSER", u.User.Username())
+			if pw, ok := u.User.Password(); ok {
+				set("PGPASSWORD", pw)
+			}
+		}
+		set("PGDATABASE", strings.TrimPrefix(u.Path, "/"))
+		q := u.Query()
+		set("PGSSLMODE", q.Get("sslmode"))
+		if q.Get("connect_timeout") != "" {
+			env = append(env, "PGCONNECT_TIMEOUT="+q.Get("connect_timeout"))
+		}
+		return env, true
+	}
+	// Keyword/value DSN, e.g. host=db user=arezo password=... dbname=arezo.
+	fields := map[string]string{}
+	rest := strings.TrimSpace(databaseURL)
+	for rest != "" {
+		eq := strings.Index(rest, "=")
+		if eq < 0 {
+			return env, false
+		}
+		key := strings.TrimSpace(rest[:eq])
+		rest = strings.TrimSpace(rest[eq+1:])
+		var value string
+		if strings.HasPrefix(rest, "'") {
+			end := 1
+			for end < len(rest) {
+				if rest[end] == '\\' {
+					end += 2
+					continue
+				}
+				if rest[end] == '\'' {
+					break
+				}
+				end++
+			}
+			if end >= len(rest) {
+				return env, false
+			}
+			value = strings.NewReplacer(`\'`, "'", `\\`, `\`).Replace(rest[1:end])
+			rest = strings.TrimSpace(rest[end+1:])
+		} else if i := strings.IndexAny(rest, " \t"); i >= 0 {
+			value, rest = rest[:i], strings.TrimSpace(rest[i:])
+		} else {
+			value, rest = rest, ""
+		}
+		fields[key] = value
+	}
+	if len(fields) == 0 {
+		return env, false
+	}
+	set("PGHOST", fields["host"])
+	set("PGPORT", fields["port"])
+	set("PGUSER", fields["user"])
+	set("PGPASSWORD", fields["password"])
+	set("PGDATABASE", fields["dbname"])
+	set("PGSSLMODE", fields["sslmode"])
+	return env, true
+}
+
+// toolFailure turns pg_dump/pg_restore output into a Persian message that
+// includes the exact cause (with any password/URL scrubbed) for the manager.
+func (s *Service) toolFailure(tool string, out []byte, err error) error {
+	detail := strings.TrimSpace(string(out))
+	if s.DatabaseURL != "" {
+		detail = strings.ReplaceAll(detail, s.DatabaseURL, "…")
+		if u, perr := url.Parse(s.DatabaseURL); perr == nil && u.User != nil {
+			if pw, ok := u.User.Password(); ok && pw != "" {
+				detail = strings.ReplaceAll(detail, pw, "…")
+			}
+		}
+	}
+	if len(detail) > 500 {
+		detail = detail[len(detail)-500:]
+	}
+	msg := "گرفتن خروجی از دیتابیس (pg_dump) ناموفق بود."
+	if tool == "pg_restore" {
+		msg = "بازیابی دیتابیس (pg_restore) ناموفق بود."
+	}
+	if detail != "" {
+		msg += " علت دقیق: " + detail
+	}
+	return fail(msg, fmt.Errorf("%s failed: %v: %s", tool, err, detail))
+}
+
 func (s *Service) lock() (func(), error) {
 	if !s.mu.TryLock() {
 		return nil, Busy
@@ -203,10 +343,9 @@ func (s *Service) createLocked(ctx context.Context, kind, by string) (Meta, erro
 	defer os.RemoveAll(tmp)
 
 	dumpPath := filepath.Join(tmp, "database.dump")
-	cmd := exec.CommandContext(ctx, s.DumpBin, "-Fc", "--no-owner", "--no-privileges", "-f", dumpPath)
-	cmd.Env = append(os.Environ(), "PGDATABASE="+s.DatabaseURL, "PGCONNECT_TIMEOUT=15")
+	cmd := s.pgCommand(ctx, s.DumpBin, "-Fc", "--no-owner", "--no-privileges", "-f", dumpPath)
 	if out, err := cmd.CombinedOutput(); err != nil {
-		return Meta{}, fail("گرفتن خروجی از دیتابیس (pg_dump) ناموفق بود؛ اتصال دیتابیس و نسخهٔ ابزار پشتیبان را بررسی کنید. جزئیات در لاگ api است.", fmt.Errorf("pg_dump failed: %v: %s", err, strings.TrimSpace(string(out))))
+		return Meta{}, s.toolFailure("pg_dump", out, err)
 	}
 	dumpInfo, err := os.Stat(dumpPath)
 	if err != nil || dumpInfo.Size() == 0 {
@@ -620,11 +759,10 @@ func (s *Service) Restore(ctx context.Context, name, by string) (Meta, error) {
 		// Free locks held by other connections; pools reconnect afterwards.
 		_, _ = s.DB.ExecContext(ctx, `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid()`)
 	}
-	cmd := exec.CommandContext(ctx, s.RestoreBin, "--clean", "--if-exists", "--no-owner", "--no-privileges",
+	cmd := s.pgCommand(ctx, s.RestoreBin, "--clean", "--if-exists", "--no-owner", "--no-privileges",
 		"--single-transaction", filepath.Join(tmp, "database.dump"))
-	cmd.Env = append(os.Environ(), "PGDATABASE="+s.DatabaseURL)
 	if out, err := cmd.CombinedOutput(); err != nil {
-		return safety, fail("بازیابی دیتابیس (pg_restore) ناموفق بود؛ جزئیات در لاگ api ثبت شد.", fmt.Errorf("pg_restore failed: %v: %s", err, strings.TrimSpace(string(out))))
+		return safety, s.toolFailure("pg_restore", out, err)
 	}
 	return safety, nil
 }
