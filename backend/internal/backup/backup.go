@@ -2,7 +2,9 @@
 // system backups: a PostgreSQL custom-format dump (pg_dump) plus every
 // uploaded file extracted from the database (shared educational files, site
 // media and profile avatars), packed into one .tar.gz archive with a
-// manifest and SHA-256 checksums. Uploaded files live in the database as
+// manifest and SHA-256 checksums, encrypted with chunked AES-256-GCM
+// (see crypto.go) under a key derived from SMS_MASTER_KEY. Old unencrypted
+// archives remain restorable, with a warning. Uploaded files live in the database as
 // bytea, so the dump alone already contains them; the extracted copies make
 // the archive usable even without restoring the database.
 package backup
@@ -11,6 +13,7 @@ import (
 	"archive/tar"
 	"compress/gzip"
 	"context"
+	"crypto/cipher"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
@@ -76,7 +79,10 @@ type Status struct {
 	Writable    bool   `json:"writable"`
 	DumpTool    bool   `json:"dumpTool"`
 	RestoreTool bool   `json:"restoreTool"`
-	Message     string `json:"message,omitempty"`
+	// Encryption reports whether SMS_MASTER_KEY is usable, so new backups
+	// can be encrypted (and encrypted ones restored).
+	Encryption bool   `json:"encryption"`
+	Message    string `json:"message,omitempty"`
 }
 
 func (s *Service) Status() Status {
@@ -93,13 +99,16 @@ func (s *Service) Status() Status {
 	st.DumpTool = derr == nil
 	_, rerr := exec.LookPath(s.RestoreBin)
 	st.RestoreTool = rerr == nil
-	st.Ready = st.Writable && st.DumpTool && st.RestoreTool
+	st.Encryption = s.encryptionReady()
+	st.Ready = st.Writable && st.DumpTool && st.RestoreTool && st.Encryption
 	if !st.Ready {
 		switch {
 		case !st.Writable:
 			st.Message = "پوشهٔ پشتیبان روی سرور قابل نوشتن نیست؛ والیوم backups و مجوز آن را بررسی کنید."
 		case !st.DumpTool || !st.RestoreTool:
 			st.Message = "ابزار pg_dump/pg_restore در ایمیج api نیست؛ ایمیج را دوباره بسازید."
+		case !st.Encryption:
+			st.Message = "کلید اصلی (SMS_MASTER_KEY) تنظیم نیست یا معتبر نیست؛ پشتیبان رمزنگاری‌شده ساخته نمی‌شود. همان کلید همیشگی را در .env نگه دارید؛ بدون آن پشتیبان‌های رمزنگاری‌شده قابل بازیابی نیستند."
 		}
 	}
 	return st
@@ -118,6 +127,10 @@ type Meta struct {
 	Files      int       `json:"filesCount"`
 	FilesSize  int64     `json:"filesSize"`
 	AppVersion string    `json:"appVersion,omitempty"`
+	// Encrypted is sniffed from the file itself, not trusted from metadata.
+	Encrypted bool `json:"encrypted"`
+	// Warning is set for old unencrypted backups (upload/restore).
+	Warning string `json:"warning,omitempty"`
 }
 
 type Settings struct {
@@ -133,7 +146,10 @@ type Service struct {
 	// DumpBin / RestoreBin allow tests to substitute fake tools.
 	DumpBin    string
 	RestoreBin string
-	mu         sync.Mutex
+	// masterKey is the raw SMS_MASTER_KEY (32 bytes); backup encryption
+	// derives its own key from it (crypto.go).
+	masterKey []byte
+	mu        sync.Mutex
 }
 
 func FromEnv(db *sql.DB) *Service {
@@ -158,7 +174,14 @@ func FromEnv(db *sql.DB) *Service {
 			}
 		}
 	}
-	return &Service{DB: db, DatabaseURL: os.Getenv("DATABASE_URL"), Dir: dir, DumpBin: dump, RestoreBin: restore}
+	svc := &Service{DB: db, DatabaseURL: os.Getenv("DATABASE_URL"), Dir: dir, DumpBin: dump, RestoreBin: restore}
+	// Same master key/env pattern as mobile and onlineclass. An absent or
+	// invalid key does not stop the service: Status/Create/Restore report
+	// it in Persian and no unencrypted backup is silently created.
+	if key, err := parseMasterKey(os.Getenv("SMS_MASTER_KEY")); err == nil {
+		svc.masterKey = key
+	}
+	return svc
 }
 
 func (s *Service) ensureDir() error { return os.MkdirAll(s.Dir, 0o750) }
@@ -336,6 +359,10 @@ func (s *Service) Create(ctx context.Context, kind, by string) (Meta, error) {
 }
 
 func (s *Service) createLocked(ctx context.Context, kind, by string) (Meta, error) {
+	gcm, err := s.backupAEAD()
+	if err != nil {
+		return Meta{}, err // never fall back to an unencrypted backup
+	}
 	tmp, err := os.MkdirTemp(s.Dir, ".tmp-")
 	if err != nil {
 		return Meta{}, err
@@ -359,7 +386,7 @@ func (s *Service) createLocked(ctx context.Context, kind, by string) (Meta, erro
 	}
 
 	now := time.Now().UTC()
-	meta := Meta{Kind: kind, CreatedAt: now, CreatedBy: by, Database: dumpInfo.Size(), Files: files, FilesSize: filesSize}
+	meta := Meta{Kind: kind, CreatedAt: now, CreatedBy: by, Database: dumpInfo.Size(), Files: files, FilesSize: filesSize, Encrypted: true}
 	meta.Name = "arezo-backup-" + now.Format("20060102-150405") + ".tar.gz"
 	for i := 1; ; i++ {
 		if _, err := os.Stat(filepath.Join(s.Dir, meta.Name)); os.IsNotExist(err) {
@@ -373,10 +400,12 @@ func (s *Service) createLocked(ctx context.Context, kind, by string) (Meta, erro
 		"database":   "database.dump (PostgreSQL custom format, restore with pg_restore)",
 		"files":      "files/ contains uploaded files extracted from the database; they are also inside database.dump",
 		"filesCount": files, "filesSize": filesSize,
+		"encrypted":  true,
+		"encryption": "AES-256-GCM chunked (Arezo backup format v1), key derived from SMS_MASTER_KEY; restore through the admin panel or arezo-backup CLI with the same master key",
 	}, "", "  ")
 
 	archivePath := filepath.Join(s.Dir, meta.Name+".partial")
-	if err := writeArchive(archivePath, tmp, manifest); err != nil {
+	if err := writeEncryptedArchive(archivePath, tmp, manifest, gcm); err != nil {
 		os.Remove(archivePath)
 		return Meta{}, err
 	}
@@ -422,6 +451,9 @@ func (s *Service) extractFiles(ctx context.Context, dir string) (int, int64, err
 				rows.Close()
 				return count, total, err
 			}
+			// A newline in a file name would corrupt SHA256SUMS and make
+			// the backup unrestorable; the dump keeps the real name.
+			name = strings.NewReplacer("\n", "_", "\r", "_").Replace(name)
 			clean := filepath.Clean("/" + name)
 			path := filepath.Join(dir, q.sub, clean)
 			if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
@@ -443,12 +475,35 @@ func (s *Service) extractFiles(ctx context.Context, dir string) (int, int64, err
 	return count, total, nil
 }
 
-func writeArchive(path, srcDir string, manifest []byte) error {
-	f, err := os.Create(path)
+// writeEncryptedArchive streams tar.gz -> AES-GCM -> file (0600), so the
+// plaintext archive never touches disk.
+func writeEncryptedArchive(path, srcDir string, manifest []byte, gcm cipher.AEAD) error {
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
 		return err
 	}
-	gz := gzip.NewWriter(f)
+	enc, err := newEncryptWriter(f, gcm, encChunkSize)
+	if err != nil {
+		f.Close()
+		return err
+	}
+	if err := writeArchive(enc, srcDir, manifest); err != nil {
+		f.Close()
+		return err
+	}
+	if err := enc.Close(); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		f.Close()
+		return err
+	}
+	return f.Close()
+}
+
+func writeArchive(out io.Writer, srcDir string, manifest []byte) error {
+	gz := gzip.NewWriter(out)
 	tw := tar.NewWriter(gz)
 	sums := map[string]string{}
 	add := func(name string, data []byte) error {
@@ -483,39 +538,36 @@ func writeArchive(path, srcDir string, manifest []byte) error {
 		return err
 	}
 	if err := add("manifest.json", manifest); err != nil {
-		f.Close()
 		return err
 	}
 	if err := addFile("database.dump", filepath.Join(srcDir, "database.dump")); err != nil {
-		f.Close()
 		return err
 	}
 	filesRoot := filepath.Join(srcDir, "files")
-	_ = filepath.Walk(filesRoot, func(p string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() {
+	if _, err := os.Stat(filesRoot); err == nil {
+		err = filepath.Walk(filesRoot, func(p string, info os.FileInfo, err error) error {
+			if err != nil || info.IsDir() {
+				return err
+			}
+			rel, _ := filepath.Rel(srcDir, p)
+			return addFile(filepath.ToSlash(rel), p)
+		})
+		if err != nil {
 			return err
 		}
-		rel, _ := filepath.Rel(srcDir, p)
-		return addFile(filepath.ToSlash(rel), p)
-	})
+	}
 	var lines []string
 	for name, sum := range sums {
 		lines = append(lines, sum+"  "+name)
 	}
 	sort.Strings(lines)
 	if err := add("SHA256SUMS", []byte(strings.Join(lines, "\n")+"\n")); err != nil {
-		f.Close()
 		return err
 	}
 	if err := tw.Close(); err != nil {
-		f.Close()
 		return err
 	}
-	if err := gz.Close(); err != nil {
-		f.Close()
-		return err
-	}
-	return f.Close()
+	return gz.Close()
 }
 
 func hashFile(path string) (string, int64, error) {
@@ -560,6 +612,12 @@ func (s *Service) List() ([]Meta, error) {
 				m.CreatedAt = info.ModTime()
 			}
 		}
+		m.Encrypted = isEncryptedFile(filepath.Join(s.Dir, e.Name()))
+		if !m.Encrypted {
+			m.Warning = LegacyWarning
+		} else {
+			m.Warning = ""
+		}
 		out = append(out, m)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt.After(out[j].CreatedAt) })
@@ -596,6 +654,12 @@ func (s *Service) Open(name string) (*os.File, Meta, error) {
 	if info, err := f.Stat(); err == nil {
 		m.Size = info.Size()
 	}
+	m.Encrypted = isEncryptedFile(p)
+	if !m.Encrypted {
+		m.Warning = LegacyWarning
+	} else {
+		m.Warning = ""
+	}
 	return f, m, nil
 }
 
@@ -611,7 +675,10 @@ func (s *Service) Delete(name string) error {
 	return nil
 }
 
-// Upload stores an externally supplied archive after validating its shape.
+// Upload stores an externally supplied archive after verifying it fully:
+// encrypted archives are authenticated/decrypted chunk by chunk and every
+// file is checked against SHA256SUMS; old unencrypted archives are accepted
+// with LegacyWarning recorded in their metadata.
 func (s *Service) Upload(ctx context.Context, r io.Reader, by string) (Meta, error) {
 	unlock, err := s.lock()
 	if err != nil {
@@ -628,7 +695,7 @@ func (s *Service) Upload(ctx context.Context, r io.Reader, by string) (Meta, err
 		meta.Name = fmt.Sprintf("arezo-backup-%s-%d.tar.gz", now.Format("20060102-150405"), i)
 	}
 	tmp := filepath.Join(s.Dir, meta.Name+".partial")
-	f, err := os.Create(tmp)
+	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
 		return Meta{}, err
 	}
@@ -639,10 +706,17 @@ func (s *Service) Upload(ctx context.Context, r io.Reader, by string) (Meta, err
 		os.Remove(tmp)
 		return Meta{}, Invalid
 	}
-	if _, err := verifyArchive(tmp); err != nil {
+	verified, err := s.verifyArchive(tmp)
+	if err != nil {
 		os.Remove(tmp)
+		var failure *Failure
+		if errors.Is(err, Integrity) || errors.As(err, &failure) {
+			return Meta{}, err
+		}
 		return Meta{}, Invalid
 	}
+	os.RemoveAll(verified.dir)
+	meta.Encrypted, meta.Warning = verified.encrypted, verified.warning
 	meta.SHA256, meta.Size = hex.EncodeToString(h.Sum(nil)), n
 	if err := os.Rename(tmp, filepath.Join(s.Dir, meta.Name)); err != nil {
 		return Meta{}, err
@@ -653,21 +727,43 @@ func (s *Service) Upload(ctx context.Context, r io.Reader, by string) (Meta, err
 	return meta, nil
 }
 
-// verifyArchive checks the tar.gz structure and SHA256SUMS, returning the
-// extracted database.dump path inside a temp dir the caller must remove.
-func verifyArchive(path string) (string, error) {
-	f, err := os.Open(path)
+type verifiedArchive struct {
+	dir       string // temp dir holding database.dump; caller removes it
+	encrypted bool
+	warning   string // LegacyWarning for old unencrypted archives
+}
+
+// verifyArchive authenticates and checks an archive end to end before any
+// restore: AES-GCM tags on every chunk (encrypted archives), gzip/tar
+// structure, SHA-256 of every file against SHA256SUMS, no duplicate or
+// unexpected entries, and no trailing/truncated data. It returns the
+// extracted database.dump inside a temp dir the caller must remove.
+// Old unencrypted archives are verified the same way minus decryption and
+// carry LegacyWarning; one without SHA256SUMS is still accepted (as before)
+// with an extra warning, unless it claims to be encrypted.
+func (s *Service) verifyArchive(path string) (verifiedArchive, error) {
+	plain, encrypted, warning, err := s.openArchive(path)
 	if err != nil {
-		return "", err
+		return verifiedArchive{}, err
 	}
-	defer f.Close()
-	gz, err := gzip.NewReader(f)
+	defer plain.Close()
+	gz, err := gzip.NewReader(plain)
 	if err != nil {
-		return "", Invalid
+		if errors.Is(err, Integrity) {
+			return verifiedArchive{}, Integrity
+		}
+		if encrypted {
+			return verifiedArchive{}, Integrity
+		}
+		return verifiedArchive{}, Invalid
 	}
 	tmp, err := os.MkdirTemp("", "arezo-restore-")
 	if err != nil {
-		return "", err
+		return verifiedArchive{}, err
+	}
+	fail := func(err error) (verifiedArchive, error) {
+		os.RemoveAll(tmp)
+		return verifiedArchive{}, err
 	}
 	tr := tar.NewReader(gz)
 	sums := map[string]string{}
@@ -678,93 +774,152 @@ func verifyArchive(path string) (string, error) {
 			break
 		}
 		if err != nil {
-			os.RemoveAll(tmp)
-			return "", Invalid
+			if errors.Is(err, Integrity) {
+				return fail(Integrity)
+			}
+			return fail(Invalid)
 		}
 		name := filepath.ToSlash(filepath.Clean("/" + hdr.Name))[1:]
-		if hdr.Typeflag != tar.TypeReg {
+		if hdr.Typeflag == tar.TypeDir {
 			continue
 		}
+		if hdr.Typeflag != tar.TypeReg || name == "" {
+			return fail(Invalid)
+		}
+		if _, dup := found[name]; dup {
+			return fail(Invalid)
+		}
 		if name == "SHA256SUMS" {
-			data, _ := io.ReadAll(io.LimitReader(tr, 1<<20))
+			data, err := io.ReadAll(io.LimitReader(tr, 1<<20))
+			if err != nil {
+				if errors.Is(err, Integrity) {
+					return fail(Integrity)
+				}
+				return fail(Invalid)
+			}
 			for _, line := range strings.Split(string(data), "\n") {
-				if parts := strings.SplitN(line, "  ", 2); len(parts) == 2 {
+				if parts := strings.SplitN(line, "  ", 2); len(parts) == 2 && len(parts[0]) == 64 {
 					sums[parts[1]] = parts[0]
 				}
 			}
+			found[name] = ""
 			continue
-		}
-		if name != "database.dump" && name != "manifest.json" {
-			io.Copy(io.Discard, tr)
-			continue
-		}
-		out := filepath.Join(tmp, name)
-		w, err := os.Create(out)
-		if err != nil {
-			os.RemoveAll(tmp)
-			return "", err
 		}
 		h := sha256.New()
-		_, err = io.Copy(io.MultiWriter(w, h), tr)
-		w.Close()
-		if err != nil {
-			os.RemoveAll(tmp)
-			return "", Invalid
+		var w io.Writer = h
+		var out *os.File
+		if name == "database.dump" || name == "manifest.json" {
+			out, err = os.OpenFile(filepath.Join(tmp, name), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+			if err != nil {
+				return fail(err)
+			}
+			w = io.MultiWriter(out, h)
+		}
+		_, copyErr := io.Copy(w, tr)
+		if out != nil {
+			out.Close()
+		}
+		if copyErr != nil {
+			if errors.Is(copyErr, Integrity) {
+				return fail(Integrity)
+			}
+			return fail(Invalid)
 		}
 		found[name] = hex.EncodeToString(h.Sum(nil))
 	}
-	dump, ok := found["database.dump"]
-	if !ok {
-		os.RemoveAll(tmp)
-		return "", Invalid
+	// Drain to the very end: forces the gzip CRC, the mandatory final
+	// GCM record and the no-trailing-garbage check.
+	if _, err := io.Copy(io.Discard, gz); err != nil {
+		if errors.Is(err, Integrity) {
+			return fail(Integrity)
+		}
+		return fail(Invalid)
 	}
-	if want, ok := sums["database.dump"]; ok && want != dump {
-		os.RemoveAll(tmp)
-		return "", Invalid
+	if _, err := io.Copy(io.Discard, plain); err != nil {
+		if errors.Is(err, Integrity) {
+			return fail(Integrity)
+		}
+		return fail(Invalid)
 	}
-	return tmp, nil
+	if _, ok := found["database.dump"]; !ok {
+		return fail(Invalid)
+	}
+	if len(sums) == 0 {
+		if encrypted {
+			return fail(Integrity)
+		}
+		warning += " این پشتیبان چک‌سام داخلی (SHA256SUMS) هم ندارد، پس یکپارچگی فایل‌هایش قابل تأیید نیست."
+	} else {
+		for name, sum := range found {
+			if name == "SHA256SUMS" {
+				continue
+			}
+			if want, ok := sums[name]; !ok || want != sum {
+				return fail(Integrity)
+			}
+		}
+		for name := range sums {
+			if _, ok := found[name]; !ok {
+				return fail(Integrity)
+			}
+		}
+	}
+	return verifiedArchive{dir: tmp, encrypted: encrypted, warning: warning}, nil
 }
 
-// Restore verifies the archive, takes a safety backup of the current state,
-// then restores the database (which also restores all uploaded files).
-func (s *Service) Restore(ctx context.Context, name, by string) (Meta, error) {
+// RestoreOutcome reports the pre-restore safety backup plus whether the
+// restored archive was encrypted and any legacy warning to show the manager.
+type RestoreOutcome struct {
+	Safety    Meta   `json:"safetyBackupMeta"`
+	Encrypted bool   `json:"encrypted"`
+	Warning   string `json:"warning,omitempty"`
+}
+
+// Restore verifies the archive's integrity first (AES-GCM authentication
+// and SHA256SUMS; a tampered/corrupt/wrong-key archive restores nothing),
+// takes a safety backup of the current state, then restores the database
+// (which also restores all uploaded files). Old unencrypted archives are
+// restored with a warning in the outcome.
+func (s *Service) Restore(ctx context.Context, name, by string) (RestoreOutcome, error) {
 	unlock, err := s.lock()
 	if err != nil {
-		return Meta{}, err
+		return RestoreOutcome{}, err
 	}
 	defer unlock()
 	p, err := s.path(name)
 	if err != nil {
-		return Meta{}, err
+		return RestoreOutcome{}, err
 	}
 	if data, err := os.ReadFile(s.metaPath(name)); err == nil {
 		var m Meta
 		if json.Unmarshal(data, &m) == nil && m.SHA256 != "" {
 			sum, _, err := hashFile(p)
 			if err != nil || sum != m.SHA256 {
-				return Meta{}, Invalid
+				return RestoreOutcome{}, Integrity
 			}
 		}
 	}
-	tmp, err := verifyArchive(p)
+	verified, err := s.verifyArchive(p)
 	if err != nil {
-		return Meta{}, err
+		return RestoreOutcome{}, err
 	}
-	defer os.RemoveAll(tmp)
+	defer os.RemoveAll(verified.dir)
+	outcome := RestoreOutcome{Encrypted: verified.encrypted, Warning: verified.warning}
 	safety, err := s.createLocked(ctx, "pre-restore", by)
 	if err != nil {
-		return Meta{}, fmt.Errorf("safety backup failed, restore aborted: %w", err)
+		return outcome, fmt.Errorf("safety backup failed, restore aborted: %w", err)
 	}
+	outcome.Safety = safety
 	if s.DB != nil {
 		// Free locks held by other connections; pools reconnect afterwards.
 		_, _ = s.DB.ExecContext(ctx, `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid()`)
 	}
 	cmd := s.pgCommand(ctx, s.RestoreBin, "--clean", "--if-exists", "--no-owner", "--no-privileges",
-		"--single-transaction", filepath.Join(tmp, "database.dump"))
+		"--single-transaction", filepath.Join(verified.dir, "database.dump"))
 	if out, err := cmd.CombinedOutput(); err != nil {
-		return safety, s.toolFailure("pg_restore", out, err)
+		return outcome, s.toolFailure("pg_restore", out, err)
 	}
-	return safety, nil
+	return outcome, nil
 }
 
 func (s *Service) GetSettings(ctx context.Context) Settings {

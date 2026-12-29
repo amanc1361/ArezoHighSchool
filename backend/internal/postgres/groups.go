@@ -88,7 +88,7 @@ func (s Identity) SaveGroupPolicy(ctx context.Context, hash []byte, center strin
 	if _, err = tx.ExecContext(ctx, "UPDATE center_policies SET revision=$2 WHERE center=$1", center, p.Revision); err != nil {
 		return err
 	}
-	if _, err = tx.ExecContext(ctx, "INSERT INTO policy_changes(center,revision,actor,before_state,after_state) VALUES($1,$2,$3,$4,$5)", center, p.Revision, actor, string(oldJSON), string(newJSON)); err != nil {
+	if _, err = tx.ExecContext(ctx, "INSERT INTO policy_changes(center,revision,actor,before_state,after_state) VALUES($1,$2,$3,$4,$5)", center, p.Revision, actor.username, string(oldJSON), string(newJSON)); err != nil {
 		return err
 	}
 	return tx.Commit()

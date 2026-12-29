@@ -25,7 +25,7 @@ export default async function Instructors({
     w = await currentWorkspace(center);
   if (
     !w ||
-    !w.grants.some((g) => g === "education.view" || g === "education.manage")
+    w.role === "student" || w.role === "guardian" || !w.grants.some((g) => g === "education.view" || g === "education.manage")
   )
     return <p>اختیار مشاهدهٔ مشخصات آموزشی دبیران را ندارید.</p>;
   const root = "/workspace/" + encodeURIComponent(center),

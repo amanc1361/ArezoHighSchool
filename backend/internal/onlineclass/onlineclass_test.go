@@ -60,6 +60,36 @@ func TestResolveSettings(t *testing.T) {
 	if url != "wss://lk.other.ir" || key != "extkey" || secret != "extsecret" {
 		t.Fatalf("external: %q %q %q", url, key, secret)
 	}
+	// Manual compose deployment: env URL is the localhost placeholder from
+	// compose.yaml/.env.example, public address only in the panel. The
+	// panel URL must be used for the browser, but the server secret (the
+	// one the bundled LiveKit container actually has) must sign tokens;
+	// a stale panel secret must not win just because hosts differ.
+	url, key, secret = resolveSettings("wss://live.example.ir", "arezo", "stale-wrong",
+		"ws://localhost:7880", "arezo", "real-secret")
+	if url != "wss://live.example.ir" || key != "arezo" || secret != "real-secret" {
+		t.Fatalf("localhost env placeholder: %q %q %q", url, key, secret)
+	}
+	// Same when the server leaves LIVEKIT_URL empty entirely.
+	url, key, secret = resolveSettings("wss://live.example.ir", "arezo", "stale-wrong",
+		"", "arezo", "real-secret")
+	if url != "wss://live.example.ir" || secret != "real-secret" {
+		t.Fatalf("empty env url: %q %q %q", url, key, secret)
+	}
+	// Panel saved with the localhost placeholder (form showed the resolved
+	// env value) while the server knows the public address: use the public
+	// one, a phone browser can never reach ws://localhost.
+	url, _, secret = resolveSettings("ws://localhost:7880", "arezo", "stale-wrong",
+		"wss://live.example.ir", "arezo", "real-secret")
+	if url != "wss://live.example.ir" || secret != "real-secret" {
+		t.Fatalf("localhost panel placeholder: %q %q", url, secret)
+	}
+	// External LiveKit with its own key still wins over a localhost env.
+	url, key, secret = resolveSettings("wss://lk.other.ir", "extkey", "extsecret",
+		"ws://localhost:7880", "arezo", "real")
+	if url != "wss://lk.other.ir" || key != "extkey" || secret != "extsecret" {
+		t.Fatalf("external over localhost env: %q %q %q", url, key, secret)
+	}
 }
 
 func TestSecretRoundTrip(t *testing.T) {

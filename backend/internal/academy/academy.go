@@ -65,45 +65,65 @@ func (s Store) People(ctx context.Context, h []byte, c, role, search string) ([]
 }
 
 type CourseInput struct {
-	RequestID      string `json:"requestId"`
-	Code           string `json:"code"`
-	Title          string `json:"title"`
-	Teacher        string `json:"teacher"`
-	StartsOn       string `json:"startsOn"`
-	EndsOn         string `json:"endsOn"`
-	Capacity       int    `json:"capacity"`
-	SessionMinutes int    `json:"sessionMinutes"`
-	TotalMinutes   int    `json:"totalMinutes"`
-	Fee            int64  `json:"fee"`
-	SessionCount   int    `json:"sessionCount"`
-	SessionFee     int64  `json:"sessionFee"`
+	RequestID           string `json:"requestId"`
+	Code                string `json:"code"`
+	Title               string `json:"title"`
+	Teacher             string `json:"teacher"`
+	StartsOn            string `json:"startsOn"`
+	EndsOn              string `json:"endsOn"`
+	Capacity            int    `json:"capacity"`
+	SessionMinutes      int    `json:"sessionMinutes"`
+	TotalMinutes        int    `json:"totalMinutes"`
+	Fee                 int64  `json:"fee"`
+	SessionCount        int    `json:"sessionCount"`
+	SessionFee          int64  `json:"sessionFee"`
+	CourseType          string `json:"courseType"`
+	ScheduleWeekdays    []int  `json:"scheduleWeekdays"`
+	ScheduleStartMinute int    `json:"scheduleStartMinute"`
+	ScheduleEndMinute   int    `json:"scheduleEndMinute"`
 }
 type Course struct {
-	ID           string `json:"id"`
-	OfferingID   string `json:"offeringId"`
-	Code         string `json:"code"`
-	Title        string `json:"title"`
-	Teacher      string `json:"teacher"`
-	StartsOn     string `json:"startsOn"`
-	EndsOn       string `json:"endsOn"`
-	Capacity     int    `json:"capacity"`
-	Students     int    `json:"students"`
-	Fee          int64  `json:"fee"`
-	SessionCount int    `json:"sessionCount"`
-	SessionFee   int64  `json:"sessionFee"`
+	ID                  string `json:"id"`
+	OfferingID          string `json:"offeringId"`
+	Code                string `json:"code"`
+	Title               string `json:"title"`
+	Teacher             string `json:"teacher"`
+	StartsOn            string `json:"startsOn"`
+	EndsOn              string `json:"endsOn"`
+	Capacity            int    `json:"capacity"`
+	Students            int    `json:"students"`
+	Fee                 int64  `json:"fee"`
+	SessionCount        int    `json:"sessionCount"`
+	SessionFee          int64  `json:"sessionFee"`
+	CourseType          string `json:"courseType"`
+	Archived            bool   `json:"archived"`
+	HeldSessions        int    `json:"heldSessions"`
+	ScheduledSessions   int    `json:"scheduledSessions"`
+	NextSessionDate     string `json:"nextSessionDate"`
+	ScheduleWeekdays    []int  `json:"scheduleWeekdays"`
+	ScheduleStartMinute int    `json:"scheduleStartMinute"`
+	ScheduleEndMinute   int    `json:"scheduleEndMinute"`
 }
 type EnrollmentInput struct {
 	RequestID string `json:"requestId"`
 	Student   string `json:"student"`
-	Discount  int64  `json:"discount"`
+	Discount  int64  `json:"discount"` // legacy fixed discount in rials
+	TuitionTerms
 }
 type Enrollment struct {
-	ID       string `json:"id"`
-	Student  string `json:"student"`
-	Name     string `json:"name"`
-	Fee      int64  `json:"fee"`
-	Discount int64  `json:"discount"`
-	Paid     int64  `json:"paid"`
+	ID                string            `json:"id"`
+	Student           string            `json:"student"`
+	Name              string            `json:"name"`
+	Fee               int64             `json:"fee"` // gross for remaining sessions
+	Discount          int64             `json:"discount"`
+	Paid              int64             `json:"paid"`
+	EnrolledOn        string            `json:"enrolledOn"`
+	RemainingSessions int               `json:"remainingSessions"`
+	SessionFee        int64             `json:"sessionFee"`
+	Net               int64             `json:"net"`
+	Credit            int64             `json:"credit"`
+	PaymentKind       string            `json:"paymentKind"`
+	Installments      []InstallmentPlan `json:"installments,omitempty"`
 }
 
 func validDate(v string) bool    { _, e := time.Parse(time.DateOnly, v); return e == nil }
@@ -115,7 +135,12 @@ func (v CourseInput) valid() bool {
 		v.Capacity >= 1 && v.Capacity <= 10000 && v.SessionMinutes >= 30 && v.SessionMinutes <= 240 &&
 		v.TotalMinutes >= v.SessionMinutes && v.TotalMinutes <= 100000 &&
 		v.SessionCount >= 1 && v.SessionCount <= 10000 && v.SessionFee >= 10 && v.SessionFee%10 == 0 &&
-		v.SessionFee <= 9000000000000000/int64(v.SessionCount) && v.Fee == int64(v.SessionCount)*v.SessionFee
+		v.SessionFee <= 9000000000000000/int64(v.SessionCount) && v.Fee == int64(v.SessionCount)*v.SessionFee &&
+		(v.CourseType == "" || validCourseType(v.CourseType)) &&
+		(v.CourseType == "" || courseTypeCapacityOK(v.CourseType, v.Capacity)) &&
+		validWeekdays(v.ScheduleWeekdays) &&
+		((v.ScheduleStartMinute == 0 && v.ScheduleEndMinute == 0) ||
+			(v.ScheduleStartMinute >= 0 && v.ScheduleEndMinute <= 1440 && v.ScheduleEndMinute-v.ScheduleStartMinute >= 30 && v.ScheduleEndMinute-v.ScheduleStartMinute <= 240))
 }
 func mapError(e error) error {
 	if errors.Is(e, sql.ErrNoRows) {
@@ -141,13 +166,23 @@ func requireAcademy(ctx context.Context, tx *sql.Tx, h []byte, c, permission str
 }
 func courseQuery() string {
 	return `SELECT ac.id::text,ac.offering_id::text,ac.code,ac.title,a.display_name,ac.starts_on::text,ac.ends_on::text,ac.capacity,ac.fee,
- (SELECT count(*) FROM student_enrollments e WHERE e.center=ac.center AND e.year_id=ac.year_id AND e.deleted_at IS NULL)::int,ac.session_count,ac.session_fee
+ (SELECT count(*) FROM student_enrollments e WHERE e.center=ac.center AND e.year_id=ac.year_id AND e.deleted_at IS NULL)::int,ac.session_count,ac.session_fee,
+ ac.course_type,ac.archived_at IS NOT NULL,
+ (SELECT count(*) FROM calendar_published_sessions ps WHERE ps.center=ac.center AND ps.offering_id=ac.offering_id AND ps.state='scheduled' AND ps.session_date<current_date)::int,
+ (SELECT count(*) FROM calendar_published_sessions ps WHERE ps.center=ac.center AND ps.offering_id=ac.offering_id AND ps.state='scheduled')::int,
+ coalesce((SELECT min(ps.session_date)::text FROM calendar_published_sessions ps WHERE ps.center=ac.center AND ps.offering_id=ac.offering_id AND ps.state='scheduled' AND ps.session_date>=current_date),''),
+ ac.schedule_weekdays,coalesce(ac.schedule_start_minute,0),coalesce(ac.schedule_end_minute,0)
  FROM academy_courses ac JOIN education_offering_instructors oi ON oi.center=ac.center AND oi.offering_id=ac.offering_id
  JOIN education_instructors i ON i.center=oi.center AND i.id=oi.instructor_id JOIN accounts a ON a.id=i.account_id`
 }
 func scanCourse(row *sql.Row) (Course, error) {
 	var v Course
-	e := row.Scan(&v.ID, &v.OfferingID, &v.Code, &v.Title, &v.Teacher, &v.StartsOn, &v.EndsOn, &v.Capacity, &v.Fee, &v.Students, &v.SessionCount, &v.SessionFee)
+	var weekdays pq.Int64Array
+	e := row.Scan(&v.ID, &v.OfferingID, &v.Code, &v.Title, &v.Teacher, &v.StartsOn, &v.EndsOn, &v.Capacity, &v.Fee, &v.Students, &v.SessionCount, &v.SessionFee, &v.CourseType, &v.Archived, &v.HeldSessions, &v.ScheduledSessions, &v.NextSessionDate, &weekdays, &v.ScheduleStartMinute, &v.ScheduleEndMinute)
+	v.ScheduleWeekdays = []int{}
+	for _, day := range weekdays {
+		v.ScheduleWeekdays = append(v.ScheduleWeekdays, int(day))
+	}
 	return v, mapError(e)
 }
 func (s Store) Courses(ctx context.Context, h []byte, c string) ([]Course, error) {
@@ -167,8 +202,13 @@ func (s Store) Courses(ctx context.Context, h []byte, c string) ([]Course, error
 	defer rows.Close()
 	for rows.Next() {
 		var v Course
-		if e = rows.Scan(&v.ID, &v.OfferingID, &v.Code, &v.Title, &v.Teacher, &v.StartsOn, &v.EndsOn, &v.Capacity, &v.Fee, &v.Students, &v.SessionCount, &v.SessionFee); e != nil {
+		var weekdays pq.Int64Array
+		if e = rows.Scan(&v.ID, &v.OfferingID, &v.Code, &v.Title, &v.Teacher, &v.StartsOn, &v.EndsOn, &v.Capacity, &v.Fee, &v.Students, &v.SessionCount, &v.SessionFee, &v.CourseType, &v.Archived, &v.HeldSessions, &v.ScheduledSessions, &v.NextSessionDate, &weekdays, &v.ScheduleStartMinute, &v.ScheduleEndMinute); e != nil {
 			return out, e
+		}
+		v.ScheduleWeekdays = []int{}
+		for _, day := range weekdays {
+			v.ScheduleWeekdays = append(v.ScheduleWeekdays, int(day))
 		}
 		out = append(out, v)
 	}
@@ -181,6 +221,12 @@ func (s Store) Create(ctx context.Context, h []byte, c string, v CourseInput) (C
 	v.Teacher = normalized(v.Teacher)
 	if v.SessionCount == 0 && v.SessionFee == 0 && v.Fee > 0 {
 		v.SessionCount, v.SessionFee = 1, v.Fee
+	}
+	if v.CourseType == "" {
+		v.CourseType = "group"
+	}
+	if v.ScheduleWeekdays == nil {
+		v.ScheduleWeekdays = []int{}
 	}
 	if !v.valid() {
 		return out, Invalid
@@ -278,7 +324,11 @@ func (s Store) Create(ctx context.Context, h []byte, c string, v CourseInput) (C
 	if e != nil {
 		return out, mapError(e)
 	}
-	e = tx.QueryRowContext(ctx, `INSERT INTO academy_courses(center,code,title,year_id,offering_id,session_plan_id,fee,starts_on,ends_on,capacity,session_count,session_fee) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id::text`, c, v.Code, v.Title, year, off, plan, v.Fee, v.StartsOn, v.EndsOn, v.Capacity, v.SessionCount, v.SessionFee).Scan(&id)
+	var scheduleStart, scheduleEnd any
+	if v.ScheduleEndMinute != 0 {
+		scheduleStart, scheduleEnd = v.ScheduleStartMinute, v.ScheduleEndMinute
+	}
+	e = tx.QueryRowContext(ctx, `INSERT INTO academy_courses(center,code,title,year_id,offering_id,session_plan_id,fee,starts_on,ends_on,capacity,session_count,session_fee,course_type,schedule_weekdays,schedule_start_minute,schedule_end_minute) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING id::text`, c, v.Code, v.Title, year, off, plan, v.Fee, v.StartsOn, v.EndsOn, v.Capacity, v.SessionCount, v.SessionFee, v.CourseType, pq.Array(v.ScheduleWeekdays), scheduleStart, scheduleEnd).Scan(&id)
 	if e != nil {
 		return out, mapError(e)
 	}
@@ -308,6 +358,7 @@ type BulkEnrollmentInput struct {
 	RequestID string   `json:"requestId"`
 	Students  []string `json:"students"`
 	Discount  int64    `json:"discount"`
+	TuitionTerms
 }
 
 func (s Store) EnrollMany(ctx context.Context, h []byte, c, id string, v BulkEnrollmentInput) ([]Enrollment, error) {
@@ -360,7 +411,7 @@ func (s Store) EnrollMany(ctx context.Context, h []byte, c, id string, v BulkEnr
 		if e != nil {
 			return out, e
 		}
-		item, err := s.enrollTx(ctx, tx, h, c, id, EnrollmentInput{RequestID: requestID, Student: user, Discount: v.Discount})
+		item, err := s.enrollTx(ctx, tx, h, c, id, EnrollmentInput{RequestID: requestID, Student: user, Discount: v.Discount, TuitionTerms: v.TuitionTerms})
 		if err != nil {
 			return nil, err
 		}
@@ -388,13 +439,18 @@ func (s Store) enrollTx(ctx context.Context, tx *sql.Tx, h []byte, c, id string,
 	}
 	var year, off, start, end string
 	var capacity int
-	var fee int64
-	e = tx.QueryRowContext(ctx, `SELECT year_id::text,offering_id::text,starts_on::text,ends_on::text,capacity,fee FROM academy_courses WHERE center=$1 AND id::text=$2 FOR UPDATE`, c, id).Scan(&year, &off, &start, &end, &capacity, &fee)
+	e = tx.QueryRowContext(ctx, `SELECT year_id::text,offering_id::text,starts_on::text,ends_on::text,capacity FROM academy_courses WHERE center=$1 AND id::text=$2 FOR UPDATE`, c, id).Scan(&year, &off, &start, &end, &capacity)
 	if e != nil {
 		return out, mapError(e)
 	}
-	if v.Discount >= fee {
-		return out, Invalid
+	// Legacy fixed discount maps onto the amount-discount terms.
+	terms := v.TuitionTerms
+	if terms.DiscountKind == "" && v.Discount > 0 {
+		terms.DiscountKind, terms.DiscountValue = "amount", v.Discount
+	}
+	quote, e := quoteTx(ctx, tx, c, id, terms)
+	if e != nil {
+		return out, e
 	}
 	hash := fingerprint(struct {
 		Course string
@@ -430,38 +486,66 @@ func (s Store) enrollTx(ctx context.Context, tx *sql.Tx, h []byte, c, id string,
 	if e != nil {
 		return out, mapError(e)
 	}
-	e = tx.QueryRowContext(ctx, `INSERT INTO student_enrollments(center,year_id,account_id,track_id,grade_id,starts_on,ends_on) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id::text`, c, year, account, track, grade, start, end).Scan(&out.ID)
+	e = tx.QueryRowContext(ctx, `INSERT INTO student_enrollments(center,year_id,account_id,track_id,grade_id,starts_on,ends_on) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id::text`, c, year, account, track, grade, quote.EnrolledOn, end).Scan(&out.ID)
 	if e != nil {
 		return out, mapError(e)
 	}
 	var membership string
-	e = tx.QueryRowContext(ctx, `INSERT INTO student_class_memberships(center,year_id,enrollment_id,class_id,starts_on,ends_on) VALUES($1,$2,$3,$4,$5,$6) RETURNING id::text`, c, year, out.ID, group, start, end).Scan(&membership)
+	e = tx.QueryRowContext(ctx, `INSERT INTO student_class_memberships(center,year_id,enrollment_id,class_id,starts_on,ends_on) VALUES($1,$2,$3,$4,$5,$6) RETURNING id::text`, c, year, out.ID, group, quote.EnrolledOn, end).Scan(&membership)
 	if e != nil {
 		return out, mapError(e)
 	}
-	if _, e = tx.ExecContext(ctx, `INSERT INTO student_unit_selections(center,year_id,enrollment_id,membership_id,offering_id,starts_on,ends_on) VALUES($1,$2,$3,$4,$5,$6,$7)`, c, year, out.ID, membership, off, start, end); e != nil {
+	if _, e = tx.ExecContext(ctx, `INSERT INTO student_unit_selections(center,year_id,enrollment_id,membership_id,offering_id,starts_on,ends_on) VALUES($1,$2,$3,$4,$5,$6,$7)`, c, year, out.ID, membership, off, quote.EnrolledOn, end); e != nil {
 		return out, mapError(e)
 	}
-	// The first immutable invoice is issued for this course only. The existing
-	// tuition service handles subsequent payments, installments and corrections.
-	if _, e = tx.ExecContext(ctx, `INSERT INTO tuition_documents(center,enrollment_id,revision,action,amount,discount,actor_id,request_id,fingerprint) VALUES($1,$2,1,'issue',$3,$4,$5,$6,$7)`, c, out.ID, fee, v.Discount, a.ID, v.RequestID, hash); e != nil {
+	// A mid-course joiner joins the roster (and reservations) of sessions
+	// already generated for dates from enrollment onward.
+	if _, e = tx.ExecContext(ctx, `INSERT INTO calendar_published_students(center,session_id,account_id)
+	 SELECT ps.center,ps.id,$3 FROM calendar_published_sessions ps
+	 WHERE ps.center=$1 AND ps.offering_id::text=$2 AND ps.state='scheduled'
+	   AND ps.session_date>=$4 AND ps.starts_at>clock_timestamp()
+	 ON CONFLICT DO NOTHING`, c, off, account, quote.EnrolledOn); e != nil {
 		return out, mapError(e)
 	}
-	if _, e = tx.ExecContext(ctx, `INSERT INTO tuition_installments(center,enrollment_id,position,due,amount) VALUES($1,$2,1,$3,$4)`, c, out.ID, start, fee-v.Discount); e != nil {
+	if _, e = tx.ExecContext(ctx, `INSERT INTO calendar_reservations(center,session_id,kind,resource_key,starts_at,ends_at)
+	 SELECT ps.center,ps.id,'student',$3::text,ps.starts_at,ps.ends_at FROM calendar_published_sessions ps
+	 WHERE ps.center=$1 AND ps.offering_id::text=$2 AND ps.state='scheduled'
+	   AND ps.session_date>=$4 AND ps.starts_at>clock_timestamp()`, c, off, account, quote.EnrolledOn); e != nil {
 		return out, mapError(e)
+	}
+	// Snapshot the breakdown first: the invoice guard checks the immutable
+	// invoice against remaining sessions x per-session price minus discount.
+	if _, e = tx.ExecContext(ctx, `INSERT INTO academy_enrollment_tuition(center,enrollment_id,course_id,enrolled_on,total_sessions,remaining_sessions,session_fee,gross,discount_kind,discount_value,discount_amount,net,payment_kind) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+		c, out.ID, id, quote.EnrolledOn, quote.TotalSessions, quote.RemainingSessions, quote.SessionFee, quote.Gross,
+		quote.DiscountKind, quote.DiscountValue, quote.DiscountAmount, quote.Net, quote.PaymentKind); e != nil {
+		return out, mapError(e)
+	}
+	if _, e = tx.ExecContext(ctx, `INSERT INTO tuition_documents(center,enrollment_id,revision,action,amount,discount,actor_id,request_id,fingerprint) VALUES($1,$2,1,'issue',$3,$4,$5,$6,$7)`, c, out.ID, quote.Gross, quote.DiscountAmount, a.ID, v.RequestID, hash); e != nil {
+		return out, mapError(e)
+	}
+	for _, plan := range quote.Installments {
+		if _, e = tx.ExecContext(ctx, `INSERT INTO tuition_installments(center,enrollment_id,position,due,amount) VALUES($1,$2,$3,$4,$5)`, c, out.ID, plan.Position, plan.Due, plan.Amount); e != nil {
+			return out, mapError(e)
+		}
 	}
 	if _, e = tx.ExecContext(ctx, `INSERT INTO academy_enrollment_requests(center,actor_id,request_id,course_id,enrollment_id,account_id,fingerprint) VALUES($1,$2,$3,$4,$5,$6,$7)`, c, a.ID, v.RequestID, id, out.ID, account, hash); e != nil {
 		return out, mapError(e)
 	}
 	out.Student = v.Student
 	out.Name = name
-	out.Fee = fee
-	out.Discount = v.Discount
+	out.Fee = quote.Gross
+	out.Discount = quote.DiscountAmount
+	out.EnrolledOn = quote.EnrolledOn
+	out.RemainingSessions = quote.RemainingSessions
+	out.SessionFee = quote.SessionFee
+	out.Net = quote.Net
+	out.PaymentKind = quote.PaymentKind
+	out.Installments = quote.Installments
 	return out, nil
 }
 func (s Store) enrollment(ctx context.Context, tx *sql.Tx, c, id string) (Enrollment, error) {
 	v := Enrollment{}
-	e := tx.QueryRowContext(ctx, `SELECT e.id::text,a.username,a.display_name,ac.fee,d.discount,coalesce((SELECT sum(amount) FROM tuition_documents WHERE center=e.center AND enrollment_id=e.id AND action='pay'),0)-coalesce((SELECT sum(amount) FROM tuition_documents WHERE center=e.center AND enrollment_id=e.id AND action='reverse'),0) FROM student_enrollments e JOIN accounts a ON a.id=e.account_id JOIN academy_courses ac ON ac.center=e.center AND ac.year_id=e.year_id JOIN tuition_documents d ON d.center=e.center AND d.enrollment_id=e.id AND d.action='issue' WHERE e.center=$1 AND e.id::text=$2`, c, id).Scan(&v.ID, &v.Student, &v.Name, &v.Fee, &v.Discount, &v.Paid)
+	e := tx.QueryRowContext(ctx, `SELECT e.id::text,a.username,a.display_name,d.amount,d.discount,coalesce((SELECT sum(amount) FROM tuition_documents WHERE center=e.center AND enrollment_id=e.id AND action='pay'),0)-coalesce((SELECT sum(amount) FROM tuition_documents WHERE center=e.center AND enrollment_id=e.id AND action='reverse'),0),coalesce(t.enrolled_on,e.starts_on)::text,coalesce(t.remaining_sessions,ac.session_count),coalesce(t.session_fee,ac.session_fee),d.amount-d.discount,coalesce((SELECT sum(amount) FROM academy_session_credits WHERE center=e.center AND enrollment_id=e.id AND remedy='credit'),0),coalesce(t.payment_kind,'cash') FROM student_enrollments e JOIN accounts a ON a.id=e.account_id JOIN academy_courses ac ON ac.center=e.center AND ac.year_id=e.year_id JOIN tuition_documents d ON d.center=e.center AND d.enrollment_id=e.id AND d.action='issue' LEFT JOIN academy_enrollment_tuition t ON t.center=e.center AND t.enrollment_id=e.id WHERE e.center=$1 AND e.id::text=$2`, c, id).Scan(&v.ID, &v.Student, &v.Name, &v.Fee, &v.Discount, &v.Paid, &v.EnrolledOn, &v.RemainingSessions, &v.SessionFee, &v.Net, &v.Credit, &v.PaymentKind)
 	return v, mapError(e)
 }
 func (s Store) Enrollments(ctx context.Context, h []byte, c, id string) ([]Enrollment, error) {

@@ -8,9 +8,13 @@ x-backend: &backend
     VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
     VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@localhost}
     BACKUP_DIR: /var/backups/arezo
-    LIVEKIT_URL: ${LIVEKIT_URL:-ws://localhost:7880}
+    # Empty = use the public wss:// address from the admin panel.
+    # Never default this to ws://localhost:7880: on a phone that is the
+    # phone itself, and it also broke settings precedence (see
+    # backend/internal/onlineclass resolveSettings).
+    LIVEKIT_URL: ${LIVEKIT_URL:-}
     LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-arezo}
-    LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+    LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-change-me-livekit-secret-at-least-32-chars}
     LIVEKIT_INTERNAL_URL: http://livekit:7880
     RECORDINGS_DIR: /recordings
     DATABASE_URL: postgres://arezo:${DB_PASSWORD:?copy .env.example to .env}@db/arezo?sslmode=disable

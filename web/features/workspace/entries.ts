@@ -1,5 +1,6 @@
 import type { components } from "../identity/schema";
 import type { Entry } from "./Navigation";
+import { canSeeOnlineClass, isAcademy } from "./access";
 
 export function workspaceEntries(center: string, w: components["schemas"]["Workspace"]): Entry[] {
   const base = "/workspace/" + encodeURIComponent(center);
@@ -68,7 +69,7 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
     items.push({
       href: base + "/guardians",
       group: "هنرجویان و خانواده",
-      title: "اولیا و دسترسی خانواده",
+      title: isAcademy(center) ? "اولیا و خانوادهٔ کارآموزان" : "اولیا و دسترسی خانواده",
     });
   if (w.hasFamilyLinks || w.role === "guardian")
     items.push({
@@ -98,7 +99,7 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       title: "پشتیبان‌گیری",
       group: "مدیریت سامانه",
     });
-  if (w.onlineClass || w.grants.includes("onlineclass.manage"))
+  if (canSeeOnlineClass(w))
     items.push({
       href: base + "/online-class",
       title: "کلاس آنلاین",
@@ -220,7 +221,7 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
     });
   if (w.role === "teacher")
     items.push({ href: base + "/availability", title: "زمان‌های آزاد من", group: "آموزش و برنامه‌ریزی" });
-  if (w.grants.includes("attendance.daily"))
+  if (!isAcademy(center) && w.grants.includes("attendance.daily"))
     items.push({ href: base + "/attendance/daily", title: "حضور روزانهٔ مدرسه", group: "آموزش و برنامه‌ریزی" });
   if (w.grants.some((g) => ["attendance.view", "attendance.manage", "attendance.reopen", "attendance.record"].includes(g)))
     items.push({
@@ -241,7 +242,7 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
   )
     items.push({
       href: base + "/classroom",
-      title: "میزکار درس‌ها",
+      title: isAcademy(center) ? "دوره‌های من" : "میزکار درس‌ها",
       group: "آموزش و برنامه‌ریزی",
     });
   if (
@@ -254,7 +255,9 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       title: w.grants.some((g) =>
         ["reports.view", "reports.assigned"].includes(g),
       )
-        ? "گزارش هنرجویان"
+        ? isAcademy(center)
+          ? "گزارش کارآموزان"
+          : "گزارش هنرجویان"
         : "گزارش آموزشی من",
       group: "هنرجویان و خانواده",
     });

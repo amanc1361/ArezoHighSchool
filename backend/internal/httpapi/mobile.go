@@ -26,7 +26,7 @@ func MobileRoutes(base http.Handler, s *mobile.Service) http.Handler {
 			case errors.Is(err, mobile.Invalid):
 				problem(w, 422, "شماره، کد و اطلاعات فرم را بررسی کنید.")
 			case errors.Is(err, mobile.Limited):
-				problem(w, 429, "کمی صبر کنید و سپس دوباره درخواست دهید.")
+				problem(w, 429, "به دلیل درخواست یا تلاش زیاد، این بخش موقتاً قفل شده است؛ چند دقیقه صبر کنید و دوباره تلاش کنید.")
 			case errors.Is(err, mobile.Unavailable):
 				problem(w, 503, "ارسال پیامک فعال نیست. با مدیر سامانه تماس بگیرید.")
 			case errors.Is(err, mobile.Denied):
@@ -54,7 +54,7 @@ func MobileRoutes(base http.Handler, s *mobile.Service) http.Handler {
 		if !decodeMobile(w, r, &p) {
 			return mobile.Invalid
 		}
-		id, e := s.Request(r.Context(), p, t)
+		id, e := s.Request(r.Context(), p, t, clientIP(r))
 		if e == nil {
 			output(w, 202, map[string]string{"id": id})
 		}
@@ -65,7 +65,7 @@ func MobileRoutes(base http.Handler, s *mobile.Service) http.Handler {
 		if !decodeMobile(w, r, &p) {
 			return mobile.Invalid
 		}
-		e := s.Confirm(r.Context(), p, t)
+		e := s.Confirm(r.Context(), p, t, clientIP(r))
 		if e == nil {
 			w.WriteHeader(204)
 		}

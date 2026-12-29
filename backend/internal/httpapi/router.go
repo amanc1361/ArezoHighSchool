@@ -8,6 +8,7 @@ import (
 	"log"
 	"mime"
 	"net/http"
+	"strconv"
 )
 
 const cookieName = "arezo_session"
@@ -77,7 +78,15 @@ func (h handler) login(w http.ResponseWriter, r *http.Request) {
 		problem(w, 400, "اطلاعات ورود را بررسی کنید.")
 		return
 	}
-	token, e := h.service.Login(r.Context(), p.Username, p.Password, p.Center)
+	token, e := h.service.Login(r.Context(), p.Username, p.Password, p.Center, clientIP(r))
+	if errors.Is(e, identity.ErrLimited) {
+		var limited *identity.LimitedError
+		if errors.As(e, &limited) && limited.RetryAfter > 0 {
+			w.Header().Set("Retry-After", strconv.Itoa(int(limited.RetryAfter.Seconds())+1))
+		}
+		problem(w, 429, "به دلیل تلاش‌های ناموفق زیاد، ورود موقتاً قفل شده است؛ چند دقیقه صبر کنید و دوباره تلاش کنید.")
+		return
+	}
 	if errors.Is(e, identity.ErrDenied) {
 		problem(w, 401, "نام کاربری، رمز یا مرکز انتخابی را بررسی کنید.")
 		return

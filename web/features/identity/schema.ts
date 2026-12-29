@@ -14160,13 +14160,24 @@ export interface components {
             due: string;
             revision: number;
             /** @enum {string} */
-            status: "todo" | "doing" | "done";
+            status: "todo" | "doing" | "review" | "done";
             ownerName: string;
             helperName: string;
             children: number;
             completed: number;
             blocked: boolean;
             notes: components["schemas"]["TaskNote"][];
+            /** @enum {string} */
+            priority: "urgent" | "important" | "normal";
+            category: string;
+            startDate: string;
+            dueTime: string;
+            approver: string;
+            approverName: string;
+            returnReason: string;
+            progress: number;
+            collaborators: components["schemas"]["TaskPerson"][];
+            checklist: components["schemas"]["TaskChecklistItem"][];
         };
         TaskWorkspace: {
             manager: boolean;
@@ -14174,6 +14185,8 @@ export interface components {
             today: string;
             people: components["schemas"]["TaskPerson"][];
             items: components["schemas"]["CenterTask"][];
+            me: string;
+            events: components["schemas"]["TaskCalendarEvent"][];
         };
         TaskChange: {
             id?: string;
@@ -14187,15 +14200,24 @@ export interface components {
             due?: string;
             revision?: number;
             /** @enum {string} */
-            status?: "todo" | "doing" | "done";
+            status?: "todo" | "doing" | "review" | "done";
             /** Format: uuid */
             requestId: string;
             /** @enum {string} */
-            action: "save" | "note" | "move";
+            action: "save" | "note" | "move" | "checklist" | "reschedule";
             comment?: string;
             filename?: string;
             /** Format: byte */
             attachment?: string;
+            /** @enum {string} */
+            priority?: "urgent" | "important" | "normal";
+            category?: string;
+            startDate?: string;
+            dueTime?: string;
+            approver?: string;
+            reason?: string;
+            collaborators?: string[];
+            checklist?: components["schemas"]["TaskChecklistItem"][];
         };
         TuitionPart: {
             /** Format: date */
@@ -14521,6 +14543,20 @@ export interface components {
             centerTitle: string;
             classes: string[];
             items: components["schemas"]["ExamScheduleItem"][];
+        };
+        TaskChecklistItem: {
+            id: string;
+            title: string;
+            done: boolean;
+        };
+        TaskCalendarEvent: {
+            id: string;
+            /** Format: date */
+            date: string;
+            title: string;
+            /** @enum {string} */
+            kind: "session" | "exam";
+            detail: string;
         };
     };
     responses: {

@@ -56,7 +56,7 @@
 .oc-tile-name{background:rgba(27,18,48,.85);color:#fff;border-radius:9px;padding:5px 11px;font-size:13px;font-weight:800}
 .oc-tile-role{background:var(--oc-yellow);color:var(--oc-ink);border-radius:9px;padding:5px 11px;font-size:12px;font-weight:800}
 .oc-tile-hand{background:#fff;color:var(--oc-purple);border-radius:9px;padding:5px 11px;font-size:12px;font-weight:800}
-.oc-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.oc .oc-video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
 .oc-audio{display:none}
 .oc-avatar{width:118px;height:118px;border-radius:50%;background:linear-gradient(145deg,var(--oc-purple2),var(--oc-purple));color:var(--oc-yellow);display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:800;box-shadow:0 0 0 6px rgba(255,255,255,.1),0 16px 34px rgba(0,0,0,.35)}
 .oc-tile:not(.main) .oc-avatar{width:74px;height:74px;font-size:32px}
@@ -124,3 +124,5 @@
  .oc-rec-actions{width:100%}
  .oc-download{flex:1;justify-content:center}
 }
+
+.oc-audio-unlock{width:100%;margin-top:12px;background:var(--oc-yellow);color:var(--oc-ink);border-color:transparent}

@@ -37,14 +37,14 @@ func main() {
 		if err != nil {
 			fatal(err)
 		}
-		fmt.Printf("%s  %d bytes  sha256=%s  files=%d\n", meta.Name, meta.Size, meta.SHA256, meta.Files)
+		fmt.Printf("%s  %d bytes  sha256=%s  files=%d  encrypted=%v\n", meta.Name, meta.Size, meta.SHA256, meta.Files, meta.Encrypted)
 	case "list":
 		list, err := svc.List()
 		if err != nil {
 			fatal(err)
 		}
 		for _, m := range list {
-			fmt.Printf("%s  %s  %s  %d bytes  sha256=%s\n", m.Name, m.CreatedAt.Format("2006-01-02 15:04"), m.Kind, m.Size, m.SHA256)
+			fmt.Printf("%s  %s  %s  %d bytes  sha256=%s  encrypted=%v\n", m.Name, m.CreatedAt.Format("2006-01-02 15:04"), m.Kind, m.Size, m.SHA256, m.Encrypted)
 		}
 	case "restore":
 		if len(os.Args) < 3 {
@@ -56,11 +56,14 @@ func main() {
 			fmt.Println("aborted")
 			return
 		}
-		safety, err := svc.Restore(ctx, os.Args[2], "cli")
+		outcome, err := svc.Restore(ctx, os.Args[2], "cli")
 		if err != nil {
 			fatal(err)
 		}
-		fmt.Println("restored; safety backup:", safety.Name)
+		if outcome.Warning != "" {
+			fmt.Println("warning:", outcome.Warning)
+		}
+		fmt.Println("restored; safety backup:", outcome.Safety.Name)
 	default:
 		fatal(fmt.Errorf("unknown command %s", os.Args[1]))
 	}

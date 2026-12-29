@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Room, RoomEvent, Track, VideoQuality, type Participant, type RemoteTrack } from "livekit-client";
 import { api, json } from "../notifications/types";
+import { normalizeConnectUrl } from "./connect-url";
 import "./online-class.css";
 
 type Settings = { enabled: boolean; recordingEnabled: boolean; url: string; apiKey: string; hasSecret: boolean; ready: boolean };
@@ -46,6 +47,7 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
   const [recordings, setRecordings] = useState<Recording[]>([]);
   const [join, setJoin] = useState<Join | null>(null);
   const [connected, setConnected] = useState(false);
+  const [audioBlocked, setAudioBlocked] = useState(false);
   const [mic, setMic] = useState(false);
   const [cam, setCam] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -61,7 +63,7 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
   async function load() {
     const d = await api<Data>(root);
     setData(d);
-    if (d.settings) setForm({ enabled: d.settings.enabled, recordingEnabled: d.settings.recordingEnabled, url: d.settings.url, apiKey: d.settings.apiKey, apiSecret: "" });
+    if (d.settings) setForm({ enabled: d.settings.enabled, recordingEnabled: d.settings.recordingEnabled, url: normalizeConnectUrl(d.settings.url, location.protocol, location.hostname), apiKey: d.settings.apiKey, apiSecret: "" });
     if (d.enabled) {
       try { setRecordings((await api<{ recordings: Recording[] }>(root + "/recordings")).recordings); } catch { /* recordings optional */ }
     }
@@ -131,7 +133,12 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
         } catch { /* ignore */ }
       });
       room.on(RoomEvent.Disconnected, () => setConnected(false));
-      await room.connect(j.url, j.token, { autoSubscribe: true });
+      // Mobile browsers may block remote audio until a user gesture;
+      // surface that instead of a silent class with no sound.
+      room.on(RoomEvent.AudioPlaybackStatusChanged, () => setAudioBlocked(!room.canPlaybackAudio));
+      await room.connect(normalizeConnectUrl(j.url, location.protocol, location.hostname), j.token, { autoSubscribe: true });
+      try { await room.startAudio(); } catch { /* button below retries */ }
+      setAudioBlocked(!room.canPlaybackAudio);
       setConnected(true); refresh();
       if (j.teacher) {
         // Device problems must not look like a connection failure or kick
@@ -147,7 +154,7 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
       const detail = err instanceof Error && err.message ? " (" + err.message + ")" : "";
       setError("اتصال به کلاس انجام نشد. اینترنت و تنظیمات سرور را بررسی کنید." + detail);
       try { await roomRef.current?.disconnect(); } catch { /* ignore */ }
-      roomRef.current = null; setConnected(false); setJoin(null);
+      roomRef.current = null; setConnected(false); setAudioBlocked(false); setJoin(null);
     }
   }
 
@@ -186,7 +193,7 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
     const room = roomRef.current;
     if (join && !mock) { try { await api(root + "/leave", json("POST", { room: join.room })); } catch { /* ignore */ } }
     await room?.disconnect();
-    roomRef.current = null; setJoin(null); setConnected(false); setMic(false); setCam(false); setSharing(false); setRec(null);
+    roomRef.current = null; setJoin(null); setConnected(false); setAudioBlocked(false); setMic(false); setCam(false); setSharing(false); setRec(null);
     if (!mock) load().catch(() => {});
     if (stageRef.current) stageRef.current.innerHTML = "";
   }
@@ -244,6 +251,12 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
               {mock && <figure className="oc-tile"><div className="oc-avatar alt2">م</div><figcaption><span className="oc-tile-name">مریم کریمی</span></figcaption></figure>}
               {mock && <figure className="oc-tile"><div className="oc-avatar alt3">ز</div><figcaption><span className="oc-tile-name">زهرا محمدی</span></figcaption></figure>}
             </div>
+            {audioBlocked && (
+              <button type="button" className="oc-audio-unlock" onClick={async () => {
+                try { await roomRef.current?.startAudio(); } catch { /* keep button */ }
+                setAudioBlocked(!(roomRef.current?.canPlaybackAudio ?? true));
+              }}>برای شنیدن صدای کلاس اینجا بزنید</button>
+            )}
             <div className="oc-bar">
               <button type="button" className={"oc-ctl" + (mic ? " on" : " off")} aria-pressed={mic} onClick={() => toggle("mic")}><I d={icons.mic} /><span>{mic ? "میکروفون" : "بی‌صدا"}</span></button>
               <button type="button" className={"oc-ctl" + (cam ? " on" : " off")} aria-pressed={cam} onClick={() => toggle("cam")}><I d={icons.cam} /><span>دوربین</span></button>

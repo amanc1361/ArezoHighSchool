@@ -102,8 +102,8 @@ export function LearnerToday({ center, classroom, exams, agenda }: { center: str
       <h2>روز آرامی در پیش دارید</h2>
       <p>کلاس، تکلیف فوری یا آزمون پیش رو ندارید.</p>
       <div className={styles.heroRow}>
-        <div className={styles.heroMeta}>همه‌چیز به‌روز است<span>درس‌هایتان را مرور کنید</span></div>
-        <Link className={styles.heroButton} href={rootHref + "/classroom"}>درس‌های من</Link>
+        <div className={styles.heroMeta}>همه‌چیز به‌روز است<span>{center === "academy" ? "دوره‌هایتان را مرور کنید" : "درس‌هایتان را مرور کنید"}</span></div>
+        <Link className={styles.heroButton} href={rootHref + "/classroom"}>{center === "academy" ? "دوره‌های من" : "درس‌های من"}</Link>
       </div>
     </div>}
     <div className={styles.stats}>
@@ -123,7 +123,7 @@ export function LearnerToday({ center, classroom, exams, agenda }: { center: str
         </li>)}</ul>}
     </>}
     {classroom && (tasks === null || error || tasks.length > 0) && <>
-      <div className={styles.sectionHead}><h3>کارهای من</h3><Link href={rootHref + "/classroom"}>همهٔ درس‌ها ←</Link></div>
+      <div className={styles.sectionHead}><h3>کارهای من</h3><Link href={rootHref + "/classroom"}>{center === "academy" ? "همهٔ دوره‌ها" : "همهٔ درس‌ها"} ←</Link></div>
       {tasks && <nav className={styles.filters} aria-label="وضعیت تکالیف">
         {([{ value: "pending", title: "بدون تحویل", count: pending.length }, { value: "submitted", title: "تحویل‌شده", count: tasks.filter((t) => t.work.learner.submissionVersion > 0).length }, { value: "grades", title: "نتایج منتشرشده", count: tasks.filter((t) => t.work.learner.publishedReview).length }, { value: "feedback", title: "بازخورد دبیر", count: tasks.filter((t) => t.work.learner.publishedReview?.feedback).length }] as const).map((item) => <button key={item.value} type="button" aria-pressed={filter === item.value} onClick={() => setFilter(item.value)}>{item.title} · {item.count.toLocaleString("fa")}</button>)}
       </nav>}

@@ -137,22 +137,42 @@ func hostOf(raw string) string {
 	return strings.ToLower(raw)
 }
 
+func isLocalHost(host string) bool {
+	return host == "localhost" || host == "127.0.0.1" || host == "::1"
+}
+
 // resolveSettings merges panel settings with server environment. When the
-// panel points at the same LiveKit host the server itself manages (the
-// normal deployment), the server key/secret are authoritative: a stale
-// secret typed into the panel earlier must not silently override the real
-// one and break every token. A different host means an external LiveKit,
-// where the panel values win.
+// panel points at the LiveKit this server itself manages (the normal
+// deployment), the server key/secret are authoritative: a stale secret
+// typed into the panel earlier must not silently override the real one and
+// break every token.
+//
+// The bundled deployment reaches here in several shapes, and all of them
+// must work: deploy.sh sets LIVEKIT_URL=wss://live.<domain>, while a manual
+// `docker compose up` from compose.yaml/.env.example used to default
+// LIVEKIT_URL to ws://localhost:7880 (or leave it empty) with the public
+// wss://live.<domain> address only in the panel. Treating that localhost
+// placeholder as a "different host" made the stale panel secret win and
+// every join token was rejected, even though the class had worked before.
+// A genuinely external LiveKit is still honoured: a different public host
+// in the panel wins, and so does a different panel API key.
 func resolveSettings(dbURL, dbKey, dbSecret, envURL, envKey, envSecret string) (url, key, secret string) {
-	if envSecret != "" && (dbURL == "" || hostOf(dbURL) == hostOf(envURL)) {
-		url, key, secret = envURL, envKey, envSecret
-		if url == "" {
-			url = dbURL
+	dbHost, envHost := hostOf(dbURL), hostOf(envURL)
+	sameKey := dbKey == "" || envKey == "" || dbKey == envKey
+	bundled := envSecret != "" && sameKey &&
+		(envURL == "" || dbURL == "" || dbHost == envHost || isLocalHost(envHost) || isLocalHost(dbHost))
+	if bundled {
+		url = dbURL
+		if url == "" || isLocalHost(dbHost) || dbHost == envHost {
+			if envURL != "" {
+				url = envURL
+			}
 		}
+		key = envKey
 		if key == "" {
 			key = dbKey
 		}
-		return url, key, secret
+		return url, key, envSecret
 	}
 	url, key, secret = dbURL, dbKey, dbSecret
 	if url == "" {

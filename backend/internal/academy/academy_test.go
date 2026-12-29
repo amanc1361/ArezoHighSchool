@@ -21,7 +21,7 @@ import (
 )
 
 func TestCourseInputValidation(t *testing.T) {
-	v := CourseInput{RequestID: "00000000-0000-4000-8000-000000000001", Code: "C-00000000-0000-4000-8000-000000000001", Title: "دورهٔ طراحی", Teacher: "academy-test-00000000-0000-4000-8000-000000000001", StartsOn: "2026-12-26", EndsOn: "2027-01-26", Capacity: 2, SessionMinutes: 90, TotalMinutes: 1440, Fee: 12000000}
+	v := CourseInput{RequestID: "00000000-0000-4000-8000-000000000001", Code: "C-00000000-0000-4000-8000-000000000001", Title: "دورهٔ طراحی", Teacher: "academy-test-00000000-0000-4000-8000-000000000001", StartsOn: "2026-12-26", EndsOn: "2027-01-26", Capacity: 2, SessionMinutes: 90, TotalMinutes: 1080, Fee: 12000000, SessionCount: 12, SessionFee: 1000000, CourseType: "semi_private"}
 	if !v.valid() {
 		t.Fatalf("uuid=%v code=%d title=%d teacher=%d dates=%v,%v,%s,%s capacity=%d minutes=%d fee=%d", uuid.MatchString(v.RequestID), len(v.Code), len(v.Title), len(v.Teacher), validDate(v.StartsOn), validDate(v.EndsOn), v.StartsOn, v.EndsOn, v.Capacity, v.SessionMinutes, v.Fee)
 	}
@@ -85,11 +85,11 @@ func TestMahoorCourseLifecycle(t *testing.T) {
 	}
 	login := postgres.Identity{DB: db}
 	aliasToken := sha256.Sum256([]byte(uid()))
-	if err = login.Issue(ctx, "admin", "mahoor-test-secret", "academy", aliasToken[:], time.Now().Add(time.Hour)); err != nil {
+	if err = login.Issue(ctx, "admin", "mahoor-test-secret", "academy", aliasToken[:], time.Now().Add(time.Hour), "192.0.2.55"); err != nil {
 		t.Fatal("academy alias login", err)
 	}
 	wrongToken := sha256.Sum256([]byte(uid()))
-	if err = login.Issue(ctx, "admin", "school-test-secret", "academy", wrongToken[:], time.Now().Add(time.Hour)); err == nil {
+	if err = login.Issue(ctx, "admin", "school-test-secret", "academy", wrongToken[:], time.Now().Add(time.Hour), "192.0.2.55"); err == nil {
 		t.Fatal("school password crossed into academy")
 	}
 	zone, _ := time.LoadLocation("Asia/Tehran")
@@ -97,7 +97,7 @@ func TestMahoorCourseLifecycle(t *testing.T) {
 	end := time.Now().In(zone).AddDate(0, 1, 0).Format(time.DateOnly)
 	date := time.Now().In(zone).AddDate(0, 0, 2).Format(time.DateOnly)
 	s := Store{DB: db}
-	input := CourseInput{RequestID: uid(), Code: "C-" + uid(), Title: "دورهٔ طراحی", Teacher: teacherName, StartsOn: start, EndsOn: end, Capacity: 2, SessionMinutes: 90, TotalMinutes: 1440, Fee: 12000000}
+	input := CourseInput{RequestID: uid(), Code: "C-" + uid(), Title: "دورهٔ طراحی", Teacher: teacherName, StartsOn: start, EndsOn: end, Capacity: 2, SessionMinutes: 90, TotalMinutes: 1080, Fee: 12000000, SessionCount: 12, SessionFee: 1000000, CourseType: "semi_private"}
 	if !input.valid() {
 		t.Fatalf("invalid test input: uuid=%v code=%d title=%d teacher=%d dates=%v,%v,%s,%s capacity=%d minutes=%d fee=%d", uuid.MatchString(input.RequestID), len(input.Code), len(input.Title), len(input.Teacher), validDate(input.StartsOn), validDate(input.EndsOn), input.StartsOn, input.EndsOn, input.Capacity, input.SessionMinutes, input.Fee)
 	}

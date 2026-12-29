@@ -92,7 +92,7 @@ test(
         assert.equal(response.status(), 200, await response.text());
       }
       await admin.goto(url);
-      await admin.getByRole("button", { name: "افزودن کار" }).click();
+      await admin.getByRole("button", { name: "+ کار جدید" }).click();
       await admin
         .locator("input[name=title]")
         .fill("آماده‌سازی نمایشگاه پایان ترم");

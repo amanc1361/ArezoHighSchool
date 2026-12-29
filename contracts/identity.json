@@ -14447,7 +14447,17 @@
           "children",
           "completed",
           "blocked",
-          "notes"
+          "notes",
+          "priority",
+          "category",
+          "startDate",
+          "dueTime",
+          "approver",
+          "approverName",
+          "returnReason",
+          "progress",
+          "collaborators",
+          "checklist"
         ],
         "properties": {
           "id": {
@@ -14483,6 +14493,7 @@
             "enum": [
               "todo",
               "doing",
+              "review",
               "done"
             ]
           },
@@ -14506,6 +14517,47 @@
             "items": {
               "$ref": "#/components/schemas/TaskNote"
             }
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "urgent",
+              "important",
+              "normal"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "dueTime": {
+            "type": "string"
+          },
+          "approver": {
+            "type": "string"
+          },
+          "approverName": {
+            "type": "string"
+          },
+          "returnReason": {
+            "type": "string"
+          },
+          "progress": {
+            "type": "integer"
+          },
+          "collaborators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskPerson"
+            }
+          },
+          "checklist": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskChecklistItem"
+            }
           }
         }
       },
@@ -14515,7 +14567,9 @@
           "manager",
           "today",
           "people",
-          "items"
+          "items",
+          "me",
+          "events"
         ],
         "properties": {
           "manager": {
@@ -14535,6 +14589,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CenterTask"
+            }
+          },
+          "me": {
+            "type": "string"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCalendarEvent"
             }
           }
         }
@@ -14579,6 +14642,7 @@
             "enum": [
               "todo",
               "doing",
+              "review",
               "done"
             ]
           },
@@ -14591,7 +14655,9 @@
             "enum": [
               "save",
               "note",
-              "move"
+              "move",
+              "checklist",
+              "reschedule"
             ]
           },
           "comment": {
@@ -14603,6 +14669,41 @@
           "attachment": {
             "type": "string",
             "format": "byte"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "urgent",
+              "important",
+              "normal"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "dueTime": {
+            "type": "string"
+          },
+          "approver": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "collaborators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "checklist": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskChecklistItem"
+            }
           }
         }
       },
@@ -15864,6 +15965,57 @@
             "items": {
               "$ref": "#/components/schemas/ExamScheduleItem"
             }
+          }
+        }
+      },
+      "TaskChecklistItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "done"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TaskCalendarEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "title",
+          "kind",
+          "detail"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "session",
+              "exam"
+            ]
+          },
+          "detail": {
+            "type": "string"
           }
         }
       }

@@ -2,6 +2,7 @@
 package mobile
 
 import (
+	"arezo/internal/authlimit"
 	"context"
 	"crypto/aes"
 	"crypto/cipher"
@@ -16,7 +17,43 @@ import (
 	"math/big"
 	"regexp"
 	"strings"
+	"time"
 )
+
+// One-time-code rate limits, on top of the per-mobile request cap and
+// cooldown already enforced in Request (5 codes/hour, 60s apart) and the
+// per-code attempt cap in Confirm (5 tries):
+//   - code requests per IP: 20/hour (SMS-bombing / enumeration guard,
+//     generous enough for a shared school address);
+//   - failed confirmations per mobile and per account: 5 in 15 minutes
+//     locks code confirmation and new requests for that mobile/account
+//     for 15 minutes, so requesting a fresh code cannot reset the guess
+//     budget;
+//   - failed confirmations per IP: 20 in 15 minutes locks that IP.
+const (
+	otpIPRequestLimit  = 21 // Hit counts the rejected request too: 20 allowed
+	otpIPRequestWindow = time.Hour
+	otpFailLimit       = 5
+	otpIPFailLimit     = 20
+	otpFailWindow      = 15 * time.Minute
+	otpLock            = 15 * time.Minute
+	otpMobileScope     = "otp-mobile"
+	otpAccountScope    = "otp-account"
+	otpIPScope         = "otp-ip"
+	otpIPRequestScope  = "otp-ip-request"
+	loginAccountScope  = "login-account"
+)
+
+func otpBuckets(phone string, account sql.NullInt64, ip string) []authlimit.Bucket {
+	buckets := []authlimit.Bucket{{Scope: otpMobileScope, Key: phone}}
+	if account.Valid {
+		buckets = append(buckets, authlimit.Bucket{Scope: otpAccountScope, Key: fmt.Sprintf("acct:%d", account.Int64)})
+	}
+	if ip != "" {
+		buckets = append(buckets, authlimit.Bucket{Scope: otpIPScope, Key: ip})
+	}
+	return buckets
+}
 
 var Invalid = errors.New("invalid input")
 var Denied = errors.New("invalid or expired challenge")
@@ -114,7 +151,11 @@ func sessionAccount(ctx context.Context, tx *sql.Tx, center, token string) (int6
 	err := tx.QueryRowContext(ctx, `SELECT s.account_id FROM sessions s JOIN memberships m USING(account_id,center) WHERE s.token_hash=$1 AND s.center=$2 AND s.expires_at>now() AND m.deleted_at IS NULL AND m.active`, sessionHash(token), center).Scan(&id)
 	return id, err
 }
-func (s *Service) Request(ctx context.Context, r Request, token string) (string, error) {
+
+// Request issues a one-time code. ip is the client address used for rate
+// limiting; it may be empty for internal callers, which skips only the IP
+// buckets.
+func (s *Service) Request(ctx context.Context, r Request, token, ip string) (string, error) {
 	phone := Phone(r.Mobile)
 	if phone == "" || r.Center == "" || (r.Purpose != "register" && r.Purpose != "reset" && r.Purpose != "link" && r.Purpose != "activate") {
 		return "", Invalid
@@ -145,6 +186,29 @@ func (s *Service) Request(ctx context.Context, r Request, token string) (string,
 	}
 	if count >= 5 || recent {
 		return "", Limited
+	}
+	// A mobile locked by failed confirmations cannot request a fresh code
+	// to reset its guess budget, and one IP cannot fan out code requests
+	// across many mobiles.
+	if wait, err := authlimit.Check(ctx, tx, authlimit.Bucket{Scope: otpMobileScope, Key: phone}); err != nil {
+		return "", err
+	} else if wait > 0 {
+		return "", Limited
+	}
+	if ip != "" {
+		wait, err := authlimit.Hit(ctx, tx, authlimit.Rule{
+			Bucket: authlimit.Bucket{Scope: otpIPRequestScope, Key: ip},
+			Limit:  otpIPRequestLimit, Window: otpIPRequestWindow, Lock: otpIPRequestWindow})
+		if err != nil {
+			return "", err
+		}
+		if wait > 0 {
+			// Persist the counted request before rejecting it.
+			if err = tx.Commit(); err != nil {
+				return "", err
+			}
+			return "", Limited
+		}
 	}
 	var account sql.NullInt64
 	eligible := true
@@ -202,7 +266,7 @@ func (s *Service) Request(ctx context.Context, r Request, token string) (string,
 	}
 	return id, tx.Commit()
 }
-func (s *Service) Confirm(ctx context.Context, p Confirm, token string) error {
+func (s *Service) Confirm(ctx context.Context, p Confirm, token, ip string) error {
 	p.Code = Digits(p.Code)
 	if len(p.Code) != 6 || len(p.ID) != 36 {
 		return Invalid
@@ -215,19 +279,47 @@ func (s *Service) Confirm(ctx context.Context, p Confirm, token string) error {
 	var phone, purpose, center string
 	var account sql.NullInt64
 	var hash []byte
-	err = tx.QueryRowContext(ctx, "SELECT mobile,purpose,center,account_id,code_hash FROM otp_requests WHERE id::text=$1 AND NOT used AND expires>now() AND attempts<5 FOR UPDATE", p.ID).Scan(&phone, &purpose, &center, &account, &hash)
+	var attempts int
+	err = tx.QueryRowContext(ctx, "SELECT mobile,purpose,center,account_id,code_hash,attempts FROM otp_requests WHERE id::text=$1 AND NOT used AND expires>now() FOR UPDATE", p.ID).Scan(&phone, &purpose, &center, &account, &hash, &attempts)
 	if err == sql.ErrNoRows {
 		return Denied
 	}
 	if err != nil {
 		return err
 	}
+	// Temporary lockout from earlier failed confirmations (per mobile,
+	// per account, per IP). Locked attempts do not consume the code's
+	// attempt budget and do not extend the lock.
+	if wait, err := authlimit.Check(ctx, tx, otpBuckets(phone, account, ip)...); err != nil {
+		return err
+	} else if wait > 0 {
+		return Limited
+	}
+	if attempts >= 5 {
+		return Denied
+	}
 	if !hmac.Equal(hash, s.hash(p.ID, p.Code)) {
 		if _, err = tx.ExecContext(ctx, "UPDATE otp_requests SET attempts=attempts+1 WHERE id=$1", p.ID); err != nil {
 			return err
 		}
+		rules := []authlimit.Rule{
+			{Bucket: authlimit.Bucket{Scope: otpMobileScope, Key: phone}, Limit: otpFailLimit, Window: otpFailWindow, Lock: otpLock},
+		}
+		if account.Valid {
+			rules = append(rules, authlimit.Rule{Bucket: authlimit.Bucket{Scope: otpAccountScope, Key: fmt.Sprintf("acct:%d", account.Int64)}, Limit: otpFailLimit, Window: otpFailWindow, Lock: otpLock})
+		}
+		if ip != "" {
+			rules = append(rules, authlimit.Rule{Bucket: authlimit.Bucket{Scope: otpIPScope, Key: ip}, Limit: otpIPFailLimit, Window: otpFailWindow, Lock: otpLock})
+		}
+		wait, err := authlimit.Hit(ctx, tx, rules...)
+		if err != nil {
+			return err
+		}
 		if err = tx.Commit(); err != nil {
 			return err
+		}
+		if wait > 0 {
+			return Limited
 		}
 		return Denied
 	}
@@ -284,6 +376,18 @@ func (s *Service) Confirm(ctx context.Context, p Confirm, token string) error {
 	if _, err = tx.ExecContext(ctx, "UPDATE otp_requests SET used=true WHERE id=$1", p.ID); err != nil {
 		return err
 	}
+	// A correct code clears the mobile/account failure counters (the IP
+	// counter stays), and a password reset by code also lifts any login
+	// lockout on the account.
+	buckets := []authlimit.Bucket{{Scope: otpMobileScope, Key: phone}}
+	if account.Valid {
+		buckets = append(buckets,
+			authlimit.Bucket{Scope: otpAccountScope, Key: fmt.Sprintf("acct:%d", account.Int64)},
+			authlimit.Bucket{Scope: loginAccountScope, Key: fmt.Sprintf("acct:%d", account.Int64)})
+	}
+	if err = authlimit.Reset(ctx, tx, buckets...); err != nil {
+		return err
+	}
 	return tx.Commit()
 }
 
@@ -330,8 +434,14 @@ func (s *Service) Invite(ctx context.Context, token string, p Invitation) error 
 	if !validRole {
 		return Invalid
 	}
+	// Inviting an admin or a member with full permissions is main-admin
+	// (role 'admin') only; a delegated members.invite holder cannot invite
+	// anyone above their own level.
 	var canAssign bool
-	if err = tx.QueryRowContext(ctx, `SELECT m.role='admin' OR ($3<>'admin' AND NOT EXISTS(SELECT FROM role_permissions rp WHERE rp.role=$3 AND NOT EXISTS(SELECT FROM effective_permissions ep WHERE ep.center=m.center AND ep.account_id=m.account_id AND ep.code=rp.permission))) FROM memberships m JOIN accounts a ON a.id=m.account_id WHERE a.username=$1 AND m.center=$2`, actor, p.Center, p.Role).Scan(&canAssign); err != nil {
+	if err = tx.QueryRowContext(ctx, `SELECT m.role='admin' OR ($3<>'admin'
+	 AND NOT EXISTS(SELECT FROM role_permissions rp WHERE rp.role=$3 AND NOT EXISTS(SELECT FROM effective_permissions ep WHERE ep.center=m.center AND ep.account_id=m.account_id AND ep.code=rp.permission))
+	 AND EXISTS(SELECT FROM permissions perm WHERE perm.scope<>'system' AND NOT EXISTS(SELECT FROM role_permissions rp WHERE rp.role=$3 AND rp.permission=perm.code)))
+	 FROM memberships m JOIN accounts a ON a.id=m.account_id WHERE a.username=$1 AND m.center=$2`, actor, p.Center, p.Role).Scan(&canAssign); err != nil {
 		return err
 	}
 	if !canAssign {

@@ -43,7 +43,7 @@ func BackupRoutes(base http.Handler, db *sql.DB, svc *backup.Service) http.Handl
 			case err == nil:
 			case errors.Is(err, backup.NotFound):
 				problem(w, 404, err.Error())
-			case errors.Is(err, backup.Invalid):
+			case errors.Is(err, backup.Invalid), errors.Is(err, backup.Integrity):
 				problem(w, 422, err.Error())
 			case errors.Is(err, backup.Busy):
 				problem(w, 409, err.Error())
@@ -98,7 +98,12 @@ func BackupRoutes(base http.Handler, db *sql.DB, svc *backup.Service) http.Handl
 			return err
 		}
 		defer f.Close()
-		w.Header().Set("Content-Type", "application/gzip")
+		if meta.Encrypted {
+			// Not a plain gzip anymore: AES-GCM encrypted archive.
+			w.Header().Set("Content-Type", "application/octet-stream")
+		} else {
+			w.Header().Set("Content-Type", "application/gzip")
+		}
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", meta.Name))
 		w.Header().Set("Content-Length", strconv.FormatInt(meta.Size, 10))
 		http.ServeContent(w, r, meta.Name, meta.CreatedAt, f)
@@ -120,9 +125,10 @@ func BackupRoutes(base http.Handler, db *sql.DB, svc *backup.Service) http.Handl
 		}
 		ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 30*time.Minute)
 		defer cancel()
-		safety, err := svc.Restore(ctx, r.PathValue("name"), user)
+		outcome, err := svc.Restore(ctx, r.PathValue("name"), user)
 		if err == nil {
-			output(w, 200, map[string]any{"ok": true, "safetyBackup": safety.Name})
+			output(w, 200, map[string]any{"ok": true, "safetyBackup": outcome.Safety.Name,
+				"encrypted": outcome.Encrypted, "warning": outcome.Warning})
 		}
 		return err
 	})

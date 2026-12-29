@@ -14,10 +14,10 @@ body:has(.auth-page) > main { max-width: none; padding: 0; }
 .auth-page[data-brand="mahour"] {
   --auth-brand-line: #fff200;
   --auth-art-background: #fffbe3;
-  --action: #126d9c;
-  --action-hover: #0e577d;
-  --focus: #126d9c;
-  --selected: #eaf5fb;
+  --action: #712272;
+  --action-hover: #90278e;
+  --focus: #155c98;
+  --selected: #efe9fa;
 }
 .auth-page .auth-brand-header { --masthead-line: var(--auth-brand-line); background: var(--surface); }
 .auth-page .brand-masthead-inner { min-block-size: 72px; padding-block: 8px; }

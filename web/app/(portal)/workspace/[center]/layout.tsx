@@ -15,6 +15,7 @@ import { ListNavigation } from "../../../../features/workspace/ListNavigation";
 import { Logout } from "../../../../features/identity/Logout";
 import { NavIcon } from "../../../../features/workspace/NavIcon";
 import { workspaceEntries } from "../../../../features/workspace/entries";
+import { CenterGuard } from "../../../../features/workspace/CenterGuard";
 import "./workspace.css";
 import "../../../../features/workspace/sidebar.css";
 import "../../../../features/workspace/workspace-ui.css";
@@ -88,10 +89,10 @@ export default async function WorkspaceLayout({
               </Link>
             )}
           </div>
-          {children}
+          <CenterGuard center={center}>{children}</CenterGuard>
         </div>
         <nav className="workspace-mobile" aria-label="دسترسی سریع">
-          <MobileNavigation items={items} role={w.role} />
+          <MobileNavigation items={items} role={w.role} center={center} />
         </nav>
       </div>
       </ListNavigation>

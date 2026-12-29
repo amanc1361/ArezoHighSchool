@@ -12,6 +12,18 @@ import (
 
 var ErrDenied = errors.New("access denied")
 
+// ErrLimited reports a temporary lockout after too many failed attempts.
+var ErrLimited = errors.New("temporarily locked after too many failed attempts")
+
+// LimitedError carries the remaining lockout so the API can send
+// Retry-After. It matches ErrLimited with errors.Is.
+type LimitedError struct{ RetryAfter time.Duration }
+
+func (e *LimitedError) Error() string { return ErrLimited.Error() }
+func (e *LimitedError) Is(target error) bool {
+	return target == ErrLimited
+}
+
 type Center struct {
 	Slug        string `json:"slug"`
 	Title       string `json:"title"`
@@ -39,7 +51,7 @@ type Store interface {
 	GroupStore
 	MemberStore
 	Centers(context.Context) ([]Center, error)
-	Issue(ctx context.Context, username, password, center string, hash []byte, expires time.Time) error
+	Issue(ctx context.Context, username, password, center string, hash []byte, expires time.Time, ip string) error
 	Current(ctx context.Context, hash []byte, center string) (Workspace, error)
 	Remove(ctx context.Context, hash []byte) error
 }
@@ -54,7 +66,11 @@ func digest(token string) []byte {
 	sum := sha256.Sum256([]byte(token))
 	return sum[:]
 }
-func (s *Service) Login(ctx context.Context, username, password, center string) (string, error) {
+
+// Login authenticates one account in one center. ip is the client address
+// used for rate limiting (per account and per IP, with temporary lockout);
+// it may be empty for internal callers, which skips only the IP bucket.
+func (s *Service) Login(ctx context.Context, username, password, center, ip string) (string, error) {
 	username = strings.TrimSpace(username)
 	if username == "" || password == "" || center == "" || len(password) > 72 {
 		return "", ErrDenied
@@ -64,7 +80,7 @@ func (s *Service) Login(ctx context.Context, username, password, center string) 
 		return "", err
 	}
 	token := base64.RawURLEncoding.EncodeToString(raw)
-	if err := s.store.Issue(ctx, username, password, center, digest(token), time.Now().Add(s.ttl)); err != nil {
+	if err := s.store.Issue(ctx, username, password, center, digest(token), time.Now().Add(s.ttl), ip); err != nil {
 		return "", err
 	}
 	return token, nil

@@ -1,14 +1,17 @@
 package postgres
 
 import (
+	"arezo/internal/authlimit"
 	"arezo/internal/identity"
 	"arezo/internal/mobile"
 	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/lib/pq"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -32,8 +35,64 @@ func (s Identity) Centers(ctx context.Context) ([]identity.Center, error) {
 	}
 	return list, rows.Err()
 }
-func (s Identity) Issue(ctx context.Context, user, password, center string, hash []byte, expires time.Time) error {
-	res, err := s.DB.ExecContext(ctx, `INSERT INTO sessions(token_hash,account_id,center,expires_at)
+
+// Login rate limits: repeated failures lock the account (however the
+// attacker spells its identifier: username, mobile, or academy alias) and,
+// at a higher threshold that tolerates shared school/NAT addresses, the
+// client IP. Locks are temporary and do not extend while locked.
+const (
+	loginAccountLimit = 5
+	loginIPLimit      = 30
+	loginWindow       = 15 * time.Minute
+	loginLock         = 15 * time.Minute
+	loginAccountScope = "login-account"
+	loginIPScope      = "login-ip"
+)
+
+func (s Identity) Issue(ctx context.Context, user, password, center string, hash []byte, expires time.Time, ip string) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	// Resolve the account behind the identifier so alternating username /
+	// mobile / alias cannot split the failure counter. Unknown identifiers
+	// get their own counter, so lockout behaviour does not reveal whether
+	// an account exists.
+	identifier := strings.ToLower(user)
+	if phone := mobile.Phone(user); phone != "" {
+		identifier = phone
+	}
+	accountKey := "id:" + center + ":" + identifier
+	var accountID int64
+	err = tx.QueryRowContext(ctx, `SELECT a.id FROM accounts a JOIN memberships m ON m.account_id=a.id
+	 WHERE (a.username=$1 OR a.mobile=nullif($3,'') OR EXISTS(SELECT FROM academy_login_aliases la WHERE la.center=m.center AND la.account_id=a.id AND la.alias=$1))
+	 AND m.center=$2 AND m.deleted_at IS NULL ORDER BY a.id LIMIT 1`, user, center, mobile.Phone(user)).Scan(&accountID)
+	if err == nil {
+		accountKey = fmt.Sprintf("acct:%d", accountID)
+	} else if !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	accountBucket := authlimit.Bucket{Scope: loginAccountScope, Key: accountKey}
+	ipBucket := authlimit.Bucket{Scope: loginIPScope, Key: ip}
+	// Serialize attempts per account and per IP so a parallel burst cannot
+	// slip past the counter before the lock is recorded. Lock order is
+	// fixed (account, then IP) to avoid deadlocks.
+	locks := []string{loginAccountScope + ":" + accountKey}
+	if ip != "" {
+		locks = append(locks, loginIPScope+":"+ip)
+	}
+	for _, key := range locks {
+		if _, err = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", "arezo.authlimit."+key); err != nil {
+			return err
+		}
+	}
+	if wait, err := authlimit.Check(ctx, tx, accountBucket, ipBucket); err != nil {
+		return err
+	} else if wait > 0 {
+		return &identity.LimitedError{RetryAfter: wait}
+	}
+	res, err := tx.ExecContext(ctx, `INSERT INTO sessions(token_hash,account_id,center,expires_at)
  SELECT $4,a.id,m.center,$5 FROM accounts a JOIN memberships m ON m.account_id=a.id
  WHERE (a.username=$1 OR a.mobile=nullif($6,'') OR EXISTS(SELECT FROM academy_login_aliases la WHERE la.center=m.center AND la.account_id=a.id AND la.alias=$1))
  AND a.password_hash=crypt($2,a.password_hash) AND m.center=$3 AND m.deleted_at IS NULL AND m.active FOR SHARE OF m,a`, user, password, center, hash, expires, mobile.Phone(user))
@@ -41,10 +100,30 @@ func (s Identity) Issue(ctx context.Context, user, password, center string, hash
 		return err
 	}
 	n, err := res.RowsAffected()
-	if err == nil && n == 0 {
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		wait, err := authlimit.Hit(ctx, tx,
+			authlimit.Rule{Bucket: accountBucket, Limit: loginAccountLimit, Window: loginWindow, Lock: loginLock},
+			authlimit.Rule{Bucket: ipBucket, Limit: loginIPLimit, Window: loginWindow, Lock: loginLock})
+		if err != nil {
+			return err
+		}
+		if err = tx.Commit(); err != nil {
+			return err
+		}
+		if wait > 0 {
+			return &identity.LimitedError{RetryAfter: wait}
+		}
 		return identity.ErrDenied
 	}
-	return err
+	// A successful login clears the account counter; the IP counter stays,
+	// so one valid login cannot reset an attack from a shared address.
+	if err = authlimit.Reset(ctx, tx, accountBucket); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 func (s Identity) Current(ctx context.Context, hash []byte, center string) (identity.Workspace, error) {
 	var w identity.Workspace

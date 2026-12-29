@@ -1,23 +1,94 @@
 package postgres
 
 import (
+	"arezo/internal/authlimit"
 	"arezo/internal/identity"
 	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/lib/pq"
 	"strings"
 )
 
-func authorizePermission(ctx context.Context, tx *sql.Tx, hash []byte, center, permission string) (string, error) {
-	var username string
-	err := tx.QueryRowContext(ctx, `SELECT a.username FROM sessions s JOIN memberships m USING(account_id,center)
- JOIN accounts a ON a.id=m.account_id WHERE s.token_hash=$1 AND s.center=$2 AND s.expires_at>now() AND m.deleted_at IS NULL AND m.active AND EXISTS(SELECT FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center AND ep.code=$3) FOR SHARE OF m`, hash, center, permission).Scan(&username)
+// actor is the authenticated member performing an identity change. The
+// main admin of a center is its member with role 'admin' (the same concept
+// the online-class and backup settings use); every other holder of a
+// delegated permission such as members.manage is a non-main manager and
+// may never grant more than they hold themselves.
+type actor struct {
+	username  string
+	accountID int64
+	role      string
+}
+
+func (a actor) mainAdmin() bool { return a.role == "admin" }
+
+func authorizePermission(ctx context.Context, tx *sql.Tx, hash []byte, center, permission string) (actor, error) {
+	var a actor
+	err := tx.QueryRowContext(ctx, `SELECT a.username,m.account_id,m.role FROM sessions s JOIN memberships m USING(account_id,center)
+ JOIN accounts a ON a.id=m.account_id WHERE s.token_hash=$1 AND s.center=$2 AND s.expires_at>now() AND m.deleted_at IS NULL AND m.active AND EXISTS(SELECT FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center AND ep.code=$3) FOR SHARE OF m`, hash, center, permission).Scan(&a.username, &a.accountID, &a.role)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", identity.ErrDenied
+		return actor{}, identity.ErrDenied
 	}
-	return username, err
+	return a, err
+}
+
+// canAssignAccess reports whether actor may leave a member with newRole and
+// newGrants, given the member's current role/grants (empty for a new
+// member). Main admins may assign anything. A delegated manager may not:
+//   - assign the admin role or a permission set covering the whole catalog
+//     (full permissions are main-admin only, even if the manager was
+//     personally granted every permission);
+//   - assign a role or grant beyond their own effective permissions
+//     (no elevating themselves or anyone else above their own level);
+//   - touch a member who currently holds the admin role or permissions
+//     beyond the manager's own (demoting, deactivating, changing the
+//     mobile of, or resetting such a member would be a takeover path).
+func canAssignAccess(ctx context.Context, tx *sql.Tx, a actor, center, currentRole string, currentGrants []string, newRole string, newGrants []string) (bool, error) {
+	if a.mainAdmin() {
+		return true, nil
+	}
+	if currentGrants == nil {
+		currentGrants = []string{}
+	}
+	if newGrants == nil {
+		newGrants = []string{}
+	}
+	var allowed bool
+	err := tx.QueryRowContext(ctx, `SELECT
+	 $3<>'admin' AND $5<>'admin'
+	 AND NOT EXISTS(SELECT FROM role_permissions rp WHERE rp.role=$3
+	   AND NOT EXISTS(SELECT FROM effective_permissions ep WHERE ep.center=$2 AND ep.account_id=$1 AND ep.code=rp.permission))
+	 AND NOT EXISTS(SELECT FROM unnest($4::text[]) g
+	   WHERE NOT EXISTS(SELECT FROM effective_permissions ep WHERE ep.center=$2 AND ep.account_id=$1 AND ep.code=g))
+	 AND NOT EXISTS(SELECT FROM role_permissions rp WHERE rp.role=$5
+	   AND NOT EXISTS(SELECT FROM effective_permissions ep WHERE ep.center=$2 AND ep.account_id=$1 AND ep.code=rp.permission))
+	 AND NOT EXISTS(SELECT FROM unnest($6::text[]) g
+	   WHERE NOT EXISTS(SELECT FROM effective_permissions ep WHERE ep.center=$2 AND ep.account_id=$1 AND ep.code=g))
+	 AND EXISTS(SELECT FROM permissions p WHERE p.scope<>'system'
+	   AND NOT EXISTS(SELECT FROM role_permissions rp WHERE rp.role=$3 AND rp.permission=p.code)
+	   AND NOT (p.code=ANY($4::text[])))`,
+		a.accountID, center, newRole, pq.Array(newGrants), currentRole, pq.Array(currentGrants)).Scan(&allowed)
+	return allowed, err
+}
+
+// canResetPassword reports whether actor may reset the password of a member
+// currently holding targetRole/targetGrants. Only the main admin may reset
+// an admin (or anyone above the actor's own level); a delegated manager
+// also may not reset their own password here, bypassing the current-
+// password check of the profile flow.
+func canResetPassword(ctx context.Context, tx *sql.Tx, a actor, center string, targetID int64, targetRole string, targetGrants []string) (bool, error) {
+	if a.mainAdmin() {
+		return true, nil
+	}
+	if targetID == a.accountID {
+		return false, nil
+	}
+	// Reuse the assignment hierarchy with the target's current access as
+	// both the current and the resulting state.
+	return canAssignAccess(ctx, tx, a, center, targetRole, targetGrants, targetRole, targetGrants)
 }
 func choices(ctx context.Context, tx *sql.Tx, query string) ([]identity.Choice, error) {
 	rows, err := tx.QueryContext(ctx, query)
@@ -124,9 +195,10 @@ func (s Identity) ChangeMember(ctx context.Context, hash []byte, center, user st
 	}
 	var id, revision int64
 	var role string
+	var grants []string
 	var active bool
-	err = tx.QueryRowContext(ctx, `SELECT account_id,m.revision,m.role,m.active FROM memberships m JOIN accounts a ON a.id=m.account_id
- WHERE m.deleted_at IS NULL AND a.username=$1 AND m.center=$2 FOR UPDATE OF m`, user, center).Scan(&id, &revision, &role, &active)
+	err = tx.QueryRowContext(ctx, `SELECT account_id,m.revision,m.role,m.grants,m.active FROM memberships m JOIN accounts a ON a.id=m.account_id
+ WHERE m.deleted_at IS NULL AND a.username=$1 AND m.center=$2 FOR UPDATE OF m`, user, center).Scan(&id, &revision, &role, pq.Array(&grants), &active)
 	if errors.Is(err, sql.ErrNoRows) {
 		return identity.ErrMissing
 	}
@@ -135,6 +207,17 @@ func (s Identity) ChangeMember(ctx context.Context, hash []byte, center, user st
 	}
 	if revision != p.Revision {
 		return identity.ErrConflict
+	}
+	// Privilege-escalation guard: a delegated members.manage holder cannot
+	// grant the admin role or full permissions, elevate anyone (including
+	// themselves) above their own level, or modify the main admin / a
+	// member above their level. See canAssignAccess.
+	allowed, err := canAssignAccess(ctx, tx, actor, center, role, grants, p.Role, p.Grants)
+	if err != nil {
+		return err
+	}
+	if !allowed {
+		return identity.ErrDenied
 	}
 	if active && role == "admin" && (!*p.Active || p.Role != "admin") {
 		var other bool
@@ -145,7 +228,7 @@ func (s Identity) ChangeMember(ctx context.Context, hash []byte, center, user st
 			return identity.ErrLastAdmin
 		}
 	}
-	if _, err = tx.ExecContext(ctx, "SELECT set_config('arezo.actor',$1,true)", actor); err != nil {
+	if _, err = tx.ExecContext(ctx, "SELECT set_config('arezo.actor',$1,true)", actor.username); err != nil {
 		return err
 	}
 	if p.Mobile != nil {
@@ -204,7 +287,10 @@ func (s Identity) CreateMember(ctx context.Context, hash []byte, center string, 
 	if !allowed {
 		return identity.ErrInvalid
 	}
-	err = tx.QueryRowContext(ctx, `SELECT m.role='admin' OR ($3<>'admin' AND NOT EXISTS(SELECT FROM role_permissions rp WHERE rp.role=$3 AND NOT EXISTS(SELECT FROM effective_permissions ep WHERE ep.center=m.center AND ep.account_id=m.account_id AND ep.code=rp.permission))) FROM memberships m JOIN accounts a ON a.id=m.account_id WHERE a.username=$1 AND m.center=$2`, actor, center, p.Role).Scan(&allowed)
+	// Same hierarchy as ChangeMember: creating an admin or a member with
+	// full permissions is main-admin only, and a delegated manager cannot
+	// create a member above their own level.
+	allowed, err = canAssignAccess(ctx, tx, actor, center, "", nil, p.Role, nil)
 	if err != nil {
 		return err
 	}
@@ -249,21 +335,37 @@ func (s Identity) ResetMemberPassword(ctx context.Context, hash []byte, center, 
 		return err
 	}
 	defer tx.Rollback()
-	if _, err = authorizePermission(ctx, tx, hash, center, "members.manage"); err != nil {
+	actor, err := authorizePermission(ctx, tx, hash, center, "members.manage")
+	if err != nil {
 		return err
 	}
 	var id int64
-	err = tx.QueryRowContext(ctx, `SELECT a.id FROM accounts a JOIN memberships m ON m.account_id=a.id WHERE a.username=$1 AND m.center=$2 AND m.deleted_at IS NULL FOR UPDATE OF a`, user, center).Scan(&id)
+	var role string
+	var grants []string
+	err = tx.QueryRowContext(ctx, `SELECT a.id,m.role,m.grants FROM accounts a JOIN memberships m ON m.account_id=a.id WHERE a.username=$1 AND m.center=$2 AND m.deleted_at IS NULL FOR UPDATE OF a,m`, user, center).Scan(&id, &role, pq.Array(&grants))
 	if errors.Is(err, sql.ErrNoRows) {
 		return identity.ErrMissing
 	}
 	if err != nil {
 		return err
 	}
+	// Only the main admin may reset an admin's password (or anyone above
+	// the actor's own level); see canResetPassword.
+	allowed, err := canResetPassword(ctx, tx, actor, center, id, role, grants)
+	if err != nil {
+		return err
+	}
+	if !allowed {
+		return identity.ErrDenied
+	}
 	if _, err = tx.ExecContext(ctx, `UPDATE accounts SET password_hash=crypt($1,gen_salt('bf',12)) WHERE id=$2`, p.Password, id); err != nil {
 		return err
 	}
 	if _, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE account_id=$1`, id); err != nil {
+		return err
+	}
+	// A manager reset also lifts any login lockout on the account.
+	if err = authlimit.Reset(ctx, tx, authlimit.Bucket{Scope: loginAccountScope, Key: fmt.Sprintf("acct:%d", id)}); err != nil {
 		return err
 	}
 	return tx.Commit()

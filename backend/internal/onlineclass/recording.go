@@ -66,8 +66,15 @@ func newUUID() string {
 func egressBaseURL(st rawSettings) string {
 	if internal := os.Getenv("LIVEKIT_INTERNAL_URL"); internal != "" {
 		// If the admin pointed the panel at a different LiveKit host than the
-		// bundled one, recordings must go to that host instead.
-		if envURL := os.Getenv("LIVEKIT_URL"); envURL == "" || sameHost(st.URL, envURL) {
+		// bundled one, recordings must go to that host instead. A localhost
+		// LIVEKIT_URL is only the manual-compose placeholder for the bundled
+		// server (public address lives in the panel), not an external host;
+		// likewise a different resolved API key means external.
+		envURL := os.Getenv("LIVEKIT_URL")
+		envKey := os.Getenv("LIVEKIT_API_KEY")
+		externalKey := envKey != "" && st.APIKey != "" && st.APIKey != envKey
+		if !externalKey && (envURL == "" || sameHost(st.URL, envURL) ||
+			isLocalHost(hostOf(envURL)) || isLocalHost(hostOf(st.URL))) {
 			return strings.TrimRight(internal, "/")
 		}
 	}

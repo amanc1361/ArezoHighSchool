@@ -67,7 +67,18 @@ var uuid = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-
 func Default(kind string) Config {
 	a := []string{"student", "guardian"}
 	if strings.HasPrefix(kind, "task.") {
-		a = []string{"owner"}
+		// Collaborators use the helper audience. Review goes to the
+		// approver (and collaborators); approval/return go back to the
+		// owner and collaborators; the rest reach every participant.
+		// The actor is already excluded at capture time where relevant.
+		switch kind {
+		case "task.review":
+			a = []string{"approver", "helper"}
+		case "task.approved", "task.returned", "task.reminder":
+			a = []string{"owner", "helper"}
+		default: // task.assigned, task.overdue, task.comment
+			a = []string{"owner", "helper", "approver"}
+		}
 	}
 	if kind == "submission.received" {
 		a = []string{"teacher"}
@@ -76,9 +87,13 @@ func Default(kind string) Config {
 		a = []string{"student"}
 	}
 	channels := []string{"inapp"}
-	// Push is on by default for time-sensitive events; SMS stays opt-in.
+	// Push is on by default for time-sensitive events; SMS stays opt-in
+	// (a manager can add it per kind, e.g. only for task.overdue).
+	// task.assigned/task.overdue stay in-app only by default.
 	if strings.HasPrefix(kind, "attendance.") || strings.HasPrefix(kind, "session.") ||
-		kind == "grade.released" || kind == "exam.result" {
+		kind == "grade.released" || kind == "exam.result" ||
+		kind == "task.reminder" || kind == "task.review" || kind == "task.approved" ||
+		kind == "task.returned" || kind == "task.comment" {
 		channels = append(channels, "push")
 	}
 	return Config{AttendanceStatuses: []string{"present", "absent", "late", "excused"}, Channels: channels, Audiences: a, Title: "{event}", Body: "{center}؛ {event}. برای مشاهدهٔ جزئیات وارد سامانه شوید.", SMS: "{center}؛ {event}. جزئیات در سامانه.", Weekdays: []int{0, 1, 2, 3, 4, 5, 6}, ExpireHours: 48, MaxAttempts: 3}
@@ -112,7 +127,7 @@ func (c Config) Validate(scope string) error {
 		allowedAudiences = []string{"student"}
 	}
 	if scope == "task" {
-		allowedAudiences = []string{"owner", "helper"}
+		allowedAudiences = []string{"owner", "helper", "approver"}
 	}
 	for _, p := range []struct{ values, allowed []string }{{c.Channels, []string{"inapp", "sms", "push"}}, {c.Audiences, allowedAudiences}} {
 		seen := map[string]bool{}

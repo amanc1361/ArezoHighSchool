@@ -13,11 +13,17 @@ import { currentWorkspace } from "../../../../features/identity/server";
 import { Today } from "../../../../features/workspace/Today";
 import { LearnerToday } from "../../../../features/workspace/LearnerToday";
 import { Directory } from "../../../../features/workspace/Directory";
+import { AcademyOverview } from "../../../../features/workspace/AcademyOverview";
+import "../../../../features/workspace/mahour-dashboard.css";
 
-function welcomeText(href: string | undefined, hasFamilyLinks: boolean) {
+function welcomeText(href: string | undefined, hasFamilyLinks: boolean, academy = false) {
   switch (href?.split("/").at(-1)) {
+    case "academy":
+      return ["آموزشگاه ماهور", "دوره‌ها، کارآموزان، جلسات و شهریهٔ آموزشگاه را مدیریت کنید."];
     case "reports":
-      return ["گزارش‌های مدرسه", "گزارش‌های آموزشی و عملکرد کلاس‌ها را بررسی کنید."];
+      return academy
+        ? ["گزارش کارآموزان", "پیشرفت و عملکرد کارآموزان دوره‌ها را بررسی کنید."]
+        : ["گزارش‌های مدرسه", "گزارش‌های آموزشی و عملکرد کلاس‌ها را بررسی کنید."];
     case "daily":
       return ["پیگیری حضور روزانه", "وضعیت ثبت حضور کلاس‌های امروز را بررسی کنید."];
     case "family":
@@ -29,7 +35,9 @@ function welcomeText(href: string | undefined, hasFamilyLinks: boolean) {
     case "tasks":
       return ["پیگیری کارها", "موعد هر کار را ببینید و وضعیت انجام آن را به‌روز کنید."];
     case "classroom":
-      return ["میز کار آموزشی", "جلسات، تکالیف و نمره‌های هر درس را از میزکار همان درس دنبال کنید."];
+      return academy
+        ? ["دوره‌های من", "جلسات، تمرین‌ها و تحویل‌های هر دوره را دنبال کنید."]
+        : ["میز کار آموزشی", "جلسات، تکالیف و نمره‌های هر درس را از میزکار همان درس دنبال کنید."];
     default:
       return ["دسترسی‌های شما", "برای شروع، یکی از بخش‌های در دسترس این مرکز را انتخاب کنید."];
   }
@@ -48,29 +56,32 @@ export default async function WorkspacePage({ params }: {
     </section>
   );
   const entries = workspaceEntries(center, workspace).filter((item) => item.group);
-  const shortcuts = workspaceShortcuts(entries, workspace.role, "/workspace/" + encodeURIComponent(center));
+  const academy = center === "academy";
+  const shortcuts = workspaceShortcuts(entries, workspace.role, "/workspace/" + encodeURIComponent(center), center);
   const availability = entries.find((item) => item.href.endsWith("/availability"));
   const quick = availability ? [...shortcuts, availability] : shortcuts;
 
   const primary = quick[0] ?? entries.find((item) => !item.href.endsWith("/sms")) ?? entries[0];
-  const welcome = welcomeText(primary?.href, workspace.hasFamilyLinks);
+  const welcome = welcomeText(primary?.href, workspace.hasFamilyLinks, academy);
 
   const management = ["admin", "deputy"].includes(workspace.role);
-  const showSchoolDay = management && entries.some((item) => item.href.endsWith("/attendance/daily"));
+  const showSchoolDay = !academy && management && entries.some((item) => item.href.endsWith("/attendance/daily"));
+  const showAcademyOverview = academy && entries.some((item) => item.href.endsWith("/academy"));
   const dailyStaff = !management && workspace.role !== "student" && workspace.role !== "guardian" && (entries.some((e) => e.href.endsWith("/attendance")) || entries.some((e) => e.href.endsWith("/classroom")));
   const dailyStudent = workspace.role === "student";
   return (
-    <div className={management ? "dashboard school-home" : "dashboard"}>
+    <div className={management ? (academy ? "dashboard academy-home" : "dashboard school-home") : "dashboard"}>
       <PageHeader
-        title={management ? "امروز مدرسه در یک نگاه" : "سلام " + workspace.name.split(" ")[0]}
+        title={management ? (academy ? "امروز آموزشگاه ماهور در یک نگاه" : "امروز مدرسه در یک نگاه") : "سلام " + workspace.name.split(" ")[0]}
         description={(() => { const parts = new Intl.DateTimeFormat("fa-IR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Tehran" }).formatToParts(new Date()); const get = (t: string) => parts.find((part) => part.type === t)?.value ?? ""; return `${get("weekday")} ${get("day")} ${get("month")} ${get("year")} · ${workspace.center.title}`; })()}
       />
+      {showAcademyOverview && <AcademyOverview />}
       {showSchoolDay && <Suspense fallback={<p role="status">دریافت گزارش امروز مدرسه…</p>}>
         <SchoolDay center={center} deputy={workspace.role === "deputy"} />
       </Suspense>}
       {dailyStaff && <Today onlineClass={workspace.onlineClass} management={management} agenda={entries.some(e => e.href.endsWith("/calendar/agenda"))} center={center} attendance={entries.some((e) => e.href.endsWith("/attendance"))} classroom={entries.some((e) => e.href.endsWith("/classroom"))} />}
       {dailyStudent && <LearnerToday center={center} agenda={entries.some((e) => e.href.endsWith("/calendar/agenda"))} classroom={entries.some((e) => e.href.endsWith("/classroom"))} exams={entries.some((e) => e.href.endsWith("/exams"))} />}
-      {!dailyStaff && !dailyStudent && !showSchoolDay && <section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
+      {!dailyStaff && !dailyStudent && !showSchoolDay && !showAcademyOverview && <section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
         <div className="dashboard-welcome-copy">
           <h2 id="dashboard-welcome-title">{welcome[0]}</h2>
           <p>{welcome[1]}</p>
@@ -79,9 +90,9 @@ export default async function WorkspacePage({ params }: {
           </Link>}
         </div>
       </section>}
-      {(dailyStaff || dailyStudent || showSchoolDay ? quick.length > 0 : quick.length > 1) && <section className="school-quick">{management && <h2>دسترسی سریع</h2>}<nav className="dashboard-shortcuts" aria-label="دسترسی‌های پرکاربرد">
-        {quick.slice(dailyStaff || dailyStudent || showSchoolDay ? 0 : 1).map((item) => <Link href={item.href} key={item.href}>
-          {management && <i><NavIcon name={({reports:"bars",daily:"checked",members:"users",attendance:"attended",agenda:"calendar",tasks:"exam",exams:"exam"} as Record<string,string>)[item.href.split("/").at(-1)!] ?? "education"} /></i>}
+      {(dailyStaff || dailyStudent || showSchoolDay || showAcademyOverview ? quick.length > 0 : quick.length > 1) && <section className="school-quick">{management && <h2>دسترسی سریع</h2>}<nav className="dashboard-shortcuts" aria-label="دسترسی‌های پرکاربرد">
+        {quick.slice(dailyStaff || dailyStudent || showSchoolDay || showAcademyOverview ? 0 : 1).map((item) => <Link href={item.href} key={item.href}>
+          {management && <i><NavIcon name={({reports:"bars",daily:"checked",members:"users",attendance:"attended",agenda:"calendar",tasks:"exam",exams:"exam",academy:"education",tuition:"card",classroom:"education"} as Record<string,string>)[item.href.split("/").at(-1)!] ?? "education"} /></i>}
           <strong>{item.title}</strong><span aria-hidden>←</span>
         </Link>)}
       </nav></section>}

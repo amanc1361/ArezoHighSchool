@@ -72,7 +72,7 @@ export function Today({ center, attendance, classroom, management, agenda, onlin
     {attendance && next && <div className={styles.hero}>
       <span className={styles.tag}><i />{next.startMinute <= minute(next.timezone) ? "جلسهٔ جاری" : "جلسهٔ بعدی"} · {clock(next.startMinute)} تا {clock(next.endMinute)}</span>
       <h2>{next.title}</h2>
-      <p>{next.classTitle} · {next.marked.toLocaleString("fa")} از {next.students.toLocaleString("fa")} هنرجو تعیین وضعیت شده‌اند</p>
+      <p>{next.classTitle} · {next.marked.toLocaleString("fa")} از {next.students.toLocaleString("fa")} {center === "academy" ? "کارآموز" : "هنرجو"} تعیین وضعیت شده‌اند</p>
       <div className={styles.heroRow}>
         <div className={styles.heroMeta}>{next.registerState === "finalized" ? "دفتر نهایی شده است" : "دفتر حضور باز است"}<span>{next.canRecord ? "ثبت حضور چند دقیقه طول می‌کشد" : "فقط مشاهدهٔ دفتر"}</span></div>
         {onlineClass && <Link className={styles.heroButton} href={rootHref + "/online-class"}>ورود به کلاس آنلاین</Link>}
@@ -100,7 +100,7 @@ export function Today({ center, attendance, classroom, management, agenda, onlin
         {!next && <p className={styles.empty}>جلسهٔ جاری یا بعدیِ برقرار برای امروز ندارید؛ دفتر جلسات قبلی در دسترس است.</p>}
         <ul className={styles.rows}>{sessions.map((s) => <li key={s.id}>
           <span className={styles.time}><b>{clock(s.startMinute)}</b><small>تا {clock(s.endMinute)}</small></span>
-          <div className={styles.rowInfo}><strong>{s.title}</strong><p>{s.classTitle} · {s.state === "cancelled" ? "لغوشده" : s.registerState === "finalized" ? "دفتر نهایی‌شده" : `${s.marked.toLocaleString("fa")} از ${s.students.toLocaleString("fa")} هنرجو تعیین وضعیت شده‌اند`}</p></div>
+          <div className={styles.rowInfo}><strong>{s.title}</strong><p>{s.classTitle} · {s.state === "cancelled" ? "لغوشده" : s.registerState === "finalized" ? "دفتر نهایی‌شده" : `${s.marked.toLocaleString("fa")} از ${s.students.toLocaleString("fa")} ${center === "academy" ? "کارآموز" : "هنرجو"} تعیین وضعیت شده‌اند`}</p></div>
           {s.state === "cancelled" ? <span className={styles.pill}>لغوشده</span> : s.id === next?.id ? <span className={styles.pillNow}>{s.startMinute <= minute(s.timezone) ? "الان" : "بعدی"}</span> : s.registerState === "finalized" ? <span className={styles.pillDone}>تمام شد</span> : <Link className={styles.rowLink} href={rootHref + "/attendance/" + s.id}>{s.canRecord ? "ثبت حضور" : "مشاهدهٔ دفتر"}</Link>}
         </li>)}</ul>
       </>}
@@ -113,7 +113,7 @@ export function Today({ center, attendance, classroom, management, agenda, onlin
         <div className={styles.rowInfo}><strong>{a.title}</strong><p>{course.title} · {course.classTitle} · موعد {date(a.dueAt.slice(0, 10))}</p><small>{pending > 0 ? `${pending.toLocaleString("fa")} مورد منتظر ارزیابی` : ""}{pending > 0 && unreleased > 0 ? " · " : ""}{unreleased > 0 ? `${unreleased.toLocaleString("fa")} نتیجهٔ منتشرنشده` : ""}</small></div>
         <Link className={styles.rowLink} href={base(center) + "/" + course.id + "?tab=register&registerMode=grades&activity=" + a.id}>دفتر نمره</Link>
       </li>)}</ul>}
-      {courses.length > 0 && <details className={styles.courseActions}><summary>ثبت حضور، نمره و تکلیف به تفکیک درس</summary>
+      {courses.length > 0 && <details className={styles.courseActions}><summary>ثبت حضور، نمره و تکلیف به تفکیک {center === "academy" ? "دوره" : "درس"}</summary>
         <ul className={styles.rows}>{courses.map((course) => {
           const href = base(center) + "/" + course.id;
           return <li key={course.id}><div className={styles.rowInfo}><strong>{course.title} · {course.classTitle}</strong></div><div className={styles.rowActions}>

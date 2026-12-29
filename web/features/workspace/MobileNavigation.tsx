@@ -6,13 +6,13 @@ import { Logout } from "../identity/Logout";
 import { workspaceShortcuts } from "./shortcuts";
 import { normalizeSearch } from "./search";
 
-export function MobileNavigation({ items, role }: { items: Entry[]; role: string }) {
+export function MobileNavigation({ items, role, center }: { items: Entry[]; role: string; center?: string }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const home = items[0];
   const primary = home ? [
     { ...home, title: "امروز" },
-    ...workspaceShortcuts(items, role, home.href).map((item) => ({ ...item, title: item.shortTitle })),
+    ...workspaceShortcuts(items, role, home.href, center).map((item) => ({ ...item, title: item.shortTitle })),
   ] : [];
   // Only sections the user actually has access to ever reach this list:
   // `items` is built from the user's grants in workspaceEntries().
@@ -82,7 +82,7 @@ export function MobileNavigation({ items, role }: { items: Entry[]; role: string
             <div className="workspace-mobile-grid">
               {home && tile({ href: home.href + "/account", title: "پروفایل من" })}
               {tile({ href: "/login", title: "انتخاب مرکز دیگر" })}
-              {tile({ href: "/", title: "بازگشت به سایت" })}
+              {tile({ href: home?.href.endsWith("/academy") ? "/mahour" : "/", title: "بازگشت به سایت" })}
             </div>
             <div className="workspace-mobile-account-links"><Logout /></div>
           </section>

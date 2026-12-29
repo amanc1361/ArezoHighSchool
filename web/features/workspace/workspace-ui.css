@@ -558,6 +558,28 @@ body:has(.workspace-shell) > dialog.education-dialog > form > footer {
     --control: 44px; --control-radius: 10px; --radius: 16px; --pill: 999px;
     --ui-control-border: var(--border); background: var(--canvas);
   }
+  /* Mahour blended identity (approved sample): Arezo purple/cream/yellow is
+     primary; Mahour sky blue #1a92d1 is only an accent (--mahour-blue). */
+  body:has(.workspace-shell[data-center="academy"]) {
+    --action: #712272; --highlight: #fff100; --canvas: #f8f6f0;
+    --border: #e5dfeb; --text: #241938; --secondary: #655d70; background: #f8f6f0;
+  }
+  .workspace-shell[data-center="academy"] {
+    --action-hover: #90278e; --dark: #261a33; --selected: #efe9fa;
+    --focus: #155c98; --stage-plum: #3a2450; --info: #eaf5fb; --attention: #fff9d5;
+    --navigation: #261a33; --stage-outline: #453258; --stage-label: #cfc5dc;
+    --mahour-blue: #1a92d1; --mahour-blue-dark: #126d9c; --mahour-pale: #eaf5fb;
+  }
+  /* Mahour logo must be visible on the dark sidebar (desktop) and topbar:
+     white tile + contain so the emblem is never cropped or lost. */
+  .workspace-shell[data-center="academy"] .workspace-sidebar .workspace-brand img {
+    display: block; width: 46px; height: 46px; object-fit: contain;
+    background: #fff; border-radius: 12px; padding: 4px; box-sizing: border-box; flex: none;
+  }
+  .workspace-shell[data-center="academy"] .workspace-topbar .workspace-center img {
+    display: block; width: 30px; height: 30px; object-fit: contain;
+    background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 2px; box-sizing: border-box; flex: none;
+  }
   .workspace-shell .workspace-body { font-size: 14px; line-height: 1.7; color: var(--text); }
   .workspace-shell .workspace-body :is(h2) { font-size: 16px; font-weight: 700; line-height: 1.6; }
   .workspace-shell .workspace-body :is(h3) { font-size: 14px; font-weight: 700; line-height: 1.6; }

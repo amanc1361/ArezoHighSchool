@@ -8,7 +8,7 @@ export default async function Page({ params }: { params: Promise<{ center: strin
   if (center !== "academy" || !workspace?.grants.includes("education.manage") || !workspace.grants.includes("enrollment.view") || !workspace.grants.includes("finance.view"))
     return <p>به دوره‌های ماهور دسترسی ندارید.</p>;
   return <section className="academy-page">
-    <PageHeader title="دوره‌های ماهور" description="مربی، کارآموز، جلسات و شهریهٔ هر دوره در پروندهٔ مستقل آن" />
+    <PageHeader title="آموزشگاه ماهور" description="دوره‌ها، کارآموزان، جلسات و شهریه در یک نگاه" />
     <AcademyCourses grants={workspace.grants} />
   </section>;
 }

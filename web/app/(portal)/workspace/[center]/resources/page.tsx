@@ -33,7 +33,7 @@ export default async function Resources({
     w = await currentWorkspace(center);
   if (
     !w ||
-    !w.grants.some((g) => g === "education.view" || g === "education.manage")
+    w.role === "student" || w.role === "guardian" || !w.grants.some((g) => g === "education.view" || g === "education.manage")
   )
     return <p>اختیار مشاهدهٔ منابع آموزشی را ندارید.</p>;
   const tab = (q.tab && q.tab in tabs ? q.tab : "spaces") as keyof typeof tabs,

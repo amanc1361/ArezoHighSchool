@@ -19,11 +19,16 @@ type SessionInput struct {
 }
 type Session struct {
 	ID          string `json:"id"`
+	CourseID    string `json:"courseId"`
+	CourseTitle string `json:"courseTitle"`
+	CourseType  string `json:"courseType"`
 	Date        string `json:"date"`
 	StartMinute int    `json:"startMinute"`
 	EndMinute   int    `json:"endMinute"`
 	Students    int    `json:"students"`
 	State       string `json:"state"`
+	IsMakeup    bool   `json:"isMakeup"`
+	Remedy      string `json:"remedy"` // makeup|credit when academy-cancelled
 }
 
 func (s Store) Sessions(ctx context.Context, h []byte, c, id string) ([]Session, error) {
@@ -39,21 +44,129 @@ func (s Store) Sessions(ctx context.Context, h []byte, c, id string) ([]Session,
 	if _, e = requireAcademy(ctx, tx, h, c, "education.view"); e != nil {
 		return out, e
 	}
-	rows, e := tx.QueryContext(ctx, `SELECT ps.id::text,ps.session_date::text,ps.start_minute,ps.end_minute,ps.state,(SELECT count(*) FROM calendar_published_students p WHERE p.center=ps.center AND p.session_id=ps.id)::int
- FROM academy_courses ac JOIN calendar_published_sessions ps ON ps.center=ac.center AND ps.offering_id=ac.offering_id WHERE ac.center=$1 AND ac.id::text=$2 ORDER BY ps.session_date DESC,ps.start_minute DESC LIMIT 300`, c, id)
+	rows, e := tx.QueryContext(ctx, sessionQuery+` WHERE ac.center=$1 AND ac.id::text=$2 ORDER BY ps.session_date DESC,ps.start_minute DESC LIMIT 300`, c, id)
 	if e != nil {
 		return out, e
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var v Session
-		if e = rows.Scan(&v.ID, &v.Date, &v.StartMinute, &v.EndMinute, &v.State, &v.Students); e != nil {
+		if e = scanSession(rows, &v); e != nil {
 			return out, e
 		}
 		out = append(out, v)
 	}
 	return out, rows.Err()
 }
+
+const sessionQuery = `SELECT ps.id::text,ac.id::text,ac.title,ac.course_type,ps.session_date::text,ps.start_minute,ps.end_minute,ps.state,
+ (SELECT count(*) FROM calendar_published_students p WHERE p.center=ps.center AND p.session_id=ps.id)::int,
+ EXISTS(SELECT FROM calendar_session_changes ch WHERE ch.center=ps.center AND ch.replacement_id=ps.id AND ch.action='makeup'),
+ coalesce((SELECT remedy FROM academy_session_credits cr WHERE cr.center=ps.center AND cr.session_id=ps.id LIMIT 1),'')
+ FROM academy_courses ac JOIN calendar_published_sessions ps ON ps.center=ac.center AND ps.offering_id=ac.offering_id`
+
+func scanSession(rows interface{ Scan(...any) error }, v *Session) error {
+	return rows.Scan(&v.ID, &v.CourseID, &v.CourseTitle, &v.CourseType, &v.Date, &v.StartMinute, &v.EndMinute, &v.State, &v.Students, &v.IsMakeup, &v.Remedy)
+}
+
+// AllSessions feeds the sessions tab across every course.
+func (s Store) AllSessions(ctx context.Context, h []byte, c string) ([]Session, error) {
+	out := []Session{}
+	tx, e := s.DB.BeginTx(ctx, nil)
+	if e != nil {
+		return out, e
+	}
+	defer tx.Rollback()
+	if _, e = requireAcademy(ctx, tx, h, c, "education.view"); e != nil {
+		return out, e
+	}
+	rows, e := tx.QueryContext(ctx, sessionQuery+` WHERE ac.center=$1 AND ac.archived_at IS NULL ORDER BY ps.session_date DESC,ps.start_minute DESC LIMIT 500`, c)
+	if e != nil {
+		return out, e
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var v Session
+		if e = scanSession(rows, &v); e != nil {
+			return out, e
+		}
+		out = append(out, v)
+	}
+	return out, rows.Err()
+}
+
+type RecurringInput struct {
+	RequestID   string `json:"requestId"`
+	Weekdays    []int  `json:"weekdays"`
+	FromDate    string `json:"fromDate"`
+	ToDate      string `json:"toDate"`
+	StartMinute int    `json:"startMinute"`
+	EndMinute   int    `json:"endMinute"`
+}
+type RecurringResult struct {
+	Created []Session `json:"created"`
+	Skipped []struct {
+		Date   string `json:"date"`
+		Reason string `json:"reason"`
+	} `json:"skipped"`
+}
+
+// CreateRecurringSessions generates sessions on the chosen weekdays; a date
+// that conflicts is skipped and reported instead of failing the whole batch.
+func (s Store) CreateRecurringSessions(ctx context.Context, h []byte, c, id string, v RecurringInput) (RecurringResult, error) {
+	out := RecurringResult{Created: []Session{}}
+	out.Skipped = []struct {
+		Date   string `json:"date"`
+		Reason string `json:"reason"`
+	}{}
+	dates := RecurringDates(v.Weekdays, v.FromDate, v.ToDate, 200)
+	if !uuid.MatchString(id) || !uuid.MatchString(v.RequestID) || len(dates) == 0 ||
+		v.StartMinute < 0 || v.EndMinute > 1440 || v.EndMinute-v.StartMinute < 30 || v.EndMinute-v.StartMinute > 240 {
+		return out, Invalid
+	}
+	tx, e := s.DB.BeginTx(ctx, nil)
+	if e != nil {
+		return out, e
+	}
+	defer tx.Rollback()
+	for _, date := range dates {
+		if _, e = tx.ExecContext(ctx, `SAVEPOINT academy_recurring`); e != nil {
+			return out, e
+		}
+		session, err := s.createSessionTx(ctx, tx, h, c, id, SessionInput{
+			RequestID: deterministicUUID(v.RequestID + ":" + date), Date: date,
+			StartMinute: v.StartMinute, EndMinute: v.EndMinute})
+		if err != nil {
+			if _, e = tx.ExecContext(ctx, `ROLLBACK TO SAVEPOINT academy_recurring`); e != nil {
+				return out, e
+			}
+			reason := "ثبت این جلسه ممکن نشد."
+			var rule RuleError
+			if ok := errorAsRule(err, &rule); ok {
+				reason = rule.Message
+			}
+			out.Skipped = append(out.Skipped, struct {
+				Date   string `json:"date"`
+				Reason string `json:"reason"`
+			}{date, reason})
+			continue
+		}
+		if _, e = tx.ExecContext(ctx, `RELEASE SAVEPOINT academy_recurring`); e != nil {
+			return out, e
+		}
+		out.Created = append(out.Created, session)
+	}
+	return out, mapError(tx.Commit())
+}
+
+func errorAsRule(err error, target *RuleError) bool {
+	if rule, ok := err.(RuleError); ok {
+		*target = rule
+		return true
+	}
+	return false
+}
+
 func (s Store) CreateSession(ctx context.Context, h []byte, c, id string, v SessionInput) (Session, error) {
 	out := Session{}
 	if !uuid.MatchString(id) || !uuid.MatchString(v.RequestID) || !validDate(v.Date) || v.StartMinute < 0 || v.EndMinute > 1440 || v.EndMinute-v.StartMinute < 30 || v.EndMinute-v.StartMinute > 240 {
@@ -64,6 +177,18 @@ func (s Store) CreateSession(ctx context.Context, h []byte, c, id string, v Sess
 		return out, e
 	}
 	defer tx.Rollback()
+	out, e = s.createSessionTx(ctx, tx, h, c, id, v)
+	if e != nil {
+		return out, e
+	}
+	return out, mapError(tx.Commit())
+}
+
+func (s Store) createSessionTx(ctx context.Context, tx *sql.Tx, h []byte, c, id string, v SessionInput) (Session, error) {
+	out := Session{}
+	if !uuid.MatchString(id) || !uuid.MatchString(v.RequestID) || !validDate(v.Date) || v.StartMinute < 0 || v.EndMinute > 1440 || v.EndMinute-v.StartMinute < 30 || v.EndMinute-v.StartMinute > 240 {
+		return out, Invalid
+	}
 	a, e := requireAcademy(ctx, tx, h, c, "calendar.publications.publish")
 	if e != nil {
 		return out, e
@@ -86,6 +211,13 @@ func (s Store) CreateSession(ctx context.Context, h []byte, c, id string, v Sess
 	}
 	if v.Date < startDate || v.Date > endDate {
 		return out, Invalid
+	}
+	var archived bool
+	if e = tx.QueryRowContext(ctx, `SELECT archived_at IS NOT NULL FROM academy_courses WHERE center=$1 AND id::text=$2`, c, id).Scan(&archived); e != nil {
+		return out, mapError(e)
+	}
+	if archived {
+		return out, RuleError{Message: "این دوره بایگانی شده است و جلسهٔ تازه ندارد."}
 	}
 	hash := fingerprint(struct {
 		Course string
@@ -191,15 +323,17 @@ func (s Store) CreateSession(ctx context.Context, h []byte, c, id string, v Sess
 	if _, e = tx.ExecContext(ctx, `INSERT INTO calendar_publication_events(center,publication_id,actor_id,action,reason,revision) VALUES($1,$2,$3,'publish','جلسهٔ دورهٔ ماهور',1)`, c, publication, a.ID); e != nil {
 		return out, mapError(e)
 	}
+	out.CourseID = id
+	out.CourseTitle = title
 	out.Date = v.Date
 	out.StartMinute = v.StartMinute
 	out.EndMinute = v.EndMinute
 	out.Students = len(studentIDs)
 	out.State = "scheduled"
-	return out, mapError(tx.Commit())
+	return out, nil
 }
 func sessionByID(ctx context.Context, tx *sql.Tx, c, id string) (Session, error) {
 	v := Session{}
-	e := tx.QueryRowContext(ctx, `SELECT ps.id::text,ps.session_date::text,ps.start_minute,ps.end_minute,ps.state,(SELECT count(*) FROM calendar_published_students p WHERE p.center=ps.center AND p.session_id=ps.id)::int FROM calendar_published_sessions ps WHERE ps.center=$1 AND ps.id::text=$2`, c, id).Scan(&v.ID, &v.Date, &v.StartMinute, &v.EndMinute, &v.State, &v.Students)
+	e := scanSession(tx.QueryRowContext(ctx, sessionQuery+` WHERE ps.center=$1 AND ps.id::text=$2`, c, id), &v)
 	return v, mapError(e)
 }

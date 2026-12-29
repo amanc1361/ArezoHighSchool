@@ -27,8 +27,14 @@ func (s Identity) CreateRole(ctx context.Context, hash []byte, center string, p 
 		return identity.ErrInvalid
 	}
 
+	// A delegated roles.manage holder may only bundle permissions they
+	// hold themselves, and a role covering the whole catalog (full
+	// permissions) is main-admin only.
 	var assignable bool
-	e = tx.QueryRowContext(ctx, `SELECT m.role='admin' OR NOT EXISTS(SELECT FROM unnest($3::text[]) requested WHERE NOT EXISTS(SELECT FROM effective_permissions ep WHERE ep.account_id=m.account_id AND ep.center=m.center AND ep.code=requested)) FROM memberships m JOIN accounts a ON a.id=m.account_id WHERE a.username=$1 AND m.center=$2`, actor, center, pq.Array(p.Grants)).Scan(&assignable)
+	e = tx.QueryRowContext(ctx, `SELECT $4 OR (
+	 NOT EXISTS(SELECT FROM unnest($3::text[]) requested WHERE NOT EXISTS(SELECT FROM effective_permissions ep WHERE ep.account_id=$1 AND ep.center=$2 AND ep.code=requested))
+	 AND EXISTS(SELECT FROM permissions perm WHERE perm.scope<>'system' AND NOT (perm.code=ANY($3::text[]))))`,
+		actor.accountID, center, pq.Array(p.Grants), actor.mainAdmin()).Scan(&assignable)
 	if e != nil {
 		return e
 	}
@@ -47,7 +53,7 @@ func (s Identity) CreateRole(ctx context.Context, hash []byte, center string, p 
 	if _, e = tx.ExecContext(ctx, "INSERT INTO role_permissions SELECT $1,unnest($2::text[]) ON CONFLICT DO NOTHING", code, pq.Array(p.Grants)); e != nil {
 		return e
 	}
-	if _, e = tx.ExecContext(ctx, "INSERT INTO role_history(role,actor,permissions) VALUES($1,$2,$3)", code, actor, pq.Array(p.Grants)); e != nil {
+	if _, e = tx.ExecContext(ctx, "INSERT INTO role_history(role,actor,permissions) VALUES($1,$2,$3)", code, actor.username, pq.Array(p.Grants)); e != nil {
 		return e
 	}
 	return tx.Commit()

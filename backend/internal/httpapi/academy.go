@@ -41,6 +41,27 @@ func AcademyRoutes(base http.Handler, s academy.Store) http.Handler {
 		})
 	}
 	const root = "/api/centers/{center}/academy/courses"
+	handle("GET /api/centers/{center}/academy/overview", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		v, e := s.Overview(r.Context(), h, r.PathValue("center"))
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
+	handle("GET /api/centers/{center}/academy/trainees", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		v, e := s.Trainees(r.Context(), h, r.PathValue("center"))
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
+	handle("GET /api/centers/{center}/academy/sessions", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		v, e := s.AllSessions(r.Context(), h, r.PathValue("center"))
+		if e == nil {
+			output(w, 200, v)
+		}
+		return e
+	})
 	handle("GET /api/centers/{center}/academy/people", func(w http.ResponseWriter, r *http.Request, h []byte) error {
 		v, e := s.People(r.Context(), h, r.PathValue("center"), r.URL.Query().Get("role"), r.URL.Query().Get("q"))
 		if e == nil {
@@ -110,6 +131,63 @@ func AcademyRoutes(base http.Handler, s academy.Store) http.Handler {
 		out, e := s.CreateSession(r.Context(), h, r.PathValue("center"), r.PathValue("course"), v)
 		if e == nil {
 			output(w, 201, out)
+		}
+		return e
+	})
+	handle("PATCH "+root+"/{course}", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var v academy.CourseEdit
+		if !decodeRecord(w, r, &v) {
+			return academy.Invalid
+		}
+		out, e := s.UpdateCourse(r.Context(), h, r.PathValue("center"), r.PathValue("course"), v)
+		if e == nil {
+			output(w, 200, out)
+		}
+		return e
+	})
+	handle("POST "+root+"/{course}/archive", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var v struct {
+			Archived bool `json:"archived"`
+		}
+		if !decodeRecord(w, r, &v) {
+			return academy.Invalid
+		}
+		out, e := s.ArchiveCourse(r.Context(), h, r.PathValue("center"), r.PathValue("course"), v.Archived)
+		if e == nil {
+			output(w, 200, out)
+		}
+		return e
+	})
+	handle("POST "+root+"/{course}/tuition-quote", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var v academy.TuitionTerms
+		if !decodeRecord(w, r, &v) {
+			return academy.Invalid
+		}
+		out, e := s.Quote(r.Context(), h, r.PathValue("center"), r.PathValue("course"), v)
+		if e == nil {
+			output(w, 200, out)
+		}
+		return e
+	})
+	handle("POST "+root+"/{course}/sessions/recurring", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var v academy.RecurringInput
+		if !decodeRecord(w, r, &v) {
+			return academy.Invalid
+		}
+		out, e := s.CreateRecurringSessions(r.Context(), h, r.PathValue("center"), r.PathValue("course"), v)
+		if e == nil {
+			output(w, 201, out)
+		}
+		return e
+	})
+	handle("POST "+root+"/{course}/sessions/{session}/cancel", func(w http.ResponseWriter, r *http.Request, h []byte) error {
+		var v academy.CancelInput
+		if !decodeRecord(w, r, &v) {
+			return academy.Invalid
+		}
+		out, e := s.CancelSession(r.Context(), h, r.PathValue("center"), r.PathValue("course"), r.PathValue("session"), v)
+		if e == nil {
+			output(w, 200, out)
 		}
 		return e
 	})

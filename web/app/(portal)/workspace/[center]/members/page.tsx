@@ -97,12 +97,14 @@ export default async function MembersPage({
             <ListToolbar
               actions={
                 <>
-                  <Link
-                    className="button secondary-action"
-                    href={"/workspace/" + encodeURIComponent(center) + "/roles"}
-                  >
-                    تعریف نقش جدید
-                  </Link>
+                  {workspace?.grants.includes("roles.manage") && (
+                    <Link
+                      className="button secondary-action"
+                      href={"/workspace/" + encodeURIComponent(center) + "/roles"}
+                    >
+                      تعریف نقش جدید
+                    </Link>
+                  )}
                   {workspace?.grants.includes("members.invite") && (
                     <Link className="button" href={base + "?create=1"}>
                       افزودن کاربر

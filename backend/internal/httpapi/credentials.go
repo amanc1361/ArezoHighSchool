@@ -28,7 +28,7 @@ func credentialResult(w http.ResponseWriter, err error) {
 	case err == nil:
 		w.WriteHeader(204)
 	case errors.Is(err, identity.ErrDenied):
-		problem(w, 403, "دسترسی ندارید یا رمز فعلی درست نیست.")
+		problem(w, 403, "دسترسی ندارید یا رمز فعلی درست نیست؛ بازنشانی رمز مدیر اصلی فقط با خود مدیر اصلی است.")
 	case errors.Is(err, identity.ErrInvalid):
 		problem(w, 422, "اطلاعات، رمز یا تکرار رمز را بررسی کنید.")
 	case errors.Is(err, identity.ErrConflict):

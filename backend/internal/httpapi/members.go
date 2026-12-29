@@ -52,7 +52,7 @@ func (h handler) members(w http.ResponseWriter, r *http.Request) {
 	}
 	switch {
 	case errors.Is(err, identity.ErrDenied):
-		problem(w, 403, "مدیریت اعضا فقط در اختیار مدیر همان مرکز است.")
+		problem(w, 403, "این تغییر در سطح دسترسی شما نیست؛ اعطای نقش مدیر یا اختیار کامل و تغییر مدیر اصلی فقط با مدیر اصلی مرکز است.")
 	case errors.Is(err, identity.ErrInvalid):
 		problem(w, 422, "نقش، اختیارها و وضعیت عضویت را بررسی کنید.")
 	case errors.Is(err, identity.ErrMissing):
@@ -84,7 +84,7 @@ func (h handler) createRole(w http.ResponseWriter, r *http.Request) {
 	case e == nil:
 		w.WriteHeader(204)
 	case errors.Is(e, identity.ErrDenied):
-		problem(w, 403, "اختیار تعریف نقش را ندارید.")
+		problem(w, 403, "اختیار تعریف این نقش را ندارید؛ نقش با اختیار کامل فقط با مدیر اصلی مرکز است.")
 	case errors.Is(e, identity.ErrInvalid):
 		problem(w, 422, "عنوان و اختیارها را بررسی کنید.")
 	case errors.Is(e, identity.ErrConflict):

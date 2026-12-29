@@ -35,7 +35,7 @@ export default async function Teaching({
     w = await currentWorkspace(center);
   if (
     !w ||
-    !w.grants.some((g) => g === "education.view" || g === "education.manage")
+    w.role === "student" || w.role === "guardian" || !w.grants.some((g) => g === "education.view" || g === "education.manage")
   )
     return <p>اختیار مشاهدهٔ کلاس‌ها و ارائه‌ها ندارید.</p>;
   const root = "/workspace/" + encodeURIComponent(center) + "/teaching",

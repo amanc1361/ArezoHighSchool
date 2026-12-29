@@ -6,9 +6,10 @@ import "./backup.css";
 type Meta = {
   name: string; kind: string; createdAt: string; createdBy: string;
   size: number; sha256: string; databaseSize: number; filesCount: number; filesSize: number;
+  encrypted?: boolean; warning?: string;
 };
 type Settings = { enabled: boolean; hour: number; retention: number };
-type Data = { items: Meta[]; settings: Settings; status?: { ready: boolean; message?: string } };
+type Data = { items: Meta[]; settings: Settings; status?: { ready: boolean; encryption?: boolean; message?: string } };
 
 const fa = (v: string | number) => String(v).replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 const sizeLabel = (n: number) =>
@@ -54,15 +55,23 @@ export function Backup({ center }: { center: string }) {
   const restore = (e: FormEvent) => {
     e.preventDefault();
     if (!restoring) return;
+    let warning = "";
     run(async () => {
-      await api(root + "/" + restoring.name + "/restore", json("POST", { confirm }));
+      const res = await api<{ warning?: string }>(root + "/" + restoring.name + "/restore", json("POST", { confirm }));
+      warning = res.warning || "";
       setRestoring(null); setConfirm("");
-    }, "بازیابی انجام شد. پیش از بازیابی از وضعیت قبلی هم پشتیبان گرفته شد.");
+    }, "بازیابی انجام شد. پیش از بازیابی از وضعیت قبلی هم پشتیبان گرفته شد.")
+      .then(() => { if (warning) setStatus((prev) => prev + " " + warning); });
   };
   const upload = (file: File | undefined) => {
     if (!file) return;
     const form = new FormData(); form.append("file", file);
-    run(async () => { await api(root + "/upload", { method: "POST", body: form }); }, "فایل پشتیبان بارگذاری و بررسی شد.");
+    let warning = "";
+    run(async () => {
+      const meta = await api<Meta>(root + "/upload", { method: "POST", body: form });
+      warning = meta.warning || "";
+    }, "فایل پشتیبان بارگذاری و یکپارچگی آن بررسی شد.")
+      .then(() => { if (warning) setStatus((prev) => prev + " " + warning); });
   };
   const saveSettings = (e: FormEvent) => {
     e.preventDefault();
@@ -76,7 +85,8 @@ export function Backup({ center }: { center: string }) {
       <div className="bk-heading">
         <div>
           <h1>پشتیبان‌گیری</h1>
-          <p>از دیتابیس و همهٔ فایل‌های بارگذاری‌شده (فایل‌های آموزشی، رسانه‌های سایت و عکس پروفایل‌ها) در یک فایل پشتیبان گرفته می‌شود.</p>
+          <p>از دیتابیس و همهٔ فایل‌های بارگذاری‌شده (فایل‌های آموزشی، رسانه‌های سایت و عکس پروفایل‌ها) در یک فایل پشتیبان رمزنگاری‌شده گرفته می‌شود و هنگام بازیابی، یکپارچگی آن بررسی می‌شود؛ فایل دستکاری‌شده بازیابی نمی‌شود.</p>
+          <p className="bk-note">رمزنگاری با کلید اصلی سرور (SMS_MASTER_KEY) انجام می‌شود؛ این کلید را همیشه نگه دارید و از آن نسخهٔ امن داشته باشید، چون بدون همان کلید، پشتیبان‌های رمزنگاری‌شده قابل بازیابی نیستند.</p>
         </div>
         <button className="bk-primary" disabled={busy} onClick={create}>ساخت پشتیبان همین حالا</button>
       </div>
@@ -129,6 +139,7 @@ export function Backup({ center }: { center: string }) {
             <form className="bk-card bk-restore" onSubmit={restore}>
               <h2>بازیابی پشتیبان</h2>
               <p>با بازیابی، همهٔ داده‌های فعلی با داده‌های این پشتیبان جایگزین می‌شود و کاربران ممکن است نیاز به ورود دوباره داشته باشند. پیش از بازیابی، از وضعیت فعلی هم خودکار پشتیبان گرفته می‌شود.</p>
+              {!restoring.encrypted && <p className="bk-alert" role="alert">{restoring.warning || "این پشتیبان قدیمی و بدون رمزنگاری است."}</p>}
               <p dir="ltr" className="bk-name">{restoring.name}</p>
               <label>برای تأیید، واژهٔ «بازیابی» را بنویسید
                 <input value={confirm} onChange={(e) => setConfirm(e.target.value)} autoFocus />
@@ -153,6 +164,7 @@ export function Backup({ center }: { center: string }) {
                     <span>{sizeLabel(m.size)} · دیتابیس {sizeLabel(m.databaseSize)} · {fa(m.filesCount)} فایل بارگذاری‌شده{m.createdBy ? " · " + m.createdBy : ""}</span>
                     <span dir="ltr" className="bk-name">{m.name}</span>
                     {m.sha256 && <span dir="ltr" className="bk-sha">SHA-256: {m.sha256.slice(0, 16)}…</span>}
+                    <span>{m.encrypted ? "رمزنگاری‌شده" : "بدون رمز (قدیمی)"}</span>
                   </div>
                   <div className="bk-actions">
                     <a className="bk-secondary" href={root + "/" + m.name}>دانلود</a>
