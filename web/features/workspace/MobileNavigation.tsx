@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import { Navigation, type Entry } from "./Navigation";
+import { Navigation, entryIcon, type Entry } from "./Navigation";
+import { NavIcon } from "./NavIcon";
 import { Logout } from "../identity/Logout";
-
 import { workspaceShortcuts } from "./shortcuts";
 import { normalizeSearch } from "./search";
 
@@ -14,63 +14,80 @@ export function MobileNavigation({ items, role }: { items: Entry[]; role: string
     { ...home, title: "امروز" },
     ...workspaceShortcuts(items, role, home.href).map((item) => ({ ...item, title: item.shortTitle })),
   ] : [];
+  // Only sections the user actually has access to ever reach this list:
+  // `items` is built from the user's grants in workspaceEntries().
   const others = items.filter((item) => !primary.some((p) => p.href === item.href));
   const term = normalizeSearch(query);
   const visible = term
     ? others.filter((item) => normalizeSearch(item.title + " " + (item.group ?? "")).includes(term))
     : others;
+  const groups = Array.from(new Set(visible.map((i) => i.group).filter(Boolean))) as string[];
+  const tile = (item: Entry) => (
+    <a key={item.href} href={item.href} className="workspace-mobile-tile" onClick={() => setOpen(false)}>
+      <span className="workspace-mobile-tile-icon"><NavIcon name={entryIcon(item.href)} /></span>
+      <span>{item.title}</span>
+    </a>
+  );
   return (
     <>
       <Navigation items={primary} grouped={false} />
-      {(
-        <details
-          className="workspace-mobile-sections"
-          name="workspace-mobile-menu"
-          open={open}
-          onToggle={(e) => setOpen(e.currentTarget.open)}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              setOpen(false);
-              event.currentTarget.querySelector("summary")?.focus();
-            }
-          }}
-        >
-          <summary>بیشتر</summary>
-          <div>
-            <div className="workspace-mobile-menu-heading">
-              <strong>بخش‌های سامانه</strong>
-              <button
-                type="button"
-                aria-label="بستن فهرست بخش‌ها"
-                onClick={() => setOpen(false)}
-              >
-                ×
-              </button>
-            </div>
-            <div className="workspace-mobile-search">
-              <input
-                type="search"
-                aria-label="جست‌وجو در بخش‌ها"
-                placeholder="جست‌وجو در بخش‌ها…"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </div>
-            {visible.length ? (
-              <Navigation items={visible} grouped={!term} onNavigate={() => setOpen(false)} />
-            ) : (
-              <p className="workspace-mobile-empty">بخشی با این نام پیدا نشد.</p>
-            )}
-            <div className="workspace-mobile-account-links">
-              <strong>حساب</strong>
-              {home && <a href={home.href + "/account"} onClick={() => setOpen(false)}>پروفایل من</a>}
-              <a href="/login" onClick={() => setOpen(false)}>انتخاب مرکز دیگر</a>
-              <a href="/" onClick={() => setOpen(false)}>بازگشت به سایت</a>
-              <Logout />
-            </div>
+      <details
+        className="workspace-mobile-sections"
+        name="workspace-mobile-menu"
+        open={open}
+        onToggle={(e) => setOpen(e.currentTarget.open)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            setOpen(false);
+            event.currentTarget.querySelector("summary")?.focus();
+          }
+        }}
+      >
+        <summary aria-label="بیشتر">
+          <NavIcon name="more" />
+          <span className="workspace-nav-title">بیشتر</span>
+        </summary>
+        <div>
+          <div className="workspace-mobile-menu-heading">
+            <strong>دسترسی سریع</strong>
+            <button type="button" aria-label="بستن فهرست بخش‌ها" onClick={() => setOpen(false)}>×</button>
           </div>
-        </details>
-      )}
+          <div className="workspace-mobile-search">
+            <input
+              type="search"
+              aria-label="جست‌وجو در بخش‌ها"
+              placeholder="جست‌وجو در سامانه…"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+          {visible.length ? (
+            term ? (
+              <div className="workspace-mobile-grid">{visible.map(tile)}</div>
+            ) : (
+              groups.map((group) => (
+                <section key={group} className="workspace-mobile-group">
+                  <h3>{group}</h3>
+                  <div className="workspace-mobile-grid">
+                    {visible.filter((i) => i.group === group).map(tile)}
+                  </div>
+                </section>
+              ))
+            )
+          ) : (
+            <p className="workspace-mobile-empty">بخشی با این نام پیدا نشد.</p>
+          )}
+          <section className="workspace-mobile-group">
+            <h3>حساب</h3>
+            <div className="workspace-mobile-grid">
+              {home && tile({ href: home.href + "/account", title: "پروفایل من" })}
+              {tile({ href: "/login", title: "انتخاب مرکز دیگر" })}
+              {tile({ href: "/", title: "بازگشت به سایت" })}
+            </div>
+            <div className="workspace-mobile-account-links"><Logout /></div>
+          </section>
+        </div>
+      </details>
     </>
   );
 }

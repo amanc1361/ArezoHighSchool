@@ -18,8 +18,19 @@ export const groupIcons: Record<string, string> = {
 const mobileIcons: Record<string, string> = {
   classroom: "education", attendance: "checked", "attendance/daily": "checked",
   "calendar/agenda": "calendar", exams: "exam", "exam-schedule": "calendar", family: "students",
-  tuition: "notebook", files: "notebook", reports: "bars", members: "users", tasks: "checked",
+  tuition: "card", files: "folder", reports: "award", members: "users", tasks: "checked",
+  sms: "message", backup: "backup", "online-class": "video", site: "site", "site/messages": "message",
+  questions: "question", marking: "notebook", reviewing: "search", analysis: "chart",
+  education: "book", instructors: "users", resources: "settings", teaching: "education",
+  enrollment: "checked", guardians: "students", groups: "users", academy: "education",
+  calendar: "calendar", "calendar/sessions": "calendar", "calendar/bells": "bell",
+  "calendar/weekly": "calendar", availability: "clock", deletions: "trash", regrading: "exam",
+  account: "user",
 };
+export function entryIcon(href: string) {
+  const parts = href.split("/").filter(Boolean);
+  return mobileIcons[parts.slice(-2).join("/")] ?? mobileIcons[parts.at(-1)!] ?? "home";
+}
 export function Navigation({
   items,
   grouped = true,
@@ -48,7 +59,7 @@ export function Navigation({
       href={item.href}
     >
       {!grouped ? (
-        <NavIcon name={mobileIcons[item.href.split("/").slice(-2).join("/")] ?? mobileIcons[item.href.split("/").at(-1)!] ?? "home"} />
+        <NavIcon name={entryIcon(item.href)} />
       ) : !item.group ? (
         <><NavIcon name="home" /><span className="school-home-icon"><NavIcon name="dashboard" /></span></>
       ) : (

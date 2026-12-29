@@ -8,9 +8,9 @@ const titles: Record<string, string> = {
 
 const priorities: Record<string, string[]> = {
   teacher: ["classroom", "attendance", "calendar/agenda"],
-  student: ["classroom", "exams", "calendar/agenda"],
-  guardian: ["family", "calendar/agenda", "tuition"],
-  deputy: ["attendance/daily", "attendance", "calendar/agenda"],
+  student: ["classroom", "exams", "reports"],
+  guardian: ["family", "reports", "tuition"],
+  deputy: ["attendance/daily", "attendance", "reports"],
   admin: ["members", "reports", "calendar/agenda"],
 };
 
