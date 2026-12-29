@@ -228,7 +228,7 @@ services:
     mem_limit: 128m
     cpus: 0.25
   livekit:
-    image: livekit/livekit-server:latest
+    image: livekit/livekit-server:v1.14.1
     restart: unless-stopped
     logging: *logging
     command: --bind 0.0.0.0 --port 7880 --udp-port-range 50000-50100 --tcp-port 7881 --use-external-ip --redis-host redis:6379

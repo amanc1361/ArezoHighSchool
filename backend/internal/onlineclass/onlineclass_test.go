@@ -42,6 +42,26 @@ func TestToken(t *testing.T) {
 	}
 }
 
+func TestResolveSettings(t *testing.T) {
+	// Stale panel secret for the server-managed host must not override env.
+	url, key, secret := resolveSettings("wss://live.example.ir", "arezo", "stale-wrong",
+		"wss://live.example.ir", "arezo", "real-secret")
+	if url != "wss://live.example.ir" || key != "arezo" || secret != "real-secret" {
+		t.Fatalf("same host: %q %q %q", url, key, secret)
+	}
+	// Blank panel values use env trio.
+	url, key, secret = resolveSettings("", "", "stale", "wss://live.example.ir", "arezo", "real")
+	if secret != "real" || key != "arezo" {
+		t.Fatalf("blank: %q %q %q", url, key, secret)
+	}
+	// External LiveKit host: panel values win.
+	url, key, secret = resolveSettings("wss://lk.other.ir", "extkey", "extsecret",
+		"wss://live.example.ir", "arezo", "real")
+	if url != "wss://lk.other.ir" || key != "extkey" || secret != "extsecret" {
+		t.Fatalf("external: %q %q %q", url, key, secret)
+	}
+}
+
 func TestSecretRoundTrip(t *testing.T) {
 	t.Setenv("SMS_MASTER_KEY", base64.StdEncoding.EncodeToString(make([]byte, 32)))
 	enc, err := encryptSecret("livekit-secret")

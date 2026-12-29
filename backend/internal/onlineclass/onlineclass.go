@@ -126,6 +126,47 @@ func decryptSecret(data []byte) (string, error) {
 	return string(plain), err
 }
 
+func hostOf(raw string) string {
+	raw = strings.TrimSpace(raw)
+	for _, p := range []string{"wss://", "ws://", "https://", "http://"} {
+		raw = strings.TrimPrefix(raw, p)
+	}
+	if i := strings.IndexAny(raw, "/:"); i >= 0 {
+		raw = raw[:i]
+	}
+	return strings.ToLower(raw)
+}
+
+// resolveSettings merges panel settings with server environment. When the
+// panel points at the same LiveKit host the server itself manages (the
+// normal deployment), the server key/secret are authoritative: a stale
+// secret typed into the panel earlier must not silently override the real
+// one and break every token. A different host means an external LiveKit,
+// where the panel values win.
+func resolveSettings(dbURL, dbKey, dbSecret, envURL, envKey, envSecret string) (url, key, secret string) {
+	if envSecret != "" && (dbURL == "" || hostOf(dbURL) == hostOf(envURL)) {
+		url, key, secret = envURL, envKey, envSecret
+		if url == "" {
+			url = dbURL
+		}
+		if key == "" {
+			key = dbKey
+		}
+		return url, key, secret
+	}
+	url, key, secret = dbURL, dbKey, dbSecret
+	if url == "" {
+		url = envURL
+	}
+	if key == "" {
+		key = envKey
+	}
+	if secret == "" {
+		secret = envSecret
+	}
+	return url, key, secret
+}
+
 func (s Store) settings(ctx context.Context, center string) (rawSettings, error) {
 	var r rawSettings
 	var enc []byte
@@ -136,22 +177,19 @@ func (s Store) settings(ctx context.Context, center string) (rawSettings, error)
 	} else if err != nil {
 		return r, err
 	}
-	if r.URL == "" {
-		r.URL = os.Getenv("LIVEKIT_URL")
-	}
-	if r.APIKey == "" {
-		r.APIKey = os.Getenv("LIVEKIT_API_KEY")
-	}
-	secret, err := decryptSecret(enc)
+	dbSecret, err := decryptSecret(enc)
 	if err != nil {
-		return r, err
+		// A corrupt/undecryptable panel secret must not take the class down
+		// when the server environment has working credentials.
+		if os.Getenv("LIVEKIT_API_SECRET") == "" {
+			return r, err
+		}
+		dbSecret = ""
 	}
-	if secret == "" {
-		secret = os.Getenv("LIVEKIT_API_SECRET")
-	}
-	r.secret = secret
-	r.HasSecret = secret != ""
-	r.Ready = r.URL != "" && r.APIKey != "" && secret != ""
+	r.URL, r.APIKey, r.secret = resolveSettings(r.URL, r.APIKey, dbSecret,
+		os.Getenv("LIVEKIT_URL"), os.Getenv("LIVEKIT_API_KEY"), os.Getenv("LIVEKIT_API_SECRET"))
+	r.HasSecret = r.secret != ""
+	r.Ready = r.URL != "" && r.APIKey != "" && r.secret != ""
 	return r, nil
 }
 
@@ -236,6 +274,8 @@ type SaveSettings struct {
 	URL              string `json:"url"`
 	APIKey           string `json:"apiKey"`
 	APISecret        string `json:"apiSecret"`
+	// Reset clears panel URL/key/secret so server environment values apply.
+	Reset bool `json:"reset"`
 }
 
 // Save is main-admin only (admin role + manage permission).
@@ -249,6 +289,9 @@ func (s Store) Save(ctx context.Context, hash []byte, center string, in SaveSett
 	}
 	in.URL = strings.TrimSpace(in.URL)
 	in.APIKey = strings.TrimSpace(in.APIKey)
+	if in.Reset {
+		in.URL, in.APIKey, in.APISecret = "", "", ""
+	}
 	if in.URL != "" && !strings.HasPrefix(in.URL, "wss://") && !strings.HasPrefix(in.URL, "ws://") {
 		return Settings{}, Invalid
 	}
@@ -258,6 +301,10 @@ func (s Store) Save(ctx context.Context, hash []byte, center string, in SaveSett
 		if err != nil {
 			return Settings{}, err
 		}
+	} else if in.Reset || (in.URL == "" && in.APIKey == "") {
+		// Blank URL+key (or explicit reset) means "use server settings":
+		// clear any stale panel secret instead of mixing it with env values.
+		enc = nil
 	} else {
 		// keep existing secret
 		_ = s.DB.QueryRowContext(ctx, `SELECT api_secret_enc FROM online_class_settings WHERE center=$1`, center).Scan(&enc)

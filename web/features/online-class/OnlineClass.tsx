@@ -131,14 +131,24 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
         } catch { /* ignore */ }
       });
       room.on(RoomEvent.Disconnected, () => setConnected(false));
-      await room.connect(j.url, j.token);
+      await room.connect(j.url, j.token, { autoSubscribe: true });
       setConnected(true); refresh();
       if (j.teacher) {
-        await room.localParticipant.setMicrophoneEnabled(true); setMic(true);
-        await room.localParticipant.setCameraEnabled(true); setCam(true);
-        room.localParticipant.videoTrackPublications.forEach((pub) => { if (pub.track) attach(pub.track as unknown as RemoteTrack, j.title); });
+        // Device problems must not look like a connection failure or kick
+        // the teacher out of an already-connected room.
+        try { await room.localParticipant.setMicrophoneEnabled(true); setMic(true); }
+        catch { setStatus("به کلاس وصل شدید، ولی میکروفون فعال نشد؛ اجازهٔ مرورگر را بررسی کنید."); }
+        try {
+          await room.localParticipant.setCameraEnabled(true); setCam(true);
+          room.localParticipant.videoTrackPublications.forEach((pub) => { if (pub.track) attach(pub.track as unknown as RemoteTrack, j.title); });
+        } catch { setStatus("به کلاس وصل شدید، ولی دوربین فعال نشد؛ اجازهٔ مرورگر را بررسی کنید."); }
       }
-    } catch (err) { setError("اتصال به کلاس انجام نشد. اینترنت و تنظیمات سرور را بررسی کنید."); setJoin(null); }
+    } catch (err) {
+      const detail = err instanceof Error && err.message ? " (" + err.message + ")" : "";
+      setError("اتصال به کلاس انجام نشد. اینترنت و تنظیمات سرور را بررسی کنید." + detail);
+      try { await roomRef.current?.disconnect(); } catch { /* ignore */ }
+      roomRef.current = null; setConnected(false); setJoin(null);
+    }
   }
 
   async function toggleRecording() {
@@ -317,6 +327,14 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
               <div className="oc-actions">
                 <button type="submit" className="primary">ذخیرهٔ تنظیمات</button>
                 <button type="button" onClick={() => enter("test")}>ورود آزمایشی</button>
+                <button type="button" onClick={async () => {
+                  setError(""); setStatus("");
+                  try {
+                    await api(root + "/settings", json("PUT", { enabled: form.enabled, recordingEnabled: form.recordingEnabled, url: "", apiKey: "", apiSecret: "", reset: true }));
+                    setStatus("تنظیمات پنل پاک شد و نشانی و کلیدهای سرور استفاده می‌شود؛ حالا «ورود آزمایشی» را بزنید.");
+                    await load();
+                  } catch (err) { setError((err as Error).message); }
+                }}>بازنشانی به تنظیمات سرور</button>
               </div>
               {!!data.attendance?.length && (
                 <>
