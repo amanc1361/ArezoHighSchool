@@ -231,10 +231,19 @@ services:
     image: livekit/livekit-server:latest
     restart: unless-stopped
     logging: *logging
-    command: --bind 0.0.0.0 --port 7880 --udp-port-range 50000-50100 --tcp-port 7881 --use-external-ip --redis-host redis:6379
+    command: --bind 0.0.0.0
     depends_on: [redis]
     environment:
       LIVEKIT_KEYS: "\${LIVEKIT_API_KEY:-arezo}: \${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET in .env}"
+      LIVEKIT_CONFIG: |
+        port: 7880
+        rtc:
+          tcp_port: 7881
+          port_range_start: 50000
+          port_range_end: 50100
+          use_external_ip: true
+        redis:
+          address: redis:6379
     ports: ["7881:7881", "50000-50100:50000-50100/udp"]
     mem_limit: 768m
     cpus: 1.0
