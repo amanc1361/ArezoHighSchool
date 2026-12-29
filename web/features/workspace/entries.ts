@@ -30,7 +30,7 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       title: "ساختار آموزشی",
     });
   if (
-    center !== "academy" && (
+    center !== "academy" && w.role !== "student" && w.role !== "guardian" && (
     w.grants.includes("education.view") ||
     w.grants.includes("education.manage"))
   )
@@ -40,7 +40,7 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
       title: "دبیران و ظرفیت تدریس",
     });
   if (
-    center !== "academy" && (
+    center !== "academy" && w.role !== "student" && w.role !== "guardian" && (
     w.grants.includes("education.view") ||
     w.grants.includes("education.manage"))
   ) {
