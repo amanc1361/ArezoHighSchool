@@ -20,36 +20,31 @@ export function workspaceEntries(center: string, w: components["schemas"]["Works
     });
   if (center === "academy" && w.grants.includes("education.manage") && w.grants.includes("enrollment.view") && w.grants.includes("finance.view"))
     items.push({ href: base + "/academy", group: "آموزش و برنامه‌ریزی", title: "دوره‌ها و ثبت‌نام ماهور" });
-  if (
-    center !== "academy" && (
-    w.grants.includes("education.view") ||
-    w.grants.includes("education.manage"))
-  )
+  if (center !== "academy" && w.grants.includes("education.manage"))
     items.push({
       href: base + "/education",
       group: "آموزش و برنامه‌ریزی",
       title: "ساختار آموزشی",
     });
   if (
-    center !== "academy" && w.role !== "student" && w.role !== "guardian" && (
-    w.grants.includes("education.view") ||
-    w.grants.includes("education.manage"))
+    center !== "academy" && w.grants.includes("education.manage")
   )
     items.push({
       href: base + "/instructors",
       group: "آموزش و برنامه‌ریزی",
       title: "دبیران و ظرفیت تدریس",
     });
-  if (
-    center !== "academy" && w.role !== "student" && w.role !== "guardian" && (
-    w.grants.includes("education.view") ||
-    w.grants.includes("education.manage"))
-  ) {
+  if (center !== "academy" && w.grants.includes("education.manage"))
     items.push({
       href: base + "/resources",
       group: "آموزش و برنامه‌ریزی",
       title: "فضا و تجهیزات",
     });
+  if (
+    center !== "academy" && w.role !== "student" && w.role !== "guardian" && (
+    w.grants.includes("education.view") ||
+    w.grants.includes("education.manage"))
+  ) {
     items.push({
       href: base + "/teaching",
       group: "آموزش و برنامه‌ریزی",

@@ -441,3 +441,69 @@
   .register.register .savebar button { height: 54px; min-height: 54px; flex: 1; }
   .register.register .toolbar :is(.search, .columnSelect) { flex-basis: 100%; }
 }
+
+/* Mobile pass 3: grade/attendance entry as student cards */
+@media screen and (max-width: 750px) {
+  .register.register { gap: 14px; }
+  .register.register .tabs { border-radius: 18px; padding: 5px; }
+  .register.register .tabs button { height: 54px; min-height: 54px; border-radius: 14px; font-size: 15.5px; font-weight: 800; }
+  .register.register .toolbar { display: grid; gap: 10px; }
+  .register.register .toolbar :is(.search, .columnSelect) { flex-basis: auto; }
+  .register.register .toolbar :is(input, select) { height: 54px; min-height: 54px; border-radius: 16px; }
+  .register.register .viewOptions, .register.register .density { display: none; }
+  .register.register .activeSummary {
+    border: 0; border-radius: 22px; padding: 18px; color: var(--on-dark);
+    background: linear-gradient(135deg, var(--dark, var(--action)), var(--action));
+    box-shadow: 0 14px 32px rgb(113 34 114 / .3);
+  }
+  .register.register .activeSummary :is(strong, small) { color: var(--on-dark); }
+  .register.register .activeSummary strong { font-size: 17px; font-weight: 800; }
+  .register.register .activeSummary :is(button, a) {
+    min-height: 52px; border-radius: 14px; padding: 0 18px; font-weight: 800;
+    background: var(--highlight); color: var(--text); border: 0; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .register.register .meter {
+    display: grid; gap: 8px; padding: 14px 16px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 18px; font-weight: 700;
+  }
+  .register.register .meter progress { inline-size: 100%; block-size: 10px; accent-color: var(--action); }
+  .register.register .tableWrap { border: 0; background: transparent; overflow: visible; }
+  .register.register .ledger { display: block; }
+  .register.register .ledger thead { display: none; }
+  .register.register .ledger tbody { display: grid; gap: 12px; }
+  .register.register .ledger tbody tr {
+    display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; padding: 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    box-shadow: 0 8px 24px var(--nav-shadow);
+  }
+  .register.register .ledger tbody th:first-child {
+    display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent;
+  }
+  .register.register .ledger tbody th:first-child > span {
+    width: 40px; height: 40px; border-radius: 13px; flex: none;
+    display: grid; place-items: center; background: var(--selected);
+    color: var(--action); font-weight: 800;
+  }
+  .register.register .ledger tbody th strong { font-size: 16px; font-weight: 800; }
+  .register.register .ledger tbody td { padding: 0; border: 0; min-height: 0; }
+  .register.register .gradeInput { display: flex; align-items: center; gap: 10px; }
+  .register.register .gradeInput input {
+    flex: 1; inline-size: auto; height: 60px; min-height: 60px; border-radius: 16px;
+    font-size: 22px; font-weight: 800; border: 2px solid var(--border);
+  }
+  .register.register .gradeInput input:focus-visible { border-color: var(--action); }
+  .register.register .gradeInput > span { font-size: 14px; font-weight: 700; }
+  .register.register .mobileNext button {
+    height: 60px; min-height: 60px; padding: 0 20px; border-radius: 16px; border: 0;
+    background: var(--action); color: var(--on-dark); font-weight: 800; font-size: 15px;
+  }
+  .register.register .more summary {
+    min-height: 48px; display: flex; align-items: center; color: var(--action); font-weight: 700;
+  }
+  .register.register .statusChoices button, .register.register .attendanceControl button {
+    min-height: 54px; border-radius: 14px; font-size: 15px; font-weight: 800;
+  }
+  .register.register .savebar { border-radius: 20px; padding: 12px; }
+  .register.register .savebar button { height: 56px; min-height: 56px; border-radius: 16px; font-size: 15.5px; }
+}

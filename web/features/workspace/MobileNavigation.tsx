@@ -25,7 +25,7 @@ export function MobileNavigation({ items, role, center }: { items: Entry[]; role
   const tile = (item: Entry) => (
     <a key={item.href} href={item.href} className="workspace-mobile-tile" onClick={() => setOpen(false)}>
       <span className="workspace-mobile-tile-icon"><NavIcon name={entryIcon(item.href)} /></span>
-      <span>{item.title}</span>
+      <span className="workspace-mobile-tile-title">{item.title}</span><span className="workspace-mobile-tile-chevron" aria-hidden="true">‹</span>
     </a>
   );
   return (
@@ -48,6 +48,7 @@ export function MobileNavigation({ items, role, center }: { items: Entry[]; role
           <span className="workspace-nav-title">بیشتر</span>
         </summary>
         <div>
+          <span className="workspace-mobile-sheet-handle" aria-hidden="true" />
           <div className="workspace-mobile-menu-heading">
             <strong>دسترسی سریع</strong>
             <button type="button" aria-label="بستن فهرست بخش‌ها" onClick={() => setOpen(false)}>×</button>
@@ -81,8 +82,6 @@ export function MobileNavigation({ items, role, center }: { items: Entry[]; role
             <h3>حساب</h3>
             <div className="workspace-mobile-grid">
               {home && tile({ href: home.href + "/account", title: "پروفایل من" })}
-              {tile({ href: "/login", title: "انتخاب مرکز دیگر" })}
-              {tile({ href: home?.href.endsWith("/academy") ? "/mahour" : "/", title: "بازگشت به سایت" })}
             </div>
             <div className="workspace-mobile-account-links"><Logout /></div>
           </section>

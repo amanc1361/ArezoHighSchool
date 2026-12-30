@@ -156,3 +156,49 @@
   .agenda.agenda .week { grid-template-columns: minmax(0, 1fr); }
   .agenda.agenda :is(button, a) { min-height: 48px; }
 }
+
+/* Mobile pass 3: My Schedule as an app day view */
+.agenda .customRange { inline-size: 100%; }
+.agenda .customRange > summary {
+  min-height: 48px; display: flex; align-items: center; cursor: pointer;
+  color: var(--action); font-weight: 700; font-size: 14px; list-style: none;
+}
+.agenda .customRange > summary::-webkit-details-marker { display: none; }
+@media screen and (max-width: 750px) {
+  .agenda.agenda { gap: 16px; }
+  .agenda.agenda .filters {
+    display: grid; gap: 4px; padding: 14px; border-radius: 22px;
+    box-shadow: 0 8px 24px var(--nav-shadow);
+  }
+  .agenda.agenda .shortcuts {
+    display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4px;
+    padding: 4px; margin: 0; border: 0; background: var(--selected); border-radius: 16px;
+  }
+  .agenda.agenda .shortcuts button {
+    height: 50px; min-height: 50px; border: 0; border-radius: 12px;
+    background: transparent; color: var(--secondary); font-size: 14px; padding: 0 6px;
+  }
+  .agenda.agenda .shortcuts button[aria-pressed="true"] {
+    background: var(--action); color: var(--on-dark);
+    box-shadow: 0 6px 16px rgb(113 34 114 / .3);
+  }
+  .agenda.agenda .shortcuts button:nth-child(4),
+  .agenda.agenda .shortcuts button:nth-child(5) {
+    background: var(--surface); color: var(--action); border: 1px solid var(--border);
+  }
+  .agenda.agenda .shortcuts > span { display: none; }
+  .agenda.agenda .customRange form fieldset { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .agenda.agenda .customRange form button {
+    height: 54px; min-height: 54px; border-radius: 16px; border: 0;
+    background: var(--action); color: var(--on-dark); font-weight: 800; font-size: 15px;
+  }
+  .agenda.agenda .heading h2 { font-size: 18px; font-weight: 800; }
+  .agenda.agenda .week { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; overflow: visible; }
+  .agenda.agenda .day { border-radius: 22px; padding: 16px; box-shadow: 0 8px 24px var(--nav-shadow); }
+  .agenda.agenda .day h3 { font-size: 16px; font-weight: 800; }
+  .agenda.agenda .openDay {
+    height: 50px; border-radius: 14px; border: 1px solid var(--border);
+    background: var(--selected); color: var(--action); font-weight: 700;
+  }
+  .agenda.agenda .message { border-radius: 22px; padding: 32px 18px; }
+}

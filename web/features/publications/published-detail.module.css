@@ -271,3 +271,36 @@
 @media screen and (max-width: 750px) {
   .facts.facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Mobile pass 3: session timeline cards */
+@media screen and (max-width: 750px) {
+  .sessions.sessions { display: grid; gap: 12px; background: transparent; border: 0; overflow: visible; }
+  .session.session {
+    display: grid; grid-template-columns: 74px minmax(0,1fr); gap: 4px 14px;
+    padding: 16px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; box-shadow: 0 8px 24px var(--nav-shadow); align-content: start;
+  }
+  .session.session + .session.session { border-block-start: 1px solid var(--border); }
+  .session .time {
+    grid-row: 1 / span 3; display: grid; align-content: start; justify-items: center; gap: 4px;
+    padding: 10px 4px; border-radius: 16px; background: var(--selected); color: var(--action);
+    text-align: center; font-size: 12.5px;
+  }
+  .session .time bdi { font-size: 14px; font-weight: 800; line-height: 1.6; }
+  .session .lesson h3 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.7; }
+  .session .lesson p, .session .meta { margin: 0; font-size: 13px; color: var(--secondary); line-height: 1.8; }
+  .session .actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0; border: 0; }
+  .session .actions :is(a, button) {
+    flex: 1 1 auto; height: 50px; min-height: 50px; border-radius: 14px;
+    background: var(--action); color: var(--on-dark); text-decoration: none; font-weight: 800;
+  }
+  .session.cancelled { opacity: .62; }
+}
+@media screen and (max-width: 750px) {
+  .session.session, .session.session.readonly {
+    grid-template-columns: 82px minmax(0,1fr);
+  }
+  .session.session .time { grid-column: 1; grid-row: 1 / span 4; }
+  .session.session :is(.lesson, .meta, .actions) { grid-column: 2; }
+  .session.session .actions { display: flex; }
+}

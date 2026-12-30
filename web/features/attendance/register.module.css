@@ -450,7 +450,7 @@
   .register.register .student { display:grid; grid-template-columns:minmax(180px,1fr) minmax(320px,1.4fr) auto; align-items:center; gap:8px 16px; min-height:64px; padding:8px 16px; border-block-end:1px solid var(--border); }
   .register.register .student:last-child { border-block-end:0; }
   .register.register .student:focus-within { background:var(--canvas); }
-  .register.register .student[data-status=absent] { box-shadow:inset -4px 0 0 #b42318; }
+  .register.register .student[data-status=absent] { box-shadow:inset -4px 0 0 var(--blue,#155c98); }
   .register.register .student[data-status=late] { box-shadow:inset -4px 0 0 var(--highlight); }
   .register.register .name { display:flex; align-items:center; gap:12px; min-width:0; font-size:14px; }
   .register.register .name input[type=checkbox] { inline-size:20px; block-size:20px; min-height:0; margin:0; padding:0; accent-color:var(--action); flex:none; }
@@ -477,4 +477,44 @@
     .register.register :global(.attendance-roster),
     .register.register :global(.attendance-finalization) { padding:14px; }
   }
+}
+
+/* Mobile pass 3: each student is one clear card, one-thumb status */
+@media screen and (max-width: 750px) {
+  .register.register .students {
+    display: grid; gap: 12px; background: transparent; border: 0; overflow: visible;
+  }
+  .register.register .student {
+    grid-template-columns: minmax(0,1fr) auto; gap: 12px; padding: 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    box-shadow: 0 8px 24px var(--nav-shadow);
+  }
+  .register.register .student[data-status=present] { border-color: var(--action); }
+  .register.register .student[data-status=absent] { border-color: var(--blue, #155c98); box-shadow: 0 8px 24px var(--nav-shadow); }
+  .register.register .student[data-status=late] { border-color: var(--highlight); }
+  .register.register .name { font-size: 16px; }
+  .register.register .name :global(.attendance-avatar) {
+    width: 46px; height: 46px; border-radius: 15px; flex: none;
+    display: grid; place-items: center; background: var(--selected);
+    color: var(--action); font-weight: 800; font-size: 18px;
+  }
+  .register.register .name :global(.attendance-student-name) { display: grid; gap: 0; min-width: 0; }
+  .register.register .name :global(.attendance-student-name) strong { font-size: 16px; font-weight: 800; }
+  .register.register .name :global(.attendance-student-name) small { color: var(--secondary); font-size: 12.5px; }
+  .register.register .status { grid-column: 1 / -1; grid-template-columns: minmax(0,1fr); }
+  /* Duplicate status select hidden on phones: quick segmented covers
+     present/absent/late; excused stays reachable via the select on desktop.
+     Keep it when current value is excused/unmarked-only state needs it. */
+  .register.register .student:not([data-status=excused]) .status > label { display: none; }
+  .register.register .status > label select { height: 52px; min-height: 52px; border-radius: 14px; font-size: 15px; }
+  .register.register .note { grid-column: 2; grid-row: 1; }
+  .register.register .note summary {
+    min-height: 48px; display: flex; align-items: center; padding: 0 14px;
+    border-radius: 999px; background: var(--canvas); color: var(--action);
+    font-size: 13px; font-weight: 700; cursor: pointer; list-style: none;
+  }
+  .register.register .note[open] { grid-column: 1 / -1; grid-row: auto; }
+  .register.register .late { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .register.register .late input { width: 110px; height: 52px; border-radius: 14px; text-align: center; font-size: 16px; }
+  .register.register .tools { display: grid; gap: 10px; }
 }

@@ -146,24 +146,6 @@ export function Agenda({ center, canAttend = false }: { center: string; canAtten
   return (
     <section className={`publication-agenda ${styles.agenda}`}>
       <div className={styles.filters}>
-        <form onSubmit={submit} aria-label="بازهٔ برنامهٔ منتشرشدهٔ من">
-          <fieldset disabled={!context}>
-            <PersianDateField
-              label="از تاریخ برنامهٔ من"
-              value={start}
-              onChange={(value) => range(value, end)}
-            />
-            <PersianDateField
-              label="تا تاریخ برنامهٔ من"
-              value={end}
-              min={start || undefined}
-              onChange={(value) => range(start, value)}
-            />
-            <button disabled={busy || !context}>
-              {busy ? "در حال دریافت…" : "نمایش برنامهٔ من"}
-            </button>
-          </fieldset>
-        </form>
         <div
           className={styles.shortcuts}
           role="group"
@@ -192,6 +174,27 @@ export function Agenda({ center, canAttend = false }: { center: string; canAtten
           <button type="button" disabled={!context || busy || !start || !end || end < start} onClick={() => step(1)}>بازهٔ بعد</button>
           <span>تاریخ‌ها بر اساس زمان مرکز هستند.</span>
         </div>
+        <details className={styles.customRange}>
+          <summary>بازهٔ دلخواه</summary>
+        <form onSubmit={submit} aria-label="بازهٔ برنامهٔ منتشرشدهٔ من">
+          <fieldset disabled={!context}>
+            <PersianDateField
+              label="از تاریخ برنامهٔ من"
+              value={start}
+              onChange={(value) => range(value, end)}
+            />
+            <PersianDateField
+              label="تا تاریخ برنامهٔ من"
+              value={end}
+              min={start || undefined}
+              onChange={(value) => range(start, value)}
+            />
+            <button disabled={busy || !context}>
+              {busy ? "در حال دریافت…" : "نمایش برنامهٔ من"}
+            </button>
+          </fieldset>
+        </form>
+        </details>
       </div>
       <div className={styles.results} aria-busy={busy || initializing}>
         {(busy || initializing) && (

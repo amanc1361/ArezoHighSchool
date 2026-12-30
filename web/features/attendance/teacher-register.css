@@ -154,8 +154,8 @@
   .workspace-shell .teacher-register.teacher-register .teacher-status button { height:44px; min-height:44px; min-width:0; display:flex; align-items:center; justify-content:center; padding:0 4px; border:0; border-radius:0; background:var(--surface); color:var(--secondary); font-size:14px; font-weight:700; line-height:1; white-space:nowrap; box-shadow:none; }
   .workspace-shell .teacher-register.teacher-register .teacher-status button + button { border-inline-start:1px solid var(--border); }
   .workspace-shell .teacher-register.teacher-register .teacher-status button:hover:not(:disabled) { background:var(--canvas); color:var(--text); }
-  .workspace-shell .teacher-register.teacher-register .teacher-status button[aria-pressed=true]:nth-child(1) { background:#e4f3e8; color:#1e7a3c; box-shadow:inset 0 -3px 0 #1e7a3c; }
-  .workspace-shell .teacher-register.teacher-register .teacher-status button[aria-pressed=true]:nth-child(2) { background:#fde8e8; color:#b42318; box-shadow:inset 0 -3px 0 #b42318; }
+  .workspace-shell .teacher-register.teacher-register .teacher-status button[aria-pressed=true]:nth-child(1) { background:var(--action); color:var(--on-dark); box-shadow:none; }
+  .workspace-shell .teacher-register.teacher-register .teacher-status button[aria-pressed=true]:nth-child(2) { background:var(--blue,#155c98); color:#fff; box-shadow:none; }
   .workspace-shell .teacher-register.teacher-register .teacher-status button[aria-pressed=true]:nth-child(3) { background:var(--attention); color:var(--text); box-shadow:inset 0 -3px 0 var(--highlight); }
   /* Compact progress summary bar */
   .workspace-shell .teacher-register .attendance-progress-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding:12px 16px; }
@@ -191,5 +191,54 @@
   .teacher-register .attendance-filter-chips > :is(button, a, label) {
     flex: none; min-height: 48px; white-space: nowrap;
     display: inline-flex; align-items: center; padding-inline: 16px;
+  }
+}
+
+/* Mobile pass 3: attendance as one-thumb app flow */
+@media screen and (max-width: 750px) {
+  .workspace-shell .teacher-register .attendance-subtitle {
+    font-size: 14px; font-weight: 700; color: var(--text); margin: 0 0 10px; line-height: 1.9;
+  }
+  .workspace-shell .teacher-register .attendance-progress-card {
+    padding: 18px; border: 0; border-radius: 22px; color: var(--on-dark);
+    background: linear-gradient(135deg, var(--dark, var(--action)), var(--action));
+    box-shadow: 0 14px 32px rgb(113 34 114 / .3);
+  }
+  .workspace-shell .teacher-register .attendance-progress-head strong { font-size: 17px; font-weight: 800; }
+  .workspace-shell .teacher-register .attendance-progress-head span {
+    font-size: 13px; color: var(--on-dark); background: rgb(255 255 255 / .18);
+    border-radius: 999px; padding: 3px 12px;
+  }
+  .workspace-shell .teacher-register .attendance-progress-card progress {
+    block-size: 10px; margin: 14px 0 12px; accent-color: var(--highlight);
+  }
+  .workspace-shell .teacher-register .attendance-counts { gap: 8px; font-size: 13px; }
+  .workspace-shell .teacher-register .attendance-counts span {
+    background: rgb(255 255 255 / .16); color: var(--on-dark); padding: 5px 14px;
+  }
+  .workspace-shell .teacher-register .attendance-search input {
+    height: 54px; min-height: 54px; border-radius: 999px; font-size: 16px; padding-inline: 18px;
+  }
+  .workspace-shell .teacher-register .attendance-filter-chips button {
+    height: 48px; min-height: 48px; font-size: 13.5px; padding: 0 18px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--secondary);
+  }
+  .workspace-shell .teacher-register .attendance-roster-tools > button {
+    height: 52px; min-height: 52px; border-radius: 16px; width: 100%;
+    background: var(--selected); color: var(--action); border: 0; font-size: 14.5px;
+  }
+  .workspace-shell .teacher-register.teacher-register .teacher-status {
+    border-radius: 16px; border: 1px solid var(--border); padding: 4px; gap: 4px; background: var(--canvas);
+  }
+  .workspace-shell .teacher-register.teacher-register .teacher-status button {
+    height: 54px; min-height: 54px; border-radius: 12px; font-size: 15px; background: transparent;
+  }
+  .workspace-shell .teacher-register.teacher-register .teacher-status button + button { border-inline-start: 0; }
+  .workspace-shell .teacher-register .attendance-savebar {
+    bottom: calc(92px + env(safe-area-inset-bottom)); border-radius: 20px; padding: 12px;
+    box-shadow: 0 14px 34px var(--nav-shadow);
+  }
+  .workspace-shell .teacher-register .attendance-savebar button {
+    height: 56px; min-height: 56px; border-radius: 16px; font-size: 15.5px; flex: 1;
   }
 }

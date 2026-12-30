@@ -364,3 +364,117 @@
   body > dialog textarea { font-size: 16px; }
   body > dialog footer :is(button, .button) { flex: 1 1 auto; min-height: 52px !important; }
 }
+
+/* ===== Mobile pass 3: professional app redesign =====
+   More sheet = grouped list rows (no back-to-site / switch-center),
+   calmer hierarchy, one primary task per screen. <=750px only. */
+@media screen and (max-width: 750px) {
+  .workspace-mobile-sections > div {
+    max-height: 88dvh; padding: 8px 16px calc(100px + env(safe-area-inset-bottom));
+    background: var(--canvas); gap: 16px;
+  }
+  .workspace-mobile-sheet-handle {
+    display: block; width: 44px; height: 5px; margin: 2px auto 0;
+    border-radius: 999px; background: var(--border);
+  }
+  .workspace-mobile-menu-heading { font-size: 19px; }
+  .workspace-mobile-menu-heading strong { font-weight: 800; }
+  .workspace-mobile-search input {
+    border-radius: 999px; background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border); border: 0;
+  }
+  .workspace-mobile-group > h3 {
+    margin: 0 4px 8px; font-size: 12.5px; font-weight: 800;
+    color: var(--secondary); letter-spacing: .02em;
+  }
+  .workspace-mobile-grid {
+    display: grid; grid-template-columns: minmax(0,1fr); gap: 0;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden; box-shadow: 0 6px 20px var(--nav-shadow);
+  }
+  .workspace-mobile-tile {
+    flex-direction: row; justify-content: flex-start; text-align: start;
+    gap: 14px; min-height: 64px; padding: 10px 16px;
+    background: transparent; border: 0; border-radius: 0; box-shadow: none;
+    font-size: 15px; font-weight: 700;
+  }
+  .workspace-mobile-tile + .workspace-mobile-tile { border-top: 1px solid var(--border); }
+  .workspace-mobile-tile:active { background: var(--selected); transform: none; }
+  .workspace-mobile-tile-icon {
+    width: 42px; height: 42px; border-radius: 13px; flex: none;
+    background: var(--selected); color: var(--action);
+  }
+  .workspace-mobile-tile-title { flex: 1; min-width: 0; }
+  .workspace-mobile-tile-chevron { color: var(--secondary); font-size: 22px; line-height: 1; }
+  .workspace-mobile-account-links { margin-top: 10px; }
+  .workspace-mobile-account-links button {
+    min-height: 56px; border-radius: 20px; font-size: 15px;
+    color: var(--action); background: var(--surface);
+  }
+  /* Page rhythm */
+  .workspace-shell .workspace-body { padding-top: 6px; }
+  .workspace-shell .workspace-body .workspace-page-heading h1 { font-size: 24px; font-weight: 800; }
+}
+
+/* ===== Mobile pass 4: approved proposal A for teacher/student/guardian =====
+   Simple, at-hand: cream canvas, white rounded cards, lavender segmented,
+   purple primary, yellow accent, big sticky CTA above fixed bottom nav.
+   Menu structure unchanged. <=750px only; desktop/print untouched. */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body { padding-inline: 18px; }
+  .workspace-shell .workspace-body .workspace-page-heading h1,
+  .workspace-shell .workspace-body > section > h1 { font-size: 27px; font-weight: 800; letter-spacing: -.01em; }
+  .workspace-shell .workspace-body .workspace-page-heading p { font-size: 14px; margin-top: 2px; }
+  /* Cards: proposal A white, radius 22, soft lavender border */
+  .workspace-shell .workspace-body :is([class*="-card"],[class*="-panel"],.card,.record-list,section>article) {
+    border-radius: 22px !important; border-color: var(--border);
+    box-shadow: 0 6px 20px var(--nav-shadow);
+  }
+  .workspace-shell .workspace-body .record-list { background: transparent; border: 0; box-shadow: none; display: grid; gap: 12px; }
+  .workspace-shell .workspace-body .record-row {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+    padding: 16px; box-shadow: 0 6px 20px var(--nav-shadow);
+  }
+  /* Segmented / tabs: lavender track, purple active (proposal A) */
+  .workspace-shell .workspace-body :is([class*="-tabs"],[role="tablist"],[class*="segmented"]) {
+    background: var(--selected) !important; border: 0 !important; border-radius: 18px !important; padding: 5px !important;
+  }
+  .workspace-shell .workspace-body :is([class*="-tabs"],[role="tablist"],[class*="segmented"]) > :is(a,button) {
+    border-radius: 14px !important; font-weight: 700;
+  }
+  .workspace-shell .workspace-body :is([class*="-tabs"],[role="tablist"],[class*="segmented"]) > :is(a,button)[aria-selected="true"],
+  .workspace-shell .workspace-body :is([class*="-tabs"],[role="tablist"],[class*="segmented"]) > :is(a,button).active {
+    background: var(--action) !important; color: var(--on-dark) !important;
+  }
+  /* Primary CTA: big, rounded, at hand */
+  .workspace-shell .workspace-body :is(button[type="submit"],.primary,[class*="-primary"]) {
+    min-height: 60px !important; border-radius: 18px !important; font-size: 16px; font-weight: 800;
+  }
+  .workspace-shell .workspace-body :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]) {
+    border-radius: 16px !important; background: var(--surface);
+  }
+  /* Attendance A: each student card, 3 equal status buttons */
+  .workspace-shell .workspace-body .teacher-status { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; width: 100%; }
+  .workspace-shell .workspace-body .teacher-status button {
+    min-height: 52px !important; border-radius: 14px !important; font-weight: 800;
+    background: var(--selected); color: var(--secondary); border: 0;
+  }
+  .workspace-shell .workspace-body .teacher-status button[aria-pressed="true"]:nth-child(1) { background: var(--action); color: var(--on-dark); }
+  .workspace-shell .workspace-body .teacher-status button[aria-pressed="true"]:nth-child(2) { background: var(--blue,#155c98); color: #fff; }
+  .workspace-shell .workspace-body .teacher-status button[aria-pressed="true"]:nth-child(3) { background: var(--highlight); color: var(--text); }
+  .workspace-shell .workspace-body .attendance-progress-card { border-radius: 22px; padding: 18px; }
+  /* Grades A: big centered score input per student card */
+  .workspace-shell .workspace-body :is([class*="grade"] input[type="number"],[class*="score"] input) {
+    min-height: 60px !important; text-align: center; font-size: 20px; font-weight: 800; border-radius: 16px !important;
+  }
+  /* More A: plain grouped list, no tiles, no back-to-site (already removed) */
+  .workspace-mobile-sections > div { background: var(--canvas); }
+  .workspace-mobile-group > h3 { color: var(--action); font-size: 13px; }
+  .workspace-mobile-tile { min-height: 68px; font-size: 16px; }
+  /* Bottom nav: proposal A floating pill, active purple */
+  .workspace-shell .workspace-mobile { border-radius: 26px; padding: 7px; }
+  .workspace-shell .workspace-mobile > .workspace-link,
+  .workspace-shell .workspace-mobile > .workspace-mobile-sections > summary { border-radius: 19px; min-height: 58px; }
+  /* Stat numbers big like grades A */
+  .workspace-shell .workspace-body :is([class*="-stat"] strong,[class*="stat-card"] strong) { font-size: 24px; font-weight: 800; }
+}
