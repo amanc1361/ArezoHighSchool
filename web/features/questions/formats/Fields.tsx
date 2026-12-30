@@ -53,7 +53,13 @@ function ChoiceFields({ value: d, onChange: change }: Props) {
               }
             />
             <span className="ui-visually-hidden">گزینهٔ صحیح {(i + 1).toLocaleString("fa")}</span>
+            <span className="q-option-letter" aria-hidden="true">
+              {["الف", "ب", "ج", "د", "ه", "و", "ز", "ح"][i] || (i + 1).toLocaleString("fa")}
+            </span>
           </label>
+          {d.correct.includes(o.id) && (
+            <span className="q-correct-tag" aria-hidden="true">✓ پاسخ درست</span>
+          )}
           <label className="question-option-text">
             <span className="ui-visually-hidden">متن گزینهٔ {(i + 1).toLocaleString("fa")}</span>
             <input

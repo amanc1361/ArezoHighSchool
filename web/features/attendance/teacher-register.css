@@ -184,3 +184,12 @@
     .workspace-shell .teacher-register .attendance-filter-chips { flex-wrap:nowrap; overflow-x:auto; padding-block-end:4px; }
   }
 }
+
+@media screen and (max-width: 750px) {
+  .teacher-register .attendance-filter-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .teacher-register .attendance-filter-chips::-webkit-scrollbar { display: none; }
+  .teacher-register .attendance-filter-chips > :is(button, a, label) {
+    flex: none; min-height: 48px; white-space: nowrap;
+    display: inline-flex; align-items: center; padding-inline: 16px;
+  }
+}

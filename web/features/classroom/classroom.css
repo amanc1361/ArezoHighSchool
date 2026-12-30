@@ -697,3 +697,12 @@
   .workspace-shell .classroom-shell .learning-file-trigger { min-height:44px; display:inline-flex; align-items:center; border:1px solid var(--border); border-radius:10px; padding:0 16px; font-size:14px; font-weight:700; color:var(--action); cursor:pointer; }
   @media (max-width:750px) { .workspace-shell .classroom-shell :is(.learning-files,.learning-upload,.learning-confirm) { padding:14px; } .workspace-shell .classroom-shell .learning-result-cards > * { padding:14px; } }
 }
+
+/* Mobile: results already render as cards above the table, so the wide
+   duplicate table is dropped on phones instead of scrolling sideways. */
+@media screen and (max-width: 750px) {
+  .workspace-shell .classroom-shell .learning-results-table { display: none; }
+  .workspace-shell .classroom-shell .learning-result-cards { grid-template-columns: 1fr; }
+  .workspace-shell .classroom-shell .learning-link { min-height: 52px; }
+  .workspace-shell .classroom-shell nav.learning-tabs > :is(a, button) { min-height: 48px; flex: none; }
+}

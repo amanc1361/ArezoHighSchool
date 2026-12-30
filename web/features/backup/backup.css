@@ -57,3 +57,12 @@ button.bk-danger { background: #b3261e; color: #fff; border-color: #b3261e; }
   .bk-actions > * { flex: 1; }
   .bk-heading .bk-primary { inline-size: 100%; }
 }
+
+@media screen and (max-width: 750px) {
+  .backup button, .backup a.bk-secondary, .backup label.bk-upload { min-block-size: 52px; }
+  .bk-actions > * { flex: 1 1 auto; min-height: 52px; }
+  .backup input[type="number"], .bk-restore input { min-block-size: 52px; font-size: 16px; }
+  .bk-check { min-block-size: 52px; }
+  .bk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bk-row { padding: 14px; }
+}

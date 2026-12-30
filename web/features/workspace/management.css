@@ -269,3 +269,17 @@
     .school-home .dashboard-shortcuts { grid-template-columns: 1fr; }
   }
 }
+
+/* Mobile dashboard: 48px directory links, one-column groups, 2-col metrics */
+@media screen and (max-width: 750px) {
+  .school-home .dashboard-group { margin-inline: 0; padding: 12px 14px; }
+  .school-home .dashboard-group > div { grid-template-columns: 1fr; }
+  .school-home .dashboard-group a { min-height: 52px; font-size: 14px; }
+  .school-home .dashboard-shortcuts > a { min-height: 56px; }
+  .school-home .school-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .school-home .school-tabs::-webkit-scrollbar { display: none; }
+  .school-home .school-tabs button { flex: 1 0 auto; min-height: 48px; white-space: nowrap; }
+  .school-home .dashboard-search { width: 100%; }
+  .school-home .school-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .school-home .school-charts { grid-template-columns: minmax(0, 1fr); }
+}

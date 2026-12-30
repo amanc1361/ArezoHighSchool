@@ -95,17 +95,17 @@ export default async function Ranking({ params, searchParams }: { params: Promis
             <tbody>
               {d.items.map((t) => (
                 <tr key={t.rank} className={t.rank <= 3 ? "is-top" : undefined}>
-                  <th scope="row">
+                  <th scope="row" data-label="رتبه">
                     <span className={`av-rank-badge${t.rank <= 3 ? ` av-rank-${t.rank}` : ""}`}>{fa(t.rank, 0)}</span>
                     {t.count > 1 && <small>مشترک</small>}
                   </th>
-                  <td>
+                  <td data-label="نمرهٔ نسبی">
                     <span className="av-rank-pct"><bdi dir="ltr">{fa(t.percent, 2)}٪</bdi></span>
                     <span className="av-meter av-rank-meter" aria-hidden="true">
                       <span style={{ inlineSize: `${clampPct(t.percent)}%` }} />
                     </span>
                   </td>
-                  <td>
+                  <td data-label="تعداد هنرجو">
                     <span className="av-rank-count">{fa(t.count, 0)}</span>
                     <span className="av-rank-dots" aria-hidden="true">
                       <span style={{ inlineSize: `${(t.count / maxCount) * 100}%` }} />

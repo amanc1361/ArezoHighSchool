@@ -38,3 +38,13 @@
  .workspace-shell .workspace-body :is(.data-chart,.comparison-chart) .chart-step button { flex:1; }
 }
 }
+
+/* Mobile: chart data table is cards; keep the row-number label */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .chart-table tbody td:first-child {
+    justify-content: space-between; font-size: inherit; font-weight: inherit; padding-top: 10px !important;
+  }
+  .workspace-shell .workspace-body .chart-table tbody td:first-child::before { display: block; }
+  .workspace-shell .workspace-body .chart-table summary { min-block-size: 52px; }
+  .workspace-shell .workspace-body :is(.data-chart, .comparison-chart) .chart-step button { min-height: 52px; flex: 1; }
+}

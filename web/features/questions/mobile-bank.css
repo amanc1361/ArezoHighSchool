@@ -1,0 +1,97 @@
+/* Mobile question bank — brand colors only; desktop list unchanged. */
+@media (min-width: 751px) {
+  .qbank-mobile { display: none !important; }
+}
+@media (max-width: 750px) {
+  /* Desktop list + kind select are replaced by chips and cards. */
+  .workspace-shell .workspace-body .question-bank .question-bank-list { display: none; }
+  .workspace-shell .workspace-body .question-bank .question-bank-filter select { display: none; }
+  .workspace-shell .workspace-body .question-bank .question-bank-heading .button { display: none; }
+
+  /* Sticky search under the app topbar */
+  .workspace-shell .workspace-body .question-bank .question-bank-filter {
+    position: sticky; top: 62px; z-index: 15;
+    display: flex; gap: 8px; align-items: stretch;
+    background: color-mix(in srgb, var(--canvas) 92%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    padding: 8px 0; margin: 0; border: 0;
+  }
+  .workspace-shell .workspace-body .question-bank .question-bank-search { flex: 1; min-width: 0; }
+  .workspace-shell .workspace-body .question-bank .question-bank-search input {
+    width: 100%; min-height: 54px; border-radius: 16px; box-sizing: border-box;
+    border: 1px solid var(--border); background: var(--surface);
+    padding: 0 16px; font-size: 15px;
+  }
+  .workspace-shell .workspace-body .question-bank .question-bank-filter button[type="submit"] {
+    flex: none; min-height: 54px; height: auto; padding: 0 20px; border-radius: 16px;
+    background: var(--action); color: #fff; border: 0; font-weight: 700;
+  }
+
+  .qbank-mobile { display: grid; gap: 12px; padding-bottom: 84px; }
+  .qbank-chips {
+    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    padding: 2px; margin: -2px;
+  }
+  .qbank-chips::-webkit-scrollbar { display: none; }
+  .qbank-chips button {
+    flex: none; min-height: 44px; height: auto; padding: 0 18px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .qbank-chips button[aria-pressed="true"] {
+    background: var(--dark); border-color: var(--dark); color: var(--highlight);
+  }
+  .qbank-filter-note { margin: 0; color: var(--secondary); font-size: 12px; line-height: 1.8; }
+
+  .qbank-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .qbank-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 22px; padding: 16px; display: grid; gap: 8px;
+  }
+  .qbank-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .qbank-tag {
+    border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 700;
+  }
+  .qbank-tag.is-type { background: var(--selected); color: var(--action); }
+  .qbank-tag.is-level { background: var(--highlight); color: var(--dark); }
+  .qbank-tag.is-subject { background: var(--canvas); color: var(--secondary); border: 1px solid var(--border); }
+  .qbank-kind { margin-inline-start: auto; color: var(--secondary); font-size: 12px; }
+  .qbank-prompt {
+    color: var(--text); font-size: 16px; font-weight: 700; line-height: 1.9;
+    text-decoration: none;
+  }
+  .qbank-source { margin: 0; color: var(--secondary); font-size: 12.5px; line-height: 1.8; }
+  .qbank-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .qbank-actions a {
+    min-height: 52px; border-radius: 16px; display: inline-flex;
+    align-items: center; justify-content: center;
+    font-size: 14.5px; font-weight: 700; text-decoration: none;
+  }
+  .qbank-preview { background: var(--canvas); color: var(--action); }
+  .qbank-add {
+    background: var(--action); color: #fff;
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--action) 30%, transparent);
+  }
+  .qbank-empty {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+    padding: 22px 16px; display: grid; gap: 10px; justify-items: center; text-align: center;
+  }
+  .qbank-empty h2 { margin: 0; font-size: 16px; }
+  .qbank-empty button {
+    min-height: 48px; height: auto; padding: 0 20px; border-radius: 14px; border: 0;
+    background: var(--selected); color: var(--action); font: inherit; font-weight: 700; cursor: pointer;
+  }
+
+  /* Floating new-question action, above the fixed bottom nav */
+  .qbank-fab {
+    position: fixed; z-index: 39;
+    inset-inline-end: 16px;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    min-height: 56px; padding: 0 22px; border-radius: 999px;
+    background: var(--action); color: #fff; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 15.5px; font-weight: 800;
+    box-shadow: 0 14px 30px color-mix(in srgb, var(--action) 42%, transparent);
+  }
+  .qbank-fab span { font-size: 20px; line-height: 1; }
+}

@@ -334,11 +334,11 @@ export function Assembly({
               <tbody>
                 {result.rows.map((v) => (
                   <tr key={v.id}>
-                    <th scope="row">{v.title}</th>
-                    <td>{v.needed.toLocaleString("fa")}</td>
-                    <td>{v.available.toLocaleString("fa")}</td>
-                    <td>{v.assigned.toLocaleString("fa")}</td>
-                    <td>{v.missing.toLocaleString("fa")}</td>
+                    <th scope="row" data-label="سهمیه">{v.title}</th>
+                    <td data-label="درخواست">{v.needed.toLocaleString("fa")}</td>
+                    <td data-label="واجد شرایط">{v.available.toLocaleString("fa")}</td>
+                    <td data-label="تخصیص">{v.assigned.toLocaleString("fa")}</td>
+                    <td data-label="کمبود">{v.missing.toLocaleString("fa")}</td>
                   </tr>
                 ))}
               </tbody>

@@ -990,3 +990,24 @@
  .workspace-shell .workspace-body .exam-assembly .exam-mode-options label{padding:10px 6px;font-size:14px}
  .workspace-shell .workspace-body .exam-assembly :is(.exam-add-quota,.exam-generate){inline-size:100%}
 }
+
+/* Mobile exam builder: save bar above bottom nav, 48px chips/options,
+   blueprint quota table as cards (shared layer) */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .exam-save-bar {
+    bottom: calc(92px + env(safe-area-inset-bottom)) !important; z-index: 30;
+    border-radius: 18px; box-shadow: 0 12px 32px var(--nav-shadow);
+  }
+  .workspace-shell .workspace-body .exam-save-bar > div { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .workspace-shell .workspace-body .exam-save-bar button { flex: 1 1 auto; min-height: 54px; height: auto; }
+  .workspace-shell .workspace-body .exam-editor .exam-selected-users button {
+    min-height: 48px; height: auto; padding-inline: 14px;
+  }
+  .workspace-shell .workspace-body .exam-assembly .exam-mode-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .workspace-shell .workspace-body .exam-assembly .exam-mode-options label {
+    min-block-size: 52px; padding: 8px 4px; font-size: 13px; white-space: normal; text-align: center;
+  }
+  .workspace-shell .workspace-body .exam-blueprint-scroll { overflow: visible; }
+  .workspace-shell .workspace-body .exam-index-actions > :is(button, a) { flex: 1 1 auto; min-height: 52px; }
+  .workspace-shell .workspace-body .audience-tabs > :is(button, a) { min-height: 48px; }
+}

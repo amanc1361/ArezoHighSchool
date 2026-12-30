@@ -50,7 +50,7 @@ export function WeeklyProgress({
                   value.goals.find((g) => g.offeringId === o.id)?.minutes || 0;
                 return (
                   <tr key={o.id}>
-                    <th scope="row">
+                    <th scope="row" data-label="درس">
                       <strong>{o.title}</strong>
                       <small>
                         مصوب دوره:{" "}
@@ -60,8 +60,8 @@ export function WeeklyProgress({
                         دقیقه
                       </small>
                     </th>
-                    <td>{assigned.toLocaleString("fa")} دقیقه</td>
-                    <td>
+                    <td data-label="تخصیص هفتگی">{assigned.toLocaleString("fa")} دقیقه</td>
+                    <td data-label="هدف، دقیقه">
                       <input
                         aria-label={"هدف هفتگی " + o.title}
                         inputMode="numeric"
@@ -79,7 +79,7 @@ export function WeeklyProgress({
                         }}
                       />
                     </td>
-                    <td>
+                    <td data-label="وضعیت پوشش">
                       <span>
                         {!goal
                           ? "هدف تعیین نشده"

@@ -485,3 +485,10 @@
   .empty.empty { border:1px dashed var(--border); border-radius:16px; padding:24px 16px; text-align:center; color:var(--secondary); }
   @media (max-width:750px) { :is(.setupBody,.reviewPanel,.publicationArea,.archive) { padding:14px; } }
 }
+
+@media screen and (max-width: 750px) {
+  .navigation.navigation { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .navigation.navigation::-webkit-scrollbar { display: none; }
+  .navigation.navigation :is(button, a) { flex: none; min-height: 48px; white-space: nowrap; }
+  .proposalModes.proposalModes button { min-height: 52px; }
+}

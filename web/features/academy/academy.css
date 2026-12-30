@@ -320,3 +320,24 @@ body:has(.workspace-shell[data-center="academy"]) { background: #f8f6f0; }
   .workspace-shell .workspace-body .academy-segmented-full button { font-size:12.5px; }
 }
 .workspace-shell .workspace-body .academy-enroll .academy-quote { grid-column:auto; }
+
+/* Mobile: academy tabs one chip rail; trainee/finance tables are cards via
+   the shared layer, actions full-width */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .academy-tabs {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    gap: 6px; padding: 6px; background: var(--selected); border: 0; border-radius: 16px;
+  }
+  .workspace-shell .workspace-body .academy-tabs::-webkit-scrollbar { display: none; }
+  .workspace-shell .workspace-body .academy-tab {
+    flex: 1 0 auto; min-height: 48px; padding: 0 16px; border-radius: 11px; white-space: nowrap;
+  }
+  .workspace-shell .workspace-body .academy-panel-head { flex-wrap: wrap; gap: 10px; }
+  .workspace-shell .workspace-body .academy-panel-head > :is(button, a) { flex: 1 1 auto; min-height: 52px; }
+  .workspace-shell .workspace-body .academy-toolbar > * { flex: 1 1 100%; }
+  .workspace-shell .workspace-body .academy-enroll-close { width: 48px; height: 48px; min-height: 48px; }
+  .workspace-shell .workspace-body .academy-segmented-full button { min-height: 48px; }
+  .workspace-shell .workspace-body .academy-form-actions {
+    position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30;
+  }
+}

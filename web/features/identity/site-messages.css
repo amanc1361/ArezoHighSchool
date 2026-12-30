@@ -123,3 +123,8 @@
     .workspace-shell .site-message-item .site-message-actions button { flex: 1 1 0; }
   }
 }
+
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .site-message-actions > :is(button, a) { flex: 1 1 auto; min-height: 52px; }
+  .workspace-shell .workspace-body :is(.site-message-inbox, .site-message-item) :is(button, a) { min-height: 48px; }
+}

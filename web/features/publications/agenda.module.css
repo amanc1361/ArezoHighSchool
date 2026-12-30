@@ -151,3 +151,8 @@
   .agenda.agenda .hint { font-size:12.5px; color:var(--secondary); margin:0; }
   @media (max-width:750px) { .agenda.agenda .filters { padding:14px; } .agenda.agenda .day { padding:14px; } .agenda.agenda .shortcuts button { flex:1 1 auto; } }
 }
+
+@media screen and (max-width: 750px) {
+  .agenda.agenda .week { grid-template-columns: minmax(0, 1fr); }
+  .agenda.agenda :is(button, a) { min-height: 48px; }
+}

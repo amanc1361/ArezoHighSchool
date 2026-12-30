@@ -63,3 +63,12 @@
  .workspace-shell .workspace-body .regrade-question-picker > label { flex-basis:100%; }
 }
 }
+
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .marking-table-hint { display: none; }
+  .workspace-shell .workspace-body .regrade-actions {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .workspace-shell .workspace-body .regrade-actions > button { flex: 1; min-height: 52px; }
+  .workspace-shell .workspace-body .regrade-check { min-height: 52px; align-items: center; }
+}

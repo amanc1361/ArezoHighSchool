@@ -177,3 +177,19 @@
   .stats { align-items: stretch; }
   .stat { min-height: 76px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 }
+
+/* Mobile: hero primary action full-width, chip filters one scrollable row */
+@media screen and (max-width: 750px) {
+  .heroRow { flex-wrap: wrap; }
+  .heroMeta { flex-basis: 100%; }
+  .heroButton { flex: 1 1 auto; min-height: 54px; border-radius: 14px; }
+  .rows a, .rowLink { min-height: 48px; padding-inline: 16px; }
+  .sectionHead a { min-height: 48px; display: inline-flex; align-items: center; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 4px; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters button { flex: none; min-height: 48px; white-space: nowrap; }
+  .courseActions summary { min-height: 48px; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat { padding: 12px 10px; }
+  .stat b { font-size: 20px; }
+}

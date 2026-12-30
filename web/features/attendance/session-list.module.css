@@ -176,3 +176,9 @@
     .directory.directory :global(.attendance-filters) { padding:14px; }
   }
 }
+
+@media screen and (max-width: 750px) {
+  .directory.directory .row a { min-height: 52px; height: auto; }
+  .directory.directory :global(.attendance-filters) button { min-height: 52px; width: 100%; }
+  .directory.directory :global(.attendance-filter-details) summary { min-height: 52px; }
+}

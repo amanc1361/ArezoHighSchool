@@ -11,6 +11,7 @@ import { ReferencePicker } from "./ReferencePicker";
 import { QuestionSharing } from "./Sharing";
 import { QuestionPreview } from "./Preview";
 import { FormatFields } from "./formats/Fields";
+import "./mobile-editor.css";
 import {
   kinds,
   defaults,
@@ -62,10 +63,13 @@ export function QuestionEditor({
     [mobile, setMobilePreview] = useState(true),
     [version, setVersion] = useState(initial),
     [sharingPending, setSharingPending] = useState(false),
-    [previewTab, setPreviewTab] = useState(false);
+    [previewTab, setPreviewTab] = useState(false),
+    [mobileStep, setMobileStep] = useState<1 | 2>(1);
   const command = useCommand();
   const drafts = useRef<Partial<Record<Kind, Draft>>>({});
   const attachmentRef = useRef<HTMLDetailsElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const levelRef = useRef<HTMLDetailsElement>(null);
   const messageRef = useRef<HTMLParagraphElement>(null);
   function fail(text: string) {
     setMessage(text);
@@ -91,6 +95,10 @@ export function QuestionEditor({
   const root = "/api/centers/" + encodeURIComponent(center) + "/questions";
   useUnsavedChanges(dirty || command.uncertain || busy || command.busy, fail);
   useEffect(() => { if (command.status === 409) setStale(true); }, [command.status]);
+  useEffect(() => {
+    if (mobileStep === 2 && window.matchMedia("(max-width: 750px)").matches && levelRef.current)
+      levelRef.current.open = true;
+  }, [mobileStep]);
   function edit(patch: Partial<Content>) {
     setContent((c) => ({ ...c, ...patch }));
     setDirty(true);
@@ -169,6 +177,33 @@ export function QuestionEditor({
     setFormat(version?fromVersion(version.content,version.key,version.structuredKey):defaults("single_choice"));
     setPoints(String((version?.content.points100??100)/100));setDirty(false);setMessage("");
   }
+  function continueMobile() {
+    if (!content.prompt.trim()) {
+      fail("صورت سؤال را وارد کنید.");
+      return;
+    }
+    if (kinds[format.kind].family === "choice") {
+      if (format.options.some((o) => !o.text.trim())) {
+        fail("متن همهٔ گزینه‌ها را وارد کنید.");
+        return;
+      }
+      if (!format.correct.length) {
+        fail("پاسخ درست را با لمس گزینه مشخص کنید.");
+        return;
+      }
+    }
+    const invalid = formRef.current?.querySelector<HTMLElement>(
+      ".q-step-1 :invalid",
+    );
+    if (invalid) {
+      (invalid as HTMLInputElement).reportValidity?.();
+      invalid.focus();
+      return;
+    }
+    setMessage("");
+    setMobileStep(2);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   const readOnly = initial && !initial.canEdit;
   let previewPoints = 0;
   try {
@@ -209,6 +244,8 @@ export function QuestionEditor({
       </div>
       <div className="question-studio-grid">
         <form
+          ref={formRef}
+          data-mobile-step={mobileStep}
           onSubmit={save}
           action={root}
           method="post"
@@ -217,11 +254,39 @@ export function QuestionEditor({
           }
           aria-label="تألیف سؤال"
         >
+          <div className="q-mobile-steps" aria-label="مراحل تألیف سؤال">
+            <div className="q-mobile-progress" aria-hidden="true">
+              <i data-active={mobileStep >= 1 || undefined} />
+              <i data-active={mobileStep >= 2 || undefined} />
+            </div>
+            <p>
+              گام {mobileStep.toLocaleString("fa")} از ۲ ·{" "}
+              {mobileStep === 1 ? "صورت و گزینه‌ها" : "سطح، منبع و مشخصات"}
+            </p>
+            {mobileStep === 1 && (
+              <div className="q-mobile-kind" role="group" aria-label="نوع کلی سؤال">
+                <button
+                  type="button"
+                  aria-pressed={kinds[format.kind].family === "choice"}
+                  onClick={() => selectKind("single_choice")}
+                >
+                  تستی
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={format.kind === "essay"}
+                  onClick={() => selectKind("essay")}
+                >
+                  تشریحی
+                </button>
+              </div>
+            )}
+          </div>
           <fieldset disabled={busy || command.busy || command.uncertain || stale || sharingPending || !!readOnly}>
             <legend className="ui-visually-hidden">
               صورت، پاسخ و مشخصات سؤال
             </legend>
-            <section className="question-section">
+            <section className="question-section q-step-1">
               <div className="question-compose-top">
               <label>
                 نوع سؤال
@@ -313,10 +378,10 @@ export function QuestionEditor({
               />
               </details>
             </section>
-            <section className="question-section question-answer-section">
+            <section className="question-section question-answer-section q-step-1">
               <FormatFields value={format} onChange={editFormat} />
             </section>
-            <section className="question-section">
+            <section className="question-section q-step-2">
               <h2>مشخصات آموزشی</h2>
               <div className="question-metadata">
                 <CatalogPicker
@@ -351,10 +416,28 @@ export function QuestionEditor({
                   />
                 </label>
               </div>
-              <details className="question-extras">
+              <details className="question-extras q-level-source" ref={levelRef}>
                 <summary>دشواری و منبع</summary>
                 <div className="question-metadata">
-                <label>
+                <div className="q-level-chips" role="group" aria-label="سطح سؤال">
+                  {(
+                    [
+                      ["easy", "آسان"],
+                      ["medium", "متوسط"],
+                      ["hard", "دشوار"],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={content.difficulty === value}
+                      onClick={() => edit({ difficulty: value })}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <label className="q-difficulty-select">
                   دشواری تخمینی
                   <select
                     value={content.difficulty}
@@ -381,12 +464,39 @@ export function QuestionEditor({
               </details>
             </section>
           </fieldset>
+          {mobileStep === 1 && !readOnly && (
+            <div className="q-mobile-continue">
+              <button
+                type="button"
+                className="q-mobile-preview-btn"
+                onClick={() => setPreviewTab(true)}
+              >
+                پیش‌نمایش
+              </button>
+              <button
+                type="button"
+                className="q-mobile-continue-btn"
+                onClick={continueMobile}
+              >
+                ادامه
+              </button>
+            </div>
+          )}
           <div className="question-save">
             <CommandStatus {...command} onRetry={async()=>{const saved=await command.retry<Version>();if(saved)accepted(saved)}}/>
             {dirty&&<button type="button" className="secondary-action" aria-label="کنارگذاشتن تغییرات محلی" disabled={busy||command.busy||command.uncertain||sharingPending} onClick={discard}>بازگردانی</button>}
             <p role="status" ref={messageRef} tabIndex={-1}>
               {message}
             </p>
+            {mobileStep === 2 && !readOnly && (
+              <button
+                type="button"
+                className="q-mobile-back-btn"
+                onClick={() => setMobileStep(1)}
+              >
+                بازگشت
+              </button>
+            )}
             {!readOnly && (
               <button type="submit" disabled={busy || command.busy || command.uncertain || stale || sharingPending}>
                 {busy || command.busy ? "در حال ذخیره…" : "ذخیرهٔ نسخه"}

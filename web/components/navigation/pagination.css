@@ -54,3 +54,13 @@
     padding: 0.45rem 0.65rem;
   }
 }
+
+/* Mobile: prev/next are full 52px touch targets, position stays centered */
+@media screen and (max-width: 750px) {
+  .ui-pagination { gap: 10px; padding-block: 14px; }
+  .ui-pagination .ui-pagination-action { flex: 1; }
+  .ui-pagination .ui-pagination-action:last-child { justify-content: flex-end; }
+  .ui-pagination .ui-pagination-action :is(a, button, span[aria-disabled]) {
+    min-height: 52px !important; min-width: 52px; padding-inline: 18px; border-radius: 14px; font-size: 14px;
+  }
+}

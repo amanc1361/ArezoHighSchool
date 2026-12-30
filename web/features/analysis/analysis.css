@@ -691,3 +691,14 @@
   .workspace-shell .workspace-body .analysis .av-question-anchor { scroll-margin-block-start: 128px; }
 }
 }
+
+/* Mobile analysis: sticky toolbar clears the app header, KPI/chips wrap as
+   cards, distribution table is cards via the shared layer */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-toolbar {
+    position: sticky; top: 64px; z-index: 15;
+  }
+  .workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-card { border-radius: 18px; }
+  .workspace-shell .workspace-body .analysis .av-heatmap { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); }
+  .workspace-shell .workspace-body :is(.analysis, .comparison, .ranking) .av-details > summary { min-height: 52px; }
+}

@@ -57,8 +57,8 @@ export function ScoreDistribution({ data, minimum }: { data: components["schemas
             <caption>بازه‌های نمرهٔ نسبی؛ نمرهٔ کل تقسیم بر بارم کل</caption>
             <thead><tr><th scope="col">بازهٔ نمره</th><th scope="col">تعداد</th><th scope="col">درصد</th></tr></thead>
             <tbody>{data.bands.map((b) => (
-              <tr key={b.id}><th scope="row">{bands[b.id]?.full ?? b.id}</th><td>{fa(b.count, 0)}</td>
-                <td>{b.percent === null ? "دادهٔ ناکافی" : `${fa(b.percent)}٪`}</td></tr>
+              <tr key={b.id}><th scope="row" data-label="بازهٔ نمره">{bands[b.id]?.full ?? b.id}</th><td data-label="تعداد">{fa(b.count, 0)}</td>
+                <td data-label="درصد">{b.percent === null ? "دادهٔ ناکافی" : `${fa(b.percent)}٪`}</td></tr>
             ))}</tbody>
           </table>
         </div>

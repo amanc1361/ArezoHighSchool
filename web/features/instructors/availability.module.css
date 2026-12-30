@@ -141,3 +141,10 @@
     .fields :global(.instructor-days) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 }
+
+@media screen and (max-width: 750px) {
+  .actions { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30; }
+  .actions button { flex: 1; min-height: 54px; }
+  .fields :global(.instructor-days) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fields :global(.instructor-days) button { min-height: 56px; }
+}

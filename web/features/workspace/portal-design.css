@@ -600,3 +600,40 @@
   body:has(.workspace-shell) .workspace-shell .workspace-body .card { padding: 14px; }
   body:has(.workspace-shell) .workspace-shell .workspace-body .workspace-page-heading h1 { font-size: 20px; }
 }
+
+/* Mobile members/roles/groups/account: permission categories as one chip
+   rail, save footer sticky above the bottom nav, 52px option rows */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .access-categories {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px;
+  }
+  .workspace-shell .workspace-body .access-categories::-webkit-scrollbar { display: none; }
+  .workspace-shell .workspace-body .access-categories button {
+    flex: none; min-height: 48px; padding-inline: 16px; border: 1px solid var(--border);
+    border-radius: 999px; background: var(--surface); white-space: nowrap;
+  }
+  .workspace-shell .workspace-body .access-categories button.selected {
+    background: var(--action); color: var(--on-dark); border-color: var(--action);
+  }
+  .workspace-shell .workspace-body .access-footer {
+    position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    margin: 12px; padding: 10px; box-shadow: 0 12px 32px var(--nav-shadow);
+  }
+  .workspace-shell .workspace-body .access-footer button { flex: 1; min-height: 54px; }
+  .workspace-shell .workspace-body .access-identity .access-password-action { min-height: 48px; flex: 1 1 auto; }
+  .workspace-shell .workspace-body .access-option { min-height: 60px; }
+  .workspace-shell .workspace-body .permission-option { min-height: 60px; align-items: center; }
+  .workspace-shell .workspace-body .group-checks-grid > label { min-height: 52px; }
+  .workspace-shell .workspace-body .member-form label:has(> input[type="checkbox"]) { min-height: 48px; }
+  .workspace-shell .workspace-body .member-form > fieldset.stack > button,
+  .workspace-shell .workspace-body form.card.stack > button { min-height: 54px; }
+  .workspace-shell .workspace-body .password-control-field button.password-control-toggle {
+    width: 48px; height: 48px; min-height: 48px;
+  }
+  .workspace-shell .workspace-body .members-search > div { display: flex; flex-wrap: wrap; gap: 8px; }
+  .workspace-shell .workspace-body .members-search input { flex: 1 1 200px; min-height: 52px; }
+  .workspace-shell .workspace-body .members-search :is(button, a) {
+    flex: 1 1 auto; min-height: 52px; display: inline-flex; align-items: center; justify-content: center;
+  }
+}

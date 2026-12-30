@@ -415,3 +415,29 @@
   .register.register .tabs button[aria-pressed=true] { background:var(--action); color:var(--on-dark); box-shadow:0 6px 16px rgb(113 34 114 / .28); }
   @media (max-width:820px){ .register.register .tabs button { height:46px; min-height:46px; padding:0 16px; } }
 }
+
+/* Mobile: register is one student card list for the chosen column, never a
+   sideways ledger. The "ledger" layout choice collapses to the same
+   single-column view on phones (desktop keeps the full ledger). */
+@media screen and (max-width: 750px) {
+  .register.register { --name-width: 0px; }
+  .register.register .tableWrap { overflow-x: hidden; max-height: none; border-radius: 18px; }
+  .register.register .ledger { table-layout: fixed; inline-size: 100%; }
+  .register.register .ledger :is(td, th):not(:first-child):not([data-selected]) { display: none; }
+  .register.register .ledger tr > th:first-child {
+    position: static; inline-size: auto; min-inline-size: 0; max-inline-size: none;
+  }
+  .register.register .ledger thead th[data-selected] { min-width: 0; }
+  .register.register .ledger tbody td { block-size: auto; min-height: 64px; }
+  .register.register .cell { min-width: 0; }
+  .register.register .statusChoices button { min-height: 48px; min-width: 0; }
+  .register.register .tabs button { height: 48px; min-height: 48px; }
+  .register.register :is(input, select):not([type=checkbox]) { height: 52px; min-height: 52px; font-size: 16px; }
+  .register.register .gradeInput input { height: 52px; min-height: 52px; inline-size: 84px; }
+  .register.register .savebar {
+    position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30;
+    border-radius: 18px; box-shadow: 0 12px 32px var(--nav-shadow);
+  }
+  .register.register .savebar button { height: 54px; min-height: 54px; flex: 1; }
+  .register.register .toolbar :is(.search, .columnSelect) { flex-basis: 100%; }
+}

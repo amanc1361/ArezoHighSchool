@@ -169,3 +169,8 @@
   .workspace-shell .workspace-body .comparison .av-group-coverage { margin-inline-start: 0; }
 }
 }
+
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .comparison .av-group { border-radius: 18px; }
+  .workspace-shell .workspace-body .comparison .av-group-coverage .av-meter { inline-size: 100%; }
+}

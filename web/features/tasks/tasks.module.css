@@ -1449,3 +1449,23 @@
   min-height: 48px;
   border-radius: 12px;
 }
+
+/* Mobile tasks: view switch + filters one chip rail, editor actions sticky
+   above the bottom nav, FAB clears it too */
+@media screen and (max-width: 750px) {
+  .tasks.tasks .views {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 4px;
+  }
+  .tasks.tasks .views::-webkit-scrollbar { display: none; }
+  .tasks.tasks .views button { flex: none; min-height: 48px; white-space: nowrap; }
+  .tasks.tasks .tools { flex-wrap: wrap; gap: 8px; }
+  .tasks.tasks .tools select { min-height: 52px; }
+  .tasks.tasks .actions {
+    position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30;
+  }
+  .tasks.tasks .actions button { min-height: 54px; flex: 1; }
+  .tasks.tasks .fab { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .tasks.tasks .calDayNum { min-height: 26px !important; }
+  .tasks.tasks .segmented button { min-height: 48px; }
+  .tasks.tasks .stageActions > button { min-height: 52px; }
+}

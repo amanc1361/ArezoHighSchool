@@ -267,3 +267,7 @@
   .empty.empty { border:1px dashed var(--border); border-radius:16px; padding:24px 16px; text-align:center; color:var(--secondary); }
   @media (max-width:750px) { .overview.overview { padding:14px; } .session.session, .lesson.lesson { padding:14px; } .actions.actions :is(button,a) { flex:1; } }
 }
+
+@media screen and (max-width: 750px) {
+  .facts.facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

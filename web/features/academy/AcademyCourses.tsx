@@ -563,13 +563,13 @@ function TraineesTab({ courses, trainees, selected, setSelected, canEnroll, onEn
       <div className="academy-table-wrap"><table>
         <thead><tr><th>کارآموز</th><th>دوره</th><th>ثبت‌نام</th><th>جلسات باقی‌مانده</th><th>شهریهٔ خالص</th><th>دریافتی</th><th>مانده</th><th>صورتحساب</th></tr></thead>
         <tbody>{rows.map((row) => <tr key={row.enrollmentId}>
-          <td>{row.name}<small dir="ltr">{row.student}</small></td>
-          <td>{row.courseTitle} <span className="academy-badge type">{typeLabel[row.courseType]}</span></td>
-          <td>{persian(row.enrolledOn)}</td>
-          <td>{fa(row.remainingSessions)} جلسه</td>
-          <td>{money(row.net)}</td><td>{money(row.paid)}</td>
-          <td>{row.outstanding ? money(row.outstanding) : "تسویه"}{row.credit > 0 && <small>اعتبار لغو: {money(row.credit)}</small>}</td>
-          <td><Link href={`${workspace}/tuition?enrollment=${row.enrollmentId}`}>مشاهده</Link></td>
+          <td data-label="کارآموز">{row.name}<small dir="ltr">{row.student}</small></td>
+          <td data-label="دوره">{row.courseTitle} <span className="academy-badge type">{typeLabel[row.courseType]}</span></td>
+          <td data-label="ثبت‌نام">{persian(row.enrolledOn)}</td>
+          <td data-label="جلسات باقی‌مانده">{fa(row.remainingSessions)} جلسه</td>
+          <td data-label="شهریهٔ خالص">{money(row.net)}</td><td data-label="دریافتی">{money(row.paid)}</td>
+          <td data-label="مانده">{row.outstanding ? money(row.outstanding) : "تسویه"}{row.credit > 0 && <small>اعتبار لغو: {money(row.credit)}</small>}</td>
+          <td data-label="صورتحساب"><Link href={`${workspace}/tuition?enrollment=${row.enrollmentId}`}>مشاهده</Link></td>
         </tr>)}</tbody>
       </table></div>}
   </section>;
@@ -730,15 +730,15 @@ function FinanceTab({ courses, trainees, stats }: {
         <div className="academy-table-wrap"><table>
           <thead><tr><th>کارآموز</th><th>دوره</th><th>پرداخت</th><th>شهریهٔ خالص</th><th>دریافتی</th><th>اعتبار لغو</th><th>مانده</th><th>سررسید بعدی</th><th>صورتحساب</th></tr></thead>
           <tbody>{rows.map((row) => <tr key={row.enrollmentId}>
-            <td>{row.name}</td>
-            <td>{row.courseTitle} <span className="academy-badge type">{typeLabel[row.courseType]}</span></td>
-            <td>{row.paymentKind === "installments" ? "اقساطی" : "نقدی"}</td>
-            <td>{money(row.net)}{row.discount > 0 && <small>تخفیف {money(row.discount)}</small>}</td>
-            <td>{money(row.paid)}</td>
-            <td>{row.credit ? money(row.credit) : "—"}</td>
-            <td>{row.outstanding ? money(row.outstanding) : "تسویه"}</td>
-            <td>{row.nextDue ? `${persian(row.nextDue)} · ${money(row.nextDueAmount)}` : "—"}</td>
-            <td><Link href={`${workspace}/tuition?enrollment=${row.enrollmentId}`}>مشاهده</Link></td>
+            <td data-label="کارآموز">{row.name}</td>
+            <td data-label="دوره">{row.courseTitle} <span className="academy-badge type">{typeLabel[row.courseType]}</span></td>
+            <td data-label="پرداخت">{row.paymentKind === "installments" ? "اقساطی" : "نقدی"}</td>
+            <td data-label="شهریهٔ خالص">{money(row.net)}{row.discount > 0 && <small>تخفیف {money(row.discount)}</small>}</td>
+            <td data-label="دریافتی">{money(row.paid)}</td>
+            <td data-label="اعتبار لغو">{row.credit ? money(row.credit) : "—"}</td>
+            <td data-label="مانده">{row.outstanding ? money(row.outstanding) : "تسویه"}</td>
+            <td data-label="سررسید بعدی">{row.nextDue ? `${persian(row.nextDue)} · ${money(row.nextDueAmount)}` : "—"}</td>
+            <td data-label="صورتحساب"><Link href={`${workspace}/tuition?enrollment=${row.enrollmentId}`}>مشاهده</Link></td>
           </tr>)}</tbody>
         </table></div>}
       <p className="academy-help">اعتبار لغو جلسه فقط وقتی آموزشگاه جلسه را لغو کند ثبت می‌شود؛ غیبت کارآموز کسر یا اعتبار ندارد.</p>

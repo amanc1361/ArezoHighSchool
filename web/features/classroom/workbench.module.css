@@ -209,3 +209,13 @@
   .workbench.registerWorkbench .registerNavigation :global(.learning-tabs) button { height:44px; min-height:44px; border-radius:999px; padding:0 16px; font-size:14px; }
   @media (max-width:750px) { .workbench.workbench .rows > li { padding:14px; } }
 }
+
+@media screen and (max-width: 750px) {
+  .workbench.workbench :is(button, input, select) { min-height: 52px; font-size: 16px; }
+  .workbench.registerWorkbench .registerNavigation :global(.learning-tabs) {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+  }
+  .workbench.registerWorkbench .registerNavigation :global(.learning-tabs)::-webkit-scrollbar { display: none; }
+  .workbench.registerWorkbench .registerNavigation :global(.learning-tabs) button { height: 48px; min-height: 48px; }
+  .registerWorkbench .registerNavigation summary { min-height: 52px; }
+}

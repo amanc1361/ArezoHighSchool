@@ -1,0 +1,133 @@
+/* Teacher mobile reports — brand colors only (purple/yellow/paper via vars).
+   Desktop unchanged: the hub exists only under 750px. */
+@media (min-width: 751px) {
+  .mrep { display: none !important; }
+}
+@media (max-width: 750px) {
+  .reports-desktop-only { display: none !important; }
+  .mrep { display: grid; gap: 14px; padding-bottom: 8px; }
+  .mrep-head h1 { margin: 4px 0 2px; font-size: 26px; line-height: 1.5; color: var(--text); }
+  .mrep-head p { margin: 0; color: var(--secondary); font-size: 13px; }
+
+  .mrep-tabs {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+    background: var(--selected); border-radius: 18px; padding: 4px;
+  }
+  .mrep-tabs button {
+    min-height: 50px; border: 0; border-radius: 14px; background: transparent;
+    color: var(--secondary); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+  }
+  .mrep-tabs button[aria-pressed="true"] {
+    background: var(--action); color: #fff;
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--action) 35%, transparent);
+  }
+
+  .mrep-chips {
+    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    padding: 2px; margin: -2px;
+  }
+  .mrep-chips::-webkit-scrollbar { display: none; }
+  .mrep-chips button {
+    flex: none; min-height: 44px; padding: 0 18px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .mrep-chips button[aria-pressed="true"] {
+    background: var(--dark); border-color: var(--dark); color: var(--highlight);
+  }
+  .mrep-chip-sep { flex: none; width: 1px; background: var(--border); margin: 6px 2px; }
+
+  .mrep-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .mrep-kpi {
+    display: grid; gap: 2px; align-content: start; min-height: 118px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 14px 12px;
+  }
+  .mrep-kpi span { color: var(--secondary); font-size: 12.5px; font-weight: 600; }
+  .mrep-kpi strong { font-size: 26px; line-height: 1.4; color: var(--text); }
+  .mrep-kpi small { color: var(--secondary); font-size: 11.5px; line-height: 1.7; }
+  .mrep-kpi.is-hero { background: var(--action); border-color: var(--action); }
+  .mrep-kpi.is-hero span, .mrep-kpi.is-hero small { color: var(--selected); }
+  .mrep-kpi.is-hero strong { color: #fff; }
+
+  .mrep-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 22px; padding: 16px;
+  }
+  .mrep-card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .mrep-card-head h2 { margin: 0; font-size: 17px; color: var(--text); }
+  .mrep-card-head a, .mrep-link {
+    color: var(--action); font-size: 13px; font-weight: 700; text-decoration: none;
+    background: none; border: 0; font-family: inherit; cursor: pointer; padding: 6px 2px;
+  }
+  .mrep-mean {
+    background: var(--highlight); color: var(--dark); border-radius: 999px;
+    padding: 3px 12px; font-size: 12.5px; font-weight: 700;
+  }
+  .mrep-note { margin: 6px 0 0; color: var(--secondary); font-size: 13px; line-height: 1.9; }
+  .mrep-loading { margin: 0; color: var(--secondary); font-size: 13.5px; text-align: center; padding: 18px 0; }
+  .mrep-empty { display: grid; gap: 8px; justify-items: start; }
+  .mrep-empty h2 { margin: 0; font-size: 17px; }
+  .mrep-empty p { margin: 0; color: var(--secondary); font-size: 13.5px; line-height: 1.9; }
+  .mrep-primary {
+    min-height: 52px; padding: 0 22px; border: 0; border-radius: 16px;
+    background: var(--action); color: #fff; font: inherit; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none; cursor: pointer;
+  }
+  .mrep-full-link { width: 100%; box-sizing: border-box; }
+
+  .mrep-attention { list-style: none; margin: 0; padding: 0; display: grid; }
+  .mrep-attention li {
+    display: flex; align-items: center; gap: 12px; padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
+  .mrep-attention li:first-child { border-top: 0; padding-top: 2px; }
+  .mrep-avatar {
+    flex: none; width: 48px; height: 48px; border-radius: 16px;
+    background: var(--selected); color: var(--action);
+    display: grid; place-items: center; font-size: 19px; font-weight: 800;
+  }
+  .mrep-attention-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .mrep-attention-body strong { font-size: 15px; color: var(--text); }
+  .mrep-attention-body small { color: var(--secondary); font-size: 12.5px; }
+  .mrep-follow {
+    flex: none; background: var(--highlight); color: var(--dark);
+    border-radius: 999px; padding: 8px 16px; min-height: 40px;
+    display: inline-flex; align-items: center;
+    font-size: 13px; font-weight: 800; text-decoration: none;
+  }
+  .mrep-bar {
+    display: block; height: 7px; border-radius: 999px; margin-top: 6px;
+    background: var(--selected); overflow: hidden;
+  }
+  .mrep-bar i { display: block; height: 100%; border-radius: 999px; background: var(--action); }
+
+  .mrep-trend { margin: 0; }
+  .mrep-trend svg { width: 100%; height: auto; display: block; }
+  .mrep-trend-area { fill: color-mix(in srgb, var(--action) 14%, transparent); }
+  .mrep-trend-line {
+    fill: none; stroke: var(--action); stroke-width: 3;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .mrep-trend-dot { fill: var(--highlight); stroke: var(--action); stroke-width: 2.5; }
+  .mrep-trend figcaption {
+    display: flex; justify-content: space-between;
+    color: var(--secondary); font-size: 12px; margin-top: 4px;
+  }
+
+  .mrep-class-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .mrep-class-bars > li > div {
+    display: flex; justify-content: space-between; gap: 10px; font-size: 14px;
+  }
+  .mrep-class-bars strong { color: var(--text); }
+  .mrep-class-bars span { color: var(--action); font-weight: 700; }
+
+  /* هنرجو tab: existing individual report, app-like spacing */
+  .mrep-student .report-student-select,
+  .mrep-student .report-person,
+  .mrep-student .report-filters { border-radius: 20px; }
+}

@@ -1,0 +1,131 @@
+/* Mobile question editor: 2 short steps. Brand colors only; desktop unchanged. */
+.q-mobile-steps, .q-mobile-continue, .q-level-chips,
+.q-option-letter, .q-correct-tag, .q-mobile-back-btn { display: none; }
+
+@media (max-width: 750px) {
+  .workspace-shell .workspace-body .question-composer .q-mobile-steps {
+    display: grid; gap: 10px; padding: 14px 12px 4px;
+  }
+  .q-mobile-progress { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .q-mobile-progress i {
+    height: 5px; border-radius: 999px; background: var(--selected);
+  }
+  .q-mobile-progress i[data-active] { background: var(--action); }
+  .q-mobile-steps > p { margin: 0; color: var(--secondary); font-size: 13px; font-weight: 600; }
+  .q-mobile-kind {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: var(--selected); border-radius: 18px; padding: 4px;
+  }
+  .workspace-shell .workspace-body .question-composer .q-mobile-kind button {
+    min-height: 50px; height: auto; border: 0; border-radius: 14px;
+    background: transparent; color: var(--secondary);
+    font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .workspace-shell .workspace-body .question-composer .q-mobile-kind button[aria-pressed="true"] {
+    background: var(--action); color: #fff;
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--action) 35%, transparent);
+  }
+
+  /* Step visibility */
+  .workspace-shell .workspace-body .question-composer form[data-mobile-step="1"] .q-step-2,
+  .workspace-shell .workspace-body .question-composer form[data-mobile-step="2"] .q-step-1,
+  .workspace-shell .workspace-body .question-composer form[data-mobile-step="1"] .question-save {
+    display: none;
+  }
+
+  /* Stem + options, big touch targets */
+  .workspace-shell .workspace-body .question-composer .question-section {
+    border-radius: 22px; margin-bottom: 12px;
+  }
+  .workspace-shell .workspace-body .question-composer textarea[name="prompt"] {
+    min-height: 96px; border-radius: 16px; font-size: 16px; line-height: 1.9;
+  }
+  .workspace-shell .workspace-body .question-composer .question-choice-fields .question-format-row {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 18px; padding: 8px; gap: 8px; align-items: center;
+  }
+  .workspace-shell .workspace-body .question-composer .question-choice-fields .question-format-row[data-correct] {
+    border-color: var(--action);
+    background: color-mix(in srgb, var(--selected) 45%, var(--surface));
+  }
+  .workspace-shell .workspace-body .question-composer .question-choice-fields .question-format-check {
+    position: relative; min-height: 52px; cursor: pointer;
+  }
+  .workspace-shell .workspace-body .question-composer .question-choice-fields .question-format-check input {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; margin: 0; cursor: pointer;
+  }
+  .q-option-letter {
+    display: grid; place-items: center; width: 44px; height: 44px;
+    border-radius: 14px; background: var(--selected); color: var(--action);
+    font-size: 15px; font-weight: 800; pointer-events: none;
+  }
+  .question-format-row[data-correct] .q-option-letter {
+    background: var(--action); color: var(--highlight);
+  }
+  .q-correct-tag {
+    display: block; grid-column: 2 / -1;
+    color: var(--action); font-size: 12.5px; font-weight: 800;
+  }
+  .workspace-shell .workspace-body .question-composer .question-choice-fields input[name="optionText"] {
+    min-height: 52px; height: auto; border-radius: 14px; font-size: 15.5px;
+    border: 0; background: transparent;
+  }
+  .workspace-shell .workspace-body .question-composer .question-choice-fields .question-format-row[data-correct] input[name="optionText"] {
+    background: transparent;
+  }
+
+  /* Level chips + source (step 2) */
+  .workspace-shell .workspace-body .question-composer .q-difficulty-select { display: none; }
+  .q-level-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .workspace-shell .workspace-body .question-composer .q-level-chips button {
+    flex: none; min-height: 48px; height: auto; padding: 0 22px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer;
+  }
+  .workspace-shell .workspace-body .question-composer .q-level-chips button[aria-pressed="true"] {
+    background: var(--dark); border-color: var(--dark); color: var(--highlight);
+  }
+  .workspace-shell .workspace-body .question-composer .q-level-source > summary {
+    font-size: 15px; font-weight: 700; color: var(--text);
+  }
+
+  /* Sticky continue / save above the fixed bottom nav */
+  .q-mobile-continue {
+    position: sticky; z-index: 16;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px;
+    padding: 10px 12px;
+    background: color-mix(in srgb, var(--canvas) 92%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 20px;
+  }
+  .workspace-shell .workspace-body .question-composer .q-mobile-continue button {
+    min-height: 56px; height: auto; border-radius: 16px; border: 0;
+    font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer;
+  }
+  .workspace-shell .workspace-body .question-composer .q-mobile-preview-btn {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  }
+  .workspace-shell .workspace-body .question-composer .q-mobile-continue-btn {
+    background: var(--action); color: #fff;
+    box-shadow: 0 10px 22px color-mix(in srgb, var(--action) 35%, transparent);
+  }
+  .workspace-shell .workspace-body .question-composer .question-save {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    border-radius: 20px; border: 1px solid var(--border);
+    padding: 10px 12px; align-items: stretch;
+  }
+  .workspace-shell .workspace-body .question-composer .question-save button[type="submit"] {
+    flex: 1.6; min-height: 56px; height: auto; border-radius: 16px;
+    background: var(--action); color: #fff; border: 0;
+    font-size: 15.5px; font-weight: 800;
+  }
+  .q-mobile-back-btn {
+    display: inline-flex; align-items: center; justify-content: center; flex: 1;
+    min-height: 56px; height: auto; border-radius: 16px;
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+}

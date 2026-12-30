@@ -388,3 +388,10 @@
  }
 
 }
+
+@media screen and (max-width: 750px) {
+  .workspace-shell .classroom-shell .course-directory .course-directory-search-row input { height: 52px; min-height: 52px; font-size: 16px; }
+  .workspace-shell .classroom-shell .course-directory .course-directory-search-row button { height: 52px; min-height: 52px; }
+  .workspace-shell .classroom-shell .course-directory .course-quick-actions a { min-height: 48px; padding-inline: 8px; }
+  .workspace-shell .classroom-shell .course-directory .course-row { flex-wrap: wrap; }
+}

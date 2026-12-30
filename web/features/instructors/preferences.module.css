@@ -13,3 +13,10 @@
   .actions { align-items: stretch; }
   .actions button { flex: 1 1 auto; }
 }
+
+@media screen and (max-width: 750px) {
+  .actions { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 10px; box-shadow: 0 12px 32px var(--nav-shadow); }
+  .actions button { flex: 1; min-height: 54px; }
+}

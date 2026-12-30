@@ -689,3 +689,17 @@ body > dialog.education-dialog.record-dialog-wide .education-fields:has(> .guard
     body > dialog.education-dialog :is(.guardian-relationship-row, .guardian-scope-fields) { grid-template-columns: 1fr; }
   }
 }
+
+/* Mobile family/guardians: child cards one column, filter banner stacks,
+   guardian table is cards via the shared layer */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .guardian-filter {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .workspace-shell .workspace-body .guardian-filter > a {
+    flex: 1 1 auto; min-height: 48px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .workspace-shell .workspace-body .family-child { border-radius: 18px; }
+  .workspace-shell .workspace-body .family-child :is(a, button) { min-height: 48px; }
+  body > dialog.education-dialog .guardian-scope-fields > label { min-height: 56px; align-items: center; }
+}

@@ -140,3 +140,39 @@
   .es-sheet { overflow-x: auto; }
   .es-sheet > *:not(.print-watermark) { min-inline-size: 560px; }
 }
+
+/* Mobile: tabs as one chip rail; print sheet fits the screen (no sideways
+   scroll) while the printed A4 sheet stays exactly as designed. */
+@media screen and (max-width: 750px) {
+  .exam-schedule button { min-block-size: 48px; }
+  .es-tabs {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    gap: 6px; padding: 6px; background: var(--selected); border: 0; border-radius: 16px;
+  }
+  .es-tabs::-webkit-scrollbar { display: none; }
+  .es-tabs button {
+    flex: 1 0 auto; min-height: 48px; padding: 0 16px; margin: 0;
+    border: 0; border-radius: 11px; white-space: nowrap;
+  }
+  .es-tabs button[aria-pressed="true"] { background: var(--action); color: var(--on-dark); }
+  .es-tabs button[aria-pressed="true"] span { background: rgb(255 255 255 / .22); color: inherit; }
+  .es-tools > * { flex: 1 1 100%; }
+  .es-tools .es-search { flex-basis: 100%; }
+  .exam-schedule :is(input, select) { min-block-size: 52px; font-size: 16px; border-radius: 14px; }
+  .es-row { padding: 14px; gap: 10px; }
+  .es-row-actions > button { flex: 1; min-height: 48px; }
+  .es-print-tools > * { flex: 1 1 100%; }
+  .es-print-tools .print-action button { flex: 1; min-block-size: 52px; }
+  .es-sheet { overflow: visible; padding: 16px 12px; border-radius: 16px; }
+  .es-sheet > *:not(.print-watermark) { min-inline-size: 0; }
+  .es-sheet-header { grid-template-columns: 1fr; gap: 8px; text-align: center; }
+  .es-sheet-center { min-inline-size: 0; order: -1; }
+  .es-sheet-side { padding-block-start: 0; justify-items: center; }
+  .es-sheet-side p { white-space: normal; justify-content: center; flex-wrap: wrap; }
+  .es-table { font-size: .8rem; table-layout: fixed; }
+  .es-table th, .es-table td { padding: 7px 5px; overflow-wrap: anywhere; }
+  .es-table .es-nowrap { white-space: normal; }
+  .es-table :is(th, td):first-child { inline-size: 2rem; }
+  .es-table :is(th, td):last-child { min-inline-size: 0; }
+  .es-sheet-footer i { inline-size: 28mm; }
+}

@@ -357,3 +357,8 @@
  .workspace-shell .workspace-body .audience-panel .audience-choice { font-size:14px; color:var(--text); }
  .workspace-shell .workspace-body .audience-panel .audience-selected summary { min-block-size:44px; padding-block:10px; font-size:14px; font-weight:600; color:var(--action); }
 }
+
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .exam-audience-option { min-height: 56px; align-items: center; }
+  .workspace-shell .workspace-body .audience-chip { min-height: 48px; display: inline-flex; align-items: center; }
+}

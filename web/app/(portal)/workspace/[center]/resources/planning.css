@@ -859,3 +859,21 @@
     border-bottom-color: var(--action); color: var(--action); font-weight: 700;
   }
 }
+
+/* Mobile planning (resources/teaching/enrollment/guardians tables are cards
+   via the shared layer): editor save sticky, tabs/chips 48px */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .planning-save {
+    bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30;
+    border-radius: 18px; box-shadow: 0 12px 32px var(--nav-shadow);
+  }
+  .workspace-shell .workspace-body .planning-save > button { flex: 1; min-height: 54px; }
+  .workspace-shell .workspace-body .planning-remove { width: 48px; height: 48px; min-height: 48px; }
+  .workspace-shell .workspace-body .planning-page :is(.planning-tabs, .planning-steps) > :is(a, button) {
+    min-height: 48px; height: 48px;
+  }
+  .workspace-shell .workspace-body .planning-chip-list > div { min-height: 60px; }
+  .workspace-shell .workspace-body .planning-stock-item { min-height: 64px; }
+  .workspace-shell .workspace-body .planning-space-options article > button { min-height: 52px; }
+  .workspace-shell .workspace-body .planning-active { min-height: 52px; }
+}

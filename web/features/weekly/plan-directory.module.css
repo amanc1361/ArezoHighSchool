@@ -209,3 +209,7 @@
   .notice.notice { border:1px solid var(--border); border-inline-start:4px solid var(--highlight); border-radius:16px; padding:12px 16px; font-size:14px; margin:0; background:var(--surface); }
   @media (max-width:750px) { .row.row { padding:14px; } .actions.actions :is(button,a) { flex:1; } }
 }
+
+@media screen and (max-width: 750px) {
+  .directory :is(button, a) { min-height: 48px; }
+}

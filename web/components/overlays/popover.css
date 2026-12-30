@@ -38,3 +38,8 @@
   font-size: 0.8rem;
   line-height: 1.9;
 }
+
+@media screen and (max-width: 750px) {
+  .ui-popover[popover] { max-width: calc(100vw - 24px); border-radius: 18px; }
+  .ui-popover[popover] button { min-height: 48px; }
+}

@@ -205,3 +205,21 @@
   height: 34px !important;
   aspect-ratio: auto;
 }
+
+/* Mobile: 52px field, 48px calendar controls, day cells fill the sheet */
+@media screen and (max-width: 750px) {
+  .persian-date-field[data-ui] .persian-date-control { min-height: 52px; border-radius: 14px; }
+  .persian-date-field[data-ui] .persian-date-control > input {
+    height: 50px !important; min-height: 50px !important; font-size: 16px;
+  }
+  .persian-date-field[data-ui] .persian-date-control > button {
+    flex-basis: 48px; width: 48px !important; height: 48px !important; min-height: 48px !important;
+  }
+  .ui-popover.persian-calendar { width: min(100vw - 24px, 380px) !important; max-width: calc(100vw - 24px); }
+  .ui-popover.persian-calendar button { min-height: 48px !important; font-size: 15px !important; }
+  .ui-popover.persian-calendar .persian-calendar-header > button { width: 48px !important; }
+  .ui-popover.persian-calendar .persian-calendar-days > button {
+    height: auto !important; aspect-ratio: 1; min-height: 44px !important;
+  }
+  .ui-popover.persian-calendar .persian-calendar-footer > button { flex: 1; }
+}

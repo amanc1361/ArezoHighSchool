@@ -528,3 +528,16 @@
  }
 
 }
+
+/* Mobile attendance: roster rows are touch cards, save bar sticky above nav,
+   filter chips one row */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .attendance-savebar {
+    position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 12px; box-shadow: 0 12px 32px var(--nav-shadow);
+  }
+  .workspace-shell .workspace-body .attendance-savebar button { width: 100%; min-height: 54px; }
+  .workspace-shell .workspace-body .attendance-pagination :is(button, a) { min-height: 52px; min-width: 52px; }
+  .workspace-shell .workspace-body .attendance-actions :is(button, a) { min-height: 52px; }
+}

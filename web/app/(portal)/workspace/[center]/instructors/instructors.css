@@ -796,3 +796,18 @@
     border-bottom-color: var(--action); color: var(--action); font-weight: 700;
   }
 }
+
+/* Mobile instructors/availability: directory cards (shared layer), editor
+   save sticky above nav, day chips 56px, remove buttons 48px */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .instructor-save {
+    bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30;
+    border-radius: 18px; box-shadow: 0 12px 32px var(--nav-shadow);
+  }
+  .workspace-shell .workspace-body .instructor-save > button { flex: 1; min-height: 54px; }
+  .workspace-shell .workspace-body .instructor-remove { width: 48px; height: 48px; min-height: 48px; }
+  .workspace-shell .workspace-body .instructor-days button { min-height: 60px; }
+  .workspace-shell .workspace-body .instructor-range input { height: 52px; min-height: 52px; font-size: 16px; }
+  .workspace-shell .workspace-body .instructor-editor-tabs > button { min-height: 48px; height: 48px; }
+  .workspace-shell .workspace-body .instructor-directory tbody tr { padding: 8px 16px; }
+}

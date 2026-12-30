@@ -10,6 +10,7 @@ import {
   questionData,
   type QuestionPage,
 } from "../../../../../features/questions/server";
+import { MobileBank } from "../../../../../features/questions/MobileBank";
 import "./questions.css";
 export default async function Questions({
   params,
@@ -75,6 +76,7 @@ export default async function Questions({
         <button type="submit">جست‌وجو</button>
         {filtered && <Link href={root + "?scope=" + (shared ? "shared" : "mine")}>پاک‌کردن فیلتر</Link>}
       </form>
+      <MobileBank center={center} items={data.items} shared={shared} canCreate={!!canCreate} root={root} />
       {data.items.length ? <ul className="question-bank-list" aria-label="سؤال‌ها">
         {data.items.map((item) => {
           const href = root + "/" + item.id + (shared ? "?version=" + item.version : "");

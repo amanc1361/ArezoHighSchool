@@ -277,3 +277,22 @@
  }
 
 }
+
+/* Mobile calendar/planning: sticky save/confirm above the bottom nav,
+   scope/day choices as 48px chips, actions full-width */
+@media screen and (max-width: 750px) {
+  .workspace-shell .planning-page :is(.bell-save, .session-editor-footer, .change-confirm, .weekly-save) {
+    bottom: calc(92px + env(safe-area-inset-bottom)) !important; z-index: 30;
+    border-radius: 18px; box-shadow: 0 12px 32px var(--nav-shadow);
+  }
+  .workspace-shell .planning-page :is(.bell-save, .session-editor-footer, .change-confirm, .weekly-save) :is(button, a) {
+    flex: 1 1 auto; min-height: 54px;
+  }
+  .workspace-shell .planning-page :is(.calendar-scope-options label, .bell-days :is(button, a)) {
+    min-height: 48px; display: inline-flex; align-items: center;
+  }
+  .workspace-shell .planning-page :is(.calendar-card-actions, .change-actions) :is(button, a) {
+    flex: 1 1 auto; min-height: 52px; height: auto;
+  }
+  .workspace-shell .planning-page .planning-tabs :is(a, button) { min-height: 48px; height: 48px; }
+}

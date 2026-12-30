@@ -126,3 +126,8 @@
     }
   }
 }
+
+@media screen and (max-width: 750px) {
+  .workspace-shell[data-center="academy"] .mahour-card { min-height: 96px; }
+  .workspace-shell[data-center="academy"] .mahour-overview-head .button { min-height: 52px; }
+}

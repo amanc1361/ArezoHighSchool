@@ -149,12 +149,12 @@ export default async function Education({
               <tbody>
                 {catalog.items.map((v) => (
                   <tr key={v.id}>
-                    <td>
+                    <td data-label="عنوان و کد">
                       <strong>{v.title}</strong>
                       <small>{v.code}</small>
                     </td>
                     {tab === "track" && (
-                      <td>
+                      <td data-label="شاخهٔ تحصیلی">
                         {v.branch === "technical"
                           ? "فنی و حرفه‌ای"
                           : "عمومی / نظری"}
@@ -162,12 +162,12 @@ export default async function Education({
                     )}
                     {tab === "course" && (
                       <>
-                        <td>
+                        <td data-label="نوع درس">
                           {v.courseType === "modular"
                             ? "پودمانی"
                             : "سالی‌واحدی"}
                         </td>
-                        <td>
+                        <td data-label="پودمان‌ها">
                           {v.modules.length ? (
                             <details>
                               <summary>۵ پودمان</summary>
@@ -183,7 +183,7 @@ export default async function Education({
                         </td>
                       </>
                     )}
-                    <td>
+                    <td data-label="وضعیت">
                       <span
                         className={
                           "education-status " + (!v.active ? "inactive" : "")
@@ -193,7 +193,7 @@ export default async function Education({
                       </span>
                     </td>
                     {manage && (
-                      <td>
+                      <td data-label="عملیات">
                         <CatalogAction
                           center={center}
                           kind={tab as Kind}

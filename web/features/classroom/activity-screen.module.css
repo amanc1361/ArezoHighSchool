@@ -187,3 +187,7 @@
   .activity.activity .loading { padding:16px; font-size:14px; color:var(--secondary); }
   .activity.activity .history summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-size:14px; font-weight:700; }
 }
+
+@media screen and (max-width: 750px) {
+  .activity :is(button, a) { min-height: 52px; }
+}

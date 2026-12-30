@@ -164,3 +164,13 @@
   .workspace-shell .workspace-body .ranking .av-rank-meter { max-inline-size: 130px; }
 }
 }
+
+/* Mobile: ranking rows are flat cards inside the panel, meters full-width */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .ranking .ranking-results { overflow: visible; padding: 14px; }
+  .workspace-shell .workspace-body .ranking .av-rank-table tbody tr {
+    background: var(--canvas); box-shadow: none; border-radius: 16px;
+  }
+  .workspace-shell .workspace-body .ranking .av-rank-table tbody td { flex-wrap: wrap; }
+  .workspace-shell .workspace-body .ranking :is(.av-rank-meter, .av-rank-dots) { flex-basis: 100%; }
+}

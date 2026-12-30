@@ -120,7 +120,7 @@ export default async function Records({
           <tbody>
             {data.items.map((v) => (
               <tr key={v.resource + v.key}>
-                <td>
+                <td data-label="رکورد">
                   {!deleted &&
                     (v.resource === "site-media" ||
                       (v.resource === "question-images" &&
@@ -144,7 +144,7 @@ export default async function Records({
                   <strong>{v.title}</strong>
                   <small>{v.key}</small>
                 </td>
-                <td>
+                <td data-label={deleted ? "تاریخ حذف" : "وضعیت"}>
                   {deleted ? (
                     <time dateTime={v.deletedAt}>
                       {new Date(v.deletedAt).toLocaleString("fa-IR", {
@@ -157,7 +157,7 @@ export default async function Records({
                     <span className="records-status">موجود</span>
                   )}
                 </td>
-                <td>
+                <td data-label="عملیات">
                   <DeleteButton
                     center={center}
                     resource={v.resource}

@@ -326,3 +326,18 @@
     .root.root .actions button { flex:1; }
   }
 }
+
+/* Mobile tuition: one-column forms, 52px controls, sticky pay/save actions */
+@media screen and (max-width: 750px) {
+  .root.root :is(input, select):not([type=checkbox]) { height: 52px; min-height: 52px; font-size: 16px; }
+  .root.root button, .root.root a[class*="button"] { height: auto; min-height: 52px; }
+  .root.root .actions {
+    position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 10px; box-shadow: 0 12px 32px var(--nav-shadow);
+  }
+  .root.root .actions button { flex: 1; min-height: 54px; }
+  .root.root .fields, .root.root .pair, .root.root .filters { grid-template-columns: 1fr; }
+  .root.root .row, .root.root .part { grid-template-columns: 1fr auto; }
+  .root.root .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -41,3 +41,16 @@
  .workspace-shell .workspace-body .exam-flow-actions > :is(button,a) { flex:1 1 140px; }
 }
 }
+
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .exam-flow-steps {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px;
+  }
+  .workspace-shell .workspace-body .exam-flow-steps::-webkit-scrollbar { display: none; }
+  .workspace-shell .workspace-body .exam-flow-steps li {
+    flex: none; min-block-size: 40px; padding: 4px 12px; border: 1px solid var(--border);
+    border-radius: 999px; background: var(--surface); white-space: nowrap;
+  }
+  .workspace-shell .workspace-body .exam-flow-actions > :is(button, a) { flex: 1 1 auto; min-height: 54px; }
+  .workspace-shell .workspace-body .exam-flow-details > summary { min-block-size: 52px; }
+}

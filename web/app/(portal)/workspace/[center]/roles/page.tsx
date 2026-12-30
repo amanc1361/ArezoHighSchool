@@ -37,8 +37,8 @@ export default async function Roles({
             <tbody>
               {d.roles.map((r) => (
                 <tr key={r.code}>
-                  <td>{r.title}</td>
-                  <td>
+                  <td data-label="نقش">{r.title}</td>
+                  <td data-label="عملیات">
                     <DeleteButton
                       center={center}
                       resource="roles"

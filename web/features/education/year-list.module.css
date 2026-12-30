@@ -201,3 +201,7 @@
     .periods { padding: 12px 14px; grid-template-columns: minmax(0, 1fr); gap: 4px; }
   }
 }
+
+@media screen and (max-width: 750px) {
+  .list :is(button, a) { min-height: 48px; }
+}

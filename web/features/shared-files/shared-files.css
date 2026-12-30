@@ -92,3 +92,16 @@
 }
 
 .shared-files a.sf-primary { text-decoration: none; }
+
+/* Mobile: file preview is a bottom sheet; chips and actions are 48px+ */
+@media screen and (max-width: 750px) {
+  .sf-modal { padding: 0; place-items: end stretch; }
+  .sf-modal-card {
+    inline-size: 100%; max-block-size: 94dvh; border-radius: 24px 24px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sf-modal-head :is(button, a) { flex: 1; min-height: 48px; }
+  .sf-chip { min-block-size: 48px; padding-inline: 14px; }
+  .sf-form-actions { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30; }
+  .shared-files :is(input, select) { min-block-size: 52px; font-size: 16px; }
+}

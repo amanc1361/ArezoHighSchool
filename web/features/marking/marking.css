@@ -347,3 +347,22 @@
  .workspace-shell .workspace-body .marking-question-bar > label { display:grid; gap:4px; }
  .workspace-shell .workspace-body .marking-confirm { font-size:14px; color:var(--text); align-items:center; }
 }
+
+/* Mobile marking/reviewing: score panel becomes the sticky primary action
+   above the bottom nav; report table rows are cards (shared layer) */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .marking-score-panel .exam-flow-actions {
+    position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 10px; box-shadow: 0 12px 32px var(--nav-shadow);
+  }
+  .workspace-shell .workspace-body .marking-score-panel .exam-flow-actions > button { flex: 1; min-height: 54px; }
+  .workspace-shell .workspace-body .marking-release { position: static; box-shadow: none; }
+  .workspace-shell .workspace-body .marking-score-input > input { min-height: 56px !important; font-size: 18px; }
+  .workspace-shell .workspace-body .marking-release > button { min-height: 56px; }
+  .workspace-shell .workspace-body :is(.result-actions, .exam-flow-actions) > :is(button, a) {
+    flex: 1 1 auto; min-height: 52px !important;
+  }
+  .workspace-shell .workspace-body .marking-question-bar { flex-wrap: wrap; gap: 8px; }
+  .workspace-shell .workspace-body .marking-question-bar > * { flex: 1 1 auto; }
+}

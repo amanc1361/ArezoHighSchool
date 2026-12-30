@@ -539,3 +539,11 @@
     border-bottom-color: var(--action); color: var(--action); font-weight: 700;
   }
 }
+
+/* Mobile deletions: records table is cards (shared layer), filters stack,
+   restore/delete actions full-width */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .records-tabs > a { min-height: 48px; height: 48px; }
+  .workspace-shell .workspace-body .records-filters :is(button, a) { min-height: 52px; width: 100%; }
+  .workspace-shell .workspace-body .records-table td .record-actions > :is(button, a) { flex: 1; min-height: 52px; }
+}

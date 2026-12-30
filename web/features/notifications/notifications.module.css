@@ -834,3 +834,15 @@
   .tabs.tabs button[aria-pressed=true] { background:var(--action); color:var(--on-dark); box-shadow:0 6px 16px rgb(113 34 114 / .28); }
   @media (max-width:820px){ .tabs.tabs button { height:46px; min-height:46px; padding:0 16px; } }
 }
+
+/* Mobile SMS/notifications: tabs 48px rail, editor actions sticky above nav,
+   feed rows are cards, queue tools stack */
+@media screen and (max-width: 750px) {
+  .tabs.tabs button { height: 48px; min-height: 48px; }
+  .actions.actions { bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30; }
+  .actions.actions button { min-height: 54px; }
+  .queueTools.queueTools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .queueTools.queueTools > * { flex: 1 1 100%; }
+  .pagination.pagination :is(button, a) { min-height: 52px; min-width: 52px; }
+  .feed.feed > li { border-radius: 18px; }
+}

@@ -383,3 +383,13 @@
     .workspace-shell .workspace-body .ui-list-search form > label:has(select) { flex-basis: 100%; }
   }
 }
+
+/* Mobile list panels: toolbar stacks, search full-width, actions 52px */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .ui-list-toolbar { flex-wrap: wrap; gap: 10px; padding: 12px 14px; }
+  .workspace-shell .workspace-body .ui-list-toolbar > * { flex: 1 1 100%; min-width: 0; }
+  .workspace-shell .workspace-body .ui-list-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .workspace-shell .workspace-body .ui-list-actions > :is(button, a) { flex: 1 1 auto; min-height: 52px; }
+  .workspace-shell .workspace-body .ui-list-search { flex-basis: 100%; max-width: none; }
+  .workspace-shell .workspace-body .ui-section-actions > :is(button, a) { min-height: 52px; }
+}

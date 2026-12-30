@@ -284,3 +284,21 @@
   .matrix.matrix th { background:var(--canvas); color:var(--secondary); font-weight:700; padding:8px; }
   .matrix.matrix button { min-height:56px; inline-size:100%; border-radius:10px; font-size:12.5px; line-height:1.6; box-shadow:none; }
 }
+
+/* Mobile: full-school / school-day matrices fit the screen instead of
+   scrolling sideways; cells stay 56px+ touch targets. The class matrix
+   already shows one chosen day under 650px container width. */
+@media screen and (max-width: 750px) {
+  .matrix.matrix { overflow-x: hidden; border-radius: 18px; }
+  .matrix.matrix :global(.weekly-grid) { inline-size: 100%; table-layout: fixed; }
+  .matrix.matrix :global(.weekly-full-grid),
+  .matrix.matrix :global(.weekly-school-grid) { min-inline-size: 0; }
+  .matrix.matrix :global(.weekly-grid th),
+  .matrix.matrix :global(.weekly-grid td) { min-inline-size: 0; padding: 3px; }
+  .matrix.matrix :global(.weekly-cell) {
+    min-height: 56px; padding: 8px 6px; font-size: .78rem; overflow-wrap: anywhere;
+  }
+  .matrix.matrix :global(.weekly-cell strong) { font-size: .8rem; }
+  .matrix.matrix :global(.weekly-cell-edit) { opacity: 1; }
+  .matrix.matrix button { min-height: 56px; }
+}

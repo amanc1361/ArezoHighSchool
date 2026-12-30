@@ -178,11 +178,11 @@ export function CopyYear({ center, target }: { center: string; target: Year }) {
                   <tbody>
                     {preview.items.map((v) => (
                       <tr key={v.id}>
-                        <td>{v.courseTitle}</td>
-                        <td>
+                        <td data-label="درس">{v.courseTitle}</td>
+                        <td data-label="رشته و پایه">
                           {v.trackTitle} · {v.gradeTitle}
                         </td>
-                        <td>
+                        <td data-label="دقیقهٔ مصوب">
                           {(
                             v.theoryMinutes + v.practicalMinutes
                           ).toLocaleString("fa")}

@@ -58,3 +58,12 @@
   .daily.daily .note { max-inline-size: 72ch; }
   .daily.daily .filters > button { align-self: end; }
 }
+
+@media screen and (max-width: 750px) {
+  .daily.daily .quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 4px; }
+  .daily.daily .quick::-webkit-scrollbar { display: none; }
+  .daily.daily .quick button { flex: none; min-height: 48px; white-space: nowrap; }
+  .daily.daily .sessions a { min-height: 48px; }
+  .daily.daily .sessions summary { min-height: 52px; }
+  .daily.daily .filters > button { width: 100%; min-height: 52px; }
+}

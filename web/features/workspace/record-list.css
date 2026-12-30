@@ -290,3 +290,14 @@ body > dialog.record-filter-sheet button[aria-pressed="true"] { background: var(
   .workspace-shell .workspace-body .record-row .record-open { min-height: 40px; }
   .workspace-shell .workspace-body .record-row .record-actions > :is(a, button) { min-height: 40px; }
 }
+
+/* Mobile record lists: card rows, 52px search/filter, full-width actions */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .record-list { border-radius: 18px; }
+  .workspace-shell .workspace-body .record-row { padding: 14px; gap: 10px; }
+  .workspace-shell .workspace-body .record-row .record-open,
+  .workspace-shell .workspace-body .record-row .record-actions > :is(a, button) { min-height: 52px; }
+  .workspace-shell .workspace-body .record-list-input { min-height: 52px; height: 52px; }
+  .workspace-shell .workspace-body .record-list .record-filter-open { min-height: 52px; }
+  .workspace-shell .workspace-body .record-list-filter select { min-height: 52px; height: 52px; font-size: 16px; }
+}

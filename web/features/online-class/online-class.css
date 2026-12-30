@@ -126,3 +126,23 @@
 }
 
 .oc-audio-unlock{width:100%;margin-top:12px;background:var(--oc-yellow);color:var(--oc-ink);border-color:transparent}
+
+/* Mobile online class: room controls sticky above the bottom nav, session
+   rows stack with full-width join, settings one column */
+@media screen and (max-width: 750px) {
+  .oc { padding-bottom: 24px; }
+  .oc-head { flex-wrap: wrap; }
+  .oc-badge { min-height: 40px; display: inline-flex; align-items: center; }
+  .oc-session { flex-direction: column; align-items: stretch; }
+  .oc-session :is(button, a) { width: 100%; min-height: 54px; }
+  .oc-actions button { flex: 1 1 100%; min-height: 54px; }
+  .oc-bar {
+    position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30;
+    background: var(--oc-ink); border-radius: 20px; padding: 10px;
+  }
+  .oc-send input { min-height: 52px; font-size: 16px; }
+  .oc-send button { min-height: 52px; }
+  .oc-settings input { min-height: 52px; font-size: 16px; }
+  .oc-switch { min-height: 64px; }
+  .oc-card { padding: 16px; border-radius: 18px; }
+}

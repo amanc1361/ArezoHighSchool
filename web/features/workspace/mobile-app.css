@@ -173,3 +173,194 @@
     background: var(--action); color: var(--on-dark);
   }
 }
+
+/* ===== Mobile app pass 2: cards instead of wide tables, 48px touch,
+   single-row chip/tab rails, sticky primary action above the bottom nav.
+   Screen only, <=750px (same breakpoint as the bottom nav); desktop and
+   print untouched. Reports/questions tables and print sheets excluded. */
+@media screen and (max-width: 750px) {
+  html, body { overflow-x: clip; }
+  .workspace-shell .workspace-body { min-width: 0; }
+  .workspace-shell .workspace-body :is(section, article, form, fieldset, div, li) { min-width: 0; }
+
+  /* --- Touch targets: undo the 40/44px compact desktop scale on phones --- */
+  .workspace-shell .workspace-body :is(button, [role="button"], .button, a.button, summary):not([class*="calDayNum"]) {
+    min-height: 48px !important;
+  }
+  .workspace-shell .workspace-body :is(input, select):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+    min-height: 52px !important; font-size: 16px;
+  }
+  .workspace-shell .workspace-body textarea { font-size: 16px; min-height: 88px; }
+  .workspace-shell .workspace-body :is(input[type="checkbox"], input[type="radio"]) {
+    width: 24px; height: 24px; min-height: 0 !important; flex: none; accent-color: var(--action);
+  }
+  .workspace-shell .workspace-body label:has(> input[type="checkbox"], > input[type="radio"]) {
+    min-height: 48px; align-items: center;
+  }
+  /* Link-actions that look like buttons (record rows, table cells, toolbars) */
+  .workspace-shell .workspace-body :is(.record-open, .record-actions a, .ui-pagination a,
+    .ui-pagination span[aria-disabled], [class*="-actions"] > a, [class*="-toolbar"] > a,
+    .planning-secondary, .instructor-secondary, .education-edit, .education-secondary,
+    .exam-queue-link, .learning-link, .academy-link-btn, .oc-download) {
+    min-height: 48px !important; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .workspace-shell .workspace-body .record-row h3 a { min-height: 48px; }
+  .workspace-shell .workspace-body .ui-pagination :is(a, button, span[aria-disabled]) {
+    min-height: 48px !important; min-width: 48px;
+  }
+
+  /* --- Page heading: primary action full-width under the title --- */
+  .workspace-shell .workspace-body .workspace-page-heading { gap: 10px; }
+  .workspace-shell .workspace-body .workspace-page-heading :is(.ui-section-actions, [class*="-heading-actions"]) {
+    display: flex; flex-wrap: wrap; gap: 8px; width: 100%;
+  }
+  .workspace-shell .workspace-body .workspace-page-heading :is(.ui-section-actions, [class*="-heading-actions"]) > :is(a, button) {
+    flex: 1 1 auto; min-height: 52px !important;
+  }
+
+  /* --- Tabs / segmented: one scrollable row, never multi-row wrap --- */
+  .workspace-shell .workspace-body :is([class*="-tabs"]:not(.report-tabs), [role="tablist"],
+    [class*="segmented"], .weekly-view-switch, .chart-switch, .planning-steps) {
+    display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; max-width: 100%;
+  }
+  .workspace-shell .workspace-body :is([class*="-tabs"]:not(.report-tabs), [role="tablist"],
+    [class*="segmented"], .weekly-view-switch, .chart-switch, .planning-steps)::-webkit-scrollbar { display: none; }
+  .workspace-shell .workspace-body :is([class*="-tabs"]:not(.report-tabs), [role="tablist"],
+    [class*="segmented"], .weekly-view-switch, .chart-switch, .planning-steps) > :is(a, button) {
+    flex: 1 0 auto; height: 48px !important; min-height: 48px !important; max-height: none;
+    white-space: nowrap; display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* --- Chip filters: single-row rail of 48px pills --- */
+  .workspace-shell .workspace-body :is(.weekly-class-chips, .attendance-filter-chips, .exam-chips) {
+    display: flex; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none;
+    padding-block: 4px; max-width: 100%;
+  }
+  .workspace-shell .workspace-body :is(.weekly-class-chips, .attendance-filter-chips, .exam-chips)::-webkit-scrollbar { display: none; }
+  .workspace-shell .workspace-body :is(.weekly-class-chips, .attendance-filter-chips, .exam-chips) > :is(button, a, label) {
+    flex: none; min-height: 48px !important; border-radius: 999px; white-space: nowrap;
+    display: inline-flex; align-items: center; padding-inline: 16px;
+  }
+
+  /* --- Tables become stacked cards (no horizontal scroll) --- */
+  .workspace-shell .workspace-body :is(.planning-table, .members-table, .instructor-directory,
+    .education-table, .academy-table-wrap, .records-table-wrap, .ui-table-wrap,
+    .marking-table-scroll, .learning-table-wrap, .exam-blueprint-scroll, .weekly-goals-wrap,
+    .chart-table-scroll) {
+    overflow: visible !important; border: 0 !important; background: transparent !important;
+    padding: 0 !important; max-width: 100%;
+  }
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) {
+    display: block !important; overflow: visible !important; width: 100% !important;
+    min-width: 0 !important; border: 0; background: transparent;
+  }
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) caption {
+    display: block; padding: 4px 2px 10px; text-align: start; font-weight: 700; color: var(--text);
+  }
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) thead { display: none !important; }
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) tbody { display: grid; gap: 12px; }
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) tbody tr {
+    display: grid; gap: 0; padding: 8px 16px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 4px 14px var(--nav-shadow);
+    min-height: 0;
+  }
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) tbody :is(td, th) {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 10px 0 !important; border: 0 !important; border-bottom: 1px solid var(--border);
+    min-width: 0 !important; width: auto !important; height: auto !important;
+    text-align: end; overflow-wrap: anywhere; background: transparent;
+  }
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) tbody tr > :last-child { border-bottom: 0; }
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) tbody :is(td, th)[data-label]::before {
+    content: attr(data-label); flex: 0 1 42%; text-align: start;
+    color: var(--secondary); font-size: 12.5px; font-weight: 600; line-height: 1.7;
+  }
+  /* First cell is the card title when it carries the record name */
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) tbody tr > td:first-child,
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) tbody tr > th:first-child:has(strong) {
+    justify-content: flex-start; text-align: start; font-size: 15px; font-weight: 700; padding-top: 14px !important;
+  }
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) tbody td:first-child::before,
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) tbody th:first-child:has(strong)::before { display: none; }
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) tbody td[colspan] { justify-content: center; text-align: center; }
+  .workspace-shell .workspace-body table:not(.weekly-grid, .es-table, .sched-grid, .sched-matrix,
+    .education-print-table, .rc-table, [class*="ledger"]) tbody td small { display: block; color: var(--secondary); }
+  /* PlanningCell label/value pairs */
+  .workspace-shell .workspace-body .planning-cell-label {
+    display: block; flex: 0 1 42%; text-align: start;
+    color: var(--secondary); font-size: 12.5px; font-weight: 600; line-height: 1.7;
+  }
+  .workspace-shell .workspace-body .planning-table td:first-child .planning-cell-label,
+  .workspace-shell .workspace-body .planning-table td:last-child .planning-cell-label { display: none; }
+  .workspace-shell .workspace-body .planning-cell-value { min-width: 0; }
+  /* Actions cell: full-width touch row */
+  .workspace-shell .workspace-body table .record-actions {
+    display: flex; flex-wrap: wrap; gap: 8px; width: 100%;
+  }
+  .workspace-shell .workspace-body table .record-actions > :is(a, button) { flex: 1 1 auto; min-height: 48px !important; }
+  .workspace-shell .workspace-body table tbody td > :is(a, button) { min-height: 48px !important; }
+
+  /* --- Record lists: card rows, full-width actions --- */
+  .workspace-shell .workspace-body .record-list { border-radius: 18px; }
+  .workspace-shell .workspace-body .record-row-actions .record-actions { width: 100%; }
+  .workspace-shell .workspace-body .record-row-actions .record-actions > :is(a, button) {
+    flex: 1 1 auto; min-height: 48px !important;
+  }
+  .workspace-shell .workspace-body .record-list-local-tools > * { min-height: 48px; }
+  .workspace-shell .workspace-body .record-list-input { min-height: 52px !important; height: 52px; }
+  .workspace-shell .workspace-body .record-list .record-list-input > input[type="search"] {
+    min-height: 48px !important; font-size: 16px;
+  }
+  .workspace-shell .workspace-body .record-list-filter select { min-height: 52px !important; }
+
+  /* --- Search / toolbar rows: field grows, action stays 48px+ --- */
+  .workspace-shell .workspace-body :is([class*="-search"], .ui-list-search) { max-width: none; }
+  .workspace-shell .workspace-body form[role="search"] { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+  .workspace-shell .workspace-body form[role="search"] > :is(label, div) { flex: 1 1 200px; min-width: 0; }
+  .workspace-shell .workspace-body form[role="search"] > button { flex: 1 1 auto; min-height: 52px !important; }
+
+  /* --- Sticky primary/save action above the fixed bottom nav --- */
+  .workspace-shell .workspace-body :is(.planning-save, .instructor-save, .weekly-save,
+    .exam-save-bar, .academy-form-actions, .sf-form-actions,
+    .bell-save, .attendance-savebar, .profile-actions) {
+    position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 10px; box-shadow: 0 12px 32px var(--nav-shadow);
+  }
+  .workspace-shell .workspace-body :is(.planning-save, .instructor-save, .weekly-save,
+    .exam-save-bar, .academy-form-actions, .sf-form-actions,
+    .bell-save, .attendance-savebar, .profile-actions) > :is(button, a) {
+    flex: 1 1 auto; min-height: 54px !important;
+  }
+  .workspace-shell .workspace-body :is([class*="-sticky"], [class*="-save-bar"], [class*="-action-bar"]) {
+    bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* --- Dialogs become bottom sheets with 48px controls --- */
+  body > dialog:is(.education-dialog, .record-dialog, .exam-publish-dialog)[open] {
+    width: 100vw; max-width: 100vw; margin: auto 0 0;
+    max-height: 92dvh; border-radius: 24px 24px 0 0; border-inline: 0; border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  body > dialog :is(button, .button) { min-height: 48px !important; }
+  body > dialog :is(input, select):not([type="checkbox"]):not([type="radio"]) {
+    min-height: 52px !important; font-size: 16px;
+  }
+  body > dialog textarea { font-size: 16px; }
+  body > dialog footer :is(button, .button) { flex: 1 1 auto; min-height: 52px !important; }
+}

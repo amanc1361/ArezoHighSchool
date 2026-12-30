@@ -458,3 +458,22 @@
  .workspace-shell .workspace-body .exam-main .exam-save-only { display:none !important; }
  .workspace-shell .workspace-body .exam-main .candidate-answer > button { min-height:32px; height:32px; font-size:12.5px; margin-block-start:-2px; }
 }
+
+/* Mobile: lobby/receipt/selection are card flows with 52px primary actions.
+   The live exam screen keeps its deliberate compact question-nav (44px) so
+   the whole question stays in one viewport; choices stay 52px. */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .exam-grid button {
+    flex-basis: 44px; block-size: 44px; height: 44px; min-height: 44px !important;
+  }
+  .workspace-shell .workspace-body .candidate-answer > button { min-height: 44px !important; height: 44px; }
+  .workspace-shell .workspace-body .candidate-choice { min-height: 56px; }
+  .workspace-shell .workspace-body .candidate-lobby .candidate-facts { grid-template-columns: 1fr 1fr; }
+  .workspace-shell .workspace-body :is(.candidate-actions, .exam-flow-actions, .receipt-links) > :is(button, a) {
+    flex: 1 1 auto; min-height: 54px !important;
+  }
+  .workspace-shell .workspace-body .candidate-final-review > button { width: 100%; min-height: 56px; }
+  .workspace-shell .workspace-body .selection-attempts li { grid-template-columns: 1fr; gap: 8px; padding-block: 16px; }
+  .workspace-shell .workspace-body .selection-attempts li > a { width: 100%; justify-content: center; min-height: 52px; }
+  .workspace-shell .workspace-body .selection-refresh { width: 100%; min-height: 52px; }
+}

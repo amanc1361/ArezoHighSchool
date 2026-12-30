@@ -663,3 +663,17 @@ body > .education-dialog > form > footer {
     border-bottom-color: var(--action); color: var(--action); font-weight: 700;
   }
 }
+
+/* Mobile education: catalog table is cards (shared layer); dialog is a
+   bottom sheet with sticky footer actions */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body :is(.education-edit, .education-secondary) { min-height: 48px; }
+  .workspace-shell .workspace-body .education-tabs > a { min-height: 48px; height: 48px; }
+  body > dialog.education-dialog footer {
+    position: sticky; bottom: 0; background: var(--surface); z-index: 2;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  body > dialog.education-dialog footer :is(button, .button) { flex: 1 1 auto; min-height: 54px; }
+  body > dialog.education-dialog .education-close { width: 48px; height: 48px; min-height: 48px; }
+  .workspace-shell .workspace-body .education-toggle { min-height: 52px; }
+}

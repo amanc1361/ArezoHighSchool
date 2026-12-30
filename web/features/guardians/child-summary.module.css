@@ -10,3 +10,8 @@
   color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none;
 }
 .event:hover { color: var(--action); }
+
+@media screen and (max-width: 750px) {
+  .summary { border-radius: 18px; }
+  .summary :is(a, button) { min-height: 48px; display: inline-flex; align-items: center; }
+}

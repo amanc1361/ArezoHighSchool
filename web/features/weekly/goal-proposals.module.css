@@ -26,3 +26,13 @@
   :is(.proposals,.records,.selection,.targets,.results,.suggestions,.choice,.template,.coverage,.method) :is(input,select) { height:44px; min-height:44px; border:1px solid var(--border); border-radius:10px; padding:0 12px; font-size:14px; background:var(--surface); }
   @media (max-width:750px) { :is(.proposals,.records,.targets,.results,.suggestions) > * { padding:14px; } }
 }
+
+@media screen and (max-width: 750px) {
+  :is(.proposals,.records,.selection,.targets,.results,.suggestions,.reasons,.choice,.template,.coverage,.method) button {
+    height: auto; min-height: 52px;
+  }
+  :is(.proposals,.records,.selection,.targets,.results,.suggestions,.choice,.template,.coverage,.method) :is(input,select) {
+    height: 52px; min-height: 52px; font-size: 16px;
+  }
+  .choice { min-height: 56px; align-items: center; }
+}

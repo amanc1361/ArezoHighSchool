@@ -217,3 +217,10 @@
     .workspace-shell .workspace-body .enrollment-history { padding-inline: 14px; }
   }
 }
+
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .enrollment-list-heading { flex-wrap: wrap; gap: 6px; }
+  .workspace-shell .workspace-body :is(.enrollment-actions, .profile-actions) > :is(button, a) {
+    flex: 1 1 auto; min-height: 52px;
+  }
+}
