@@ -231,10 +231,23 @@ services:
     image: livekit/livekit-server:v1.14.1
     restart: unless-stopped
     logging: *logging
-    command: --bind 0.0.0.0 --port 7880 --udp-port-range 50000-50100 --tcp-port 7881 --use-external-ip --redis-host redis:6379
     depends_on: [redis]
     environment:
-      LIVEKIT_KEYS: "\${LIVEKIT_API_KEY:-arezo}: \${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET in .env}"
+      # livekit-server v1.14.1 has no --port/--tcp-port/--udp-port-range/
+      # --use-external-ip flags; passing them crash-loops the container
+      # ("flag provided but not defined"). Use the documented config body.
+      LIVEKIT_CONFIG: |
+        port: 7880
+        bind_addresses: ["0.0.0.0"]
+        rtc:
+          tcp_port: 7881
+          port_range_start: 50000
+          port_range_end: 50100
+          use_external_ip: true
+        redis:
+          address: redis:6379
+        keys:
+          \${LIVEKIT_API_KEY:-arezo}: \${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET in .env}
     ports: ["7881:7881", "50000-50100:50000-50100/udp"]
     mem_limit: 768m
     cpus: 1.0
