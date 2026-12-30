@@ -971,3 +971,22 @@
  .workspace-shell .workspace-body .exam-overview summary { min-block-size:44px; padding-block:10px; font-size:14px; font-weight:600; }
  .workspace-shell .workspace-body .exam-queue-link { min-block-size:40px; height:40px; display:inline-flex; align-items:center; padding-inline:12px; font-size:14px; font-weight:600; color:var(--action); }
 }
+
+/* Exam assembly step: compact aligned mode cards, no clipped radio labels,
+   no giant full-width purple buttons (user screenshot 2026-12-29). */
+.workspace-shell .workspace-body .exam-assembly .exam-mode-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block:8px;max-inline-size:640px}
+.workspace-shell .workspace-body .exam-assembly .exam-mode-options label{display:flex;align-items:center;justify-content:center;gap:8px;min-block-size:48px;padding:10px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);cursor:pointer;font-weight:600;white-space:nowrap}
+.workspace-shell .workspace-body .exam-assembly .exam-mode-options label.is-active{border-color:var(--action);background:var(--selected);color:var(--action)}
+.workspace-shell .workspace-body .exam-assembly .exam-mode-options input[type="radio"]{inline-size:18px;block-size:18px;min-inline-size:18px;margin:0;padding:0;accent-color:var(--action);flex:none}
+.workspace-shell .workspace-body .exam-assembly .exam-keep-refs{display:flex;align-items:center;gap:10px;min-block-size:44px;cursor:pointer}
+.workspace-shell .workspace-body .exam-assembly .exam-keep-refs input[type="checkbox"]{inline-size:20px;block-size:20px;min-inline-size:20px;margin:0;padding:0;accent-color:var(--action);flex:none}
+.workspace-shell .workspace-body .exam-assembly :is(.exam-add-quota,.exam-generate){inline-size:auto;max-inline-size:100%;min-block-size:44px;height:44px;padding:0 22px;border-radius:12px;justify-self:start;font-weight:700}
+.workspace-shell .workspace-body .exam-assembly .exam-quota{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:end}
+.workspace-shell .workspace-body .exam-assembly .exam-quota legend{font-weight:700;padding-inline:6px}
+.workspace-shell .workspace-body .exam-assembly .exam-quota :is(input,select){min-block-size:44px;border-radius:10px}
+.workspace-shell .workspace-body .exam-assembly .exam-quota button{inline-size:auto;min-block-size:44px;height:44px;padding:0 16px;justify-self:start}
+@media (max-width:700px){
+ .workspace-shell .workspace-body .exam-assembly .exam-mode-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .workspace-shell .workspace-body .exam-assembly .exam-mode-options label{padding:10px 6px;font-size:14px}
+ .workspace-shell .workspace-body .exam-assembly :is(.exam-add-quota,.exam-generate){inline-size:100%}
+}

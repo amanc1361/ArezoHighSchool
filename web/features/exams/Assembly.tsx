@@ -95,7 +95,7 @@ export function Assembly({
       <h2>روش انتخاب و جدول مشخصات</h2>
       <fieldset disabled={disabled || busy}>
         <legend>روش انتخاب سؤال</legend>
-        <div className="exam-builder-actions">
+        <div className="exam-builder-actions exam-mode-options" role="radiogroup" aria-label="روش انتخاب سؤال">
           {(
             [
               ["manual", "دستی"],
@@ -103,7 +103,7 @@ export function Assembly({
               ["mixed", "ترکیبی"],
             ] as const
           ).map(([v, t]) => (
-            <label key={v}>
+            <label key={v} className={mode === v ? "is-active" : ""}>
               <input
                 type="radio"
                 name="assemblyMode"
@@ -114,7 +114,7 @@ export function Assembly({
                   R(null);
                 }}
               />
-              {t}
+              <span>{t}</span>
             </label>
           ))}
         </div>
@@ -123,7 +123,7 @@ export function Assembly({
           تعداد سهمیه نیستند. برای تغییر سؤال‌های ثابت، انتخاب دستی را اصلاح
           کنید.
         </p>
-        <label>
+        <label className="exam-keep-refs">
           <input
             type="checkbox"
             checked={keep}
@@ -135,7 +135,7 @@ export function Assembly({
           انتخاب تمام سؤال‌های متصل به یک نسخهٔ مرجع، کنار هم
         </label>
         {mode !== "manual" && (
-          <div className="stack">
+          <div className="stack exam-quotas">
             {quotas.map((q, i) => (
               <fieldset className="exam-quota" key={q.id}>
                 <legend>سهمیهٔ {(i + 1).toLocaleString("fa")}</legend>
@@ -280,6 +280,7 @@ export function Assembly({
             ))}
             <button
               type="button"
+              className="exam-secondary exam-add-quota"
               disabled={quotas.length >= 20}
               onClick={() => {
                 Q([
@@ -298,7 +299,7 @@ export function Assembly({
             </button>
           </div>
         )}
-        <button type="button" onClick={generate}>
+        <button type="button" className="exam-primary exam-generate" onClick={generate}>
           {busy ? "در حال تخصیص…" : "محاسبهٔ انتخاب پیشنهادی"}
         </button>
       </fieldset>
@@ -349,6 +350,7 @@ export function Assembly({
           </p>
           <button
             type="button"
+            className="exam-primary exam-generate"
             disabled={!result.feasible || disabled || busy}
             onClick={() => {
               if (request) apply(result.questions, { request });

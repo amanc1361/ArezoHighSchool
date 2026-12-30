@@ -8,7 +8,8 @@ import "./online-class.css";
 type Settings = { enabled: boolean; recordingEnabled: boolean; url: string; apiKey: string; hasSecret: boolean; ready: boolean };
 type Recording = { id: string; title: string; classTitle: string; status: string; size: number; durationSeconds: number; error?: string; startedAt: string; endedAt?: string; canDelete: boolean };
 type Session = { id: string; title: string; classTitle: string; startsAt: string; endsAt: string; joinable: boolean; teacher: boolean };
-type Data = {
+type Health = { publicUrl: string; internalUrl: string; internalOk: boolean; detail: string };
+type Data = { health?: Health;
   enabled: boolean; recordingEnabled: boolean; canManage: boolean; role: string; name: string;
   settings?: Settings; sessions: Session[];
   attendance?: { name: string; role: string; room: string; joinedAt: string; leftAt?: string }[];
@@ -152,7 +153,16 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
       }
     } catch (err) {
       const detail = err instanceof Error && err.message ? " (" + err.message + ")" : "";
-      setError("اتصال به کلاس انجام نشد. اینترنت و تنظیمات سرور را بررسی کنید." + detail);
+      let cause = "";
+      try {
+        const u = new URL(normalizeConnectUrl(join?.url || form.url, location.protocol, location.hostname));
+        const probe = (u.protocol === "wss:" ? "https://" : "http://") + u.host + u.pathname;
+        await fetch(probe, { mode: "no-cors", cache: "no-store" });
+        cause = " نشانی کلاس از مرورگر دیده می‌شود؛ مشکل احتمالاً کلید یا رمز LiveKit است.";
+      } catch {
+        cause = " نشانی کلاس از مرورگر اصلاً دیده نمی‌شود؛ یعنی DNS، گواهی یا CDN جلوی آن است. بعد از استقرار تازه، نشانی باید روی دامنهٔ اصلی و مسیر ‎/livekit‎ باشد.";
+      }
+      setError("اتصال به کلاس انجام نشد." + cause + detail);
       try { await roomRef.current?.disconnect(); } catch { /* ignore */ }
       roomRef.current = null; setConnected(false); setAudioBlocked(false); setJoin(null);
     }
@@ -328,7 +338,7 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
                 <span><strong>ضبط کلاس برای دبیر</strong><small>فایل ضبط در «ضبط‌های کلاس» برای همان کلاس قابل دانلود است</small></span><span className="oc-toggle" aria-hidden="true" />
               </label>
               <label>نشانی سرور LiveKit
-                <input dir="ltr" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="wss://live.arezoo-art-academy.ir" />
+                <input dir="ltr" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="wss://arezoo-art-academy.ir/livekit" />
               </label>
               <label>کلید API
                 <input dir="ltr" value={form.apiKey} onChange={(e) => setForm({ ...form, apiKey: e.target.value })} placeholder="arezo" />
@@ -336,6 +346,12 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
               <label>رمز API {data.settings?.hasSecret ? "(ثبت شده؛ برای تغییر، رمز تازه را وارد کنید)" : ""}
                 <input dir="ltr" type="password" value={form.apiSecret} onChange={(e) => setForm({ ...form, apiSecret: e.target.value })} autoComplete="new-password" />
               </label>
+              {data.health && (
+                <p className="oc-note" role="status">
+                  بررسی سرور: سرویس LiveKit داخل سرور {data.health.internalOk ? "در حال کار است ✅" : "پاسخ نمی‌دهد ❌ (" + data.health.detail + ")"}
+                  {" · "}نشانی اتصال مرورگر: <span dir="ltr">{data.health.publicUrl || "—"}</span>
+                </p>
+              )}
               <p className="oc-note">اگر نشانی و کلیدها در سرور تنظیم شده باشند، خالی گذاشتنشان کافی است و فقط فعال‌سازی لازم است. رمز به‌صورت رمز‌شده ذخیره می‌شود و نمایش داده نمی‌شود.</p>
               <div className="oc-actions">
                 <button type="submit" className="primary">ذخیرهٔ تنظیمات</button>

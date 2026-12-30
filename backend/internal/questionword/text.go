@@ -24,6 +24,10 @@ func ParseText(data []byte) (Payload, error) {
 	if len(data) == 0 || len(data) > 2<<20 || !utf8.Valid(data) {
 		return out, fmt.Errorf("%w: متن باید UTF-8 و حداکثر ۲ مگابایت باشد", Invalid)
 	}
+	if rows, ok := parseSimple(strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")); ok {
+		out.Rows = rows
+		return out, nil
+	}
 	lines := strings.Split(strings.ReplaceAll(strings.TrimPrefix(string(data), "\ufeff"), "\r\n", "\n"), "\n")
 	type draft struct {
 		number  int

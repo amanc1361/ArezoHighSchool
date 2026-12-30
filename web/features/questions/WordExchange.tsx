@@ -149,7 +149,15 @@ function RowEditor({
       <summary>
         سؤال {row.number.toLocaleString("fa")} —{" "}
         {c.content.prompt.slice(0, 80)}
-        {row.issues?.length > 0 && <span> · نیازمند بازبینی</span>}
+        {row.issues?.length > 0 && <span className="qw-badge qw-badge-warn">نیازمند بازبینی</span>}
+        <span className="qw-badges">
+          <span className="qw-badge">{c.content.kind === "essay" ? "تشریحی" : "تستی"}</span>
+          <span className="qw-badge">سطح: {{ easy: "آسان", medium: "متوسط", hard: "دشوار" }[c.content.difficulty] || c.content.difficulty}</span>
+          <span className="qw-badge">بارم: {(c.content.points100 / 100).toLocaleString("fa")}</span>
+          {c.content.subject && <span className="qw-badge">درس: {c.content.subject}</span>}
+          {c.content.topic && <span className="qw-badge">مبحث: {c.content.topic}</span>}
+          {c.content.source && <span className="qw-badge">منبع: {c.content.source}</span>}
+        </span>
       </summary>
       {expanded && <div className="stack">
         {row.issues?.length > 0 && (
@@ -259,6 +267,8 @@ function RowEditor({
           onChange={(p) => format({ ...draft, ...p })}
         />
         {formatError && <p role="alert">{formatError}</p>}
+        <label>درس<input value={c.content.subject || ""} maxLength={300} onChange={(e) => change({ ...c, content: { ...c.content, subject: e.target.value } })} /></label>
+        <label>مبحث<input value={c.content.topic || ""} maxLength={300} onChange={(e) => change({ ...c, content: { ...c.content, topic: e.target.value } })} /></label>
         <label>منبع سؤال<input value={c.content.source} maxLength={2000} onChange={(e) => change({ ...c, content: { ...c.content, source: e.target.value } })} /></label>
       </div>}
     </details>
@@ -479,28 +489,53 @@ export function WordExchange({
       </p>
       {canDesign && (
         <section className="stack">
-          <h2>ورود سؤال از متن یا Word</h2>
-          <p>استخراج فقط پیش‌نویس خصوصی می‌سازد. سؤال‌ها و کلیدها را پیش از ثبت نهایی بررسی کنید؛ مهلت بازبینی ۲۴ ساعت است.</p>
+          <h2>ورود سؤال از Word یا متن</h2>
+          <ol className="qw-steps">
+            <li><strong>۱. قالب را بگیرید</strong><span>قالب سادهٔ تست و تشریحی با مثال آماده است؛ جدول ندارد.</span></li>
+            <li><strong>۲. سؤال‌ها را بنویسید</strong><span>پاسخ، سطح، بارم، درس، مبحث و منبع را همان‌جا بنویسید؛ سامانه خودش تشخیص می‌دهد.</span></li>
+            <li><strong>۳. بارگذاری و بازبینی</strong><span>پیش‌نمایش هر سؤال و خطاهایش را نشان می‌دهد؛ بدون تأیید شما چیزی ثبت نمی‌شود.</span></li>
+          </ol>
+          <div className="qw-format">
+            <div>
+              <h3>شکل هر سؤال تستی</h3>
+              <pre>{`سؤال ۱ | تستی
+بارم: ۱ | سطح: متوسط | درس: ریاضی | مبحث: معادله | منبع: کتاب ص ۴۲
+صورت سؤال؟
+الف) گزینهٔ اول
+ب) گزینهٔ دوم
+ج) گزینهٔ سوم
+د) گزینهٔ چهارم
+پاسخ: ب
+توضیح پاسخ: …`}</pre>
+            </div>
+            <div>
+              <h3>شکل هر سؤال تشریحی</h3>
+              <pre>{`سؤال ۲ | تشریحی
+بارم: ۲ | سطح: دشوار | درس: ادبیات | منبع: امتحان نهایی
+صورت سؤال…
+پاسخ نمونه: …
+معیارها: درستی محتوا=۱؛ استدلال=۱`}</pre>
+            </div>
+          </div>
           {!batch && (
             <>
             <div className="question-actions" role="group" aria-label="روش ورود سؤال">
-              <button type="button" aria-pressed={mode === "text"} onClick={() => Mode("text")}>متن یا TXT</button>
               <button type="button" aria-pressed={mode === "word"} onClick={() => Mode("word")}>فایل Word</button>
+              <button type="button" aria-pressed={mode === "text"} onClick={() => Mode("text")}>متن یا TXT</button>
             </div>
             {mode === "text" ? <form className="stack question-text-import" onSubmit={stageText}>
-              <p>سؤال‌های شماره‌دار با گزینه‌های الف تا د و پاسخنامهٔ جداگانه را وارد کنید. پاسخنامهٔ جدولی فارسی نیز خوانده می‌شود. سقف ۱۰۰ سؤال و ۲ مگابایت است.</p>
+              <p>همان قالب بالا را اینجا بچسبانید یا فایل TXT بدهید. سقف ۱۰۰ سؤال و ۲ مگابایت است.</p>
               <label>فایل متنی UTF-8<input type="file" accept=".txt,text/plain" onChange={pickTextFile} /></label>
-              <label>متن سؤال‌ها و پاسخنامه<textarea required rows={12} value={textDraft} onChange={(e) => { TextDraft(e.target.value); TextSource("متن چسبانده‌شده"); }} placeholder={"۱. صورت سؤال؟\nالف) گزینهٔ اول\nب) گزینهٔ دوم\nج) گزینهٔ سوم\nد) گزینهٔ چهارم\n\nپاسخنامه\n۱ ب"} /></label>
+              <label>متن سؤال‌ها<textarea required rows={12} value={textDraft} onChange={(e) => { TextDraft(e.target.value); TextSource("متن چسبانده‌شده"); }} placeholder={"سؤال ۱ | تستی\nبارم: ۱ | سطح: متوسط | درس: ریاضی | منبع: کتاب\nصورت سؤال؟\nالف) …\nب) …\nج) …\nد) …\nپاسخ: ب"} /></label>
               <button disabled={busy || !textDraft.trim()}>استخراج برای بازبینی</button>
             </form> : <>
-            <p>برای ورود چند سؤال از Word، قالب آرزو را دریافت کنید. فایل آزاد فقط به‌صورت یک متن اولیه استخراج می‌شود. سقف ۸ مگابایت و ۱۰۰ سؤال است.</p>
-            <a href={root + "/template"}>دریافت قالب نمونهٔ Word</a>
+            <a className="button qw-download" href={root + "/template"}>دریافت قالب سؤال‌های Word</a>
             <form className="stack" onSubmit={upload}>
               <label>
-                فایل سؤال‌ها
+                فایل پرشدهٔ قالب (.docx)
                 <input type="file" name="file" accept=".docx,.doc" required />
               </label>
-              <button disabled={busy}>بارگذاری برای بازبینی</button>
+              <button disabled={busy}>بارگذاری و پیش‌نمایش</button>
             </form></>}
             </>
           )}

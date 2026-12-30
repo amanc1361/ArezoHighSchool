@@ -150,7 +150,7 @@ x-backend: &backend
     VAPID_PRIVATE_KEY: \${VAPID_PRIVATE_KEY:-}
     VAPID_SUBJECT: \${VAPID_SUBJECT:-mailto:admin@localhost}
     BACKUP_DIR: /var/backups/arezo
-    LIVEKIT_URL: wss://live.$DOMAIN
+    LIVEKIT_URL: wss://$DOMAIN/livekit
     LIVEKIT_API_KEY: \${LIVEKIT_API_KEY:-arezo}
     LIVEKIT_API_SECRET: \${LIVEKIT_API_SECRET:-}
     LIVEKIT_INTERNAL_URL: http://livekit:7880
@@ -284,7 +284,15 @@ $DOMAIN, www.$DOMAIN {
         Referrer-Policy strict-origin-when-cross-origin
         -Server
     }
-    reverse_proxy web:3000
+    # LiveKit signalling on the site domain itself: no live.$DOMAIN DNS,
+    # certificate or CDN bypass needed (that subdomain returning 502
+    # behind the CDN was the "Failed to fetch" class failure).
+    handle_path /livekit/* {
+        reverse_proxy livekit:7880
+    }
+    handle {
+        reverse_proxy web:3000
+    }
 }
 live.$DOMAIN {
     reverse_proxy livekit:7880

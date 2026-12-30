@@ -7,7 +7,8 @@ type ChoiceBody struct {
 	FixedOrder bool     `json:"fixedOrder"`
 }
 type ChoiceKey struct {
-	Correct []string `json:"correct"`
+	Correct     []string `json:"correct"`
+	Explanation string   `json:"explanation,omitempty"`
 }
 type ChoiceAnswer struct {
 	Selected []string `json:"selected"`

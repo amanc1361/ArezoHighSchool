@@ -177,6 +177,21 @@ func Parse(data []byte) (Payload, error) {
 	if len(doc.find("oMath"))+len(doc.find("del"))+len(doc.find("ins")) > 0 {
 		out.Warnings = append(out.Warnings, Issue{Message: "فرمول یا تغییرات رهگیری‌شده وجود دارد؛ متن استخراج‌شده را اصلاح و بازبینی کنید."})
 	}
+	// Template v2: plain-paragraph authoring format.
+	{
+		lines := []string{}
+		for _, body := range doc.find("body") {
+			for _, block := range body.Children {
+				if block.Name.Local == "p" {
+					lines = append(lines, strings.TrimSpace(block.text()))
+				}
+			}
+		}
+		if rows, ok := parseSimple(lines); ok {
+			out.Rows = rows
+			return out, nil
+		}
+	}
 	for _, tbl := range doc.find("tbl") {
 		fields := []field{}
 		for _, tr := range tbl.Children {
@@ -334,4 +349,40 @@ func clipText(s string, n int) string {
 		return string(r[:n]) + "…"
 	}
 	return s
+}
+
+func styledParagraph(s string, size int, bold bool, color string) string {
+	b := ""
+	if bold {
+		b = "<w:b/><w:bCs/>"
+	}
+	return fmt.Sprintf(`<w:p><w:pPr><w:bidi/><w:jc w:val="right"/><w:spacing w:after="120"/></w:pPr><w:r><w:rPr><w:rtl/>%s<w:color w:val="%s"/><w:sz w:val="%d"/><w:szCs w:val="%d"/><w:rFonts w:ascii="DejaVu Sans" w:hAnsi="DejaVu Sans" w:cs="DejaVu Sans"/></w:rPr><w:t xml:space="preserve">%s</w:t></w:r></w:p>`, b, color, size, size, esc(s))
+}
+
+func writeSimpleDoc(blocks []string) ([]byte, error) {
+	parts := map[string][]byte{}
+	var doc strings.Builder
+	doc.WriteString(`<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>`)
+	for _, b := range blocks {
+		doc.WriteString(b)
+	}
+	doc.WriteString(`<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/></w:sectPr></w:body></w:document>`)
+	parts["word/document.xml"] = []byte(doc.String())
+	parts["_rels/.rels"] = []byte(`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="document" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`)
+	parts["[Content_Types].xml"] = []byte(`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`)
+	var out bytes.Buffer
+	z := zip.NewWriter(&out)
+	for name, data := range parts {
+		w, e := z.Create(name)
+		if e != nil {
+			return nil, e
+		}
+		if _, e = w.Write(data); e != nil {
+			return nil, e
+		}
+	}
+	if e := z.Close(); e != nil {
+		return nil, e
+	}
+	return out.Bytes(), nil
 }

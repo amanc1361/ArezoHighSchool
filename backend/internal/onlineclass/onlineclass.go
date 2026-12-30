@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"strings"
 	"time"
@@ -159,14 +160,16 @@ func isLocalHost(host string) bool {
 func resolveSettings(dbURL, dbKey, dbSecret, envURL, envKey, envSecret string) (url, key, secret string) {
 	dbHost, envHost := hostOf(dbURL), hostOf(envURL)
 	sameKey := dbKey == "" || envKey == "" || dbKey == envKey
+	relatedHost := dbHost == envHost || dbHost == "live."+envHost || envHost == "live."+dbHost
 	bundled := envSecret != "" && sameKey &&
-		(envURL == "" || dbURL == "" || dbHost == envHost || isLocalHost(envHost) || isLocalHost(dbHost))
+		(envURL == "" || dbURL == "" || relatedHost || isLocalHost(envHost) || isLocalHost(dbHost))
 	if bundled {
 		url = dbURL
-		if url == "" || isLocalHost(dbHost) || dbHost == envHost {
-			if envURL != "" {
-				url = envURL
-			}
+		// The server address wins for the bundled deployment: it now points
+		// at the same-origin /livekit proxy, while an old panel value may
+		// still hold the broken live.<domain> address.
+		if envURL != "" && !isLocalHost(envHost) {
+			url = envURL
 		}
 		key = envKey
 		if key == "" {
@@ -231,6 +234,7 @@ func (s Store) Overview(ctx context.Context, hash []byte, center string) (map[st
 	out := map[string]any{"enabled": st.Enabled, "recordingEnabled": st.RecordingEnabled, "canManage": isAdmin, "role": u.Role, "name": u.Name}
 	if isAdmin {
 		out["settings"] = st.Settings
+		out["health"] = healthCheck(ctx, st.URL)
 		var log []map[string]any
 		rows, err := s.DB.QueryContext(ctx, `SELECT display_name,role,room,joined_at,left_at FROM online_class_attendance WHERE center=$1 ORDER BY joined_at DESC LIMIT 50`, center)
 		if err == nil {
@@ -442,4 +446,33 @@ func (s Store) Leave(ctx context.Context, hash []byte, center, room string) erro
 	 WHERE id=(SELECT id FROM online_class_attendance WHERE center=$1 AND room=$2 AND account_id=$3 AND left_at IS NULL ORDER BY joined_at DESC LIMIT 1)`,
 		center, room, u.AccountID)
 	return err
+}
+
+// healthCheck probes the bundled LiveKit over the internal network so the
+// admin panel can tell "LiveKit container down" apart from "public address
+// unreachable from the browser" (DNS/CDN/TLS), which look identical in the
+// browser as a bare "Failed to fetch".
+func healthCheck(ctx context.Context, publicURL string) map[string]any {
+	internal := strings.TrimSuffix(os.Getenv("LIVEKIT_INTERNAL_URL"), "/")
+	out := map[string]any{"publicUrl": publicURL, "internalUrl": internal, "internalOk": false, "detail": ""}
+	if internal == "" {
+		out["detail"] = "LIVEKIT_INTERNAL_URL تنظیم نشده است"
+		return out
+	}
+	reqCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(reqCtx, http.MethodGet, internal+"/", nil)
+	if err != nil {
+		out["detail"] = err.Error()
+		return out
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		out["detail"] = err.Error()
+		return out
+	}
+	defer resp.Body.Close()
+	out["internalOk"] = resp.StatusCode < 500
+	out["detail"] = resp.Status
+	return out
 }

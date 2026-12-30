@@ -22,28 +22,19 @@ func TestTemplateRoundTrip(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if len(p.Rows) != 10 || len(p.Warnings) != 0 {
-		t.Fatalf("rows %d warnings %v", len(p.Rows), p.Warnings)
+	// Worked examples and untouched blank blocks are not imported.
+	if len(p.Rows) != 0 {
+		t.Fatalf("rows %d", len(p.Rows))
 	}
-	for _, r := range p.Rows {
-		c := r.Command.Content
-		if len(r.Issues) > 0 {
-			t.Errorf("%s: %v", c.Kind, r.Issues)
-		}
-		if _, e := questiontype.Parse(questiontype.Spec{Version: c.FormatVersion, Kind: c.Kind, Prompt: c.Prompt, Points100: c.Points100, Body: c.Body, Key: r.Command.StructuredKey}); e != nil {
-			t.Errorf("%s: %v body=%s key=%s", c.Kind, e, c.Body, r.Command.StructuredKey)
-		}
+	// A filled block parses into a valid question.
+	filled, e := ParseText([]byte("سؤال ۱ | تستی\nبارم: ۱ | سطح: آسان | منبع: کتاب\nصورت؟\nالف) یک\nب) دو\nپاسخ: الف\n"))
+	if e != nil || len(filled.Rows) != 1 {
+		t.Fatalf("filled: %v rows=%d", e, len(filled.Rows))
 	}
-	if p.Rows[0].Reference == nil || len(p.Rows[0].ReferenceImage) == 0 {
-		t.Fatal("reference or image lost")
-	}
-	again, e := Write(p.Rows, "author")
-	if e != nil {
-		t.Fatal(e)
-	}
-	q, e := Parse(again)
-	if e != nil || len(q.Rows) != 10 {
-		t.Fatal(e, len(q.Rows))
+	r := filled.Rows[0]
+	c := r.Command.Content
+	if _, e := questiontype.Parse(questiontype.Spec{Version: c.FormatVersion, Kind: c.Kind, Prompt: c.Prompt, Points100: c.Points100, Body: c.Body, Key: r.Command.StructuredKey}); e != nil {
+		t.Errorf("%s: %v", c.Kind, e)
 	}
 }
 func TestCandidateHasNoPrivateAnswers(t *testing.T) {

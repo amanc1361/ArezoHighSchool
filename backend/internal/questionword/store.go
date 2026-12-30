@@ -43,7 +43,7 @@ func (s Store) Stage(ctx context.Context, h []byte, c, name string, data []byte)
 	}
 	payload, e := Parse(data)
 	if e != nil {
-		return Batch{}, e
+		return Batch{}, fmt.Errorf("%w: فایل Word خوانده نشد؛ قالب تازه را دریافت و همان را پر کنید", Invalid)
 	}
 	images := 0
 	for _, r := range payload.Rows {

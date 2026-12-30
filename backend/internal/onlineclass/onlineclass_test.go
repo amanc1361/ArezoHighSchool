@@ -92,6 +92,15 @@ func TestResolveSettings(t *testing.T) {
 	}
 }
 
+func TestResolveSettingsSameOriginProxy(t *testing.T) {
+	// Old panel live.<domain> + new server same-origin /livekit: server wins.
+	url, key, secret := resolveSettings("wss://live.example.ir", "arezo", "stale",
+		"wss://example.ir/livekit", "arezo", "real")
+	if url != "wss://example.ir/livekit" || key != "arezo" || secret != "real" {
+		t.Fatalf("same-origin: %q %q %q", url, key, secret)
+	}
+}
+
 func TestSecretRoundTrip(t *testing.T) {
 	t.Setenv("SMS_MASTER_KEY", base64.StdEncoding.EncodeToString(make([]byte, 32)))
 	enc, err := encryptSecret("livekit-secret")

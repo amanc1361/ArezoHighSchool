@@ -925,3 +925,14 @@
   .workspace-shell .workspace-body .question-references .ui-list-actions, .workspace-shell .workspace-body .question-references .ui-list-actions .button { inline-size:100%; }
  }
 }
+.qw-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;list-style:none;padding:0;margin:12px 0}
+.qw-steps li{background:var(--selected,#efe9fa);border-radius:14px;padding:14px;display:grid;gap:6px}
+.qw-steps span{color:var(--secondary);font-size:12.5px;line-height:1.8}
+.qw-format{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.qw-format>div{border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--surface);min-width:0}
+.qw-format pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:2;background:var(--canvas);border-radius:10px;padding:12px;margin:8px 0 0}
+.qw-download{display:inline-flex;width:fit-content;align-self:flex-start;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;background:var(--action,#90278e);color:#fff;font-weight:700;text-decoration:none;margin:8px 0}
+.qw-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qw-badge{background:var(--selected,#efe9fa);color:var(--dark,#712272);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.qw-badge-warn{background:#fff100;color:#241938}
+@media(max-width:700px){.qw-steps,.qw-format{grid-template-columns:1fr}}

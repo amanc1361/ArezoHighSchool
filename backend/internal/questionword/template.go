@@ -1,44 +1,78 @@
 package questionword
 
-import (
-	"arezo/internal/questions"
-	"arezo/internal/questions/questiontype"
-	"bytes"
-	_ "embed"
-	"encoding/json"
-	"image"
-	"image/color"
-	"image/draw"
-	"image/png"
-)
+import "fmt"
 
-//go:embed samples.json
-var samples []byte
-
+// Template returns the simple v2 authoring template: instructions, one worked
+// MCQ example, one worked descriptive example, then blank blocks to copy.
 func Template() ([]byte, error) {
-	var fixtures []struct {
-		Kind questiontype.Kind `json:"kind"`
-		Body json.RawMessage   `json:"body"`
-		Key  json.RawMessage   `json:"key"`
+	blocks := []string{}
+	h := func(s string) { blocks = append(blocks, styledParagraph(s, 32, true, "712272")) }
+	sub := func(s string) { blocks = append(blocks, styledParagraph(s, 26, true, "241938")) }
+	p := func(s string) { blocks = append(blocks, styledParagraph(s, 24, false, "241938")) }
+	muted := func(s string) { blocks = append(blocks, styledParagraph(s, 22, false, "666666")) }
+	h("قالب سؤال‌های آرزو — تست و تشریحی")
+	p("همین فایل را پر کنید و در «بانک سؤال ← ورود از Word» بارگذاری کنید. هر سؤال با خط «سؤال ۱» شروع می‌شود؛ برای سؤال تازه، یک بلوک خالی را کپی کنید. جدول و قالب‌بندی خاصی لازم نیست؛ فقط متن بنویسید.")
+	sub("قانون‌های ساده")
+	for _, s := range []string{
+		"۱) خط اول هر سؤال: سؤال ۱ | تستی   یا   سؤال ۲ | تشریحی",
+		"۲) مشخصات در یک خط: بارم: ۱ | سطح: متوسط | درس: ریاضی | مبحث: معادله | منبع: کتاب درسی صفحهٔ ۴۲",
+		"۳) سطح فقط یکی از این سه باشد: آسان، متوسط، دشوار. بارم عدد است؛ مثلاً ۰٫۵ یا ۲.",
+		"۴) گزینه‌های تستی هرکدام در یک خط با «الف)»، «ب)»، «ج)»، «د)».",
+		"۵) پاسخ تستی در خط جدا: پاسخ: ب   (حرف گزینه یا شمارهٔ آن)",
+		"۶) توضیح پاسخ اختیاری است: توضیح پاسخ: …",
+		"۷) برای تشریحی: پاسخ نمونه: … و اگر خواستید معیارها: درستی محتوا=۱؛ استدلال=۱",
+		"۸) درس، مبحث و منبع اختیاری‌اند؛ ولی اگر بنویسید، سامانه خودش تشخیص می‌دهد و در بانک ثبت می‌کند.",
+		"۹) مثال‌ها و بلوک‌های خالیِ پرنشده خودکار وارد نمی‌شوند؛ لازم نیست پاکشان کنید. فقط بلوک‌ها را پر کنید.",
+	} {
+		p(s)
 	}
-	if e := json.Unmarshal(samples, &fixtures); e != nil {
-		return nil, e
+	sub("مثال سؤال تستی")
+	for _, s := range []string{
+		"سؤال ۱ | تستی",
+		"بارم: ۱ | سطح: متوسط | درس: ریاضی | مبحث: معادلهٔ درجهٔ یک | منبع: کتاب درسی صفحهٔ ۴۲",
+		"جواب معادلهٔ ۲x + ۶ = ۱۴ کدام است؟",
+		"الف) ۲", "ب) ۴", "ج) ۶", "د) ۸",
+		"پاسخ: ب",
+		"توضیح پاسخ: از دو طرف ۶ کم می‌شود؛ ۲x = ۸ و x = ۴.",
+	} {
+		p(s)
 	}
-	rows := []Row{}
-	illustration := image.NewRGBA(image.Rect(0, 0, 240, 120))
-	draw.Draw(illustration, illustration.Bounds(), &image.Uniform{color.White}, image.Point{}, draw.Src)
-	draw.Draw(illustration, image.Rect(20, 20, 130, 100), &image.Uniform{color.RGBA{30, 100, 190, 255}}, image.Point{}, draw.Src)
-	draw.Draw(illustration, image.Rect(160, 35, 210, 85), &image.Uniform{color.RGBA{240, 205, 30, 255}}, image.Point{}, draw.Src)
-	var encoded bytes.Buffer
-	_ = png.Encode(&encoded, illustration)
-	imageData := encoded.Bytes()
-	for i, f := range fixtures {
-		r := Row{Command: questions.Command{Content: questions.Content{Kind: f.Kind, FormatVersion: 1, Body: f.Body, Prompt: "نمونهٔ " + labels[f.Kind] + "؛ صورت سؤال را در این خانه بنویسید.", Points100: 100, Skill: "تحلیل", Difficulty: "medium", Choices: []string{}}, StructuredKey: f.Key}}
-		if i < 2 {
-			r.Reference = &questions.ReferenceData{Title: "مرجع مشترک نمونه", Text: "این متن مرجع دو سؤال نخست است.", Alt: "مستطیل آبی و مربع زرد", Source: "قالب آموزشی آرزو"}
-			r.ReferenceImage = imageData
+	sub("مثال سؤال تشریحی")
+	for _, s := range []string{
+		"سؤال ۲ | تشریحی",
+		"بارم: ۲ | سطح: دشوار | درس: ادبیات | مبحث: آرایه‌های ادبی | منبع: امتحان نهایی ۱۴۰۳",
+		"در بیت «چو ایران نباشد تن من مباد» دو آرایهٔ ادبی را با توضیح بنویسید.",
+		"پاسخ نمونه: «ایران» و «تن» تناسب دارند؛ جملهٔ شرطی برای تأکید بر میهن‌دوستی به کار رفته است.",
+		"معیارها: تشخیص آرایه‌ها=۱؛ توضیح درست=۱",
+	} {
+		p(s)
+	}
+	h("بلوک‌های خالی — کپی کنید و پر کنید")
+	for i := 1; i <= 5; i++ {
+		sub(fmt.Sprintf("بلوک تستی %d", i))
+		for _, s := range []string{
+			fmt.Sprintf("سؤال %d | تستی", i),
+			"بارم: ۱ | سطح: متوسط | درس:  | مبحث:  | منبع: ",
+			"صورت سؤال را اینجا بنویسید؟",
+			"الف) ", "ب) ", "ج) ", "د) ",
+			"پاسخ: ",
+			"توضیح پاسخ: ",
+		} {
+			p(s)
 		}
-		rows = append(rows, r)
 	}
-	return Write(rows, "author")
+	for i := 1; i <= 5; i++ {
+		sub(fmt.Sprintf("بلوک تشریحی %d", i))
+		for _, s := range []string{
+			fmt.Sprintf("سؤال %d | تشریحی", i),
+			"بارم: ۲ | سطح: متوسط | درس:  | مبحث:  | منبع: ",
+			"صورت سؤال را اینجا بنویسید.",
+			"پاسخ نمونه: ",
+			"معیارها: ",
+		} {
+			p(s)
+		}
+	}
+	muted("نکته: اگر خطی را اشتباه بنویسید، هنگام بارگذاری پیش‌نمایش نشان می‌دهد هر سؤال چه مشکلی دارد و می‌توانید همان‌جا اصلاح کنید؛ چیزی بدون بازبینی شما ثبت نمی‌شود.")
+	return writeSimpleDoc(blocks)
 }
