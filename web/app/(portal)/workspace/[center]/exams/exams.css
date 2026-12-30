@@ -1011,3 +1011,19 @@
   .workspace-shell .workspace-body .exam-index-actions > :is(button, a) { flex: 1 1 auto; min-height: 52px; }
   .workspace-shell .workspace-body .audience-tabs > :is(button, a) { min-height: 48px; }
 }
+
+/* Mobile defect fix: the record-list title is visually hidden on the exam
+   index, so its mobile card padding showed as an empty strip above search.
+   Hide that header when it carries no result summary; search becomes the
+   full card. When items exist the summary text still shows. */
+@media screen and (max-width: 750px) {
+  .workspace-shell .workspace-body .exam-index .record-list:has(> .record-list-context > p:empty) > .record-list-context {
+    display: none;
+  }
+  .workspace-shell .workspace-body .exam-index .record-list:has(> .record-list-context > p:empty) > .record-list-tools {
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 14px;
+    margin-block-end: 0;
+  }
+}

@@ -5,6 +5,7 @@
 @media (max-width: 750px) {
   /* Desktop list + kind select are replaced by chips and cards. */
   .workspace-shell .workspace-body .question-bank .question-bank-list { display: none; }
+  .workspace-shell .workspace-body .question-bank .question-bank-empty { display: none; }
   .workspace-shell .workspace-body .question-bank .question-bank-filter select { display: none; }
   .workspace-shell .workspace-body .question-bank .question-bank-heading .button { display: none; }
 
@@ -29,12 +30,11 @@
 
   .qbank-mobile { display: grid; gap: 12px; padding-bottom: 84px; }
   .qbank-chips {
-    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
     padding: 2px; margin: -2px;
   }
-  .qbank-chips::-webkit-scrollbar { display: none; }
   .qbank-chips button {
-    flex: none; min-height: 44px; height: auto; padding: 0 18px; border-radius: 999px;
+    min-height: 48px; height: auto; padding: 0 8px; border-radius: 999px;
     border: 1px solid var(--border); background: var(--surface);
     color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
   }

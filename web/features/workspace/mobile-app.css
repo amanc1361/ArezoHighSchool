@@ -478,3 +478,18 @@
   /* Stat numbers big like grades A */
   .workspace-shell .workspace-body :is([class*="-stat"] strong,[class*="stat-card"] strong) { font-size: 24px; font-weight: 800; }
 }
+
+/* ===== Mobile defect fixes (style A, no menu/design change) ===== */
+@media screen and (max-width: 750px) {
+  /* More sheet open: only «بیشتر» reads as active, not the current page too */
+  .workspace-shell .workspace-mobile:has(> .workspace-mobile-sections[open]) > .workspace-link.active {
+    background: transparent; color: var(--secondary); box-shadow: none;
+  }
+  /* Search rows: field and button the same height, level with each other */
+  .workspace-shell .workspace-body :is(.exam-index-search, .family-search > div) {
+    align-items: stretch;
+  }
+  .workspace-shell .workspace-body :is(.exam-index-search, .family-search > div) > :is(input, button) {
+    height: 56px !important; min-height: 56px !important; box-sizing: border-box;
+  }
+}

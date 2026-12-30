@@ -208,17 +208,25 @@ export function MobileBank({
         </ul>
       ) : (
         <div className="qbank-empty">
-          <h2>سؤالی با این فیلتر در این صفحه نیست</h2>
-          <button
-            type="button"
-            onClick={() => {
-              setType("");
-              setLevel("");
-              setSubject("");
-            }}
-          >
-            پاک‌کردن فیلترها
-          </button>
+          <h2>
+            {items.length
+              ? "سؤالی با این فیلتر در این صفحه نیست"
+              : shared
+                ? "هنوز سؤال عمومی وجود ندارد"
+                : "بانک سؤال شما خالی است"}
+          </h2>
+          {items.length ? (
+            <button
+              type="button"
+              onClick={() => {
+                setType("");
+                setLevel("");
+                setSubject("");
+              }}
+            >
+              پاک‌کردن فیلترها
+            </button>
+          ) : null}
         </div>
       )}
 
