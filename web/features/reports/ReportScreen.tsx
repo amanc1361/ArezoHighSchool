@@ -320,11 +320,10 @@ export function ReportScreen({
               <small>{family ? "گزارش فرزند" : "گزارش فردی"}</small>
               <h2>{authority.name}</h2>
  {!family&&context?.canSearch&&<Link className="insight-person-link" href={`/workspace/${center}/reports/insights?source=learning&student=${encodeURIComponent(authority.student)}&startsOn=${filters.startsOn}&endsOn=${filters.endsOn}`}>نمودار پیشرفت این هنرجو</Link>}
-              <bdi>{authority.student}</bdi>
             </div>
             <div>
               <span>
-                منطقهٔ زمانی مرکز: <bdi>{authority.timezone}</bdi>
+                {authority.timezone === "Asia/Tehran" ? "همهٔ ساعت‌ها به وقت تهران" : "منطقهٔ زمانی مرکز: " + authority.timezone}
               </span>
               {family && (
                 <p>

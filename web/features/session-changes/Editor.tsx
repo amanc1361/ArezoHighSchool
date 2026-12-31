@@ -484,9 +484,7 @@ export function Editor({ center, id }: { center: string; id: string }) {
             </header>
             <p>{event.reason}</p>
             <time>
-              {new Date(event.createdAt).toLocaleString("fa-IR", {
-                timeZone: s.timezone,
-              })}
+              {new Date(event.createdAt).toLocaleString("fa-IR", { timeZone: s.timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
             </time>
             {event.replacementId && (
               <Link href={root + "changes/" + event.replacementId}>

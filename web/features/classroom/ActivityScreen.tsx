@@ -13,6 +13,7 @@ import {
   base,
   read,
   date,
+  timeOf,
   score,
   stateTitle,
   type Detail,
@@ -204,13 +205,13 @@ export function ActivityScreen({
             <div>
               <dt>آغاز دسترسی</dt>
               <dd>
-                {date(a.opensAt.slice(0, 10))} · {a.opensAt.slice(11)}
+                {date(a.opensAt.slice(0, 10))} · {timeOf(a.opensAt)}
               </dd>
             </div>
             <div>
               <dt>موعد</dt>
               <dd>
-                {date(a.dueAt.slice(0, 10))} · {a.dueAt.slice(11)}
+                {date(a.dueAt.slice(0, 10))} · {timeOf(a.dueAt)}
               </dd>
             </div>
             <div>
@@ -444,9 +445,7 @@ export function ActivityScreen({
               </strong>
               <p>{e.reason}</p>
               <time>
-                {new Date(e.createdAt).toLocaleString("fa-IR", {
-                  timeZone: a.timezone,
-                })}
+                {new Date(e.createdAt).toLocaleString("fa-IR", { timeZone: a.timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
               </time>
             </article>
           ))}

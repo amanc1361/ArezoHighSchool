@@ -37,9 +37,7 @@ export default async function Question({
           "نسخهٔ " +
           data.version.toLocaleString("fa") +
           " · " +
-          new Date(data.createdAt).toLocaleString("fa-IR", {
-            timeZone: "Asia/Tehran",
-          })
+          new Date(data.createdAt).toLocaleString("fa-IR", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
         }
         back={{ href: root, label: "بانک سؤال" }}
       />

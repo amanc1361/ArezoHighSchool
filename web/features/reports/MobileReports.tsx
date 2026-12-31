@@ -137,7 +137,11 @@ export function MobileReports({
       } catch (e) {
         if (version !== generation.current) return;
         const status = (e as { status?: number }).status;
-        if (status === 401 || status === 403) setDenied(true);
+        if (status === 401 || status === 403) {
+          setDenied(true);
+          setTab("student");
+          setStudentVisited(true);
+        }
         else setError(e instanceof Error ? e.message : "دریافت گزارش ممکن نشد.");
       } finally {
         if (version === generation.current) setBusy(false);
@@ -259,7 +263,9 @@ export function MobileReports({
             ["student", "هنرجو"],
             ["chart", "نمودار"],
           ] as [Tab, string][]
-        ).map(([value, label]) => (
+        )
+          .filter(([value]) => !denied || value === "student")
+          .map(([value, label]) => (
           <button
             key={value}
             type="button"

@@ -80,9 +80,7 @@ export default async function PublishedPage({
         </Link>
         <p className={styles.note}>
           انتشار در{" "}
-          {new Date(v.publishedAt).toLocaleString("fa-IR", {
-            timeZone: v.timezone,
-          })}{" "}
+          {new Date(v.publishedAt).toLocaleString("fa-IR", { timeZone: v.timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}{" "}
           · این نسخه از تغییرهای بعدی طرح جداست.
         </p>
       </section>
@@ -135,9 +133,7 @@ export default async function PublishedPage({
               </strong>
               <p>{event.reason}</p>
               <time>
-                {new Date(event.createdAt).toLocaleString("fa-IR", {
-                  timeZone: v.timezone,
-                })}
+                {new Date(event.createdAt).toLocaleString("fa-IR", { timeZone: v.timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
               </time>
             </article>
           ))}

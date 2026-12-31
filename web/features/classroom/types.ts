@@ -32,7 +32,7 @@ export const stateTitle = (state: string) =>
     cancelled: "لغوشده",
     deleted: "بایگانی‌شده",
   })[state] || state;
-export { date, clock } from "../weekly/types";
+export { date, clock, timeOf } from "../weekly/types";
 export async function read<T>(url: string, signal?: AbortSignal): Promise<T> {
   const r = await fetch(url, { cache: "no-store", signal });
   const v = await r.json();

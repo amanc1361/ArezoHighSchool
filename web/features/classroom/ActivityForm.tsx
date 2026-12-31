@@ -11,6 +11,7 @@ import {
   base,
   number,
   date,
+  timeOf,
   type Course,
   type Activity,
   type Input,
@@ -310,7 +311,7 @@ export function ActivityForm({
           </p>
         )}
         </details>
-        <p className="learning-hint">آغاز دسترسی: {date(v.opensAt.slice(0, 10))} · <bdi>{v.opensAt.slice(11)}</bdi> · سقف نمره: {maxScore} · وزن: {v.weight.toLocaleString("fa")} · {v.kind === "assignment" && v.allowLate ? "تحویل دیرهنگام مجاز" : "تحویل دیرهنگام غیرفعال"}</p>
+        <p className="learning-hint">آغاز دسترسی: {date(v.opensAt.slice(0, 10))} · <bdi>{timeOf(v.opensAt)}</bdi> · سقف نمره: {maxScore} · وزن: {v.weight.toLocaleString("fa")} · {v.kind === "assignment" && v.allowLate ? "تحویل دیرهنگام مجاز" : "تحویل دیرهنگام غیرفعال"}</p>
         {activity && <Files onBusyChange={UB} center={center} id={activity.id} files={files} onChange={(f) => { F(f); D(true); }} disabled={busy} />}
         {!activity && <div className="learning-upload">
           <label className="learning-file-trigger">انتخاب عکس یا فایل راهنما

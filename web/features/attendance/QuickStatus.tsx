@@ -1,7 +1,7 @@
 import { statuses, type Mark } from "./types";
 import "./teacher-register.css";
 
-const choices = statuses.filter(({ value }) => ["present", "absent", "late"].includes(value));
+const choices = statuses.filter(({ value }) => ["present", "absent", "late", "excused"].includes(value));
 
 export function QuickStatus({ name, value, disabled, choose }: {
   name: string;
@@ -12,7 +12,7 @@ export function QuickStatus({ name, value, disabled, choose }: {
   return <div className="teacher-status" role="group" aria-label={"ثبت سریع حضور " + name}>
     {choices.map((item) => <button key={item.value} type="button" disabled={disabled}
       aria-pressed={value === item.value} onClick={() => choose(item.value)}>
-      {item.value === "late" ? "تأخیر" : item.title}
+      {item.value === "late" ? "تأخیر" : item.value === "excused" ? "موجه" : item.title}
     </button>)}
   </div>;
 }

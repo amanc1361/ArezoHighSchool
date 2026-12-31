@@ -10,7 +10,7 @@
 }
 .sf-primary { background: #712272; color: #fff; border: 1px solid #712272; }
 .sf-secondary { background: var(--surface); color: #712272; border: 1px solid var(--border); }
-.sf-danger { background: var(--surface); color: #b3261e; border: 1px solid var(--border); }
+.sf-danger { background: var(--surface); color: var(--action); border: 1px solid var(--border); }
 .shared-files button:disabled { opacity: .55; cursor: default; }
 .sf-alert, .sf-status { padding: .75rem 1rem; border-radius: 12px; line-height: 1.9; margin-block: .75rem; }
 .sf-alert { background: #fdecea; color: #7a1a14; border: 1px solid #f3c2bd; }

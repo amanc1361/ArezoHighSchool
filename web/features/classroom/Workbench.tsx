@@ -8,6 +8,7 @@ import {
   base,
   read,
   date,
+  timeOf,
   clock,
   score,
   stateTitle,
@@ -278,7 +279,7 @@ export function Workbench({ center, id }: { center: string; id: string }) {
                           <h2>{a.title}</h2>
                           <p>
                             موعد: {date(a.dueAt.slice(0, 10))} ·{" "}
-                            <bdi>{a.dueAt.slice(11)}</bdi>
+                            <bdi>{timeOf(a.dueAt)}</bdi>
                           </p>
                         </div>
                         <div className="learning-card-footer">

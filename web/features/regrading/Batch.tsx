@@ -30,7 +30,7 @@ export function RegradeBatch({ center, initial, canOpenMarking }: { center: stri
       <p>نسخهٔ مبنا: {batch.baseVersion.toLocaleString("fa")} · {batch.total.toLocaleString("fa")} پاسخ‌برگ · {batch.changed.toLocaleString("fa")} پاسخ‌برگ با تغییر نمره</p>
       <p>محدودهٔ اصلاح: {batch.changes.length.toLocaleString("fa")} کلید سؤال</p>
       <p>دلیل ثبت‌شده: {batch.reason}</p>
-      <p>{batch.appliedAt ? "بازتصحیح ثبت‌شده · نسخهٔ کلید " + batch.targetVersion?.toLocaleString("fa") : "اعتبار پیش‌نمایش تا " + new Date(batch.expiresAt).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" })}</p>
+      <p>{batch.appliedAt ? "بازتصحیح ثبت‌شده · نسخهٔ کلید " + batch.targetVersion?.toLocaleString("fa") : "اعتبار پیش‌نمایش تا " + new Date(batch.expiresAt).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" , year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}</p>
       <p>پاسخ‌برگ‌های در حال پاسخ‌دادن ({batch.unsubmitted.toLocaleString("fa")} مورد) در این دسته نیستند؛ پس از تحویل با کلید جاری تصحیح می‌شوند. نمرهٔ نامشخص به معنی صفر نیست.</p>
       {batch.blocked > 0 && <p role="alert">{batch.blocked.toLocaleString("fa")} پاسخ‌برگ بازبینی یا اعتراض باز دارند. ابتدا آن موارد را ببندید و پیش‌نمایش تازه بسازید.</p>}
       {!batch.canApply && !batch.appliedAt && batch.blocked === 0 && <p role="status">مهلت این پیش‌نمایش پایان یافته است. برای ادامه، «ساخت پیش‌نمایش تازه» را انتخاب کنید؛ این دسته قابل اعمال نیست.</p>}

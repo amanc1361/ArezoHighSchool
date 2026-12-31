@@ -106,9 +106,7 @@ export default async function SessionDetail({
               )}
               <small>
                 {event.actor} ·{" "}
-                {new Date(event.createdAt).toLocaleString("fa-IR", {
-                  timeZone: year.timezone,
-                })}
+                {new Date(event.createdAt).toLocaleString("fa-IR", { timeZone: year.timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
               </small>
             </li>
           ))}

@@ -348,7 +348,7 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
               </label>
               {data.health && (
                 <p className="oc-note" role="status">
-                  بررسی سرور: سرویس LiveKit داخل سرور {data.health.internalOk ? "در حال کار است ✅" : "پاسخ نمی‌دهد ❌ (" + data.health.detail + ")"}
+                  بررسی سرور: سرویس LiveKit داخل سرور {data.health.internalOk ? "در حال کار است" : "پاسخ نمی‌دهد (" + data.health.detail + ")"}
                   {" · "}نشانی اتصال مرورگر: <span dir="ltr">{data.health.publicUrl || "—"}</span>
                 </p>
               )}

@@ -566,7 +566,7 @@ body:has(.workspace-shell) > dialog.education-dialog > form > footer {
   }
   .workspace-shell[data-center="academy"] {
     --action-hover: #90278e; --dark: #261a33; --selected: #efe9fa;
-    --focus: #155c98; --stage-plum: #3a2450; --info: #eaf5fb; --attention: #fff9d5;
+    --focus: #155c98; --stage-plum: #3a2450; --info: #efe9fa; --attention: #fff9d5;
     --navigation: #261a33; --stage-outline: #453258; --stage-label: #cfc5dc;
     --mahour-blue: #1a92d1; --mahour-blue-dark: #126d9c; --mahour-pale: #eaf5fb;
   }

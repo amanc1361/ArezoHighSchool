@@ -52,12 +52,12 @@
     border-radius: 16px; min-height: 54px; font-weight: 700;
   }
   /* Tabs: segmented, scrollable, equal height */
-  .workspace-body :is([class*="-tabs"], [role="tablist"]) {
+  .workspace-body :is([class*="tabs"], [role="tablist"]) {
     display: flex; overflow-x: auto; scrollbar-width: none;
     background: var(--selected); border-radius: 16px; padding: 4px; gap: 4px;
   }
-  .workspace-body :is([class*="-tabs"], [role="tablist"])::-webkit-scrollbar { display: none; }
-  .workspace-body :is([class*="-tabs"], [role="tablist"]) :is(a, button) {
+  .workspace-body :is([class*="tabs"], [role="tablist"])::-webkit-scrollbar { display: none; }
+  .workspace-body :is([class*="tabs"], [role="tablist"]) :is(a, button) {
     flex: 1 0 auto; min-height: 46px; border-radius: 12px; white-space: nowrap;
     display: inline-flex; align-items: center; justify-content: center; padding: 0 16px;
   }
@@ -219,14 +219,14 @@
   }
 
   /* --- Tabs / segmented: one scrollable row, never multi-row wrap --- */
-  .workspace-shell .workspace-body :is([class*="-tabs"]:not(.report-tabs), [role="tablist"],
+  .workspace-shell .workspace-body :is([class*="tabs"]:not(.report-tabs), [role="tablist"],
     [class*="segmented"], .weekly-view-switch, .chart-switch, .planning-steps) {
     display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important;
     scrollbar-width: none; -webkit-overflow-scrolling: touch; max-width: 100%;
   }
-  .workspace-shell .workspace-body :is([class*="-tabs"]:not(.report-tabs), [role="tablist"],
+  .workspace-shell .workspace-body :is([class*="tabs"]:not(.report-tabs), [role="tablist"],
     [class*="segmented"], .weekly-view-switch, .chart-switch, .planning-steps)::-webkit-scrollbar { display: none; }
-  .workspace-shell .workspace-body :is([class*="-tabs"]:not(.report-tabs), [role="tablist"],
+  .workspace-shell .workspace-body :is([class*="tabs"]:not(.report-tabs), [role="tablist"],
     [class*="segmented"], .weekly-view-switch, .chart-switch, .planning-steps) > :is(a, button) {
     flex: 1 0 auto; height: 48px !important; min-height: 48px !important; max-height: none;
     white-space: nowrap; display: inline-flex; align-items: center; justify-content: center;
@@ -436,14 +436,14 @@
     padding: 16px; box-shadow: 0 6px 20px var(--nav-shadow);
   }
   /* Segmented / tabs: lavender track, purple active (proposal A) */
-  .workspace-shell .workspace-body :is([class*="-tabs"],[role="tablist"],[class*="segmented"]) {
+  .workspace-shell .workspace-body :is([class*="tabs"],[role="tablist"],[class*="segmented"]) {
     background: var(--selected) !important; border: 0 !important; border-radius: 18px !important; padding: 5px !important;
   }
-  .workspace-shell .workspace-body :is([class*="-tabs"],[role="tablist"],[class*="segmented"]) > :is(a,button) {
+  .workspace-shell .workspace-body :is([class*="tabs"],[role="tablist"],[class*="segmented"]) > :is(a,button) {
     border-radius: 14px !important; font-weight: 700;
   }
-  .workspace-shell .workspace-body :is([class*="-tabs"],[role="tablist"],[class*="segmented"]) > :is(a,button)[aria-selected="true"],
-  .workspace-shell .workspace-body :is([class*="-tabs"],[role="tablist"],[class*="segmented"]) > :is(a,button).active {
+  .workspace-shell .workspace-body :is([class*="tabs"],[role="tablist"],[class*="segmented"]) > :is(a,button)[aria-selected="true"],
+  .workspace-shell .workspace-body :is([class*="tabs"],[role="tablist"],[class*="segmented"]) > :is(a,button).active {
     background: var(--action) !important; color: var(--on-dark) !important;
   }
   /* Primary CTA: big, rounded, at hand */
@@ -454,14 +454,15 @@
     border-radius: 16px !important; background: var(--surface);
   }
   /* Attendance A: each student card, 3 equal status buttons */
-  .workspace-shell .workspace-body .teacher-status { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; width: 100%; }
+  .workspace-shell .workspace-body .teacher-status { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; width: 100%; }
   .workspace-shell .workspace-body .teacher-status button {
     min-height: 52px !important; border-radius: 14px !important; font-weight: 800;
     background: var(--selected); color: var(--secondary); border: 0;
   }
   .workspace-shell .workspace-body .teacher-status button[aria-pressed="true"]:nth-child(1) { background: var(--action); color: var(--on-dark); }
-  .workspace-shell .workspace-body .teacher-status button[aria-pressed="true"]:nth-child(2) { background: var(--blue,#155c98); color: #fff; }
+  .workspace-shell .workspace-body .teacher-status button[aria-pressed="true"]:nth-child(2) { background: var(--stage-plum); color: var(--on-dark); }
   .workspace-shell .workspace-body .teacher-status button[aria-pressed="true"]:nth-child(3) { background: var(--highlight); color: var(--text); }
+  .workspace-shell .workspace-body .teacher-status button[aria-pressed="true"]:nth-child(4) { background: var(--selected); color: var(--action); box-shadow: inset 0 0 0 2px var(--action); }
   .workspace-shell .workspace-body .attendance-progress-card { border-radius: 22px; padding: 18px; }
   /* Grades A: big centered score input per student card */
   .workspace-shell .workspace-body :is([class*="grade"] input[type="number"],[class*="score"] input) {
@@ -492,4 +493,108 @@
   .workspace-shell .workspace-body :is(.exam-index-search, .family-search > div) > :is(input, button) {
     height: 56px !important; min-height: 56px !important; box-sizing: border-box;
   }
+  /* Bottom nav active item: icon must stay visible on the purple pill
+     (today-design paints it purple-on-purple) and every item keeps the
+     same height, icon above label, level with its neighbours. */
+  .workspace-shell .workspace-mobile > .workspace-link.active .workspace-nav-icon,
+  .workspace-shell .workspace-mobile > .workspace-mobile-sections[open] > summary .workspace-nav-icon {
+    color: var(--on-dark) !important; display: block;
+  }
+  .workspace-shell .workspace-mobile > .workspace-link,
+  .workspace-shell .workspace-mobile > .workspace-mobile-sections > summary {
+    height: 58px; box-sizing: border-box;
+  }
+  /* Segmented rails with up to four options fit the screen whole:
+     no clipped third/fourth tab hiding off the edge. Longer rails
+     keep horizontal scrolling. */
+  .workspace-shell .workspace-body :is([class*="tabs"],[role="tablist"],[class*="segmented"]):not(:has(> :nth-child(5))) {
+    overflow-x: visible;
+  }
+  .workspace-shell .workspace-body :is([class*="tabs"],[role="tablist"],[class*="segmented"]):not(:has(> :nth-child(5))) > :is(a,button) {
+    flex: 1 1 0 !important; min-width: 0; padding: 4px 6px !important;
+    white-space: normal; text-align: center; line-height: 1.6; font-size: 13.5px;
+  }
+  /* Back links in page headers: real touch target, icon-only look kept */
+  .workspace-shell .workspace-body :is(.workspace-page-heading, [class*="-heading"]) a[href] {
+    min-height: 44px; display: inline-flex; align-items: center;
+  }
+  /* One back affordance only: the top-bar icon button. The textual
+     «→ فهرست …» link inside the page heading duplicates it on phones. */
+  .workspace-shell .workspace-body .workspace-page-heading > a.workspace-back {
+    display: none !important;
+  }
+  /* Header account chip and more-sheet close: full 44px touch target */
+  .workspace-topbar a.workspace-account { min-height: 44px; box-sizing: border-box; }
+  .workspace-mobile-menu-heading > button { width: 44px; min-height: 44px; }
+  /* Profile save bar: opaque backdrop so labels never show through it */
+  .workspace-shell .workspace-body .profile-actions {
+    background: var(--canvas); padding-block: 10px;
+    box-shadow: 0 -12px 24px var(--canvas);
+  }
+  /* Course hero meta must stay readable on the cream hero */
+  .workspace-shell .classroom-shell .course-hero-meta { color: var(--text) !important; opacity: .82; }
+  /* Record-list column header is a desktop table remnant on phones */
+  .workspace-shell .workspace-body .record-list-columns { display: none !important; }
+  /* Tabs that mark the active item with aria-pressed (SMS center) get the
+     same purple active state; never white text on a light track. */
+  .workspace-shell .workspace-body :is([class*="tabs"],[role="tablist"],[class*="segmented"]) > :is(a,button)[aria-pressed="true"] {
+    background: var(--action) !important; color: var(--on-dark) !important;
+  }
+  /* Report filter chips: class row and period row stay separate */
+  .workspace-shell .workspace-body .mrep-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .workspace-shell .workspace-body .mrep-chip-sep { display: block !important; flex-basis: 100%; height: 0; }
+  .workspace-shell .workspace-body .mrep-chips button { min-height: 48px; flex: 1 1 auto; }
+  .workspace-shell .workspace-body .mrep-card-head :is(a,button) {
+    min-height: 44px; display: inline-flex; align-items: center; padding-inline: 8px;
+  }
+  .workspace-shell .workspace-body .mrep-follow { min-height: 48px; display: inline-flex; align-items: center; }
+  /* File card actions: labels never break mid-word, equal height/level */
+  .workspace-shell .workspace-body .sf-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .workspace-shell .workspace-body .sf-actions > * {
+    flex: 1 1 28%; min-width: fit-content; white-space: nowrap;
+    min-height: 52px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  /* Record card title is a real touch target */
+  .workspace-shell .workspace-body .record-row h3 a,
+  .workspace-shell .workspace-body [class*="record"] h3 a {
+    min-height: 44px; display: inline-flex; align-items: center;
+  }
+  /* More sheet: uniform dim backdrop, page behind never peeks through */
+  .workspace-shell .workspace-mobile-sections[open]::before {
+    content: ""; position: fixed; inset: 0; z-index: 40;
+    background: rgb(35 20 55 / .45);
+  }
+  /* Volunteer-group checkboxes: two compact columns, not a 4900px list */
+  .workspace-shell .workspace-body .group-checks-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  }
+  /* Question bank FAB never covers the last card's actions */
+  .workspace-shell .workspace-body .qbank-list,
+  .workspace-shell .workspace-body [class*="qbank"] ul { padding-bottom: 88px; }
+  /* Exam-builder save bar: compact, never a tall cover over the form */
+  .workspace-shell .workspace-body .exam-save-bar { padding: 10px 12px; }
+  .workspace-shell .workspace-body .exam-save-bar p { display: none; }
+  /* One filter control only: the sheet button, not select + button */
+  .workspace-shell .workspace-body .record-list-local-tools label.record-list-filter {
+    display: none !important;
+  }
+  /* Checkbox + label stay on one level row */
+  .workspace-shell .workspace-body label:has(> input[type="checkbox"]) {
+    display: flex; align-items: center; gap: 10px; min-height: 48px;
+  }
 }
+
+/* Workspace error card (inside the shell, all viewports) */
+.workspace-error-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+  padding: 22px; display: grid; gap: 10px; max-width: 560px;
+}
+.workspace-error-card h1 { font-size: 20px; margin: 0; }
+.workspace-error-card p { color: var(--secondary); margin: 0; line-height: 1.9; }
+.workspace-error-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.workspace-error-actions :is(button, a) {
+  min-height: 52px; padding: 0 22px; border-radius: 16px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+}
+.workspace-error-actions button { background: var(--action); color: var(--on-dark); border: 0; }
+.workspace-error-actions a { background: var(--selected); color: var(--action); }

@@ -49,10 +49,15 @@
 @media (max-width: 750px) {
   .brand-masthead-inner {
     min-block-size: 64px;
-    gap: 16px;
+    gap: 12px;
     padding-block: 8px;
+    inline-size: calc(100% - 32px);
   }
-  .brand-masthead-art img { max-block-size: 48px; }
+  .brand-masthead-art { flex: 0 1 auto; }
+  .brand-masthead-art img {
+    inline-size: auto; max-inline-size: min(72vw, 320px);
+    block-size: auto; max-block-size: 52px;
+  }
   .brand-masthead .brand-login { font-size: .875rem; }
 }
 @media print { .brand-masthead .brand-login { display: none; } }

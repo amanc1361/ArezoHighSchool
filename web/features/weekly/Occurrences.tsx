@@ -186,9 +186,7 @@ export function Occurrences({
             نتیجهٔ موانع فقط برای {data.items.length.toLocaleString("fa")} موردِ
             صفحهٔ {data.page.toLocaleString("fa")} است؛ تعداد کل بازه، تأیید
             آماده‌بودن همهٔ جلسات نیست. بررسی در{" "}
-            {new Date(data.checkedAt).toLocaleString("fa-IR", {
-              timeZone: data.timezone,
-            })}
+            {new Date(data.checkedAt).toLocaleString("fa-IR", { timeZone: data.timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
             .
           </p>
           {data.planBlockers.length > 0 && (

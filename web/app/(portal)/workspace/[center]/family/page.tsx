@@ -87,7 +87,6 @@ export default async function Family({
                 <small>بخش‌های قابل مشاهده</small>
                 <ScopeBadges scopes={child.scopes} />
               </div>
-              <ChildSummary center={center} child={child} />
               <p className="family-dates">
                 {date(child.startsOn)} تا {date(child.endsOn)}
               </p>
@@ -109,6 +108,7 @@ export default async function Family({
                   گزارش حضور و نتایج <span aria-hidden>←</span>
                 </Link>
               )}
+              <ChildSummary center={center} child={child} />
             </article>
           ))}
         </div>

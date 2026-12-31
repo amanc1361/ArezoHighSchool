@@ -33,9 +33,7 @@ export function ConstraintReport({ report }: { report: Report }) {
       )}
       <small>
         بررسی در{" "}
-        {new Date(report.checkedAt).toLocaleString("fa-IR", {
-          timeZone: report.timezone,
-        })}
+        {new Date(report.checkedAt).toLocaleString("fa-IR", { timeZone: report.timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
       </small>
     </section>
   );

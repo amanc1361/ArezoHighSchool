@@ -266,8 +266,8 @@
   white-space: nowrap;
 }
 .chip[data-priority="urgent"] {
-  background: var(--red-soft);
-  color: var(--red);
+  background: var(--highlight);
+  color: var(--text);
 }
 .chip[data-priority="important"] {
   background: var(--amber-soft);
@@ -278,8 +278,8 @@
   color: var(--secondary);
 }
 .chip[data-kind="category"] {
-  background: #eaf5fb;
-  color: #126d9c;
+  background: var(--selected);
+  color: var(--action);
 }
 .tasks[data-center="academy"] .chip[data-kind="category"] {
   background: var(--mahour-pale, #eaf5fb);
@@ -290,8 +290,8 @@
   color: var(--amber);
 }
 .chip[data-kind="session"] {
-  background: #e3f2fb;
-  color: #126d9c;
+  background: var(--selected);
+  color: var(--action);
 }
 .chip[data-kind="exam"] {
   background: var(--yellow-soft);
@@ -299,16 +299,16 @@
   border: 1px solid #f0e6a8;
 }
 .chip[data-status="doing"] {
-  background: #e3f2fb;
-  color: #126d9c;
+  background: var(--selected);
+  color: var(--action);
 }
 .chip[data-status="review"] {
   background: var(--amber-soft);
   color: var(--amber);
 }
 .chip[data-status="done"] {
-  background: var(--green-soft);
-  color: var(--green);
+  background: var(--selected);
+  color: var(--action);
 }
 .avatar {
   display: inline-flex;
@@ -510,8 +510,8 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--red-soft);
-  color: var(--red);
+  background: var(--highlight);
+  color: var(--text);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.8;
@@ -865,8 +865,8 @@
   margin: 0;
   padding: 10px 16px;
   border-radius: 14px;
-  background: var(--green-soft);
-  color: var(--green);
+  background: var(--selected);
+  color: var(--action);
   font-weight: 700;
   font-size: 13.5px;
 }
@@ -1079,8 +1079,8 @@
   min-inline-size: 0;
 }
 .tasks.tasks .calChip[data-priority="urgent"] {
-  background: var(--red-soft);
-  color: var(--red);
+  background: var(--highlight);
+  color: var(--text);
 }
 .tasks.tasks .calChip[data-priority="important"] {
   background: var(--amber-soft);
@@ -1110,8 +1110,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: #e3f2fb;
-  color: #126d9c;
+  background: var(--selected);
+  color: var(--action);
   border-inline-start: 3px solid var(--blue);
 }
 .calEvent[data-kind="exam"] {
@@ -1226,8 +1226,8 @@
   color: var(--text);
 }
 .reportStats span[data-late="true"] {
-  background: var(--red-soft);
-  color: var(--red);
+  background: var(--highlight);
+  color: var(--text);
 }
 .reportStats span[data-late="true"] strong {
   color: var(--red);

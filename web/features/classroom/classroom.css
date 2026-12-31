@@ -194,7 +194,7 @@
   line-height: 1.9;
 }
 .learning-hint {
-  background: var(--info);
+  background: var(--selected);
   color: var(--secondary);
 }
 .learning-error {

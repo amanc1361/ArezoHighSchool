@@ -15,7 +15,7 @@ export type Page<T> = {
   page: number;
   pageSize: number;
 };
-export { weekdays, clock, date } from "../timetable/types";
+export { weekdays, clock, date, timeOf } from "../timetable/types";
 export function inputOf(v: Input): Input {
   return {
     yearId: v.yearId,

@@ -562,9 +562,7 @@ export function Register({ center, id }: { center: string; id: string }) {
               <span>نسخهٔ {event.revision.toLocaleString("fa")}</span>
             </header>
             <time>
-              {new Date(event.createdAt).toLocaleString("fa-IR", {
-                timeZone: s.timezone,
-              })}
+              {new Date(event.createdAt).toLocaleString("fa-IR", { timeZone: s.timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
             </time>
             {event.reason && <p>{event.reason}</p>}
             {event.changes.length > 0 && (

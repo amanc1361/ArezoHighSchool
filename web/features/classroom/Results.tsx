@@ -29,7 +29,7 @@ export function GradebookResults({ items }: { items: BoardRow[] }) {
               <span className="learning-result-score">
                 {r.weightedScore === null
                   ? "بدون نمره"
-                  : score(r.weightedScore) + " از ۲۰"}
+                  : <bdi>{score(r.weightedScore) + " از ۲۰"}</bdi>}
               </span>
             </header>
             {r.pending > 0 && (

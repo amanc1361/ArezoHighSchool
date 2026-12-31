@@ -16,6 +16,14 @@ export const scopes = {
 } as const;
 export const date = (v: string) =>
   new Date(v + "T12:00:00Z").toLocaleDateString("fa-IR", { timeZone: "UTC" });
+/** Persian wall-clock time (Tehran) for an ISO timestamp, e.g. «۲۳:۰۰». */
+export const timeOf = (iso: string) =>
+  new Date(iso).toLocaleTimeString("fa-IR", {
+    timeZone: "Asia/Tehran",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
 export const clock = (minute: number) =>
   minute === 1440
     ? "24:00"

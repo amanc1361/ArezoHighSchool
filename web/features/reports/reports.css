@@ -147,8 +147,8 @@
 }
 .report-badge[data-state="present"],
 .report-badge[data-state="scored"] {
-  background: var(--info);
-  color: var(--focus);
+  background: var(--selected);
+  color: var(--action);
 }
 .report-details {
   display: grid;
@@ -257,7 +257,7 @@
 }
 
 .attendance-trend {
-  --report-present: var(--blue-700);
+  --report-present: var(--action);
   --report-late: var(--stage-gold);
   --report-absent: var(--purple-700);
   --report-excused: var(--purple-600);

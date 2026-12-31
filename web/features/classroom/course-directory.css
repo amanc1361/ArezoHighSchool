@@ -382,9 +382,9 @@
  .workspace-shell .classroom-shell .course-directory .course-empty { border:1px dashed var(--border); border-radius:16px; padding:24px 16px; text-align:center; font-size:14px; color:var(--secondary); }
  @media (max-width:750px) {
    .workspace-shell .classroom-shell .course-directory .course-row { padding:14px; }
-   .workspace-shell .classroom-shell .course-directory .course-directory-search-row { flex-wrap:wrap; }
-   .workspace-shell .classroom-shell .course-directory .course-directory-search-row input { flex-basis:100%; }
-   .workspace-shell .classroom-shell .course-directory .course-directory-search-row button { flex:1; }
+   .workspace-shell .classroom-shell .course-directory .course-directory-search-row { flex-wrap:nowrap; align-items:stretch; }
+   .workspace-shell .classroom-shell .course-directory .course-directory-search-row input { flex:1 1 auto; min-width:0; }
+   .workspace-shell .classroom-shell .course-directory .course-directory-search-row button { flex:none; padding-inline:22px; }
  }
 
 }

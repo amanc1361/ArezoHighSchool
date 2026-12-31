@@ -32,4 +32,4 @@ export function inputOf(v: BellInput): BellInput {
     slots: v.slots,
   };
 }
-export { clock, date } from "../calendar/types";
+export { clock, date, timeOf } from "../calendar/types";

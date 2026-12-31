@@ -287,9 +287,7 @@ export function PublishForm({
               <p>
                 در بررسی نهایی فعلی مانعی یافت نشد. مهلت تأیید:{" "}
                 {context &&
-                  new Date(prepared.expiresAt).toLocaleString("fa-IR", {
-                    timeZone: context.timezone,
-                  })}
+                  new Date(prepared.expiresAt).toLocaleString("fa-IR", { timeZone: context.timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
                 . هنگام ثبت، اطلاعات دوباره کنترل می‌شوند.
               </p>
               <form

@@ -841,8 +841,12 @@
   .tabs.tabs button { height: 48px; min-height: 48px; }
   .actions.actions { bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30; }
   .actions.actions button { min-height: 54px; }
-  .queueTools.queueTools { display: flex; flex-wrap: wrap; gap: 8px; }
-  .queueTools.queueTools > * { flex: 1 1 100%; }
+  .queueTools.queueTools { display: flex; flex-wrap: nowrap; gap: 6px; padding: 5px; background: var(--selected); border-radius: 16px; }
+  .queueTools.queueTools > * { flex: 1 1 0; min-width: 0; min-height: 48px; border-radius: 12px; }
+  .queueTools.queueTools > button[aria-pressed=true] { background: var(--action); color: var(--on-dark); border-color: transparent; }
+  .ruleHeading.ruleHeading { flex-wrap: nowrap; align-items: stretch; }
+  .ruleHeading.ruleHeading > div { flex: 1 1 auto; min-width: 0; }
+  .ruleHeading.ruleHeading > button { flex: none; min-height: 58px; border-radius: 16px; padding: 0 16px; }
   .pagination.pagination :is(button, a) { min-height: 52px; min-width: 52px; }
   .feed.feed > li { border-radius: 18px; }
 }

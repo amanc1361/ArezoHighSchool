@@ -173,9 +173,7 @@ export default async function StudentProfile({
                   <EventDetail event={ev} />
                   <p>{ev.actor}</p>
                   <time dateTime={ev.createdAt}>
-                    {new Date(ev.createdAt).toLocaleString("fa-IR", {
-                      timeZone: "Asia/Tehran",
-                    })}
+                    {new Date(ev.createdAt).toLocaleString("fa-IR", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
                   </time>
                 </div>
               </li>

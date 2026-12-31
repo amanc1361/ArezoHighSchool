@@ -237,9 +237,7 @@ export function WorkScreen({
             </p>
             <small>
               انتشار{" "}
-              {new Date(published.releasedAt).toLocaleString("fa-IR", {
-                timeZone: d.activity.timezone,
-              })}{" "}
+              {new Date(published.releasedAt).toLocaleString("fa-IR", { timeZone: d.activity.timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}{" "}
               · نسخهٔ ارزیابی {published.revision.toLocaleString("fa")}
             </small>
           </>
@@ -333,9 +331,7 @@ export function WorkScreen({
                 </span>
               </summary>
               <time>
-                {new Date(s.submittedAt).toLocaleString("fa-IR", {
-                  timeZone: d.activity.timezone,
-                })}
+                {new Date(s.submittedAt).toLocaleString("fa-IR", { timeZone: d.activity.timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
               </time>
               <p className="learning-body-text">{s.body}</p>
               <FileLinks center={center} files={s.files} />
@@ -488,9 +484,7 @@ export function WorkScreen({
             </p>
             <p className="learning-body-text">{r.feedback}</p>
             <time>
-              {new Date(r.createdAt).toLocaleString("fa-IR", {
-                timeZone: d.activity.timezone,
-              })}
+              {new Date(r.createdAt).toLocaleString("fa-IR", { timeZone: d.activity.timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
             </time>
           </article>
         ))}

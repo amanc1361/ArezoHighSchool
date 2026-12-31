@@ -147,9 +147,7 @@ export default async function GuardianDetail({
               <small>
                 {event.actor} ·{" "}
                 <time dateTime={event.createdAt}>
-                  {new Date(event.createdAt).toLocaleString("fa-IR", {
-                    timeZone: settings?.timezone || "UTC",
-                  })}
+                  {new Date(event.createdAt).toLocaleString("fa-IR", { timeZone: settings?.timezone || "UTC", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
                 </time>
               </small>
             </div>

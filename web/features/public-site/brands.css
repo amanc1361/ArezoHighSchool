@@ -29,7 +29,7 @@ body:has(.brand-entry),body:has(.public-branded) { background: #fff; color: var(
 .brand-menu-panel a { display: flex; align-items: center; min-block-size: 44px; padding: 8px 16px; color: var(--brand-ink); font-size: .95rem; }
 .brand-menu-panel a:hover { background: var(--brand-purple); color: #fff; }
 .brand-banner { margin-inline: calc(var(--brand-grid-gutter) / 2); block-size: auto; border-radius: 16px; background: var(--brand-purple); }
-.brand-home-mahour .brand-banner { background: var(--brand-blue); }
+.brand-home-mahour .brand-banner { background: var(--brand-purple); border-block-end: 6px solid var(--brand-blue); }
 .brand-school-subjects { margin-block: 24px 8px; padding-inline: calc(var(--brand-grid-gutter) / 2); display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 8px; }
 .brand-school-subjects a { min-inline-size: 0; display: block; border-radius: 5px; }
 .brand-school-subjects img { inline-size: 100%; block-size: auto; }
