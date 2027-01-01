@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { usePublicHref } from "./PublicScope";
@@ -16,16 +17,16 @@ export function Showcase() {
         <p className="school-hero-school">{content.texts.copy39.value}</p>
         <p>{content.texts.copy4.value}</p>
         <div className="actions">
-          <a className="btn primary" href={publicHref("/programs")}>{content.texts.copy54.value}<span aria-hidden>←</span></a>
-          <a className="hero-text-link" href={publicHref("/admission")}>{content.texts.copy42.value}<span aria-hidden>←</span></a>
+          <Link prefetch={false} className="btn primary" href={publicHref("/programs")}>{content.texts.copy54.value}<span aria-hidden>←</span></Link>
+          <Link prefetch={false} className="hero-text-link" href={publicHref("/admission")}>{content.texts.copy42.value}<span aria-hidden>←</span></Link>
         </div>
       </div>
       <div className="school-hero-art">
-        {lead && <a href={publicHref("/art/0")} aria-label={lead.title}><Image src={lead.image} alt={lead.title} width={960} height={720} sizes="(max-width: 750px) calc(100vw - 40px), 50vw" loading="eager" fetchPriority="high" unoptimized={!lead.image.startsWith("/assets/")} /></a>}
+        {lead && <Link prefetch={false} href={publicHref("/art/0")} aria-label={lead.title}><Image src={lead.image} alt={lead.title} width={960} height={720} sizes="(max-width: 750px) calc(100vw - 40px), 50vw" loading="eager" fetchPriority="high" unoptimized={!lead.image.startsWith("/assets/")} /></Link>}
         <div className="school-hero-pair">
-          {[1, 3].filter((i) => works[i]).map((i) => <a key={works[i].image} href={publicHref("/art/" + i)} aria-label={works[i].title}>
+          {[1, 3].filter((i) => works[i]).map((i) => <Link prefetch={false} key={works[i].image} href={publicHref("/art/" + i)} aria-label={works[i].title}>
             <Image src={works[i].image} alt={works[i].title} width={480} height={320} sizes="(max-width: 750px) calc(50vw - 26px), 25vw" unoptimized={!works[i].image.startsWith("/assets/")} />
-          </a>)}
+          </Link>)}
         </div>
       </div>
     </section>
@@ -105,13 +106,13 @@ export function Gallery() {
       {results.length ? (
         <div className="artgrid">
           {results.map(({ w, i }) => (
-            <a className="artcard card-link" key={i} href={publicHref("/art/" + i)}>
+            <Link prefetch={false} className="artcard card-link" key={i} href={publicHref("/art/" + i)}>
               <Image src={w.image} alt={w.title} width={640} height={560} sizes="(max-width: 750px) calc(50vw - 26px), 33vw" loading="lazy" unoptimized={!/\/assets\/.*\.(webp|png|jpe?g)$/.test(w.image)} />
               <div className="art-info">
                 <span className="label">{w.category}</span>
                 <h3>{w.title}</h3>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       ) : (
@@ -147,15 +148,15 @@ export function ArtDetail({ index }: { index: number }) {
           </button>
         </div>
         <div className="actions section">
-          <a className="btn outline" href={publicHref("/art/" + wrap(index - 1))}>
+          <Link prefetch={false} className="btn outline" href={publicHref("/art/" + wrap(index - 1))}>
             {content.texts.copy30.value}
-          </a>
-          <a className="btn outline" href={publicHref("/gallery")}>
+          </Link>
+          <Link prefetch={false} className="btn outline" href={publicHref("/gallery")}>
             {content.texts.copy31.value}
-          </a>
-          <a className="btn outline" href={publicHref("/art/" + wrap(index + 1))}>
+          </Link>
+          <Link prefetch={false} className="btn outline" href={publicHref("/art/" + wrap(index + 1))}>
             {content.texts.copy32.value}
-          </a>
+          </Link>
         </div>
       </div>
       <dialog ref={dialog}>

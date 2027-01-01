@@ -27,9 +27,10 @@ if [[ $ACTION != __server ]]; then
     tar -czf "$ARCHIVE" -C "$SCRIPT_DIR" \
       --exclude=node_modules --exclude=.next --exclude='*.tsbuildinfo' \
       --exclude='.env' --exclude='.env.*' --exclude='.git' --exclude='*.log' \
+      --exclude='web/app/(portal)/workspace/\[center\]/loading.tsx' \
       backend web design contracts dev/word
     DIGEST=$(sha256sum "$ARCHIVE" | cut -d' ' -f1)
-    RELEASE="$(date -u +%Y%m%dT%H%M%SZ)-$(git -C "$SCRIPT_DIR" rev-parse --short HEAD)-${DIGEST:0:10}"
+    RELEASE="$(date -u +%Y%m%dT%H%M%SZ)-$(git -C "$SCRIPT_DIR" rev-parse --short HEAD 2>/dev/null || echo nogit)-${DIGEST:0:10}"
     log "Uploading current source as $RELEASE"
     "${SSH[@]}" "cat > '$BASE/source-$RELEASE.tar.gz'" < "$ARCHIVE"
     "${SSH[@]}" "bash '$REMOTE_SCRIPT' __server deploy '$DOMAIN' '$RELEASE' '$DIGEST'; code=\$?; rm -f '$REMOTE_SCRIPT'; exit \$code"

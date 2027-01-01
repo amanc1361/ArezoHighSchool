@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import type { SiteContent } from "./content";
@@ -16,13 +17,13 @@ function Cards({ rows,brand }: { rows: Card[];brand:Brand }) {
   return (
     <div className="grid">
       {rows.map(([t, d, href, tint, icon]) => (
-        <a key={href} href={scopedHref(brand,href.replace(/^\/arezo(?=\/|$)/,"").replace(/^\/login\/school$/,"/login")||"/")} className={"card card-link " + (tint || "")}>
+        <Link prefetch={false} key={href} href={scopedHref(brand,href.replace(/^\/arezo(?=\/|$)/,"").replace(/^\/login\/school$/,"/login")||"/")} className={"card card-link " + (tint || "")}>
           <span className="feature-icon" aria-hidden>
             <Icon name={icon || "book"} />
           </span>
           <h3>{t}</h3>
           <p className="muted">{d}</p>
-        </a>
+        </Link>
       ))}
     </div>
   );
@@ -89,9 +90,9 @@ export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];c
             <Panel title={content.texts.copy47.value}>
               <p>{p.description}</p>
               <p>{content.texts.copy48.value}</p>
-              <a className="btn primary" href={brand.root+"/admission"}>
+              <Link prefetch={false} className="btn primary" href={brand.root+"/admission"}>
                 {content.texts.copy49.value}
-              </a>
+              </Link>
             </Panel>
           </div>
         </Page>
@@ -103,9 +104,9 @@ export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];c
         <Page title={e.title} description={content.texts.copy50.value}>
           <Panel title={content.texts.copy51.value}>
             <p>{e.description}</p>
-            <a className="btn primary" href={scopedHref(brand,e.href)}>
+            <Link prefetch={false} className="btn primary" href={scopedHref(brand,e.href)}>
               {content.texts.copy52.value}
-            </a>
+            </Link>
           </Panel>
         </Page>
       );
@@ -154,9 +155,9 @@ export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];c
               <div>
                 <h2>{content.texts.copy60.value}</h2>
                 <p className="muted">{content.texts.copy61.value}</p>
-                <a className="btn primary" href={brand.root+"/about"}>
+                <Link prefetch={false} className="btn primary" href={brand.root+"/about"}>
                   {content.texts.copy62.value}
-                </a>
+                </Link>
               </div>
               {featured&&<Image
                 className="cover"
@@ -199,7 +200,7 @@ export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];c
         >
           <div className="artgrid">
             {programs.map((p, i) => (
-              <a
+              <Link prefetch={false}
                 key={p.title}
                 href={brand.root+"/program/"+i}
                 className="artcard card-link"
@@ -209,7 +210,7 @@ export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];c
                   <h3>{p.title}</h3>
                   <p>{p.description}</p>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         </Page>
@@ -224,9 +225,9 @@ export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];c
             <div className="card tint">
               <h2>{content.texts.copy71.value}</h2>
               <p>{content.texts.copy72.value}</p>
-              <a className="btn primary" href={brand.root+"/programs"}>
+              <Link prefetch={false} className="btn primary" href={brand.root+"/programs"}>
                 {content.texts.copy73.value}
-              </a>
+              </Link>
             </div>
             {aboutImage&&<Image className="cover" src={aboutImage.image} alt={aboutImage.title} width={720} height={576} sizes="(max-width: 750px) calc(100vw - 40px), 50vw" unoptimized={!/\/assets\/.*\.(webp|png|jpe?g)$/.test(aboutImage.image)} />}
           </div>
@@ -271,9 +272,9 @@ export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];c
             ))}
           </div>
           <div className="section">
-            <a className="btn primary" href={brand.root+"/contact"}>
+            <Link prefetch={false} className="btn primary" href={brand.root+"/contact"}>
               {content.texts.copy88.value}
-            </a>
+            </Link>
           </div>
         </Page>
       );
@@ -289,9 +290,9 @@ export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];c
             </Panel>
             <Panel title={content.texts.copy92.value}>
               <ContactDetails/>
-              <a className="btn outline" href={brand.root+"/admission"}>
+              <Link prefetch={false} className="btn outline" href={brand.root+"/admission"}>
                 {content.texts.copy94.value}
-              </a>
+              </Link>
             </Panel>
           </div>
         </Page>

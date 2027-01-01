@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { PersianDateField } from "../../components/forms/PersianDateField";
@@ -81,9 +82,9 @@ export function InsightFilters({ data, path }: { data: Data; path: string }) {
         <button type="submit" className="ins-btn-primary" disabled={busy}>
           {busy ? "در حال دریافت…" : "اعمال فیلترها"}
         </button>
-        <a className="ins-btn-ghost" href={path + "?source=" + q.source}>
+        <Link prefetch={false} className="ins-btn-ghost" href={path + "?source=" + q.source}>
           پاک‌کردن فیلترها
-        </a>
+        </Link>
         <p>
           {active > 0 ? `${active.toLocaleString("fa")} فیلتر محدودکننده فعال است · ` : ""}
           تاریخ‌ها شمسی‌اند؛ بازه حداکثر ۳۶۶ روز

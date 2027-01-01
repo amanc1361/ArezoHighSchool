@@ -1,14 +1,15 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Navigation, entryIcon, type Entry } from "./Navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { Navigation, entryIcon, prefetchIntent, type Entry } from "./Navigation";
 import { NavIcon } from "./NavIcon";
 import { Logout } from "../identity/Logout";
 import { workspaceShortcuts } from "./shortcuts";
 import { normalizeSearch } from "./search";
 
 export function MobileNavigation({ items, role, center }: { items: Entry[]; role: string; center?: string }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const home = items[0];
@@ -31,7 +32,7 @@ export function MobileNavigation({ items, role, center }: { items: Entry[]; role
   // sheet would otherwise fire a request per section on a weak connection;
   // the page skeleton covers the wait after the tap instead.
   const tile = (item: Entry) => (
-    <Link key={item.href} href={item.href} prefetch={false} className="workspace-mobile-tile" onClick={() => setOpen(false)}>
+    <Link key={item.href} href={item.href} prefetch={false} className="workspace-mobile-tile" onTouchStart={() => prefetchIntent(router, item.href)} onMouseEnter={() => prefetchIntent(router, item.href)} onClick={() => setOpen(false)}>
       <span className="workspace-mobile-tile-icon"><NavIcon name={entryIcon(item.href)} /></span>
       <span className="workspace-mobile-tile-title">{item.title}</span><span className="workspace-mobile-tile-chevron" aria-hidden="true">‹</span>
     </Link>

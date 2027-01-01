@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link, { useLinkStatus } from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { NavIcon } from "./NavIcon";
 export function navigationPath(path: string) {
   return path
@@ -36,6 +36,23 @@ const NO_PREFETCH = ["/backup", "/deletions", "/site", "/site/messages", "/analy
 export function noPrefetch(href: string) {
   return NO_PREFETCH.some((suffix) => href.endsWith(suffix));
 }
+// Full-route prefetch on intent. The default Link prefetch for a dynamic
+// route only loads the shell down to the loading boundary, so the click
+// still waited for the whole page and flashed a skeleton for ~300ms —
+// which reads as a page refresh. Hover/focus/touch intent and idle
+// prefetch of the primary items load the full RSC payload into the router
+// cache (staleTimes.static), so the click renders from memory.
+const intentPrefetched = new Map<string, number>();
+export function prefetchIntent(
+  router: ReturnType<typeof useRouter>,
+  href: string,
+) {
+  if (noPrefetch(href)) return;
+  const now = Date.now();
+  if (now - (intentPrefetched.get(href) ?? 0) < 45_000) return;
+  intentPrefetched.set(href, now);
+  router.prefetch(href, { kind: "full" });
+}
 function PendingMark() {
   const { pending } = useLinkStatus();
   return <span className="perf-nav-pending" data-pending={pending || undefined} aria-hidden="true" />;
@@ -49,6 +66,7 @@ export function Navigation({
   grouped?: boolean;
   onNavigate?: () => void;
 }) {
+  const router = useRouter();
   const path = navigationPath(usePathname()),
     current = items
       .filter((item) => path === item.href || (item.group !== undefined && path.startsWith(item.href + "/")))
@@ -59,6 +77,23 @@ export function Navigation({
     [pendingHref, setPendingHref] = useState<string | undefined>(undefined);
   useEffect(() => Expand(activeGroup), [path, activeGroup]);
   useEffect(() => setPendingHref(undefined), [path]);
+  // Idle-prefetch the primary (bottom-nav) items one by one so a tap
+  // renders from the router cache. Staggered and skipped on save-data /
+  // slow connections so a small server never gets a prefetch storm.
+  useEffect(() => {
+    if (grouped) return;
+    const conn = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "")) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    items
+      .filter((item) => item.href !== path && !noPrefetch(item.href))
+      .slice(0, 4)
+      .forEach((item, i) => {
+        timers.push(setTimeout(() => prefetchIntent(router, item.href), 1500 + i * 500));
+      });
+    return () => timers.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [grouped, path]);
   const activeHref = pendingHref ?? current?.href;
   // Soft navigation: the shell (sidebar, top bar, bottom nav) stays mounted
   // and only the page segment swaps. Heavy / rarely used sections opt out of
@@ -66,6 +101,9 @@ export function Navigation({
   // logout and center switch keep document navigation in the layout.
   const render = (item: Entry) => (
     <Link
+      onMouseEnter={() => prefetchIntent(router, item.href)}
+      onFocus={() => prefetchIntent(router, item.href)}
+      onTouchStart={() => prefetchIntent(router, item.href)}
       onClick={() => { setPendingHref(item.href); onNavigate?.(); }}
       prefetch={noPrefetch(item.href) ? false : undefined}
       className={

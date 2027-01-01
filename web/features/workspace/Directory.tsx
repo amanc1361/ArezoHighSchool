@@ -3,7 +3,8 @@
 import { normalizeSearch } from "./search";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { type Entry, entryIcon, groupIcons } from "./Navigation";
+import { type Entry, entryIcon, groupIcons, prefetchIntent } from "./Navigation";
+import { useRouter } from "next/navigation";
 import { NavIcon } from "./NavIcon";
 
 const keywords: Record<string, string> = {
@@ -65,6 +66,7 @@ function describe(href: string) {
 }
 
 export function Directory({ entries, management }: { entries: Entry[]; management?: boolean }) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [selected, select] = useState("آموزش و برنامه‌ریزی");
   const input = useRef<HTMLInputElement>(null);
@@ -160,7 +162,7 @@ export function Directory({ entries, management }: { entries: Entry[]; managemen
               {/* No prefetch: the directory lists every section, and prefetching
                   them all would flood a small server on dashboard load. */}
               {items.map((item) => (
-                <Link className="section-card" key={item.href} href={item.href} prefetch={false}>
+                <Link className="section-card" key={item.href} href={item.href} prefetch={false} onMouseEnter={() => prefetchIntent(router, item.href)} onFocus={() => prefetchIntent(router, item.href)} onTouchStart={() => prefetchIntent(router, item.href)}>
                   <i className="section-tile" aria-hidden>
                     <NavIcon name={entryIcon(item.href)} />
                   </i>

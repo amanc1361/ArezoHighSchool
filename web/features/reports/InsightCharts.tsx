@@ -151,7 +151,7 @@ export function TrendChart({
               </>
             );
             return p.href ? (
-              <a key={p.id} href={p.href} aria-label={`${p.label}، ${fa(p.value)} درصد`}>{dot}</a>
+              <Link prefetch={false} key={p.id} href={p.href} aria-label={`${p.label}، ${fa(p.value)} درصد`}>{dot}</Link>
             ) : (
               <g key={p.id}>{dot}</g>
             );

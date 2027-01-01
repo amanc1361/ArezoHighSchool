@@ -48,16 +48,30 @@
 }
 @keyframes perf-spin { to { transform: rotate(360deg); } }
 
-/* --- Subtle view transition between workspace pages (RTL-safe: no slide) --- */
-::view-transition-old(.perf-page-out) { animation: .14s ease-out both perf-vt-out; }
-::view-transition-new(.perf-page-in) { animation: .2s ease-out both perf-vt-in; }
-@keyframes perf-vt-out { to { opacity: 0; } }
-@keyframes perf-vt-in { from { opacity: 0; transform: translateY(5px); } }
+/* --- Top progress bar for soft navigations ---
+   No page-level skeleton and no fade transition: the previous page stays
+   visible until the new route lands, so a menu click never looks like a
+   refresh. This bar plus the pending mark on the clicked item are the
+   only loading signals. */
+.perf-nav-progress {
+  position: fixed; inset-block-start: 0; inset-inline: 0; block-size: 3px;
+  z-index: 200; pointer-events: none; opacity: 0; transition: opacity .15s ease;
+}
+.perf-nav-progress[data-active="true"] { opacity: 1; }
+.perf-nav-progress span {
+  display: block; block-size: 100%; inline-size: 40%;
+  background: linear-gradient(90deg, rgb(113 34 114 / 0), #712272 55%, #d8a928);
+  animation: perf-progress-slide 1.1s ease-in-out infinite;
+}
+@keyframes perf-progress-slide {
+  from { transform: translateX(160%); }
+  to { transform: translateX(-260%); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .perf-skeleton-bar, .perf-skeleton-card, .perf-skeleton-row,
   .perf-nav-pending[data-pending="true"] { animation: none; }
-  ::view-transition-old(.perf-page-out), ::view-transition-new(.perf-page-in) { animation: none; }
+  .perf-nav-progress span { animation: none; inline-size: 100%; }
 }
 
 /* The More sheet backdrop is position:fixed inside the bottom nav; the

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { SiteContent } from "./content";
@@ -32,7 +33,7 @@ export function HeroSlider({ content }: { content: SiteContent }) {
       <div className="home-slide-copy" key={i}>
         <h2>{s.title}</h2>
         {s.description && <p>{s.description}</p>}
-        {s.href && <a className="btn home-slide-cta" href={href(s.href)}>بیشتر بدانید ←</a>}
+        {s.href && <Link prefetch={false} className="btn home-slide-cta" href={href(s.href)}>بیشتر بدانید ←</Link>}
       </div>
       {n > 1 && <>
         <button type="button" className="home-slide-arrow prev" aria-label="اسلاید قبلی" onClick={() => go(-1)}>›</button>
@@ -68,7 +69,7 @@ export function HomeSections({ content }: { content: SiteContent }) {
                 <span className="home-notice-dot" aria-hidden />
                 <div><strong>{x.title}</strong>{x.description && <p>{x.description}</p>}</div>
                 {x.date && <time>{x.date}</time>}
-                {x.href && <a href={href(x.href)} aria-label={"مشاهدهٔ " + x.title}>←</a>}
+                {x.href && <Link prefetch={false} href={href(x.href)} aria-label={"مشاهدهٔ " + x.title}>←</Link>}
               </li>
             ))}
           </ul>
@@ -78,18 +79,18 @@ export function HomeSections({ content }: { content: SiteContent }) {
         <section className="inner section" aria-labelledby="home-news-title">
           <div className="home-section-head">
             <h2 id="home-news-title">اخبار و رویدادها</h2>
-            <a href={href("/news")}>همهٔ خبرها ←</a>
+            <Link prefetch={false} href={href("/news")}>همهٔ خبرها ←</Link>
           </div>
           <div className="home-news-grid">
             {news.slice(0, 3).map((x, k) => (
-              <a key={k} className="home-news-card" href={href(x.href || "/news")}>
+              <Link prefetch={false} key={k} className="home-news-card" href={href(x.href || "/news")}>
                 {x.image && <Image src={x.image} alt="" width={640} height={400} sizes="(max-width: 750px) calc(100vw - 40px), 33vw" loading="lazy" unoptimized={!/\/assets\/.*\.(webp|png|jpe?g)$/.test(x.image)} />}
                 <div>
                   {x.date && <time>{x.date}</time>}
                   <h3>{x.title}</h3>
                   {x.description && <p>{x.description}</p>}
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         </section>
@@ -98,14 +99,14 @@ export function HomeSections({ content }: { content: SiteContent }) {
         <section className="inner section" aria-labelledby="home-gallery-title">
           <div className="home-section-head">
             <h2 id="home-gallery-title">نگارخانه</h2>
-            <a href={href("/gallery")}>همهٔ آثار ←</a>
+            <Link prefetch={false} href={href("/gallery")}>همهٔ آثار ←</Link>
           </div>
           <div className="home-gallery-grid">
             {works.map((w, k) => (
-              <a key={k} href={href("/art/" + k)}>
+              <Link prefetch={false} key={k} href={href("/art/" + k)}>
                 <Image src={w.image} alt={w.title} width={640} height={560} sizes="(max-width: 750px) calc(50vw - 26px), 25vw" loading="lazy" unoptimized={!/\/assets\/.*\.(webp|png|jpe?g)$/.test(w.image)} />
                 <span>{w.title}</span>
-              </a>
+              </Link>
             ))}
           </div>
         </section>

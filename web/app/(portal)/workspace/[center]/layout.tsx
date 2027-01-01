@@ -14,9 +14,9 @@ import { Logout } from "../../../../features/identity/Logout";
 import { NavIcon } from "../../../../features/workspace/NavIcon";
 import { workspaceEntries } from "../../../../features/workspace/entries";
 import { CenterGuard } from "../../../../features/workspace/CenterGuard";
-import { ViewTransition } from "react";
 import Image from "next/image";
 import { SoftReloadBoundary } from "../../../../features/workspace/SoftReload";
+import { NavProgress } from "../../../../features/workspace/NavProgress";
 export default async function WorkspaceLayout({
   children,
   params,
@@ -36,7 +36,7 @@ export default async function WorkspaceLayout({
   return (
     <PrintBrandProvider value={branding}><DeletionProvider permissions={w.grants}>
       <ListNavigation key={center + w.name + w.role} root={"/workspace/" + encodeURIComponent(center)}>
-      <div className="workspace-shell" data-center={center} data-density={w.density || "comfortable"}>
+      <NavProgress /><div className="workspace-shell" data-center={center} data-density={w.density || "comfortable"}>
         <aside className="workspace-sidebar">
           <Link href={center === "academy" ? "/mahour" : "/"} className="workspace-brand">
             <Image src={center === "academy" ? "/assets/brands/mahour-symbol.svg" : "/assets/logo.webp"} alt={center === "academy" ? "ماهور" : "آرزو"} width={96} height={48} sizes="96px" unoptimized={center === "academy"} priority />
@@ -91,9 +91,7 @@ export default async function WorkspaceLayout({
             )}
           </div>
           <CenterGuard center={center}>
-            <ViewTransition enter="perf-page-in" exit="perf-page-out" default="none">
-              <SoftReloadBoundary>{children}</SoftReloadBoundary>
-            </ViewTransition>
+            <SoftReloadBoundary>{children}</SoftReloadBoundary>
           </CenterGuard>
         </div>
         <nav className="workspace-mobile" aria-label="دسترسی سریع">
