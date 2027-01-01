@@ -47,19 +47,20 @@ export default async function StudentProfile({
       </div>
     );
   const root = `/workspace/${encodeURIComponent(center)}/enrollment`,
-    years = await enrollmentData<Page<Year>>(center, "/years?id=" + p.yearId),
-    year = years?.items[0],
-    manage = w.grants.includes("enrollment.manage") && !!year?.active,
-    canDelete = w.grants.includes("enrollment.delete"),
     tab =
       q.tab === "units" ? "units" : q.tab === "history" ? "history" : "classes",
-    history =
+    [years, history] = await Promise.all([
+      enrollmentData<Page<Year>>(center, "/years?id=" + p.yearId),
       tab === "history"
-        ? await enrollmentData<Page<Event>>(
+        ? enrollmentData<Page<Event>>(
             center,
             "/" + id + "/history?page=" + (q.page || "1"),
           )
-        : null;
+        : Promise.resolve(null),
+    ]),
+    year = years?.items[0],
+    manage = w.grants.includes("enrollment.manage") && !!year?.active,
+    canDelete = w.grants.includes("enrollment.delete");
   const href = (next: string, page = 1) =>
     root +
     "/" +

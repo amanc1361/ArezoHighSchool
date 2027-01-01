@@ -1,4 +1,5 @@
 "use client";
+import { SkeletonRows } from "./Skeleton";
 import { NavIcon } from "./NavIcon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -96,7 +97,7 @@ export function Today({ center, attendance, classroom, management, agenda, onlin
     {attendance && (sessions === null || sessionError || sessions.length > 0) && <div className="school-sessions">
       <div className={styles.sectionHead}><h3>جلسه‌های امروز</h3>
       <Link href={rootHref + (agenda ? "/calendar/agenda" : "/attendance")}>{agenda ? "برنامهٔ من" : "همهٔ جلسات"} ←</Link></div>
-      {sessionError ? <p className={styles.empty} role="alert">{sessionError} <button type="button" onClick={() => retry((n) => n + 1)}>دریافت دوباره</button></p> : sessions === null ? <p className={styles.empty} role="status">در حال دریافت کلاس‌های امروز…</p> : !sessions.length ? <p className={styles.empty}>امروز جلسه‌ای در برنامهٔ شما نیست. <Link href={rootHref + "/attendance"}>دیدن روزهای دیگر</Link></p> : <>
+      {sessionError ? <p className={styles.empty} role="alert">{sessionError} <button type="button" onClick={() => retry((n) => n + 1)}>دریافت دوباره</button></p> : sessions === null ? <SkeletonRows count={3} label="در حال دریافت کلاس‌های امروز" /> : !sessions.length ? <p className={styles.empty}>امروز جلسه‌ای در برنامهٔ شما نیست. <Link href={rootHref + "/attendance"}>دیدن روزهای دیگر</Link></p> : <>
         {!next && <p className={styles.empty}>جلسهٔ جاری یا بعدیِ برقرار برای امروز ندارید؛ دفتر جلسات قبلی در دسترس است.</p>}
         <ul className={styles.rows}>{sessions.map((s) => <li key={s.id}>
           <span className={styles.time}><b>{clock(s.startMinute)}</b><small>تا {clock(s.endMinute)}</small></span>
@@ -108,7 +109,7 @@ export function Today({ center, attendance, classroom, management, agenda, onlin
     {classroom && (attention === null || workError || attention.length > 0) && <div className="school-review">
       <div className={styles.sectionHead}><h3>نیازمند بررسی</h3>
         {attention && attention.length > 0 && <span className={styles.pillSoon}>{attention.length.toLocaleString("fa")} مورد</span>}</div>
-      {workError ? <p className={styles.empty} role="alert">{workError} <button type="button" onClick={() => retry((n) => n + 1)}>دریافت دوباره</button></p> : attention === null ? <p className={styles.empty} role="status">در حال دریافت تحویل‌ها و نمره‌ها…</p> : !attention.length ? <p className={styles.empty}>همه‌چیز به‌روز است؛ تحویل منتظر ارزیابی یا نمرهٔ آمادهٔ انتشار ندارید.</p> : <ul className={styles.rows}>{attention.map(({ course, activity: a, pending, unreleased }) => <li key={a.id}>
+      {workError ? <p className={styles.empty} role="alert">{workError} <button type="button" onClick={() => retry((n) => n + 1)}>دریافت دوباره</button></p> : attention === null ? <SkeletonRows count={3} label="در حال دریافت تحویل‌ها و نمره‌ها" /> : !attention.length ? <p className={styles.empty}>همه‌چیز به‌روز است؛ تحویل منتظر ارزیابی یا نمرهٔ آمادهٔ انتشار ندارید.</p> : <ul className={styles.rows}>{attention.map(({ course, activity: a, pending, unreleased }) => <li key={a.id}>
         <span className={styles.tile}><NavIcon name="exam" /></span>
         <div className={styles.rowInfo}><strong>{a.title}</strong><p>{course.title} · {course.classTitle} · موعد {date(a.dueAt.slice(0, 10))}</p><small>{pending > 0 ? `${pending.toLocaleString("fa")} مورد منتظر ارزیابی` : ""}{pending > 0 && unreleased > 0 ? " · " : ""}{unreleased > 0 ? `${unreleased.toLocaleString("fa")} نتیجهٔ منتشرنشده` : ""}</small></div>
         <Link className={styles.rowLink} href={base(center) + "/" + course.id + "?tab=register&registerMode=grades&activity=" + a.id}>دفتر نمره</Link>

@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import { normalizeDigits } from "../../lib/locale";
 import { useRef, useState, useEffect, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -36,6 +37,7 @@ export function ExamEditor({
   canAuthor: boolean;
   initial?: M["ExamPreview"];
 }) {
+  const softReload = useSoftReload();
   const router = useRouter(),
     [content, C] = useState(initial?.content ?? empty),
     [saved, S] = useState(initial),
@@ -370,7 +372,7 @@ export function ExamEditor({
               </button>
             </div>
             {stale && (
-              <button type="button" onClick={() => location.reload()}>
+              <button type="button" onClick={() => softReload()}>
                 بازخوانی آزمون
               </button>
             )}

@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import { RecordActions } from "../deletion/RecordActions";
 import { DeleteButton } from "../deletion/DeleteButton";
 import type { FormEvent } from "react";
@@ -17,6 +18,7 @@ export function SpaceEditor({
   initial?: Space;
   canEdit: boolean;
 }) {
+  const softReload = useSoftReload();
   const value = initial ?? {
     id: "",
     revision: 0,
@@ -186,7 +188,7 @@ export function SpaceEditor({
           </p>
           {canEdit &&
             (stale ? (
-              <button type="button" onClick={() => location.reload()}>
+              <button type="button" onClick={() => softReload()}>
                 بازخوانی اطلاعات
               </button>
             ) : (

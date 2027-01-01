@@ -35,13 +35,14 @@ export default async function Detail({
     "/" + encodeURIComponent(id),
   );
   if (!record) notFound();
-  const year = (
-      await bellData<Page<BellChoice>>(center, "/years?yearId=" + record.yearId)
-    )?.items[0],
-    history = await bellData<Page<BellEvent>>(
-      center,
-      "/" + id + "/history?page=" + encodeURIComponent(q.page || "1"),
-    );
+  const [yearPage, history] = await Promise.all([
+      bellData<Page<BellChoice>>(center, "/years?yearId=" + record.yearId),
+      bellData<Page<BellEvent>>(
+        center,
+        "/" + id + "/history?page=" + encodeURIComponent(q.page || "1"),
+      ),
+    ]),
+    year = yearPage?.items[0];
   if (!year) notFound();
   const root = "/workspace/" + center + "/calendar/bells";
   return (

@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { SiteContent } from "./content";
 import { usePublicHref } from "./PublicScope";
@@ -26,7 +27,7 @@ export function HeroSlider({ content }: { content: SiteContent }) {
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       {s.kind === "video"
         ? <video key={s.media} ref={video} src={s.media} autoPlay muted={muted} loop playsInline className="home-slide-media" />
-        : <img key={s.media} src={s.media} alt={s.title} className="home-slide-media" fetchPriority="high" />}
+        : <Image key={s.media} src={s.media} alt={s.title} className="home-slide-media" width={1320} height={880} sizes="100vw" fetchPriority="high" unoptimized={!/\/assets\/.*\.(webp|png|jpe?g)$/.test(s.media)} />}
       <div className="home-slide-shade" />
       <div className="home-slide-copy" key={i}>
         <h2>{s.title}</h2>
@@ -82,7 +83,7 @@ export function HomeSections({ content }: { content: SiteContent }) {
           <div className="home-news-grid">
             {news.slice(0, 3).map((x, k) => (
               <a key={k} className="home-news-card" href={href(x.href || "/news")}>
-                {x.image && <img src={x.image} alt="" loading="lazy" />}
+                {x.image && <Image src={x.image} alt="" width={640} height={400} sizes="(max-width: 750px) calc(100vw - 40px), 33vw" loading="lazy" unoptimized={!/\/assets\/.*\.(webp|png|jpe?g)$/.test(x.image)} />}
                 <div>
                   {x.date && <time>{x.date}</time>}
                   <h3>{x.title}</h3>
@@ -102,7 +103,7 @@ export function HomeSections({ content }: { content: SiteContent }) {
           <div className="home-gallery-grid">
             {works.map((w, k) => (
               <a key={k} href={href("/art/" + k)}>
-                <img src={w.image} alt={w.title} loading="lazy" />
+                <Image src={w.image} alt={w.title} width={640} height={560} sizes="(max-width: 750px) calc(50vw - 26px), 25vw" loading="lazy" unoptimized={!/\/assets\/.*\.(webp|png|jpe?g)$/.test(w.image)} />
                 <span>{w.title}</span>
               </a>
             ))}

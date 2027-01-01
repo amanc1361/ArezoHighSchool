@@ -1,4 +1,5 @@
 "use client";
+import "./printing.css";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { components } from "../identity/schema";

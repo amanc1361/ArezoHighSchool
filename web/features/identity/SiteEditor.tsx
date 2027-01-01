@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import { useState } from "react";
 import type { SiteContent, SiteDocument } from "../public-site/content";
 type Work = SiteContent["works"][number];
@@ -24,6 +25,7 @@ export function SiteEditor({
   canPublish: boolean;
   center?:string;
 }) {
+  const softReload = useSoftReload();
   const [doc, D] = useState(initial),
     [tab, T] = useState<(typeof tabs)[number][0]>("slides"),
     [selected, S] = useState(0),
@@ -53,6 +55,14 @@ export function SiteEditor({
         return;
       }
       D({ ...doc, revision: doc.revision + 1 });
+      if (publish) {
+        // Drop the server cache of the published document right away.
+        fetch("/api-cache/site", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ center }),
+        }).catch(() => {});
+      }
       M(publish ? "محتوا منتشر شد." : "پیش‌نویس ذخیره شد.");
     } catch {
       M("ارتباط قطع شد. پیش از ارسال مجدد بازخوانی کنید.");
@@ -522,7 +532,7 @@ export function SiteEditor({
       <div className="cms-status" role="status">
         {message || "برای ویرایش، یک مورد از فهرست انتخاب کنید."}
         {stale && (
-          <button type="button" onClick={() => location.reload()}>
+          <button type="button" onClick={() => softReload()}>
             بازخوانی محتوا
           </button>
         )}

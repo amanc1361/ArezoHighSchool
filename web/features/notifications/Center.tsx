@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import { ApprovalQueue } from "./ApprovalQueue";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
@@ -37,6 +38,7 @@ export function NotificationCenter({
   manageEvents: boolean;
   canApprove?: boolean;
 }) {
+  const softReload = useSoftReload();
   const root = `/api/centers/${encodeURIComponent(center)}/notifications`;
   const [rules, R] = useState<Rule[]>([]),
     [reportKind, setReportKind] = useState(""),
@@ -335,7 +337,7 @@ export function NotificationCenter({
         ) : !rules.length ? (
           <div className={styles.empty}>
             <p>فهرست رویدادها دریافت نشد.</p>
-            <button type="button" onClick={() => window.location.reload()}>
+            <button type="button" onClick={() => softReload()}>
               تلاش دوباره
             </button>
           </div>

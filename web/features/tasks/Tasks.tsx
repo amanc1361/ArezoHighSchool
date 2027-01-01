@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import {
   useEffect,
   useRef,
@@ -1147,6 +1148,7 @@ const viewLabels: Record<View, string> = {
 };
 
 export function Tasks({ center }: { center: string }) {
+  const softReload = useSoftReload();
   const root = "/api/centers/" + encodeURIComponent(center) + "/tasks";
   const [data, setData] = useState<Workspace | null>(null);
   const [view, setView] = useState<View>("board");
@@ -1373,7 +1375,7 @@ export function Tasks({ center }: { center: string }) {
       <div role="status" className={styles.loading}>
         {error || "در حال دریافت کارها…"}{" "}
         {error && (
-          <button type="button" onClick={() => location.reload()}>
+          <button type="button" onClick={() => softReload()}>
             تلاش دوباره
           </button>
         )}
@@ -1671,7 +1673,7 @@ export function Tasks({ center }: { center: string }) {
                 !dirty ||
                 confirm("با بازخوانی، تغییرات فرم کنار گذاشته شوند؟")
               )
-                location.reload();
+                softReload();
             }}
           >
             بازخوانی

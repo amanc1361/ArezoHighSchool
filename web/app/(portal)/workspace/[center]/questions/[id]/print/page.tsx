@@ -1,3 +1,4 @@
+import "../../../../../../../features/printing/printing.css";
 import { PrintBrandLogo, PrintCenterTitle } from "../../../../../../../features/printing/PrintBrand";
 import Link from "next/link";
 import { questionData, type QuestionVersion } from "../../../../../../../features/questions/server";

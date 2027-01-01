@@ -1,4 +1,5 @@
 "use client";
+import "../printing/printing.css";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PrintBrandLogo, PrintCenterTitle, PrintWatermark } from "../printing/PrintBrand";

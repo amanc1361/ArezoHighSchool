@@ -1,4 +1,5 @@
 "use client";
+import { SkeletonRows } from "../workspace/Skeleton";
 import Link from "next/link";
 import type { components } from "../identity/schema";
 import { useSearchParams } from "next/navigation";
@@ -87,7 +88,7 @@ export function DailyAttendance({center,canOpen}:{center:string;canOpen:boolean}
    <button className={styles.primary} disabled={busy}>نمایش گزارش روزانه</button><button type="button" className={styles.clear} disabled={busy} onClick={()=>{setSheet(false);navigate({date:selection.date,class:"",status:"",q:""})}}>پاک‌کردن فیلترها</button>
   </fieldset></form>
   <div className={styles.quick}><button type="button" disabled={!data||busy} onClick={()=>data&&navigate({...selection,date:addDays(data.date,-1)})}>روز قبل</button><button type="button" disabled={!data||busy} onClick={()=>data&&navigate({...selection,date:data.today})}>امروز</button><button type="button" disabled={!data||busy} onClick={()=>data&&navigate({...selection,date:addDays(data.date,1)})}>روز بعد</button></div>
-  {busy&&<p className={styles.status} role="status">در حال دریافت وضعیت روزانهٔ مدرسه…</p>}
+  {busy&&<SkeletonRows count={6} label="در حال دریافت وضعیت روزانهٔ مدرسه" />}
   {error&&<div className={styles.error} role="alert"><p>{error}</p><button type="button" disabled={busy} onClick={()=>reload((n)=>n+1)}>دریافت دوباره</button><button type="button" disabled={busy} onClick={()=>navigate({date:"",class:"",status:"",q:""})}>گزارش امروز و پاک‌کردن فیلترها</button></div>}
   {data&&<div className={styles.report} aria-busy={busy}>
    <div className={styles.head}>

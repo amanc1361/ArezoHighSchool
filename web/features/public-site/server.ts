@@ -13,9 +13,15 @@ export const siteDocument = cache(
       if (token)
         headers.Cookie = "arezo_session=" + encodeURIComponent(token.value);
     }
+    // The published document is public content (no session involved), so it
+    // is cached on the server and revalidated on publish (see
+    // app/api-cache/site/route.ts) with a 60s safety TTL. Drafts carry the
+    // session cookie and are never cached.
     const response = await fetch(
       new URL("/api/sites/"+encodeURIComponent(center)+(draft?"/draft":""),origin),
-      { cache: "no-store", headers },
+      draft
+        ? { cache: "no-store", headers }
+        : { next: { revalidate: 60, tags: ["site-" + center] }, headers },
     );
     if (!response.ok) throw Object.assign(Error("Site content unavailable"),{status:response.status});
     return response.json();

@@ -1,0 +1,72 @@
+/* Navigation performance layer: skeletons, pending state, view transitions.
+   Visual language only — brand colors and layout come from the existing
+   design system; nothing here restyles a finished page. */
+
+/* --- Page skeleton (loading.tsx) --- */
+.perf-skeleton { display: grid; gap: 16px; align-content: start; }
+.perf-skeleton-head { display: grid; gap: 10px; }
+.perf-skeleton-bar,
+.perf-skeleton-card,
+.perf-skeleton-row {
+  display: block;
+  border-radius: 14px;
+  background: linear-gradient(100deg, rgb(113 34 114 / .07) 40%, rgb(113 34 114 / .14) 50%, rgb(113 34 114 / .07) 60%);
+  background-size: 200% 100%;
+  animation: perf-shimmer 1.4s ease-in-out infinite;
+}
+.perf-skeleton-title { inline-size: min(280px, 62%); block-size: 30px; border-radius: 9px; }
+.perf-skeleton-sub { inline-size: min(420px, 84%); block-size: 16px; border-radius: 7px; }
+.perf-skeleton-cards {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.perf-skeleton-card { block-size: 118px; background-color: #fff; border: 1px solid rgb(113 34 114 / .08); }
+.perf-skeleton-rows { display: grid; gap: 10px; }
+.perf-skeleton-row { block-size: 54px; background-color: #fff; border: 1px solid rgb(113 34 114 / .08); }
+@keyframes perf-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -80% 0; }
+}
+@media (max-width: 750px) {
+  .perf-skeleton { gap: 12px; }
+  .perf-skeleton-cards { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .perf-skeleton-card { block-size: 96px; }
+  .perf-skeleton-row { block-size: 62px; }
+}
+
+/* --- Instant active + pending state on navigation links --- */
+.workspace-link .perf-nav-pending,
+.workspace-mobile-tile .perf-nav-pending {
+  inline-size: 14px; block-size: 14px; flex: none;
+  border-radius: 50%;
+  border: 2px solid currentColor; border-block-start-color: transparent;
+  opacity: 0;
+}
+.perf-nav-pending[data-pending="true"] {
+  opacity: .85;
+  animation: perf-spin .7s linear infinite;
+}
+@keyframes perf-spin { to { transform: rotate(360deg); } }
+
+/* --- Subtle view transition between workspace pages (RTL-safe: no slide) --- */
+::view-transition-old(.perf-page-out) { animation: .14s ease-out both perf-vt-out; }
+::view-transition-new(.perf-page-in) { animation: .2s ease-out both perf-vt-in; }
+@keyframes perf-vt-out { to { opacity: 0; } }
+@keyframes perf-vt-in { from { opacity: 0; transform: translateY(5px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .perf-skeleton-bar, .perf-skeleton-card, .perf-skeleton-row,
+  .perf-nav-pending[data-pending="true"] { animation: none; }
+  ::view-transition-old(.perf-page-out), ::view-transition-new(.perf-page-in) { animation: none; }
+}
+
+/* The More sheet backdrop is position:fixed inside the bottom nav; the
+   nav's backdrop-filter would make it the containing block and trap the
+   backdrop in the capsule. mobile-v2 already removes the filter while the
+   sheet is open, but the CSS minifier drops that declaration (it keeps
+   only the -webkit- alias), so restate it here in the last layer. */
+@media screen and (max-width: 750px) {
+  body:has(.workspace-mobile-sections[open]) .workspace-mobile {
+    backdrop-filter: none;
+  }
+}

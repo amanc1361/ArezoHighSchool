@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import publicationStyles from "../publications/plan-publication.module.css";
 import { Pagination } from "../../components/navigation/Pagination";
 
@@ -26,6 +27,7 @@ export function Occurrences({
   pattern: Pattern;
   dirty: boolean;
 }) {
+  const softReload = useSoftReload();
   const [startsOn, S] = useState(pattern.startsOn),
     [endsOn, E] = useState(() => {
       const end = addDays(pattern.startsOn, 6);
@@ -161,7 +163,7 @@ export function Occurrences({
         <button
           type="button"
           className="secondary"
-          onClick={() => window.location.reload()}
+          onClick={() => softReload()}
         >
           بازخوانی نسخهٔ جدید طرح
         </button>

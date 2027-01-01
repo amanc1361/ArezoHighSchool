@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import { RecordActions } from "../deletion/RecordActions";
 import { DeleteButton } from "../deletion/DeleteButton";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -23,6 +24,7 @@ export function InstructorEditor({
   initial: Instructor;
   canEdit: boolean;
 }) {
+  const softReload = useSoftReload();
   const router = useRouter(),
     [record, setRecord] = useState(initial),
     [courses, setCourses] = useState(initial.courses),
@@ -345,7 +347,7 @@ export function InstructorEditor({
           </p>
           {editable &&
             (stale ? (
-              <button type="button" onClick={() => location.reload()}>
+              <button type="button" onClick={() => softReload()}>
                 بازخوانی نسخهٔ جدید
               </button>
             ) : (

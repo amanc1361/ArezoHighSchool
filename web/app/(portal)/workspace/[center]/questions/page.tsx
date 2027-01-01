@@ -56,12 +56,12 @@ export default async function Questions({
       </div>
       <div className="question-bank-controls">
         <nav className="question-bank-scopes" aria-label="محدودهٔ بانک سؤال">
-          <a href={root + "?scope=mine"} aria-current={!shared ? "page" : undefined}><NavIcon name="exam" /> سؤال‌های من</a>
-          <a href={root + "?scope=shared"} aria-current={shared ? "page" : undefined}><NavIcon name="users" /> عمومی دبیران</a>
+          <Link href={root + "?scope=mine"} aria-current={!shared ? "page" : undefined}><NavIcon name="exam" /> سؤال‌های من</Link>
+          <Link href={root + "?scope=shared"} aria-current={shared ? "page" : undefined}><NavIcon name="users" /> عمومی دبیران</Link>
         </nav>
         <div className="question-bank-tools">
-          <a href={root + "/references"}><NavIcon name="references" /> مرجع‌های مشترک <span aria-hidden="true">←</span></a>
-          <a href={root + "/word"}><NavIcon name="word" /> ورود متن و Word <span aria-hidden="true">←</span></a>
+          <Link href={root + "/references"}><NavIcon name="references" /> مرجع‌های مشترک <span aria-hidden="true">←</span></Link>
+          <Link prefetch={false} href={root + "/word"}><NavIcon name="word" /> ورود متن و Word <span aria-hidden="true">←</span></Link>
         </div>
       </div>
       <form className="question-bank-filter" role="search" aria-label="جست‌وجوی بانک سؤال" action={root}>

@@ -34,16 +34,14 @@ export default async function DetailPage({
     return <p>اختیار مشاهدهٔ جدول هفتگی را ندارید.</p>;
   const detail = await weeklyData<Detail>(center, "/" + encodeURIComponent(id));
   if (!detail) notFound();
-  const year = (
-      await weeklyData<Page<Choice>>(
+  const [yearPage, history] = await Promise.all([
+      weeklyData<Page<Choice>>(center, "/years?yearId=" + detail.record.yearId),
+      weeklyData<Page<Event>>(
         center,
-        "/years?yearId=" + detail.record.yearId,
-      )
-    )?.items[0],
-    history = await weeklyData<Page<Event>>(
-      center,
-      "/" + id + "/history?page=" + encodeURIComponent(q.page || "1"),
-    );
+        "/" + id + "/history?page=" + encodeURIComponent(q.page || "1"),
+      ),
+    ]),
+    year = yearPage?.items[0];
   if (!year) notFound();
   const root = "/workspace/" + center + "/calendar/weekly";
   return (

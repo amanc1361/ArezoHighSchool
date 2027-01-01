@@ -1,4 +1,5 @@
 "use client";
+import { SkeletonRows } from "../workspace/Skeleton";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AsyncRecordPicker } from "../../components/forms/AsyncRecordPicker";
@@ -321,7 +322,7 @@ export function ReportScreen({
           </button>
         </div>
       )}
-      {!ready && !error && <p role="status">در حال بررسی دسترسی…</p>}
+      {!ready && !error && <SkeletonRows count={5} label="در حال بررسی دسترسی" />}
       {ready && !student && (
         <div className="report-empty">
           <h2>گزارش کدام هنرجو را می‌خواهید؟</h2>
@@ -538,7 +539,7 @@ export function ReportScreen({
               </button>
             </div>
           </form>
-          {busy && <p role="status">در حال دریافت گزارش…</p>}
+          {busy && <SkeletonRows count={4} label="در حال دریافت گزارش" />}
           {data && (
             <section aria-label="نتیجهٔ گزارش">
               <div className="report-result-heading">

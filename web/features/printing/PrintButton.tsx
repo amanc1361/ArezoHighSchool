@@ -1,4 +1,5 @@
 "use client";
+import "./printing.css";
 import { useEffect, useRef, useState } from "react";
 
 function waitForFonts(signal: AbortSignal) {

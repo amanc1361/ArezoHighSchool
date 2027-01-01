@@ -1,4 +1,5 @@
 "use client";
+import { SkeletonRows } from "./Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { components } from "../identity/schema";
@@ -127,7 +128,7 @@ export function LearnerToday({ center, classroom, exams, agenda }: { center: str
       {tasks && <nav className={styles.filters} aria-label="وضعیت تکالیف">
         {([{ value: "pending", title: "بدون تحویل", count: pending.length }, { value: "submitted", title: "تحویل‌شده", count: tasks.filter((t) => t.work.learner.submissionVersion > 0).length }, { value: "grades", title: "نتایج منتشرشده", count: tasks.filter((t) => t.work.learner.publishedReview).length }, { value: "feedback", title: "بازخورد دبیر", count: tasks.filter((t) => t.work.learner.publishedReview?.feedback).length }] as const).map((item) => <button key={item.value} type="button" aria-pressed={filter === item.value} onClick={() => setFilter(item.value)}>{item.title} · {item.count.toLocaleString("fa")}</button>)}
       </nav>}
-      {error ? <p className={styles.empty} role="alert">{error} <button type="button" onClick={() => retry((n) => n + 1)}>دریافت دوباره</button></p> : tasks === null ? <p className={styles.empty} role="status">در حال دریافت تکالیف…</p> : !visible?.length ? <p className={styles.empty}>موردی در این وضعیت پیدا نشد.</p> : <ul className={styles.rows}>{visible.map(({ activity: a, course, work }) => <li key={a.id}>
+      {error ? <p className={styles.empty} role="alert">{error} <button type="button" onClick={() => retry((n) => n + 1)}>دریافت دوباره</button></p> : tasks === null ? <SkeletonRows count={3} label="در حال دریافت تکالیف" /> : !visible?.length ? <p className={styles.empty}>موردی در این وضعیت پیدا نشد.</p> : <ul className={styles.rows}>{visible.map(({ activity: a, course, work }) => <li key={a.id}>
         <span className={styles.tile}>{course.title.charAt(0)}</span>
         <div className={styles.rowInfo}><strong>{a.title}</strong><p>{course.title} · موعد {date(a.dueAt.slice(0, 10))}</p>
         {work.learner.publishedReview ? <small>{work.learner.publishedReview.status === "exempt" ? "معاف" : "نمره " + score(work.learner.publishedReview.score) + " از " + score(a.maxScore)}{work.learner.publishedReview.feedback ? " · بازخورد دبیر منتشر شده" : ""}</small>
@@ -138,7 +139,7 @@ export function LearnerToday({ center, classroom, exams, agenda }: { center: str
     </>}
     {exams && (tests === null || examError || tests.length > 0) && <>
       <div className={styles.sectionHead}><h3>آزمون‌های پیش رو</h3><Link href={rootHref + "/exams"}>همهٔ آزمون‌ها ←</Link></div>
-      {examError ? <p className={styles.empty} role="alert">{examError} <button type="button" onClick={() => retry((n) => n + 1)}>دریافت دوباره</button></p> : tests === null ? <p className={styles.empty} role="status">در حال دریافت آزمون‌ها…</p> : !tests.length ? <p className={styles.empty}>آزمون پیش رو یا تلاش ناتمامی پیدا نشد.</p> : <ul className={styles.rows}>{tests.map((exam) => <li key={exam.examId}>
+      {examError ? <p className={styles.empty} role="alert">{examError} <button type="button" onClick={() => retry((n) => n + 1)}>دریافت دوباره</button></p> : tests === null ? <SkeletonRows count={3} label="در حال دریافت آزمون‌ها" /> : !tests.length ? <p className={styles.empty}>آزمون پیش رو یا تلاش ناتمامی پیدا نشد.</p> : <ul className={styles.rows}>{tests.map((exam) => <li key={exam.examId}>
         <span className={styles.tileWarm}>✓</span>
         <div className={styles.rowInfo}><strong>{exam.title}</strong><p>{exam.minutes.toLocaleString("fa")} دقیقه</p></div>
         <Link className={styles.rowLink} href={rootHref + "/exams/" + exam.examId + "/participate"}>{exam.attempts.some((a) => !a.submitted) ? "ادامهٔ آزمون" : exam.canStart ? "شروع آزمون" : "زمان آزمون"}</Link>

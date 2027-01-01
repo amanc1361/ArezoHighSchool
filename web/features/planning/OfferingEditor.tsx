@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import { RecordActions } from "../deletion/RecordActions";
 import { DeleteButton } from "../deletion/DeleteButton";
 import { useState, type FormEvent } from "react";
@@ -28,6 +29,7 @@ export function OfferingEditor({
   initial?: Offering;
   canEdit: boolean;
 }) {
+  const softReload = useSoftReload();
   const empty: Offering = {
     id: "",
     revision: 0,
@@ -406,7 +408,7 @@ export function OfferingEditor({
           </p>
           {editable &&
             (stale ? (
-              <button type="button" onClick={() => location.reload()}>
+              <button type="button" onClick={() => softReload()}>
                 بازخوانی اطلاعات
               </button>
             ) : (

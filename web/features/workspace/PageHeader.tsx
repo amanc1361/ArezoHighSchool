@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ListBackLink } from "./ListNavigation";
 export function PageHeader({
   title,
@@ -5,7 +6,7 @@ export function PageHeader({
   back,
 }: {
   title: string;
-  description?: string;
+  description?: ReactNode;
   back?: { href: string; label: string };
 }) {
   return (

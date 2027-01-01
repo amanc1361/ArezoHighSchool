@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Room, RoomEvent, Track, VideoQuality, type Participant, type RemoteTrack } from "livekit-client";
+import type { Room, Participant, RemoteTrack, Track, VideoQuality } from "livekit-client";
 import { api, json } from "../notifications/types";
 import { normalizeConnectUrl } from "./connect-url";
 import "./online-class.css";
@@ -99,8 +99,8 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
     if (!stage) return;
     const el = (track as RemoteTrack).attach();
     el.dataset.who = who;
-    el.className = track.kind === Track.Kind.Video ? "oc-video" : "oc-audio";
-    if (track.kind === Track.Kind.Video) {
+    el.className = track.kind === "video" ? "oc-video" : "oc-audio";
+    if (track.kind === "video") {
       const box = document.createElement("figure");
       box.className = "oc-tile"; box.dataset.who = who;
       const cap = document.createElement("figcaption"); cap.textContent = who;
@@ -116,6 +116,9 @@ export function OnlineClass({ center, mock }: { center: string; mock?: boolean }
     try {
       const j = await api<Join>(root + "/join", json("POST", { sessionId }));
       setJoin(j);
+      // LiveKit (~600KB) loads only when actually joining a class, not when
+      // opening the online-class page or its settings.
+      const { Room, RoomEvent, Track, VideoQuality } = await import("livekit-client");
       const room = new Room({ adaptiveStream: true, dynacast: true });
       roomRef.current = room;
       const refresh = () => setPeople([room.localParticipant.name + " (شما)", ...[...room.remoteParticipants.values()].map((p) => p.name || p.identity)]);

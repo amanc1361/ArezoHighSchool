@@ -1,11 +1,6 @@
 @import "../../../design/tokens.css";
 @import "../../theme.css";
-@font-face {
-  font-family: Vazir;
-  src: url(/assets/vazir.woff2) format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
+/* Vazir comes from next/font/local (lib/font.ts) as --font-vazir. */
 :root {
   --soft: var(--muted);
   --purple: var(--purple-600);
@@ -20,7 +15,7 @@
 body {
   margin: 0;
   font:
-    14px/1.75 Vazir,
+    14px/1.75 var(--font-vazir),
     Tahoma,
     Arial,
     sans-serif;

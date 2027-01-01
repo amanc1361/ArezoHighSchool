@@ -11,6 +11,8 @@ import {
   currentWorkspace,
 } from "../../../../../features/identity/server";
 import { MemberForm } from "../../../../../features/identity/MemberForm";
+import { Suspense } from "react";
+import { SkeletonRows } from "../../../../../features/workspace/Skeleton";
 export default async function MembersPage({
   params,
   searchParams,
@@ -26,15 +28,12 @@ export default async function MembersPage({
 }) {
   const { center } = await params;
   const query = await searchParams;
-  const [directory, workspace] = await Promise.all([
-    membershipDirectory(center, query),
-    currentWorkspace(center),
-  ]);
+  // Header streams first; the directory (one API call, deduped by cache()
+  // between the count and the list) fills in under a section skeleton.
+  const workspace = await currentWorkspace(center);
   const base = "/workspace/" + encodeURIComponent(center) + "/members";
   const address = (page: number) =>
     base + "?" + new URLSearchParams({ q: query.q || "", page: String(page) });
-  if (!directory) return <p>دسترسی مشاهدهٔ اعضای این مرکز را ندارید.</p>;
-  const pages = Math.max(1, Math.ceil(directory.total / directory.pageSize));
   return (
     <section className={query.user && !query.create ? "stack member-page" : "stack"}>
       <PageHeader
@@ -50,7 +49,11 @@ export default async function MembersPage({
             ? "مشخصات و رمز حساب را تعیین کنید؛ حساب بلافاصله فعال می‌شود."
             : query.user
               ? undefined
-              : directory.total.toLocaleString("fa") + " عضو در مرکز"
+              : (
+                <Suspense fallback={<span className="perf-skeleton-bar perf-skeleton-sub" aria-hidden="true" />}>
+                  <MemberCount center={center} query={query} />
+                </Suspense>
+              )
         }
         back={
           query.user || query.create
@@ -61,6 +64,30 @@ export default async function MembersPage({
             : undefined
         }
       />
+      <Suspense fallback={<SkeletonRows count={6} label="در حال دریافت فهرست اعضا" />}>
+        <MembersSection center={center} query={query} workspace={workspace} />
+      </Suspense>
+    </section>
+  );
+}
+
+async function MemberCount({ center, query }: { center: string; query: { q?: string; page?: string; user?: string } }) {
+  const directory = await membershipDirectory(center, query);
+  return <>{directory ? directory.total.toLocaleString("fa") + " عضو در مرکز" : ""}</>;
+}
+
+async function MembersSection({ center, query, workspace }: {
+  center: string;
+  query: { q?: string; page?: string; user?: string; create?: string; invite?: string };
+  workspace: Awaited<ReturnType<typeof currentWorkspace>>;
+}) {
+  const directory = await membershipDirectory(center, query);
+  const base = "/workspace/" + encodeURIComponent(center) + "/members";
+  const address = (page: number) =>
+    base + "?" + new URLSearchParams({ q: query.q || "", page: String(page) });
+  if (!directory) return <p>دسترسی مشاهدهٔ اعضای این مرکز را ندارید.</p>;
+  return (
+    <>
       {query.create ? (
         <>
           {workspace?.grants.includes("members.invite") ? (
@@ -205,6 +232,6 @@ export default async function MembersPage({
           </section>}
         </>
       )}
-    </section>
+    </>
   );
 }

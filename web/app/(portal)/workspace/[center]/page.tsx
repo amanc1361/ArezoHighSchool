@@ -2,6 +2,7 @@ import "../../../../features/workspace/management.css";
 import { NavIcon } from "../../../../features/workspace/NavIcon";
 import { Suspense } from "react";
 import { SchoolDay } from "../../../../features/workspace/SchoolDay";
+import { SkeletonCards } from "../../../../features/workspace/Skeleton";
 import Link from "next/link";
 import { PageHeader } from "../../../../features/workspace/PageHeader";
 import { workspaceShortcuts } from "../../../../features/workspace/shortcuts";
@@ -126,7 +127,7 @@ export default async function WorkspacePage({ params }: {
         description={(() => { const parts = new Intl.DateTimeFormat("fa-IR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Tehran" }).formatToParts(new Date()); const get = (t: string) => parts.find((part) => part.type === t)?.value ?? ""; return `${get("weekday")} ${get("day")} ${get("month")} ${get("year")} · ${workspace.center.title}`; })()}
       />
       {showAcademyOverview && <AcademyOverview />}
-      {showSchoolDay && <Suspense fallback={<p role="status">دریافت گزارش امروز مدرسه…</p>}>
+      {showSchoolDay && <Suspense fallback={<SkeletonCards label="در حال دریافت گزارش امروز مدرسه" />}>
         <SchoolDay center={center} deputy={workspace.role === "deputy"} />
       </Suspense>}
       {dailyStaff && <Today onlineClass={workspace.onlineClass} management={management} agenda={entries.some(e => e.href.endsWith("/calendar/agenda"))} center={center} attendance={entries.some((e) => e.href.endsWith("/attendance"))} classroom={entries.some((e) => e.href.endsWith("/classroom"))} />}

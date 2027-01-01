@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import { useId, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { components } from "./schema";
@@ -19,6 +20,7 @@ export function MemberForm({
   permissions,
   canEdit,
 }: Props) {
+  const softReload = useSoftReload();
   const router = useRouter();
   const passwordId = useId();
   const [showPasswordForm, setShowPasswordForm] = useState(false);
@@ -277,7 +279,7 @@ export function MemberForm({
               <button
                 type="button"
                 className="access-reload"
-                onClick={() => location.reload()}
+                onClick={() => softReload()}
               >
                 بازخوانی اطلاعات
               </button>

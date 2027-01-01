@@ -204,7 +204,7 @@ export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];c
                 href={brand.root+"/program/"+i}
                 className="artcard card-link"
               >
-                <img src={works[p.art].image} alt={works[p.art].title} width="640" height="560" loading="lazy" />
+                <Image src={works[p.art].image} alt={works[p.art].title} width={640} height={560} sizes="(max-width: 750px) calc(50vw - 26px), 33vw" loading="lazy" unoptimized={!/\/assets\/.*\.(webp|png|jpe?g)$/.test(works[p.art].image)} />
                 <div className="art-info">
                   <h3>{p.title}</h3>
                   <p>{p.description}</p>
@@ -228,7 +228,7 @@ export function SchoolContent({path,content,brand=brands.arezo}:{path:string[];c
                 {content.texts.copy73.value}
               </a>
             </div>
-            {aboutImage&&<img className="cover" src={aboutImage.image} alt={aboutImage.title} />}
+            {aboutImage&&<Image className="cover" src={aboutImage.image} alt={aboutImage.title} width={720} height={576} sizes="(max-width: 750px) calc(100vw - 40px), 50vw" unoptimized={!/\/assets\/.*\.(webp|png|jpe?g)$/.test(aboutImage.image)} />}
           </div>
           <div className="section">
             <Cards brand={brand}

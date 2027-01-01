@@ -72,3 +72,40 @@
 @media print {
   .public-branded .brand-menu-bar, .public-branded .brand-quick-links { display: none !important; }
 }
+
+/* Mobile public frame rules that used to arrive via the workspace
+   mobile-v2.css import in the public layout (~74KB of panel CSS on every
+   public page). Only the rules public pages actually use live here. */
+@media screen and (max-width: 750px) {
+  html, body { overflow-x: clip; }
+  body { background: #f7f2e9; }
+  body > header { min-height: 56px; padding-inline: 18px; background: #fff; }
+  body > main { padding: 18px; }
+  .brand-masthead-inner { min-height: 64px; }
+  :is(.brand-login, .brand-quick-links a, .school-header a) {
+    min-height: 48px; display: inline-flex; align-items: center; justify-content: center;
+    line-height: 1; padding-top: 2px;
+  }
+}
+@media screen and (max-width: 750px) {
+  body > dialog[open] {
+    width: 100vw; max-width: 100vw; margin: auto 0 0;
+    max-height: 92dvh; overflow-y: auto;
+    border: 0; border-radius: 28px 28px 0 0;
+    background: #fdfbf7; color: #2a173f;
+    padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: 0 -14px 40px rgb(42 23 63 / .17);
+  }
+  body > dialog[open]::before {
+    content: ""; position: absolute; top: 10px; left: 50%;
+    width: 44px; height: 5px; margin-left: -22px;
+    border-radius: 999px; background: #e3d5ef;
+  }
+  body > dialog::backdrop { background: rgb(42 23 63 / .4); }
+  body > dialog footer { display: flex; flex-wrap: wrap; gap: 8px; }
+  body > dialog footer :is(button, .button) { flex: 1 1 auto; min-height: 52px; border-radius: 15px; }
+  body > [class*="popover"], body > [role="dialog"] {
+    max-width: calc(100vw - 24px); border-radius: 20px;
+    border: 1px solid #ece1f5; box-shadow: 0 14px 34px rgb(42 23 63 / .14);
+  }
+}

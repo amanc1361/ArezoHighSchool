@@ -106,7 +106,7 @@ export function Gallery() {
         <div className="artgrid">
           {results.map(({ w, i }) => (
             <a className="artcard card-link" key={i} href={publicHref("/art/" + i)}>
-              <img src={w.image} alt={w.title} width="640" height="560" loading="lazy" />
+              <Image src={w.image} alt={w.title} width={640} height={560} sizes="(max-width: 750px) calc(50vw - 26px), 33vw" loading="lazy" unoptimized={!/\/assets\/.*\.(webp|png|jpe?g)$/.test(w.image)} />
               <div className="art-info">
                 <span className="label">{w.category}</span>
                 <h3>{w.title}</h3>
@@ -131,7 +131,7 @@ export function ArtDetail({ index }: { index: number }) {
   return (
     <div className="split">
       <div className="dark-panel">
-        <img src={w.image} alt={w.title} />
+        <Image src={w.image} alt={w.title} width={960} height={840} sizes="(max-width: 750px) calc(100vw - 40px), 50vw" fetchPriority="high" unoptimized={!/\/assets\/.*\.(webp|png|jpe?g)$/.test(w.image)} />
       </div>
       <div className="details">
         <h2>{w.medium}</h2>

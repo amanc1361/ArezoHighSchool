@@ -4,6 +4,7 @@ import { DeleteButton } from "../../features/deletion/DeleteButton";
 import { DialogPortal } from "../overlays/DialogPortal";
 import { useRef, useState, type ReactNode, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useSoftReload } from "../../features/workspace/SoftReload";
 export function RecordDialog<T extends { id: string; revision: number }>({
   center,
   resource,
@@ -33,6 +34,7 @@ export function RecordDialog<T extends { id: string; revision: number }>({
   appearance?: "primary" | "secondary";
   size?: "default" | "wide";
 }) {
+  const softReload = useSoftReload();
   const dialog = useRef<HTMLDialogElement>(null),
     request = useRef<string | null>(null),
     router = useRouter();
@@ -182,7 +184,7 @@ export function RecordDialog<T extends { id: string; revision: number }>({
                   انصراف
                 </button>
                 {stale ? (
-                  <button type="button" onClick={() => location.reload()}>
+                  <button type="button" onClick={() => softReload()}>
                     بازخوانی اطلاعات
                   </button>
                 ) : (

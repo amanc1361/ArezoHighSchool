@@ -32,16 +32,15 @@ export default async function SessionDetail({
         <Link href={root}>فهرست جلسات</Link>
       </div>
     );
-  const years = await sessionData<Page<Choice>>(
-      center,
-      "/options?" +
-        new URLSearchParams({ kind: "years", yearId: value.draft.yearId }),
-    ),
-    year = years?.items[0],
-    events = await sessionData<Page<Event>>(
-      center,
-      "/" + id + "/history?page=" + (q.page || "1"),
-    );
+  const [years, events] = await Promise.all([
+      sessionData<Page<Choice>>(
+        center,
+        "/options?" +
+          new URLSearchParams({ kind: "years", yearId: value.draft.yearId }),
+      ),
+      sessionData<Page<Event>>(center, "/" + id + "/history?page=" + (q.page || "1")),
+    ]),
+    year = years?.items[0];
   if (!year) return <p>سال این پیش‌نویس در دسترس نیست.</p>;
   return (
     <section className="planning-page">

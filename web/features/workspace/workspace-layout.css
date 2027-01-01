@@ -1,0 +1,15 @@
+/* Workspace layout styles in ONE entry with an explicit cascade order.
+   These layers override each other (portal-design -> today-design ->
+   mobile-app -> mobile-v2); when they were separate JS imports, CSS
+   chunking re-ordered the chunks and e.g. the mobile bottom-nav active
+   state lost to an earlier layer. @import inlines them in this order. */
+@import "../../components/overlays/dialogs.css";
+@import "../deletion/deletion.css";
+@import "../../app/(portal)/workspace/[center]/workspace.css";
+@import "./sidebar.css";
+@import "./workspace-ui.css";
+@import "./portal-design.css";
+@import "./today-design.css";
+@import "./mobile-app.css";
+@import "./mobile-v2.css";
+@import "./perf.css";

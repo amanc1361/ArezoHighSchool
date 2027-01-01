@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { NavIcon } from "./NavIcon";
 export function navigationPath(path: string) {
@@ -31,6 +32,14 @@ export function entryIcon(href: string) {
   const parts = href.split("/").filter(Boolean);
   return mobileIcons[parts.slice(-2).join("/")] ?? mobileIcons[parts.at(-1)!] ?? "home";
 }
+const NO_PREFETCH = ["/backup", "/deletions", "/site", "/site/messages", "/analysis", "/regrading"];
+export function noPrefetch(href: string) {
+  return NO_PREFETCH.some((suffix) => href.endsWith(suffix));
+}
+function PendingMark() {
+  const { pending } = useLinkStatus();
+  return <span className="perf-nav-pending" data-pending={pending || undefined} aria-hidden="true" />;
+}
 export function Navigation({
   items,
   grouped = true,
@@ -45,16 +54,24 @@ export function Navigation({
       .filter((item) => path === item.href || (item.group !== undefined && path.startsWith(item.href + "/")))
       .sort((a, b) => b.href.length - a.href.length)[0],
     activeGroup = current?.group,
-    [expanded, Expand] = useState<string | undefined>(activeGroup);
+    [expanded, Expand] = useState<string | undefined>(activeGroup),
+    // Instant active state: highlight the clicked item before the route lands.
+    [pendingHref, setPendingHref] = useState<string | undefined>(undefined);
   useEffect(() => Expand(activeGroup), [path, activeGroup]);
-  // Use document navigation for section links so they work independently of the client router.
+  useEffect(() => setPendingHref(undefined), [path]);
+  const activeHref = pendingHref ?? current?.href;
+  // Soft navigation: the shell (sidebar, top bar, bottom nav) stays mounted
+  // and only the page segment swaps. Heavy / rarely used sections opt out of
+  // prefetch so the menu does not flood a small server or a weak connection;
+  // logout and center switch keep document navigation in the layout.
   const render = (item: Entry) => (
-    <a
-      onClick={onNavigate}
+    <Link
+      onClick={() => { setPendingHref(item.href); onNavigate?.(); }}
+      prefetch={noPrefetch(item.href) ? false : undefined}
       className={
-        current?.href === item.href ? "workspace-link active" : "workspace-link"
+        activeHref === item.href ? "workspace-link active" : "workspace-link"
       }
-      aria-current={current?.href === item.href ? "page" : undefined}
+      aria-current={activeHref === item.href ? "page" : undefined}
       key={item.href}
       href={item.href}
     >
@@ -66,7 +83,8 @@ export function Navigation({
         <span className="workspace-nav-dot" aria-hidden />
       )}
       <span className="workspace-nav-title">{item.title}</span>
-    </a>
+      <PendingMark />
+    </Link>
   );
   if (!grouped) return <>{items.map(render)}</>;
   const groups = Array.from(

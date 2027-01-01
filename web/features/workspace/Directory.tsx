@@ -157,8 +157,10 @@ export function Directory({ entries, management }: { entries: Entry[]; managemen
               {group}
             </h3>
             <div className="sections-grid">
+              {/* No prefetch: the directory lists every section, and prefetching
+                  them all would flood a small server on dashboard load. */}
               {items.map((item) => (
-                <Link className="section-card" key={item.href} href={item.href}>
+                <Link className="section-card" key={item.href} href={item.href} prefetch={false}>
                   <i className="section-tile" aria-hidden>
                     <NavIcon name={entryIcon(item.href)} />
                   </i>

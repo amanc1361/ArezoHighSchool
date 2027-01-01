@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Navigation, entryIcon, type Entry } from "./Navigation";
 import { NavIcon } from "./NavIcon";
@@ -26,11 +27,14 @@ export function MobileNavigation({ items, role, center }: { items: Entry[]; role
     ? others.filter((item) => normalizeSearch(item.title + " " + (item.group ?? "")).includes(term))
     : others;
   const groups = Array.from(new Set(visible.map((i) => i.group).filter(Boolean))) as string[];
+  // Soft navigation like the sidebar. Tiles do not prefetch: opening the
+  // sheet would otherwise fire a request per section on a weak connection;
+  // the page skeleton covers the wait after the tap instead.
   const tile = (item: Entry) => (
-    <a key={item.href} href={item.href} className="workspace-mobile-tile" onClick={() => setOpen(false)}>
+    <Link key={item.href} href={item.href} prefetch={false} className="workspace-mobile-tile" onClick={() => setOpen(false)}>
       <span className="workspace-mobile-tile-icon"><NavIcon name={entryIcon(item.href)} /></span>
       <span className="workspace-mobile-tile-title">{item.title}</span><span className="workspace-mobile-tile-chevron" aria-hidden="true">‹</span>
-    </a>
+    </Link>
   );
   return (
     <>

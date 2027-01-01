@@ -1,3 +1,4 @@
+import "../printing/printing.css";
 import { PrintBrandLogo, PrintCenterTitle } from "../printing/PrintBrand";
 import type { components } from "../identity/schema";
 type Report = components["schemas"]["MarkingReport"];

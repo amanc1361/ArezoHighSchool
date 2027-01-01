@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { SiteContent } from "./content";
 import { academySubjects, brandAssets, brands, type Brand } from "./brands";
@@ -11,7 +12,7 @@ export function BrandHome({brand,content}:{brand:typeof brands.mahour;content:Si
   return <div className={"brand-home brand-home-"+brand.key}>
     <section className="brand-banner brand-academy-hero" aria-labelledby="academy-home-title">
       <div><p>{brand.title}</p><h1 id="academy-home-title">{content.texts.copy3.value}</h1><p>{content.texts.copy4.value}</p><Link href={brand.root+"/programs"}>{content.texts.copy54.value}</Link></div>
-      <img src={content.hero.image||content.works[0]?.image||brandAssets+"mahour-symbol.svg"} alt={content.hero.alt||content.works[0]?.title||brand.title} width="320" height="280" fetchPriority="high"/>
+      <Image src={content.hero.image||content.works[0]?.image||brandAssets+"mahour-symbol.svg"} alt={content.hero.alt||content.works[0]?.title||brand.title} width={640} height={560} sizes="(max-width: 750px) calc(100vw - 40px), 320px" fetchPriority="high" unoptimized={!/\/assets\/.*\.(webp|png|jpe?g)$/.test((content.hero.image||content.works[0]?.image||""))} />
     </section>
     <nav className="brand-academy-subjects" aria-label="دوره‌های آموزشگاه">
       {academySubjects.every((subject)=>content.programs.some((p)=>p.title===subject))?<><img src={brandAssets+"mahour-courses.svg"} alt="کنکور، تیزهوشان، تقویتی؛ تجربی، ریاضی، انسانی، هنر، زبان، فنی حرفه‌ای" width="445" height="74"/>

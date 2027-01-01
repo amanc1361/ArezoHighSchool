@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { components } from "../identity/schema";
@@ -20,6 +21,7 @@ export function ReferenceEditor({
   center: string;
   initial?: S["QuestionReferenceRecord"];
 }) {
+  const softReload = useSoftReload();
   const router = useRouter(),
     [value, V] = useState<S["QuestionReferenceData"]>(
       initial
@@ -221,7 +223,7 @@ export function ReferenceEditor({
             </button>
           )}
           {stale && (
-            <button type="button" onClick={() => location.reload()}>
+            <button type="button" onClick={() => softReload()}>
               بازخوانی نسخهٔ مرجع
             </button>
           )}

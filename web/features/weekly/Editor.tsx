@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import { useId, useState } from "react";
 import editorStyles from "./editor-layout.module.css";
 import { AsyncRecordPicker } from "../../components/forms/AsyncRecordPicker";
@@ -25,6 +26,7 @@ export function WeeklyEditor({
   canEdit: boolean;
   canPublish?: boolean;
 }) {
+  const softReload = useSoftReload();
   const {
     api,
     root,
@@ -600,7 +602,7 @@ export function WeeklyEditor({
             className="secondary"
             onClick={() => {
               dirtyRef.current = false;
-              window.location.reload();
+              softReload();
             }}
           >
             بازخوانی نسخهٔ جدید

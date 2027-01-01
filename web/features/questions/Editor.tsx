@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useCommand } from "../classroom/useCommand";
@@ -46,6 +47,7 @@ export function QuestionEditor({
   center: string;
   initial?: Version;
 }) {
+  const softReload = useSoftReload();
   const router = useRouter(),
     [content, setContent] = useState<Content>(initial?.content ?? empty),
     [format, setFormat] = useState<Draft>(() =>
@@ -503,7 +505,7 @@ export function QuestionEditor({
               </button>
             )}
             {stale && (
-              <button type="button" onClick={() => location.reload()}>
+              <button type="button" onClick={() => softReload()}>
                 بازخوانی نسخهٔ جدید
               </button>
             )}

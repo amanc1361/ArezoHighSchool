@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AsyncRecordPicker } from "../../components/forms/AsyncRecordPicker";
@@ -28,6 +29,7 @@ export function BellEditor({
   canEdit: boolean;
   periodTitle?: string;
 }) {
+  const softReload = useSoftReload();
   const router = useRouter(),
     root = "/workspace/" + encodeURIComponent(center) + "/calendar/bells",
     api = "/api/centers/" + encodeURIComponent(center) + "/bell-patterns";
@@ -561,7 +563,7 @@ export function BellEditor({
           <button
             type="button"
             className="secondary"
-            onClick={() => window.location.reload()}
+            onClick={() => softReload()}
           >
             بازخوانی نسخهٔ جدید
           </button>

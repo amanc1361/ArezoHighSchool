@@ -1,17 +1,14 @@
 @import "tailwindcss";
 @import "../../../design/tokens.css";
 @import "../../theme.css";
-@import "../../features/workspace/today-design.css";
-@import "../../features/workspace/mobile-v2.css";
-@font-face {
-  font-family: Vazir;
-  src: url("/assets/vazir.woff2") format("woff2");
-  font-display: swap;
-}
+/* today-design + mobile-v2 are imported once by the workspace layout;
+   importing them here too shipped a second copy of both files (~110KB)
+   on every panel page and on the login page. */
+/* Vazir comes from next/font/local (lib/font.ts) as --font-vazir. */
 /* Portal base: compact professional scale (see theme.css). Screen rules for
    workspace pages are layered in portal-design/today-design; print untouched. */
 body {
-  font: var(--font-body)/1.75 Vazir, Tahoma, sans-serif;
+  font: var(--font-body)/1.75 var(--font-vazir), Tahoma, sans-serif;
   background: var(--canvas);
   color: var(--text);
 }
@@ -144,4 +141,88 @@ body > main > .hero.center-selection {
   .center-selection .card.center .button { justify-self: stretch; width: 100%; }
   .member-form { grid-template-columns: 1fr; }
   input, select, textarea { font-size: 16px; }
+}
+
+/* Login + center selection used to get these rules from today-design.css and
+   mobile-v2.css, which the portal imported wholesale (~110KB on the login
+   page, duplicated again inside the panel). Only the login rules live here
+   now; the panel still loads the full design files from its own layout. */
+@media screen {
+  body .auth-tabs {
+    display: flex !important; flex-wrap: nowrap !important; align-items: stretch !important;
+    gap: 6px !important; padding: 6px !important;
+    background: var(--selected) !important; border: 0 !important;
+    border-radius: 16px !important; box-shadow: none !important;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch; max-inline-size: 100%;
+  }
+  body .auth-tabs::-webkit-scrollbar { display: none; }
+  body .auth-tabs > :is(a, button, span) {
+    flex: 1 0 auto; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    gap: 8px; height: 48px !important; min-height: 48px !important; max-height: 48px;
+    padding: 0 18px !important; margin: 0 !important;
+    background: transparent !important; border: 0 !important; border-radius: 11px !important;
+    color: var(--secondary) !important; font-size: 14px !important; font-weight: 700 !important;
+    line-height: 1.4 !important; text-align: center; text-decoration: none !important;
+    white-space: nowrap; box-shadow: none !important; cursor: pointer;
+    transition: background-color .16s, color .16s, box-shadow .16s;
+  }
+  body .auth-tabs > :is(a, button):hover:not(:disabled) {
+    background: rgb(255 255 255 / .55) !important; color: var(--text) !important;
+  }
+  body .auth-tabs > :is([aria-current], [aria-pressed="true"], [aria-selected="true"], .is-current, .active, .selected) {
+    background: var(--action) !important; color: var(--on-dark) !important;
+    box-shadow: 0 6px 16px rgb(113 34 114 / .28) !important;
+  }
+  body .auth-tabs > :is(a, button):focus-visible {
+    outline: 3px solid var(--focus); outline-offset: -3px;
+  }
+}
+@media screen and (max-width: 750px) {
+  html, body { overflow-x: clip; }
+  body { background: #f7f2e9; }
+  body > header { min-height: 56px; padding-inline: 18px; background: #fff; }
+  body > main { padding: 18px; }
+  .auth-page { background: #f7f2e9; padding-bottom: 18px; }
+  .auth-page .auth-layout {
+    width: min(420px, calc(100% - 36px)); margin-top: 18px;
+    border-radius: 24px; border-color: #f0e7f7;
+    box-shadow: 0 14px 34px rgb(42 23 63 / .14);
+  }
+  .auth-page .auth-content { padding: 14px 18px 20px; }
+  .auth-page .auth-content h1 { font-size: 21px; font-weight: 800; line-height: 1.35; }
+  .auth-page .auth-hint {
+    font-size: 13px; line-height: 1.7; color: #8a7a9e;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .auth-page .auth-tabs {
+    background: #ede3f6; border: 0; border-radius: 16px; padding: 4px; gap: 4px;
+  }
+  .auth-page .auth-tabs a {
+    height: 46px; min-height: 46px; border-radius: 12px;
+    border: 0; background: transparent; color: #6b5484; font-size: 13.5px; line-height: 1;
+  }
+  .auth-page .auth-tabs a[aria-current] {
+    background: linear-gradient(140deg, #7c2a7e, #5e1c63); color: #fff; font-weight: 700;
+    box-shadow: 0 5px 12px rgb(113 34 114 / .25);
+  }
+  .auth-page .auth-content input {
+    height: 50px; min-height: 50px;
+    padding: 2px 15px 0; border-radius: 16px; border-color: #ece1f5;
+    font-size: 16px; line-height: 1.2;
+  }
+  .auth-page .auth-content .auth-password-field input { padding-left: 52px !important; }
+  .auth-page button.auth-password-toggle[type="button"] {
+    top: 5px; left: 5px; width: 40px; height: 40px; min-height: 40px; border-radius: 12px;
+  }
+  .auth-page .auth-content button:not(.auth-password-toggle) {
+    height: 54px; min-height: 54px; border-radius: 17px;
+    font-size: 15px; font-weight: 800;
+  }
+  .auth-page .auth-content button[type="submit"] {
+    background: linear-gradient(140deg, #7c2a7e, #5e1c63); color: #fff; border: 0;
+    box-shadow: 0 10px 24px rgb(113 34 114 / .25);
+  }
+  .center-selection .card.center { border-radius: 20px; border-color: #f0e7f7; box-shadow: 0 3px 14px rgb(42 23 63 / .05); }
+  .center-selection .card.center .button { min-height: 54px; border-radius: 16px; width: 100%; }
 }

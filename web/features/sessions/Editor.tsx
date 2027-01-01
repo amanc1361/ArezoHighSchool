@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AsyncRecordPicker } from "../../components/forms/AsyncRecordPicker";
@@ -25,6 +26,7 @@ export function SessionEditor({
   initial?: Detail;
   canManage: boolean;
 }) {
+  const softReload = useSoftReload();
   const router = useRouter(),
     api = "/api/centers/" + encodeURIComponent(center) + "/session-drafts",
     [value, V] = useState<Input>(
@@ -458,7 +460,7 @@ export function SessionEditor({
           </p>
           {canManage &&
             (stale ? (
-              <button type="button" onClick={() => location.reload()}>
+              <button type="button" onClick={() => softReload()}>
                 بازخوانی اطلاعات
               </button>
             ) : (

@@ -1,4 +1,5 @@
 "use client";
+import "../printing/printing.css";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   PrintBrandLogo,

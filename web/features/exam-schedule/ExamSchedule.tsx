@@ -1,4 +1,5 @@
 "use client";
+import "../printing/printing.css";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { PersianDateField } from "../../components/forms/PersianDateField";
 import { persian, todayGregorian } from "../../lib/persian-date";

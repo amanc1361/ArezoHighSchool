@@ -1,4 +1,6 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
+import "../printing/printing.css";
 import { PrintBrandLogo, PrintCenterTitle } from "../printing/PrintBrand";
 import { PrintButton } from "../printing/PrintButton";
 import { useEffect, useRef, useState } from "react";
@@ -444,6 +446,7 @@ function Ledger({
   url: string;
   grants: string[];
 }) {
+  const softReload = useSoftReload();
   const [data, setData] = useState<Schema["TuitionWorkspace"]>(),
     [error, fail] = useState(""),
     [busy, setBusy] = useState(false),
@@ -499,7 +502,7 @@ function Ledger({
   }
   const alert = error && (
     <div role="alert">
-      {error} <button onClick={() => location.reload()}>بازخوانی</button>
+      {error} <button onClick={() => softReload()}>بازخوانی</button>
     </div>
   );
   const back = <button onClick={() => openAccount()}>بازگشت به فهرست</button>;

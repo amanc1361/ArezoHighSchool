@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 
 import { useRef, useState, type FormEvent } from "react";
 import { useUnsavedChanges } from "../classroom/useUnsavedChanges";
@@ -12,6 +13,7 @@ export function AvailabilityForm({ center, initial, initialYear }: {
   initial: AvailabilityYear[];
   initialYear?: string;
 }) {
+  const softReload = useSoftReload();
   const [years, setYears] = useState(initial);
   const [yearId, setYearId] = useState(() => initial.find((item) => item.yearId === initialYear)?.yearId ?? initial[0].yearId);
   const year = years.find((item) => item.yearId === yearId) ?? years[0];
@@ -116,7 +118,7 @@ export function AvailabilityForm({ center, initial, initialYear }: {
         </div>
         <div className={styles.actions}>
           {stale ? (
-            <button type="button" onClick={() => window.location.reload()}>بازخوانی نسخهٔ تازه</button>
+            <button type="button" onClick={() => softReload()}>بازخوانی نسخهٔ تازه</button>
           ) : (
             <>
               {dirty && <button type="button" className="instructor-secondary" disabled={busy} onClick={() => change(year.ranges)}>لغو تغییرات</button>}

@@ -1,4 +1,5 @@
 "use client";
+import { useSoftReload } from "../workspace/SoftReload";
 import { DeleteButton } from "../deletion/DeleteButton";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -48,6 +49,7 @@ export function GroupEditor({
   directory: M["Directory"];
   center: string;
 }) {
+  const softReload = useSoftReload();
   const router = useRouter();
   const [persisted, setPersisted] = useState(initial.groups.map((g) => g.id));
   const [policy, set] = useState(initial),
@@ -154,7 +156,7 @@ export function GroupEditor({
                     center={center}
                     resource="groups"
                     recordKey={g.id}
-                    onSuccess={() => location.reload()}
+                    onSuccess={() => softReload()}
                   />
                 ) : (
                   <small>
@@ -235,7 +237,7 @@ export function GroupEditor({
       </fieldset>
       {message && <p role="status">{message}</p>}
       {stale && (
-        <button type="button" onClick={() => location.reload()}>
+        <button type="button" onClick={() => softReload()}>
           بازخوانی تنظیمات
         </button>
       )}
