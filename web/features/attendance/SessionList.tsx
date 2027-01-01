@@ -27,6 +27,7 @@ export function SessionList({ center }: { center: string }) {
   const [today, setToday] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [range, setRange] = useState("امروز");
+  const [statusFilter, setStatusFilter] = useState<"all" | "unmarked" | "done">("all");
   const root = api(center);
   async function load(a: string, b: string, query: string, p = 1) {
     const n = ++generation.current;
@@ -94,14 +95,19 @@ export function SessionList({ center }: { center: string }) {
     X("");
   }
   return (
-    <div className={`attendance-page ${styles.directory}`}>
+    <div className={`attendance-page m2-attendance-list ${styles.directory}`}>
       <div className="attendance-actions" role="group" aria-label="بازهٔ سریع جلسات">
         {[["امروز", 0, 0], ["فردا", 1, 1], ["هفت روز آینده", 0, 6]].map(([label, from, to]) => <button type="button" key={label} aria-pressed={range === label} disabled={!today || busy} onClick={() => { setRange(String(label));
           const a = addDays(today, Number(from)), b = addDays(today, Number(to));
           S(a); E(b); Q(""); void load(a, b, "");
         }}>{label}</button>)}
       </div>
-      <details className="attendance-filter-details"><summary>بازهٔ دیگر و جست‌وجو</summary>
+      <div className="m2-attendance-searchrow">
+        <input type="search" value={q} maxLength={100} aria-label="جستجوی درس یا کلاس" placeholder="جستجوی درس یا کلاس"
+          onChange={(e) => { Q(e.target.value); }}
+          onKeyDown={(e) => { if (e.key === "Enter") void load(start, end, q); }} />
+      </div>
+      <details className="attendance-filter-details m2-filter-details"><summary><span className="m2-filter-label">فیلتر جلسات</span><span className="m2-desktop-label">بازهٔ دیگر و جست‌وجو</span></summary>
       <form
         className="attendance-filters"
         onSubmit={submit}
@@ -136,14 +142,21 @@ export function SessionList({ center }: { center: string }) {
             placeholder="نام درس یا کلاس"
           />
         </label>
+        <div className="attendance-status-chips" role="group" aria-label="وضعیت ثبت حضور">
+          <button type="button" aria-pressed={statusFilter === "all"} onClick={() => setStatusFilter("all")}>همهٔ جلسات</button>
+          <button type="button" aria-pressed={statusFilter === "unmarked"} onClick={() => setStatusFilter("unmarked")}>ثبت‌نشده</button>
+          <button type="button" aria-pressed={statusFilter === "done"} onClick={() => setStatusFilter("done")}>ثبت‌شده</button>
+        </div>
         <button
           className="attendance-primary"
           disabled={busy || !contextReady || !start || !end || end < start}
         >
           نمایش جلسات
         </button>
+        <button type="button" className="m2-sheet-close" aria-label="بستن فیلتر" onClick={(e) => { const d = e.currentTarget.closest("details"); if (d) d.open = false; }}>×</button>
+        <button type="button" className="m2-filter-clear" onClick={() => { setStatusFilter("all"); Q(""); if (today) { S(today); E(today); setRange("امروز"); void load(today, today, ""); } }}>پاک کردن</button>
       </form>
-      <p className={styles.hint}>
+      <p className={`${styles.hint} m2-hint`}>
         فقط جلسات قطعی در این دفتر نمایش داده می‌شوند. ثبت پس از شروع و
         نهایی‌سازی پس از پایان جلسه ممکن است.
       </p>
@@ -168,21 +181,21 @@ export function SessionList({ center }: { center: string }) {
         </div>
       )}
       {!data && !busy && !error && contextReady && (
-        <p className={styles.hint}>
+        <p className={`${styles.hint} m2-hint`}>
           برای مشاهدهٔ نتیجهٔ فیلترها، «نمایش جلسات» را بزنید.
         </p>
       )}
       {data && (
         <>
-          <div className={styles.resultHeading}>
+          <div className={`${styles.resultHeading} m2-result-heading`}>
             <h2>{range === "امروز" ? "جلسه‌های امروز" : "جلسه‌ها"}</h2>
             <span>
               {data.total.toLocaleString("fa")} جلسه در محدودهٔ دسترسی شما
             </span>
           </div>
-          <ul className={styles.sessions} aria-label="جلسات حضور و غیاب">
-            {data.items.map((s) => (
-              <li key={s.id} className={styles.row}>
+          <ul className={`${styles.sessions} m2-session-rows`} aria-label="جلسات حضور و غیاب">
+            {data.items.filter((s) => statusFilter === "all" || (statusFilter === "done" ? s.marked >= s.students : s.marked < s.students)).map((s) => (
+              <li key={s.id} className={`${styles.row} m2-session-row`}>
                 <div className="attendance-session-title">
                   <h2>{s.title}</h2>
                   <p>
@@ -206,15 +219,16 @@ export function SessionList({ center }: { center: string }) {
               </li>
             ))}
           </ul>
-          {!data.items.length && (
+          {!data.items.filter((s) => statusFilter === "all" || (statusFilter === "done" ? s.marked >= s.students : s.marked < s.students)).length && (
             <div className="attendance-empty">
               <h2>جلسه‌ای در این بازه پیدا نشد</h2>
-              <p>
-                بازه یا جست‌وجو را تغییر دهید. پیش‌نویس برنامه تا زمان انتشار
-                وارد دفتر نمی‌شود.
-              </p>
+              <button type="button" onClick={() => { setStatusFilter("all"); Q(""); if (today) { S(today); E(today); setRange("امروز"); void load(today, today, ""); } }}>نمایش جلسه‌های امروز</button>
             </div>
           )}
+          {range === "امروز" && data.items.length > 0 && <div className="m2-attendance-summary">
+            <div><strong>خلاصهٔ امروز</strong><small>{data.total.toLocaleString("fa")} جلسه · {data.items.filter((s) => s.marked < s.students).length.toLocaleString("fa")} حضور ثبت‌نشده</small></div>
+            <span>{data.items.filter((s) => s.marked < s.students).length.toLocaleString("fa")} مورد</span>
+          </div>}
           <Pagination
             page={data.page}
             total={data.total}

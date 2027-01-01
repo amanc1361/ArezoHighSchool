@@ -59,7 +59,7 @@ export function Navigation({
       href={item.href}
     >
       {!grouped ? (
-        <NavIcon name={entryIcon(item.href)} />
+        <NavIcon name={item.title === "امروز" ? "home" : entryIcon(item.href)} />
       ) : !item.group ? (
         <><NavIcon name="home" /><span className="school-home-icon"><NavIcon name="dashboard" /></span></>
       ) : (

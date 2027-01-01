@@ -7,7 +7,12 @@
   .workspace-shell .workspace-body .question-bank .question-bank-list { display: none; }
   .workspace-shell .workspace-body .question-bank .question-bank-empty { display: none; }
   .workspace-shell .workspace-body .question-bank .question-bank-filter select { display: none; }
-  .workspace-shell .workspace-body .question-bank .question-bank-heading .button { display: none; }
+  /* One clear primary action on mobile: the «سؤال تازه» FAB below. The
+     heading create link duplicates it, and the search submit duplicates
+     Enter/chips — both demoted off the mobile page (!important beats the
+     long :not() chain in workspace-ui.css that kept them visible). */
+  .workspace-shell .workspace-body .question-bank .question-bank-heading .button { display: none !important; }
+  .workspace-shell .workspace-body .question-bank .question-bank-filter button[type="submit"] { display: none !important; }
 
   /* Sticky search under the app topbar */
   .workspace-shell .workspace-body .question-bank .question-bank-filter {
@@ -19,13 +24,9 @@
   }
   .workspace-shell .workspace-body .question-bank .question-bank-search { flex: 1; min-width: 0; }
   .workspace-shell .workspace-body .question-bank .question-bank-search input {
-    width: 100%; min-height: 54px; border-radius: 16px; box-sizing: border-box;
+    width: 100%; min-height: 50px; border-radius: 16px; box-sizing: border-box;
     border: 1px solid var(--border); background: var(--surface);
     padding: 0 16px; font-size: 15px;
-  }
-  .workspace-shell .workspace-body .question-bank .question-bank-filter button[type="submit"] {
-    flex: none; min-height: 54px; height: auto; padding: 0 20px; border-radius: 16px;
-    background: var(--action); color: #fff; border: 0; font-weight: 700;
   }
 
   .qbank-mobile { display: grid; gap: 12px; padding-bottom: 84px; }
@@ -86,9 +87,9 @@
   .qbank-fab {
     position: fixed; z-index: 39;
     inset-inline-end: 16px;
-    bottom: calc(96px + env(safe-area-inset-bottom));
+    bottom: calc(106px + env(safe-area-inset-bottom));
     min-height: 56px; padding: 0 22px; border-radius: 999px;
-    background: var(--action); color: #fff; text-decoration: none;
+    background: var(--action); color: #fff; text-decoration: none !important;
     display: inline-flex; align-items: center; gap: 6px;
     font-size: 15.5px; font-weight: 800;
     box-shadow: 0 14px 30px color-mix(in srgb, var(--action) 42%, transparent);

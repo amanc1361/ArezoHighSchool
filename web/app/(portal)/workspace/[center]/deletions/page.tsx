@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { currentWorkspace } from "../../../../../features/identity/server";
 import { PageHeader } from "../../../../../features/workspace/PageHeader";
 import { DeleteButton } from "../../../../../features/deletion/DeleteButton";
+import { MobileHelp } from "../../../../../features/workspace/MobileHelp";
 type Data = components["schemas"]["DeletionPage"];
 export default async function Records({
   params,
@@ -69,10 +70,12 @@ export default async function Records({
         description="مدیریت رکوردهای مرکز، بررسی وابستگی‌ها و بازیابی موارد حذف‌شده"
       />
       <div className="records-intro">
-        حذف، رکورد را از فهرست‌ها و انتخاب‌های جدید خارج می‌کند. سوابق نگهداری
-        می‌شوند و موارد حذف‌شده از همین بخش قابل بازیابی‌اند. موارد دارای
-        وابستگی ابتدا باید از محل استفاده جدا شوند. شناسه‌ها و کدهای رکورد
-        حذف‌شده برای بازیابی محفوظ می‌مانند.
+        <MobileHelp short="حذف، رکورد را از فهرست‌ها خارج می‌کند؛ سوابق می‌مانند و از همین بخش قابل بازیابی‌اند. موارد دارای وابستگی را اول از محل استفاده جدا کنید.">
+          حذف، رکورد را از فهرست‌ها و انتخاب‌های جدید خارج می‌کند. سوابق نگهداری
+          می‌شوند و موارد حذف‌شده از همین بخش قابل بازیابی‌اند. موارد دارای
+          وابستگی ابتدا باید از محل استفاده جدا شوند. شناسه‌ها و کدهای رکورد
+          حذف‌شده برای بازیابی محفوظ می‌مانند.
+        </MobileHelp>
       </div>
       <nav className="records-tabs" aria-label="وضعیت رکوردها">
         <Link href={href("live")} aria-current={!deleted ? "page" : undefined}>

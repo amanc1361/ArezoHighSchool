@@ -2,6 +2,7 @@
 @import "../../../design/tokens.css";
 @import "../../theme.css";
 @import "../../features/workspace/today-design.css";
+@import "../../features/workspace/mobile-v2.css";
 @font-face {
   font-family: Vazir;
   src: url("/assets/vazir.woff2") format("woff2");

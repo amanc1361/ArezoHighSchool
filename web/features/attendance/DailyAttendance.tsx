@@ -7,6 +7,7 @@ import { PersianDateField } from "../../components/forms/PersianDateField";
 import { Pagination } from "../../components/navigation/Pagination";
 import { RecordList } from "../workspace/RecordList";
 import { RecordRow, RecordStatus } from "../workspace/RecordRow";
+import { MobileHelp } from "../workspace/MobileHelp";
 import { addDays } from "../../lib/persian-date";
 import { read, date, clock, statusTitle } from "./types";
 import styles from "./daily.module.css";
@@ -28,6 +29,7 @@ export function DailyAttendance({center,canOpen}:{center:string;canOpen:boolean}
  const [selection,setSelection]=useState<Query>(()=>fromURL(queryKey).query);
  const [data,setData]=useState<Report|null>(null),[classes,setClasses]=useState<Report["classes"]>([]),[busy,setBusy]=useState(true),[error,fail]=useState("");
  const [refresh,reload]=useState(0);
+ const [sheet,setSheet]=useState(false);
  const applied=useRef(selection),generation=useRef(0);
  const root=`/api/centers/${encodeURIComponent(center)}/attendance/daily`;
  function navigate(query:Query,page=1){
@@ -47,20 +49,39 @@ export function DailyAttendance({center,canOpen}:{center:string;canOpen:boolean}
    .finally(()=>{if(!abort.signal.aborted&&version===generation.current)setBusy(false)});
   return()=>abort.abort();
  },[root,queryKey,refresh]);
+ useEffect(()=>{
+  if(!sheet)return;
+  const prev=document.body.style.overflow;
+  document.body.style.overflow="hidden";
+  return()=>{document.body.style.overflow=prev};
+ },[sheet]);
  return <div className={styles.daily}>
-  <form onSubmit={(e)=>{e.preventDefault();navigate(selection)}}><fieldset className={styles.filters} disabled={busy}>
+  <div className="m2-filterbar">
+   <input type="search" value={selection.q} maxLength={100} aria-label="جست‌وجوی نام یا نام کاربری" placeholder="جست‌وجوی نام یا نام کاربری"
+    onChange={(e)=>setSelection({...selection,q:e.target.value})}
+    onKeyDown={(e)=>{if(e.key==="Enter")navigate(selection)}} />
+   <button type="button" className="m2-filter-open" data-active={Boolean(selection.class||selection.status)} aria-label="فیلتر گزارش روزانه" aria-haspopup="dialog" aria-expanded={sheet} onClick={()=>setSheet(true)}>فیلتر</button>
+  </div>
+  {sheet&&<button type="button" className="m2-sheet-backdrop" aria-label="بستن فیلتر" onClick={()=>setSheet(false)} />}
+  <form className="m2-filter-form" data-open={sheet} data-sheet-title="فیلتر گزارش روزانه" aria-label="فیلتر گزارش روزانه"
+   onKeyDown={(e)=>{if(e.key==="Escape")setSheet(false)}}
+   onSubmit={(e)=>{e.preventDefault();setSheet(false);navigate(selection)}}>
+   <button type="button" className="m2-sheet-close" aria-label="بستن فیلتر" onClick={()=>setSheet(false)}>×</button>
+   <fieldset className={styles.filters} disabled={busy}>
    <PersianDateField label="روز گزارش" value={selection.date} onChange={(v)=>setSelection({...selection,date:v})} />
    <label>کلاس<select value={selection.class} onChange={(e)=>setSelection({...selection,class:e.target.value})}><option value="">همهٔ کلاس‌ها</option>{classes.map((c)=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
-   <label>نام یا نام کاربری<input value={selection.q} maxLength={100} onChange={(e)=>setSelection({...selection,q:e.target.value})} /></label>
-   <label>وضعیت<select value={selection.status} onChange={(e)=>setSelection({...selection,status:e.target.value})}><option value="">همهٔ وضعیت‌ها</option>{Object.entries(labels).filter(([v])=>!["cancelled","not_held"].includes(v)).map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>
-   <button disabled={busy}>نمایش گزارش روزانه</button><button type="button" disabled={busy} onClick={()=>navigate({date:selection.date,class:"",status:"",q:""})}>پاک‌کردن فیلترها</button>
+   <label className="m2-sheet-hide">نام یا نام کاربری<input value={selection.q} maxLength={100} onChange={(e)=>setSelection({...selection,q:e.target.value})} /></label>
+   <label className="m2-sheet-wide">وضعیت<select value={selection.status} onChange={(e)=>setSelection({...selection,status:e.target.value})}><option value="">همهٔ وضعیت‌ها</option>{Object.entries(labels).filter(([v])=>!["cancelled","not_held"].includes(v)).map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>
+   <button disabled={busy}>نمایش گزارش روزانه</button><button type="button" disabled={busy} onClick={()=>{setSheet(false);navigate({date:selection.date,class:"",status:"",q:""})}}>پاک‌کردن فیلترها</button>
   </fieldset></form>
   <div className={styles.quick}><button type="button" disabled={!data||busy} onClick={()=>data&&navigate({...selection,date:addDays(data.date,-1)})}>روز قبل</button><button type="button" disabled={!data||busy} onClick={()=>data&&navigate({...selection,date:data.today})}>امروز</button><button type="button" disabled={!data||busy} onClick={()=>data&&navigate({...selection,date:addDays(data.date,1)})}>روز بعد</button><button type="button" disabled={busy} onClick={()=>navigate(applied.current,data?.rows.page||1)}>بازخوانی وضعیت ثبت‌شده</button></div>
   {busy&&<p role="status">در حال دریافت وضعیت روزانهٔ مدرسه…</p>}
   {error&&<div role="alert"><p>{error}</p><button type="button" disabled={busy} onClick={()=>reload((n)=>n+1)}>دریافت دوباره</button><button type="button" disabled={busy} onClick={()=>navigate({date:"",class:"",status:"",q:""})}>گزارش امروز و پاک‌کردن فیلترها</button></div>}
   {data&&<div aria-busy={busy}>
    <h2>{date(data.date)} · {data.summary.total?.toLocaleString("fa")||"۰"} دانش‌آموز در محدودهٔ روز و کلاس</h2>
-   <p className={styles.note}>آمار بر اساس دانش‌آموز یکتا است. وجود غیبت در یک جلسه به معنی غیبت تمام روز نیست. فقط دفترهای نهایی مبنای حضور/غیبت قطعی‌اند؛ جلسهٔ آینده و دفتر نهایی‌نشده جدا هستند. آمار غیرقطعی ممکن است با وضعیت‌های دیگر هم‌پوشانی داشته باشد. جست‌وجو و وضعیت، فهرست را محدود می‌کنند.</p>
+   <MobileHelp short="فقط دفترهای نهایی مبنای حضور/غیبت قطعی‌اند؛ غیبت در یک جلسه به معنی غیبت تمام روز نیست.">
+    <p className={styles.note}>آمار بر اساس دانش‌آموز یکتا است. وجود غیبت در یک جلسه به معنی غیبت تمام روز نیست. فقط دفترهای نهایی مبنای حضور/غیبت قطعی‌اند؛ جلسهٔ آینده و دفتر نهایی‌نشده جدا هستند. آمار غیرقطعی ممکن است با وضعیت‌های دیگر هم‌پوشانی داشته باشد. جست‌وجو و وضعیت، فهرست را محدود می‌کنند.</p>
+   </MobileHelp>
    <div className={styles.summary}>{Object.entries(labels).filter(([v])=>!["cancelled","not_held"].includes(v)).map(([v,t])=><button type="button" key={v} disabled={busy} aria-pressed={applied.current.status===v} onClick={()=>navigate({...applied.current,status:applied.current.status===v?"":v})}><span>{t}</span><strong>{(data.summary[v]||0).toLocaleString("fa")}</strong></button>)}</div>
    <RecordList title="وضعیت دانش‌آموزان" total={data.rows.total} page={data.rows.page} pageSize={data.rows.pageSize} layout="readonly" columns={["دانش‌آموز و کلاس","جلسات ثبت‌شده","جمع‌بندی روز","عملیات"]}
     items={data.rows.items.map((s)=>({id:String(s.accountId),searchText:s.name,content:<RecordRow title={s.name} description={<>{s.classes} · <bdi>{s.username}</bdi></>}

@@ -706,3 +706,6 @@
   .workspace-shell .classroom-shell .learning-link { min-height: 52px; }
   .workspace-shell .classroom-shell nav.learning-tabs > :is(a, button) { min-height: 48px; flex: none; }
 }
+
+/* Mobile v2 additions stay off desktop. */
+.activity-filter-chips, .m2-progress, .m2-fab-label { display: none; }

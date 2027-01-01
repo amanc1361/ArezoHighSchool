@@ -144,10 +144,10 @@ export function Agenda({ center, canAttend = false }: { center: string; canAtten
   }
 
   return (
-    <section className={`publication-agenda ${styles.agenda}`}>
-      <div className={styles.filters}>
+    <section className={`publication-agenda m2-agenda ${styles.agenda}`}>
+      <div className={`${styles.filters} m2-agenda-filters`}>
         <div
-          className={styles.shortcuts}
+          className={`${styles.shortcuts} m2-agenda-shortcuts`}
           role="group"
           aria-label="انتخاب سریع بازهٔ برنامه"
         >
@@ -170,14 +170,26 @@ export function Agenda({ center, canAttend = false }: { center: string; canAtten
               {option.title}
             </button>
           ))}
-          <button type="button" disabled={!context || busy || !start || !end || end < start} onClick={() => step(-1)}>بازهٔ قبل</button>
-          <button type="button" disabled={!context || busy || !start || !end || end < start} onClick={() => step(1)}>بازهٔ بعد</button>
+          <button type="button" className="m2-agenda-step" disabled={!context || busy || !start || !end || end < start} onClick={() => step(-1)}>بازهٔ قبل</button>
+          <button type="button" className="m2-agenda-step" disabled={!context || busy || !start || !end || end < start} onClick={() => step(1)}>بازهٔ بعد</button>
           <span>تاریخ‌ها بر اساس زمان مرکز هستند.</span>
         </div>
-        <details className={styles.customRange}>
-          <summary>بازهٔ دلخواه</summary>
+        {context && <div className="m2-week-strip" role="group" aria-label="روزهای هفته">
+          {Array.from({ length: 6 }, (_, i) => {
+            const day = addDays(context.today, i);
+            const label = new Intl.DateTimeFormat("fa-IR", { weekday: "long", timeZone: "UTC" }).format(new Date(day + "T12:00:00Z"));
+            const num = new Intl.DateTimeFormat("fa-IR", { day: "numeric", timeZone: "UTC" }).format(new Date(day + "T12:00:00Z"));
+            return <button key={day} type="button" aria-pressed={start === day && end === day} aria-label={label + " " + date(day)}
+              onClick={() => { range(day, day); void load(day, day); }}>
+              <small>{label}</small><b>{num}</b>
+            </button>;
+          })}
+        </div>}
+        <details className={`${styles.customRange} m2-agenda-range`}>
+          <summary><span className="m2-range-label">فیلتر بازه</span><span className="m2-desktop-label">بازهٔ دلخواه</span></summary>
         <form onSubmit={submit} aria-label="بازهٔ برنامهٔ منتشرشدهٔ من">
           <fieldset disabled={!context}>
+            <button type="button" className="m2-sheet-close" aria-label="بستن فیلتر" onClick={(e) => { const d = e.currentTarget.closest("details"); if (d) d.open = false; }}>×</button>
             <PersianDateField
               label="از تاریخ برنامهٔ من"
               value={start}
@@ -196,7 +208,7 @@ export function Agenda({ center, canAttend = false }: { center: string; canAtten
         </form>
         </details>
       </div>
-      <div className={styles.results} aria-busy={busy || initializing}>
+      <div className={`${styles.results} m2-agenda-results`} aria-busy={busy || initializing}>
         {(busy || initializing) && (
           <div className={styles.message}>
             <progress
@@ -234,7 +246,7 @@ export function Agenda({ center, canAttend = false }: { center: string; canAtten
         )}
         {data && (
           <>
-            <div className={styles.heading}>
+            <div className={`${styles.heading} m2-agenda-heading`}>
               <h2>جلسات برنامهٔ من</h2>
               <span>
                 {data.total.toLocaleString("fa")} جلسه در بازه ·{" "}
@@ -242,8 +254,8 @@ export function Agenda({ center, canAttend = false }: { center: string; canAtten
               </span>
             </div>
             {data.items.length ? (
-              end <= addDays(start, 6) && start !== end ? <div className={styles.week} aria-label="نمای هفتگی برنامه">
-                {Array.from({ length: 7 }, (_, i) => addDays(start, i)).filter((day) => day <= end).map((day) => <section key={day} className={styles.day}>
+              end <= addDays(start, 6) && start !== end ? <div className={`${styles.week} m2-agenda-week`} aria-label="نمای هفتگی برنامه">
+                {Array.from({ length: 7 }, (_, i) => addDays(start, i)).filter((day) => day <= end).map((day) => <section key={day} className={`${styles.day} m2-agenda-day`}>
                   <h3>{new Date(day + "T12:00:00Z").toLocaleDateString("fa-IR", { weekday: "long", timeZone: "UTC" })} · {date(day)}</h3>
                   <button type="button" className={styles.openDay} onClick={() => {
                     range(day, day);

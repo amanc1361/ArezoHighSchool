@@ -395,3 +395,7 @@
   .workspace-shell .classroom-shell .course-directory .course-quick-actions a { min-height: 48px; padding-inline: 8px; }
   .workspace-shell .classroom-shell .course-directory .course-row { flex-wrap: wrap; }
 }
+
+/* Mobile v2 additions stay off desktop. */
+.course-filter-chips { display: none; }
+.course-directory-clear > span[aria-hidden] { display: none; }

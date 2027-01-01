@@ -21,27 +21,27 @@ export function SessionCards({
       {items.map((item) => (
         <li
           key={item.id}
-          className={`${styles.session} ${item.state === "cancelled" ? styles.cancelled : ""} ${!changesRoot ? styles.readonly : ""}`}
+          className={`${styles.session} m2-agenda-session ${item.state === "cancelled" ? styles.cancelled : ""} ${!changesRoot ? styles.readonly : ""}`}
         >
-          <div className={styles.time}>
+          <div className={`${styles.time} m2-agenda-time`}>
             <time dateTime={item.date}>{date(item.date)}</time>
             <bdi>
               {clock(item.startMinute)}–{clock(item.endMinute)}
             </bdi>
           </div>
-          <div className={styles.lesson}>
+          <div className={`${styles.lesson} m2-agenda-lesson`}>
             <h3>{item.snapshot.offeringTitle}</h3>
             <p>
               {item.snapshot.classTitle} ·{" "}
               {item.teachingMinutes.toLocaleString("fa")} دقیقه تدریس
             </p>
           </div>
-          <div className={styles.meta}>
+          <div className={`${styles.meta} m2-agenda-meta`}>
             <span>{item.snapshot.instructorTitles.join("، ")}</span>
             <small>{item.snapshot.spaceTitle}</small>
           </div>
-          <div className={styles.actions}>
-            <span className={styles.state}>
+          <div className={`${styles.actions} m2-agenda-actions`}>
+            <span className={`${styles.state} m2-agenda-state`}>
               {item.state === "cancelled" ? "لغوشده" : "برقرار"}
             </span>
             {item.changeKind && (

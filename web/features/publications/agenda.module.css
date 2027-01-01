@@ -204,3 +204,7 @@
   }
   .agenda.agenda .message { border-radius: 22px; padding: 32px 18px; }
 }
+
+/* Mobile v2 additions stay off desktop. */
+.agenda :global(.m2-week-strip), .agenda :global(.m2-range-label) { display: none; }
+.agenda :global(.m2-sheet-close) { display: none; }

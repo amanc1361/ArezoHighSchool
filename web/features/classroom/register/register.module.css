@@ -507,3 +507,6 @@
   .register.register .savebar { border-radius: 20px; padding: 12px; }
   .register.register .savebar button { height: 56px; min-height: 56px; border-radius: 16px; font-size: 15.5px; }
 }
+
+/* Mobile v2 additions stay off desktop. */
+.register :global(.m2-student-avatar), .register :global(.m2-register-cta) { display: none; }

@@ -24,6 +24,7 @@ import "../../../../features/printing/printing.css";
 import "../../../../features/reports/report-card.css";
 import "../../../../features/workspace/today-design.css";
 import "../../../../features/workspace/mobile-app.css";
+import "../../../../features/workspace/mobile-v2.css";
 export default async function WorkspaceLayout({
   children,
   params,

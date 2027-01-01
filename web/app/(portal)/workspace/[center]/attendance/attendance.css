@@ -541,3 +541,7 @@
   .workspace-shell .workspace-body .attendance-pagination :is(button, a) { min-height: 52px; min-width: 52px; }
   .workspace-shell .workspace-body .attendance-actions :is(button, a) { min-height: 52px; }
 }
+
+/* Mobile v2 additions stay off desktop. */
+.m2-attendance-searchrow, .attendance-status-chips, .m2-filter-clear, .m2-attendance-summary, .m2-filter-label { display: none; }
+.m2-sheet-close { display: none; }

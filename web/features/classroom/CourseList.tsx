@@ -10,6 +10,7 @@ export function CourseList({ center }: { center: string }) {
     [q, Q] = useState(""),
     [applied, A] = useState(""),
     [busy, B] = useState(true),
+    [filter, F] = useState<"all" | "active" | "done">("all"),
     [error, E] = useState("");
   const searchId = useId();
   const generation = useRef(0),
@@ -72,7 +73,7 @@ export function CourseList({ center }: { center: string }) {
     void load("", 1, true);
   }
   return (
-    <div className="learning-page course-directory">
+    <div className="learning-page course-directory m2-courses">
       <form
         className="course-directory-search"
         role="search"
@@ -90,7 +91,7 @@ export function CourseList({ center }: { center: string }) {
               value={q}
               maxLength={100}
               onChange={(e) => Q(e.target.value)}
-              placeholder={center === "academy" ? "مثلاً طراحی لباس" : "مثلاً طراحی، دهم یا سال تحصیلی"}
+              placeholder={center === "academy" ? "جستجوی دوره، مثلاً طراحی لباس" : "جستجوی درس، کلاس یا سال"}
             />
             <button className="learning-primary" type="submit" disabled={busy}>
               جست‌وجو
@@ -135,11 +136,16 @@ export function CourseList({ center }: { center: string }) {
       )}
       {data && (
         <>
+          <div className="course-filter-chips" role="group" aria-label="وضعیت دوره‌ها">
+            <button type="button" aria-pressed={filter === "all"} onClick={() => F("all")}>همه · {data.total.toLocaleString("fa")}</button>
+            <button type="button" aria-pressed={filter === "active"} onClick={() => F("active")}>فعال</button>
+            <button type="button" aria-pressed={filter === "done"} onClick={() => F("done")}>تمام‌شده</button>
+          </div>
           <div className="course-list-head">
             <h2 ref={heading} tabIndex={-1}>{applied ? `درس‌های مطابق «${applied}»` : "همهٔ درس‌ها"}</h2>
             <span>{data.total.toLocaleString("fa")} {center === "academy" ? "دوره" : "درس"}</span>
           </div>
-          {data.items.length ? <ul className="course-rows">{data.items.map((course) => <CourseCard key={course.id} center={center} course={course} />)}</ul>
+          {data.items.filter((course) => filter === "all" || (filter === "active") === course.active).length ? <ul className="course-rows">{data.items.filter((course) => filter === "all" || (filter === "active") === course.active).map((course) => <CourseCard key={course.id} center={center} course={course} />)}</ul>
           : <div className="course-empty">
               <strong>{data.total > 0 ? "این صفحه دیگر رکوردی ندارد" : applied ? "درسی با این جست‌وجو پیدا نشد" : "هنوز درسی برای نمایش وجود ندارد"}</strong>
               <p>{center === "academy" ? applied ? "نام کوتاه‌تر دوره را جست‌وجو کنید." : "دوره‌های مربی و ثبت‌نام‌های کارآموز در این بخش نمایش داده می‌شوند." : applied ? "نام کوتاه‌تر یا نام کلاس و سال تحصیلی را جست‌وجو کنید." : "درس‌های تخصیص‌یافتهٔ دبیر و انتخاب واحد هنرجو در این بخش نمایش داده می‌شوند."}</p>

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { Navigation, entryIcon, type Entry } from "./Navigation";
 import { NavIcon } from "./NavIcon";
 import { Logout } from "../identity/Logout";
@@ -17,6 +18,9 @@ export function MobileNavigation({ items, role, center }: { items: Entry[]; role
   // Only sections the user actually has access to ever reach this list:
   // `items` is built from the user's grants in workspaceEntries().
   const others = items.filter((item) => !primary.some((p) => p.href === item.href));
+  const pathname = usePathname();
+  const primaryActive = primary.some((item) => pathname === item.href || (item.href !== home?.href && pathname.startsWith(item.href + "/")));
+  const moreActive = !primaryActive && !!home && pathname.startsWith(home.href + "/");
   const term = normalizeSearch(query);
   const visible = term
     ? others.filter((item) => normalizeSearch(item.title + " " + (item.group ?? "")).includes(term))
@@ -43,21 +47,21 @@ export function MobileNavigation({ items, role, center }: { items: Entry[]; role
           }
         }}
       >
-        <summary aria-label="بیشتر">
+        <summary aria-label="بیشتر" className={moreActive ? "m2-more-active" : undefined} aria-current={moreActive ? "page" : undefined}>
           <NavIcon name="more" />
           <span className="workspace-nav-title">بیشتر</span>
         </summary>
         <div>
           <span className="workspace-mobile-sheet-handle" aria-hidden="true" />
           <div className="workspace-mobile-menu-heading">
-            <strong>دسترسی سریع</strong>
+            <strong>بیشتر</strong>
             <button type="button" aria-label="بستن فهرست بخش‌ها" onClick={() => setOpen(false)}>×</button>
           </div>
           <div className="workspace-mobile-search">
             <input
               type="search"
               aria-label="جست‌وجو در بخش‌ها"
-              placeholder="جست‌وجو در سامانه…"
+              placeholder="جستجو در بخش‌ها"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -83,7 +87,7 @@ export function MobileNavigation({ items, role, center }: { items: Entry[]; role
             <div className="workspace-mobile-grid">
               {home && tile({ href: home.href + "/account", title: "پروفایل من" })}
             </div>
-            <div className="workspace-mobile-account-links"><Logout /></div>
+            <div className="workspace-mobile-account-links"><Logout icon={<NavIcon name="logout" />} /></div>
           </section>
         </div>
       </details>

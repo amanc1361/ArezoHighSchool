@@ -30,6 +30,7 @@ export function Workbench({ center, id }: { center: string; id: string }) {
     [applied, Applied] = useState(""),
     [module, M] = useState(0),
     [archived, Z] = useState(false),
+    [activityFilter, setActivityFilter] = useState<"all" | "pending" | "draft">("all"),
     [busy, B] = useState(false),
     [error, E] = useState("");
   const generation = useRef(0);
@@ -149,7 +150,7 @@ export function Workbench({ center, id }: { center: string; id: string }) {
     if (v !== "register") void load(v, 1, "", 0, false);
   }
   return (
-    <div className={`learning-page ${styles.workbench} ${tab === "register" ? styles.registerWorkbench : ""}`}>
+    <div className={`learning-page m2-workbench ${styles.workbench} ${tab === "register" ? styles.registerWorkbench : ""}`}>
       {error && (
         <div className="learning-error" role="alert">
           {error}
@@ -260,14 +261,19 @@ export function Workbench({ center, id }: { center: string; id: string }) {
                     className="learning-link learning-primary"
                     href={href + "/activities/new"}
                   >
-                    تعریف فعالیت جدید +
+                    <span className="m2-fab-label">+ تکلیف جدید</span><span className="m2-desktop-label">تعریف فعالیت جدید +</span>
                   </Link>
                 )}
               </div>
               {activities && (
                 <>
-                  <ul className={styles.rows} aria-label="فعالیت‌های درس">
-                    {activities.items.map((a) => (
+                  <div className="activity-filter-chips" role="group" aria-label="وضعیت تکلیف‌ها">
+                    <button type="button" aria-pressed={activityFilter === "all"} onClick={() => setActivityFilter("all")}>همه</button>
+                    <button type="button" aria-pressed={activityFilter === "pending"} onClick={() => setActivityFilter("pending")}>در انتظار بررسی · {activities.items.filter((a) => a.submitted > a.graded).length.toLocaleString("fa")}</button>
+                    <button type="button" aria-pressed={activityFilter === "draft"} onClick={() => setActivityFilter("draft")}>پیش‌نویس</button>
+                  </div>
+                  <ul className={`${styles.rows} m2-activity-rows`} aria-label="فعالیت‌های درس">
+                    {activities.items.filter((a) => activityFilter === "all" || (activityFilter === "pending" ? a.submitted > a.graded : a.state === "draft")).map((a) => (
                       <li key={a.id}>
                         <div>
                           <span className="learning-eyebrow">
@@ -293,6 +299,7 @@ export function Workbench({ center, id }: { center: string; id: string }) {
                               {a.released.toLocaleString("fa")} نتیجهٔ منتشرشده
                             </small>
                           )}
+                          {c.staff && a.students > 0 && <span className="m2-progress" aria-hidden="true"><i style={{ width: Math.min(100, Math.round(a.submitted * 100 / a.students)) + "%" }} /></span>}
                           <Link
                             className="learning-link"
                             aria-label={`بازکردن فعالیت ${a.title}`}
@@ -304,10 +311,11 @@ export function Workbench({ center, id }: { center: string; id: string }) {
                       </li>
                     ))}
                   </ul>
-                  {!activities.items.length && (
-                    <p className="learning-empty">
-                      فعالیتی در این بخش پیدا نشد.
-                    </p>
+                  {!activities.items.filter((a) => activityFilter === "all" || (activityFilter === "pending" ? a.submitted > a.graded : a.state === "draft")).length && (
+                    <div className="learning-empty">
+                      <strong>فعالیتی در این بخش پیدا نشد</strong>
+                      {c.active && (c.canAssign || c.canGrade) && <Link href={href + "/activities/new"}>تکلیف جدید</Link>}
+                    </div>
                   )}
                   <Pagination
                     page={activities.page}
@@ -330,7 +338,7 @@ export function Workbench({ center, id }: { center: string; id: string }) {
               </p>
               {lessons && (
                 <>
-                  <ul className={styles.rows} aria-label="جلسات درس">
+                  <ul className={`${styles.rows} m2-lesson-rows`} aria-label="جلسات درس">
                     {lessons.items.map((s) => (
                       <li key={s.id}>
                         <div>

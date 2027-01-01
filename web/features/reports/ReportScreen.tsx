@@ -68,6 +68,7 @@ export function ReportScreen({
     [error, E] = useState(""),
     [exporting, X] = useState(false),
     [ready, R] = useState(false),
+    [sheet, setSheet] = useState(false),
     [refresh, Refresh] = useState(0);
   const resultHeading = useRef<HTMLHeadingElement>(null),
     focusResult = useRef(false),
@@ -271,8 +272,22 @@ export function ReportScreen({
       if (exportAbort.current === abort) X(false);
     }
   }
+  useEffect(() => {
+    if (!sheet) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [sheet]);
   const statuses =
     section === "attendance" ? attendanceStatuses : learningStatuses;
+  const filterSummary =
+    (filters.startsOn && filters.endsOn
+      ? `${date(filters.startsOn)} تا ${date(filters.endsOn)}`
+      : "بازهٔ گزارش") +
+    (course?.title ? " · " + course.title : "") +
+    (filters.status ? " · " + statuses[filters.status] : "");
   return (
     <div className="student-report">
       {!family && !selectedStudent && context?.canSearch && (
@@ -387,14 +402,59 @@ export function ReportScreen({
               </button>
             )}
           </nav>
+          <div className="m2-filterbar">
+            <button
+              type="button"
+              className="m2-filter-summary"
+              aria-haspopup="dialog"
+              aria-expanded={sheet}
+              onClick={() => setSheet(true)}
+            >
+              <span>{filterSummary}</span>
+            </button>
+            <button
+              type="button"
+              className="m2-filter-open"
+              data-active={Boolean(filters.offeringId || filters.status || filters.module)}
+              aria-label="فیلتر گزارش"
+              aria-haspopup="dialog"
+              aria-expanded={sheet}
+              onClick={() => setSheet(true)}
+            >
+              فیلتر
+            </button>
+          </div>
+          {sheet && (
+            <button
+              type="button"
+              className="m2-sheet-backdrop"
+              aria-label="بستن فیلتر"
+              onClick={() => setSheet(false)}
+            />
+          )}
           <form
-            className="report-filters"
+            className="report-filters m2-filter-form"
+            data-open={sheet}
+            data-sheet-title="فیلتر گزارش"
+            aria-label="فیلتر گزارش"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setSheet(false);
+            }}
             onSubmit={(e: FormEvent) => {
               e.preventDefault();
+              setSheet(false);
               focusResult.current = true;
               void load();
             }}
           >
+            <button
+              type="button"
+              className="m2-sheet-close"
+              aria-label="بستن فیلتر"
+              onClick={() => setSheet(false)}
+            >
+              ×
+            </button>
             <div className="report-filter-grid">
               <PersianDateField
                 label="از تاریخ"
@@ -406,7 +466,7 @@ export function ReportScreen({
                 value={filters.endsOn}
                 onChange={(endsOn) => change({ endsOn })}
               />
-              <div>
+              <div className="m2-sheet-wide">
                 <AsyncRecordPicker<Course>
                   endpoint={target + "/courses?" + params(filters)}
                   label="درس و کلاس"
@@ -435,7 +495,7 @@ export function ReportScreen({
                   </button>
                 )}
               </div>
-              <label>
+              <label className="m2-sheet-wide">
                 وضعیت
                 <select
                   aria-label="وضعیت گزارش"
@@ -451,7 +511,7 @@ export function ReportScreen({
                 </select>
               </label>
               {section === "learning" && !!course?.modules.length && (
-                <label>
+                <label className="m2-sheet-wide">
                   پودمان
                   <select
                     aria-label="پودمان گزارش"
