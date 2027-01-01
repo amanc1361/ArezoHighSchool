@@ -69,9 +69,9 @@ export function RoleForm({
                   <span>
                     <strong>{p.title}</strong>
                     <small>
-                      {p.implemented
-                        ? "قابل استفاده"
-                        : "در فاز مربوط فعال می‌شود"}
+                      {p.scope === "assigned"
+                        ? "محدود به رکوردهای مرتبط"
+                        : "در محدودهٔ این مرکز"}
                     </small>
                   </span>
                 </label>

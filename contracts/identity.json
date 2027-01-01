@@ -561,8 +561,7 @@
             "type": "object",
             "required": [
               "category",
-              "scope",
-              "implemented"
+              "scope"
             ],
             "properties": {
               "category": {
@@ -570,9 +569,6 @@
               },
               "scope": {
                 "type": "string"
-              },
-              "implemented": {
-                "type": "boolean"
               }
             }
           }

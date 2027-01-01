@@ -10758,7 +10758,6 @@ export interface components {
         Permission: components["schemas"]["Choice"] & {
             category: string;
             scope: string;
-            implemented: boolean;
         };
         NewRole: {
             title: string;

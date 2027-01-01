@@ -259,14 +259,6 @@ export function MemberForm({
                                 : "در محدودهٔ این مرکز"}
                         </small>
                       </span>
-                      <em
-                        className={
-                          "access-option-state " +
-                          (p.implemented ? "is-ready" : "is-future")
-                        }
-                      >
-                        {p.implemented ? "آماده" : "فاز آینده"}
-                      </em>
                     </label>
                   );
                 })}

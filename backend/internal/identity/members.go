@@ -134,5 +134,4 @@ type Permission struct {
 	Choice
 	Category    string `json:"category"`
 	Scope       string `json:"scope"`
-	Implemented bool   `json:"implemented"`
 }

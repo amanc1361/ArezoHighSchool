@@ -7,7 +7,7 @@ import (
 )
 
 func permissionCatalog(ctx context.Context, tx *sql.Tx) ([]identity.Permission, error) {
-	rows, err := tx.QueryContext(ctx, "SELECT code,title,category,scope,implemented FROM permissions ORDER BY category,code")
+	rows, err := tx.QueryContext(ctx, "SELECT code,title,category,scope FROM permissions ORDER BY category,code")
 	if err != nil {
 		return nil, err
 	}
@@ -15,7 +15,7 @@ func permissionCatalog(ctx context.Context, tx *sql.Tx) ([]identity.Permission, 
 	items := []identity.Permission{}
 	for rows.Next() {
 		var p identity.Permission
-		if err = rows.Scan(&p.Code, &p.Title, &p.Category, &p.Scope, &p.Implemented); err != nil {
+		if err = rows.Scan(&p.Code, &p.Title, &p.Category, &p.Scope); err != nil {
 			return nil, err
 		}
 		items = append(items, p)

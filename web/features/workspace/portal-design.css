@@ -980,19 +980,6 @@
     border: 1px solid #ecdc9e; background: var(--attention); color: #8a6d1a;
     font-size: 11.5px; font-weight: 800; line-height: 1; white-space: nowrap;
   }
-  body .workspace-shell .workspace-body .member-page .access-option-state {
-    display: inline-flex; align-items: center; justify-content: center;
-    min-height: 26px; padding: 3px 11px 1px; margin-inline-start: auto;
-    flex: none; border-radius: 999px;
-    font-size: 11.5px; font-style: normal; font-weight: 800; line-height: 1;
-    white-space: nowrap;
-  }
-  body .workspace-shell .workspace-body .member-page .access-option-state.is-ready {
-    background: #e2f2e4; color: #2e7d46;
-  }
-  body .workspace-shell .workspace-body .member-page .access-option-state.is-future {
-    background: #fdf3cf; color: #8a6d1a;
-  }
   body .workspace-shell .workspace-body .member-page .access-options-empty {
     margin: 0; padding: 28px 16px; text-align: center;
     border: 1px dashed var(--border); border-radius: 12px;
