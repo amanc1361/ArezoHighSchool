@@ -1,69 +1,444 @@
-.daily { display: grid; gap: 16px; }
-.daily h2 { font-size: 1.05rem; line-height: 1.9; margin-block: 0 12px; }
-.filters { margin: 0; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 16px; border: 1px solid var(--border); background: var(--surface); border-radius: 12px; }
-.filters>label,.filters>div { flex: 1 1 160px; min-inline-size: 0; display: grid; gap: 8px; }
-.quick { display: flex; gap: 8px; flex-wrap: wrap; }
-.daily button { min-block-size: 44px; padding: 8px 12px; cursor: pointer; border: 1px solid var(--control-border); background: var(--surface); color: var(--action); border-radius: 8px; }
-.daily button:disabled { opacity: .5; cursor: default; }
-.summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 8px; margin-block: 16px; }
-.summary button { display: flex; justify-content: space-between; gap: 12px; align-items: center; text-align: start; font-size: .82rem; }
-.summary strong { font-size: 1.15rem; }
-.summary button[aria-pressed="true"] { background: var(--selected); border-color: var(--action); }
-.note { font-size: .85rem; line-height: 1.9; color: var(--secondary); }
-.sessions summary { min-block-size: 44px; padding-block: 10px; cursor: pointer; color: var(--action); }
-.sessions ul { list-style: none; padding: 0; margin: 0; }
-.sessions li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 12px; border-block-start: 1px solid var(--border); }
-.sessions p { margin: 4px 0; font-size: .85rem; }
-.sessions small { color: var(--secondary); }
-.sessions a { display: inline-flex; min-block-size: 44px; align-items: center; flex-shrink: 0; }
-.daily :is(button,input,select,summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.filters :is(input,select) { font-size: 1rem; min-block-size: 44px; inline-size: 100%; }
-.sessions :is(strong,small,p) { overflow-wrap: anywhere; }
-@media(max-width:600px){.sessions li{align-items:start;flex-direction:column}.filters>button{inline-size:100%}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Daily school attendance: one tidy filter card, compact stat cards.
+   Desktop (>=751px) shows the inline filter row with the day navigation
+   attached to the date field; mobile keeps the v2 filter bar + bottom sheet
+   (.m2-filterbar / .m2-filter-form in mobile-v2.css) and the quick day chips. */
 
-/* Area C professional compact redo */
-@media screen {
-  .daily.daily { display:grid; gap:12px; font-size:14px; color:var(--text); }
-  .daily.daily h2 { font-size:16px; font-weight:700; margin:0; line-height:1.6; }
-  .daily.daily .filters { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin:0; padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:none; }
-  .daily.daily .filters > :is(label,div) { flex:1 1 160px; display:grid; gap:4px; font-size:12.5px; color:var(--secondary); min-width:0; }
-  .daily.daily .filters :is(input,select) { height:44px; min-height:44px; inline-size:100%; border:1px solid var(--border); border-radius:10px; padding:0 12px; font-size:14px; background:var(--surface); color:var(--text); }
-  .daily.daily button { height:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--action); padding:0 16px; font-size:14px; font-weight:700; box-shadow:none; }
-  .daily.daily .quick { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  .daily.daily .quick button { border-radius:999px; }
-  .daily.daily .note { font-size:12.5px; color:var(--secondary); margin:0; line-height:1.8; }
-  /* Summary as one compact stat bar */
-  .daily.daily .summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:0; margin:0; background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
-  .daily.daily .summary button { height:auto; min-height:56px; display:flex; align-items:center; justify-content:space-between; gap:8px; border:0; border-radius:0; padding:8px 16px; font-size:12.5px; color:var(--secondary); text-align:start; }
-  .daily.daily .summary button + button { border-inline-start:1px solid var(--border); }
-  .daily.daily .summary strong { font-size:16px; font-weight:700; color:var(--text); font-variant-numeric:tabular-nums; }
-  .daily.daily .summary button[aria-pressed=true] { background:var(--selected); color:var(--action); box-shadow:inset 0 -3px 0 var(--highlight); }
-  .daily.daily .sessions summary { min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--action); font-size:14px; font-weight:700; }
-  .daily.daily .sessions ul { list-style:none; margin:0; padding:0; }
-  .daily.daily .sessions li { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; padding:8px 0; border-block-start:1px solid var(--border); font-size:14px; }
-  .daily.daily .sessions p { margin:0; font-size:12.5px; color:var(--secondary); }
-  .daily.daily .sessions a { min-height:44px; display:inline-flex; align-items:center; font-size:14px; font-weight:700; color:var(--action); white-space:nowrap; }
-  @media (max-width:750px) {
-    .daily.daily .filters { padding:14px; }
-    .daily.daily .summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .daily.daily .summary button { padding:8px 14px; }
-    .daily.daily .quick button { flex:1 1 auto; }
+.daily.daily {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.daily.daily button { font: inherit; cursor: pointer; box-sizing: border-box; }
+.daily.daily button:disabled { opacity: .5; cursor: default; }
+.daily.daily :is(button, input, select, summary):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- filter card ---------- */
+.daily.daily .filters {
+  margin: 0;
+  min-inline-size: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+/* Every field: label on its own line, all labels one height, all controls
+   44px with the text vertically centered, so the row stays level. */
+.daily.daily .field {
+  flex: 1 1 168px;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--secondary);
+}
+.daily.daily .filters :is(input, select) {
+  inline-size: 100%;
+  height: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Date field + segmented day navigation, one attached group. */
+.daily.daily .dateGroup {
+  flex: 2.2 1 356px;
+  min-width: min(356px, 100%);
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+.daily.daily .dateGroup :global(.persian-date-field) {
+  flex: 1 1 150px;
+  min-width: 148px;
+  display: grid;
+  gap: 6px;
+}
+.daily.daily .dateGroup :global(.persian-date-field > label) {
+  height: 20px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--secondary);
+}
+.daily.daily .dateGroup :global(.persian-date-control) {
+  height: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+}
+.daily.daily .dayNav {
+  flex: none;
+  display: flex;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.daily.daily .dayNav button {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--action);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.daily.daily .dayNav button + button { border-inline-start: 1px solid var(--border); }
+.daily.daily .dayNav button:not(:disabled):hover { background: var(--selected); }
+
+.daily.daily .primary,
+.daily.daily .clear {
+  flex: none;
+  align-self: end;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.daily.daily .primary {
+  border: 1px solid var(--action);
+  background: var(--action);
+  color: #fff;
+}
+.daily.daily .primary:not(:disabled):hover { background: var(--action-hover, var(--action)); }
+.daily.daily .clear {
+  padding-inline: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--action);
+}
+.daily.daily .clear:not(:disabled):hover { background: var(--selected); }
+
+/* ---------- mobile quick day chips (desktop uses .dayNav) ---------- */
+.daily.daily .quick {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 2px;
+}
+.daily.daily .quick::-webkit-scrollbar { display: none; }
+.daily.daily .quick button {
+  flex: none;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--action);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* ---------- report head, help, stats ---------- */
+.daily.daily .report { display: grid; gap: 12px; min-width: 0; }
+.daily.daily .head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.daily.daily .head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+.daily.daily .count {
+  max-inline-size: 100%;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--selected);
+  color: var(--action);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+.daily.daily .refresh {
+  margin-inline-start: auto;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--action);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.daily.daily .refresh:not(:disabled):hover { background: var(--selected); }
+
+.daily.daily .help { min-width: 0; }
+.daily.daily .note {
+  margin: 0;
+  max-inline-size: 78ch;
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: var(--secondary);
+}
+
+/* Stat cards: equal size, one-line label, large number, solid purple when
+   the card is the active filter (no underline). */
+.daily.daily .summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.daily.daily .summary button {
+  height: 76px;
+  min-height: 76px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--secondary);
+  text-align: center;
+}
+.daily.daily .summary button span {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.daily.daily .summary strong {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.daily.daily .summary button:not(:disabled):hover { border-color: var(--action); }
+.daily.daily .summary button[aria-pressed="true"] {
+  background: var(--action);
+  border-color: var(--action);
+  color: #fff;
+  box-shadow: none;
+}
+.daily.daily .summary button[aria-pressed="true"] strong { color: #fff; }
+
+.daily.daily .checkedAt {
+  justify-self: start;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--secondary);
+}
+
+/* ---------- status / error ---------- */
+.daily.daily .status { margin: 0; font-size: 13px; color: var(--secondary); }
+.daily.daily .error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.daily.daily .error p {
+  flex: 1 1 220px;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+.daily.daily .error button {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--action);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ---------- per-student session details (inside RecordList rows) ---------- */
+.daily.daily .sessions summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--action);
+  font-size: 14px;
+  font-weight: 700;
+}
+.daily.daily .sessions ul { list-style: none; margin: 0; padding: 0; }
+.daily.daily .sessions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 0;
+  border-block-start: 1px solid var(--border);
+  font-size: 14px;
+}
+.daily.daily .sessions p { margin: 0; font-size: 12.5px; color: var(--secondary); }
+.daily.daily .sessions small { color: var(--secondary); }
+.daily.daily .sessions :is(strong, small, p) { overflow-wrap: anywhere; }
+.daily.daily .sessions a {
+  flex: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--action);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- desktop only ---------- */
+@media screen and (min-width: 751px) {
+  .daily.daily .quick { display: none; }
+
+  /* Long help copy collapses on desktop too: one short line visible, the
+     full text behind «توضیح بیشتر» (MobileHelp renders all three parts;
+     mobile-v2.css hides short/details on desktop, so re-show them here and
+     hide the full copy instead). */
+  .daily.daily.daily .help :global(.m2-help-full) { display: none !important; }
+  .daily.daily.daily .help :global(.m2-help-short) {
+    display: block !important;
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--secondary);
+  }
+  .daily.daily.daily .help :global(.m2-help-details) {
+    display: block !important;
+    margin-top: 2px;
+  }
+  .daily.daily.daily .help :global(.m2-help-details > summary) {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--action);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .daily.daily.daily .help :global(.m2-help-details > summary::-webkit-details-marker) { display: none; }
+  .daily.daily.daily .help :global(.m2-help-details > summary::after) {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-inline-end: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translateY(-2px);
+  }
+  .daily.daily.daily .help :global(.m2-help-details[open] > summary::after) {
+    transform: rotate(225deg) translateY(-1px);
+  }
+  .daily.daily.daily .help :global(.m2-help-details > div) { padding: 2px 0 4px; }
+
+  /* Shorter empty state, scoped to this page (shared RecordList untouched). */
+  .daily.daily.daily :global(.record-list-context) { padding: 14px 16px; }
+  .daily.daily.daily :global(.record-list-empty) { padding: 20px; gap: 6px; }
+  .daily.daily.daily :global(.record-list-empty-icon) {
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 10px;
+  }
+  .daily.daily.daily :global(.record-list-empty-icon svg) { inline-size: 20px; block-size: 20px; }
+  .daily.daily.daily :global(.record-list-empty h3) {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .daily.daily.daily :global(.record-list-empty p) {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.8;
   }
 }
-
-/* Final review polish: equal-height summary cells, calmer note */
-@media screen {
-  .daily.daily .summary button { height: 60px; min-height: 60px; }
-  .daily.daily .summary button span { line-height: 1.5; }
-  .daily.daily .note { max-inline-size: 72ch; }
-  .daily.daily .filters > button { align-self: end; }
+@media screen and (min-width: 751px) and (max-width: 1150px) {
+  .daily.daily .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* ---------- mobile: v2 sheet + chips + two-column stats stay ---------- */
 @media screen and (max-width: 750px) {
-  .daily.daily .quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 4px; }
-  .daily.daily .quick::-webkit-scrollbar { display: none; }
-  .daily.daily .quick button { flex: none; min-height: 48px; white-space: nowrap; }
+  /* The bottom sheet grid, field heights and sheet buttons come from
+     mobile-v2.css; here only this page's own pieces are adjusted. */
+  .daily.daily .dateGroup { display: grid; min-width: 0; }
+  .daily.daily .dateGroup :global(.persian-date-field) { min-width: 0; }
+  .daily.daily .dayNav { display: none; }
+  .daily.daily .refresh { min-height: 48px; }
+  .daily.daily .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .daily.daily .summary button { height: 72px; min-height: 72px; padding: 10px; }
+  .daily.daily .summary button:last-child { grid-column: 1 / -1; }
+  .daily.daily .summary strong { font-size: 20px; }
+  .daily.daily .error button { min-height: 48px; }
+  .daily.daily .sessions li { align-items: start; flex-direction: column; }
   .daily.daily .sessions a { min-height: 48px; }
   .daily.daily .sessions summary { min-height: 52px; }
-  .daily.daily .filters > button { width: 100%; min-height: 52px; }
+}
+
+/* Desktop filter stays on one level row (no wrapped clear button). */
+@media screen and (min-width: 751px) {
+  .daily.daily .filters { flex-wrap: nowrap; gap: 10px; }
+  .daily.daily .field { flex: 1 1 104px; }
+  .daily.daily .dateGroup { flex: 1.9 1 330px; min-width: 0; }
+  .daily.daily .dateGroup :global(.persian-date-field) { min-width: 152px; }
+  .daily.daily .dayNav button { padding: 0 10px; }
+  .daily.daily .primary, .daily.daily .clear { padding-inline: 14px; }
 }

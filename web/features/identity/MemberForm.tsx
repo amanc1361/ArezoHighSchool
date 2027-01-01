@@ -85,8 +85,10 @@ export function MemberForm({
         </div>
         <div className="access-name">
           <h2>{member.name}</h2>
-          <bdi dir="ltr">@{member.username}</bdi>
-          {member.mobile && <bdi dir="ltr">{member.mobile}</bdi>}
+          <span className="access-identity-meta">
+            <bdi dir="ltr">@{member.username}</bdi>
+            {member.mobile && <bdi dir="ltr">{member.mobile}</bdi>}
+          </span>
         </div>
         <span className="access-status" data-active={active}>
           {active ? "عضویت فعال" : "عضویت غیرفعال"}
@@ -115,7 +117,7 @@ export function MemberForm({
           disabled={!canEdit || busy || stale}
         >
           <label className="access-role">
-            نقش در این مرکز
+            <span className="access-field-label">نقش در این مرکز</span>
             <select
               name="role"
               value={role}
@@ -129,7 +131,7 @@ export function MemberForm({
             </select>
           </label>
           <label className="access-role">
-            شماره موبایل (فقط مدیر سامانه)
+            <span className="access-field-label">شماره موبایل (فقط مدیر سامانه)</span>
             <input
               name="mobile"
               dir="ltr"
@@ -139,7 +141,7 @@ export function MemberForm({
               value={mobile}
               onChange={(e) => setMobile(e.target.value)}
             />
-            <small>برای تغییر شماره، شمارهٔ جدید را وارد کنید؛ خالی بماند یعنی بدون تغییر. کاربر خودش نمی‌تواند شماره‌اش را عوض کند.</small>
+            <small className="access-field-hint">خالی یعنی بدون تغییر؛ کاربر خودش نمی‌تواند شماره‌اش را عوض کند.</small>
           </label>
           <label className="access-activation">
             <input
@@ -148,7 +150,7 @@ export function MemberForm({
               checked={active}
               onChange={(e) => setActive(e.target.checked)}
             />
-            <span>
+            <span className="access-activation-text">
               <strong>اجازهٔ ورود به مرکز</strong>
               <small>با غیرفعال کردن، نشست این عضو بسته می‌شود.</small>
             </span>
@@ -159,7 +161,7 @@ export function MemberForm({
             <h3>اختیارهای کاربر</h3>
             <p>اختیارهای نقش به‌صورت خودکار اعمال می‌شوند.</p>
           </div>
-          <span>
+          <span className="access-selected-count">
             {new Set([...inherited, ...grants]).size.toLocaleString("fa")} اختیار
             منتخب
           </span>
@@ -199,49 +201,78 @@ export function MemberForm({
             className="access-options"
             disabled={!canEdit || busy || stale}
           >
-            <legend>{search ? "نتیجهٔ جست‌وجو" : category}</legend>
-            <button type="button" onClick={() => setGrants((values) => [...new Set([...values, ...visible.filter((p) => p.scope !== "system" && !inherited.includes(p.code)).map((p) => p.code)])])}>انتخاب همهٔ اختیارهای نمایشی</button>
+            <legend className="access-options-legend">
+              {search ? "نتیجهٔ جست‌وجو" : category}
+            </legend>
+            <div className="access-options-head">
+              <h4 aria-hidden="true">{search ? "نتیجهٔ جست‌وجو" : category}</h4>
+              <button
+                type="button"
+                className="access-select-all"
+                onClick={() => setGrants((values) => [...new Set([...values, ...visible.filter((p) => p.scope !== "system" && !inherited.includes(p.code)).map((p) => p.code)])])}
+              >
+                انتخاب همهٔ اختیارهای نمایشی
+              </button>
+            </div>
             {visible.length ? (
-              visible.map((p) => {
-                const fromRole = inherited.includes(p.code);
-                return (
-                  <label
-                    key={p.code}
-                    className={
-                      "access-option " +
-                      (fromRole || grants.includes(p.code) ? "checked" : "")
-                    }
-                  >
-                    <input
-                      type="checkbox"
-                      checked={fromRole || grants.includes(p.code)}
-                      disabled={fromRole || p.scope === "system"}
-                      onChange={() =>
-                        setGrants((values) =>
-                          values.includes(p.code)
-                            ? values.filter((v) => v !== p.code)
-                            : [...values, p.code],
-                        )
+              <div className="access-option-list">
+                {visible.map((p) => {
+                  const fromRole = inherited.includes(p.code);
+                  return (
+                    <label
+                      key={p.code}
+                      data-source={
+                        fromRole
+                          ? "role"
+                          : p.scope === "system"
+                            ? "system"
+                            : grants.includes(p.code)
+                              ? "granted"
+                              : "none"
                       }
-                    />
-                    <span>
-                      <strong>{p.title}</strong>
-                      <small>
-                        {fromRole
-                          ? "دریافت‌شده از نقش"
-                          : p.scope === "assigned"
-                            ? "محدود به رکوردهای مرتبط"
-                            : p.scope === "system"
-                              ? "ویژهٔ مدیر سامانه"
-                              : "در محدودهٔ این مرکز"}
-                      </small>
-                    </span>
-                    <em>{p.implemented ? "آماده" : "فاز آینده"}</em>
-                  </label>
-                );
-              })
+                      className={
+                        "access-option " +
+                        (fromRole || grants.includes(p.code) ? "checked" : "")
+                      }
+                    >
+                      <input
+                        type="checkbox"
+                        checked={fromRole || grants.includes(p.code)}
+                        disabled={fromRole || p.scope === "system"}
+                        onChange={() =>
+                          setGrants((values) =>
+                            values.includes(p.code)
+                              ? values.filter((v) => v !== p.code)
+                              : [...values, p.code],
+                          )
+                        }
+                      />
+                      <span className="access-option-text">
+                        <strong>{p.title}</strong>
+                        <small className="access-option-source">
+                          {fromRole
+                            ? "دریافت‌شده از نقش"
+                            : p.scope === "assigned"
+                              ? "محدود به رکوردهای مرتبط"
+                              : p.scope === "system"
+                                ? "ویژهٔ مدیر سامانه"
+                                : "در محدودهٔ این مرکز"}
+                        </small>
+                      </span>
+                      <em
+                        className={
+                          "access-option-state " +
+                          (p.implemented ? "is-ready" : "is-future")
+                        }
+                      >
+                        {p.implemented ? "آماده" : "فاز آینده"}
+                      </em>
+                    </label>
+                  );
+                })}
+              </div>
             ) : (
-              <p>اختیاری با این عبارت پیدا نشد.</p>
+              <p className="access-options-empty">اختیاری با این عبارت پیدا نشد.</p>
             )}
           </fieldset>
         </div>
@@ -249,16 +280,22 @@ export function MemberForm({
           <p role="status">
             {message || "تغییرات پس از ثبت روی دسترسی عضو اعمال می‌شوند."}
           </p>
-          {canEdit && (
-            <button disabled={busy || stale}>
-              {busy ? "در حال ثبت…" : "ثبت تغییرات"}
-            </button>
-          )}
-          {stale && (
-            <button type="button" onClick={() => location.reload()}>
-              بازخوانی اطلاعات
-            </button>
-          )}
+          <div className="access-footer-actions">
+            {stale && (
+              <button
+                type="button"
+                className="access-reload"
+                onClick={() => location.reload()}
+              >
+                بازخوانی اطلاعات
+              </button>
+            )}
+            {canEdit && (
+              <button type="submit" className="access-save" disabled={busy || stale}>
+                {busy ? "در حال ثبت…" : "ثبت تغییرات"}
+              </button>
+            )}
+          </div>
         </div>
       </form>
     </section>

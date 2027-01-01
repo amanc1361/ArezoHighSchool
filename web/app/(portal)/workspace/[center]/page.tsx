@@ -16,6 +16,56 @@ import { Directory } from "../../../../features/workspace/Directory";
 import { AcademyOverview } from "../../../../features/workspace/AcademyOverview";
 import "../../../../features/workspace/mahour-dashboard.css";
 
+/* Quick-access card icon + one-line description per destination (no numbers:
+   this page has no real counts to show). Keyed by the last two path segments
+   first, then the last segment. */
+const quickIcons: Record<string, string> = {
+  reports: "bars", daily: "checked", members: "users", attendance: "attended",
+  agenda: "calendar", tasks: "exam", exams: "exam", academy: "education",
+  tuition: "card", classroom: "education", family: "students",
+  availability: "clock", sms: "message", files: "folder",
+  "online-class": "video", marking: "notebook", "exam-schedule": "calendar",
+  backup: "backup", guardians: "students", enrollment: "checked",
+  education: "book", instructors: "users", resources: "settings",
+  teaching: "education", questions: "question", reviewing: "search",
+  analysis: "chart", deletions: "trash", regrading: "exam", groups: "users",
+  site: "site", "site/messages": "message", calendar: "calendar",
+  "calendar/weekly": "dashboard", "calendar/sessions": "calendar",
+  "calendar/bells": "bell", "calendar/agenda": "calendar",
+  "attendance/daily": "checked",
+};
+const quickDescriptions: Record<string, string> = {
+  members: "نقش‌ها و مجوزهای سامانه",
+  reports: "نمره، حضور و روند پیشرفت",
+  "calendar/agenda": "جلسه‌ها و کارهای امروز",
+  agenda: "جلسه‌ها و کارهای امروز",
+  "attendance/daily": "وضعیت حضور امروز در یک نگاه",
+  daily: "وضعیت حضور امروز در یک نگاه",
+  attendance: "ثبت و پیگیری حضور",
+  academy: "دوره‌ها، کارآموزان و ثبت‌نام",
+  tuition: "اقساط و ماندهٔ پرداخت",
+  classroom: "جلسه‌ها، تکالیف و نمره‌ها",
+  exams: "آزمون‌های پیش رو و نتیجه‌ها",
+  family: "وضعیت و گزارش فرزندان",
+  tasks: "کارهای پیش رو و موعدها",
+  availability: "ساعت‌های آزاد تدریس",
+  "online-class": "جلسه‌های زنده و ضبط‌ها",
+  files: "جزوه‌ها و منابع اشتراکی",
+  sms: "پیام‌ها و اطلاع‌رسانی‌ها",
+  marking: "تصحیح پاسخ‌ها و کارنامه",
+  "exam-schedule": "تاریخ و ساعت آزمون‌ها",
+};
+function quickKey(href: string) {
+  const parts = href.split("/").filter(Boolean);
+  return parts.slice(-2).join("/");
+}
+function quickIcon(href: string) {
+  return quickIcons[quickKey(href)] ?? quickIcons[href.split("/").at(-1)!] ?? "education";
+}
+function quickDescription(href: string) {
+  return quickDescriptions[quickKey(href)] ?? quickDescriptions[href.split("/").at(-1)!] ?? "ورود سریع به این بخش";
+}
+
 function welcomeText(href: string | undefined, hasFamilyLinks: boolean, academy = false) {
   switch (href?.split("/").at(-1)) {
     case "academy":
@@ -90,10 +140,11 @@ export default async function WorkspacePage({ params }: {
           </Link>}
         </div>
       </section>}
-      {(dailyStaff || dailyStudent || showSchoolDay || showAcademyOverview ? quick.length > 0 : quick.length > 1) && <section className="school-quick">{management && <h2>دسترسی سریع</h2>}<nav className="dashboard-shortcuts" aria-label="دسترسی‌های پرکاربرد">
-        {quick.slice(dailyStaff || dailyStudent || showSchoolDay || showAcademyOverview ? 0 : 1).map((item) => <Link href={item.href} key={item.href}>
-          {management && <i><NavIcon name={({reports:"bars",daily:"checked",members:"users",attendance:"attended",agenda:"calendar",tasks:"exam",exams:"exam",academy:"education",tuition:"card",classroom:"education"} as Record<string,string>)[item.href.split("/").at(-1)!] ?? "education"} /></i>}
-          <strong>{item.title}</strong><span aria-hidden>←</span>
+      {(dailyStaff || dailyStudent || showSchoolDay || showAcademyOverview ? quick.length > 0 : quick.length > 1) && <section className="school-quick quick-v2"><h2>دسترسی سریع</h2><nav className="dashboard-shortcuts quick-cards" aria-label="دسترسی‌های پرکاربرد">
+        {quick.slice(dailyStaff || dailyStudent || showSchoolDay || showAcademyOverview ? 0 : 1).map((item) => <Link className="quick-card" href={item.href} key={item.href}>
+          <i className="quick-tile" aria-hidden><NavIcon name={quickIcon(item.href)} /></i>
+          <span className="quick-copy"><strong>{item.title}</strong><small>{quickDescription(item.href)}</small></span>
+          <span className="quick-arrow" aria-hidden>←</span>
         </Link>)}
       </nav></section>}
       {entries.length > 0 && <Directory management={management} entries={entries} />}

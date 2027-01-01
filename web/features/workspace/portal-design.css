@@ -637,3 +637,535 @@
     flex: 1 1 auto; min-height: 52px; display: inline-flex; align-items: center; justify-content: center;
   }
 }
+
+/* Member access editor, full width: one tidy card across the desk content.
+   Higher-specificity block so it neutralizes the older narrow access rules
+   above and in workspace.css; mobile keeps the v2 app system (chip rail,
+   large touch rows, save bar above the floating bottom nav). */
+@media screen {
+  body .workspace-shell .workspace-body .member-page {
+    max-width: none; width: 100%; margin-inline: 0;
+  }
+  body .workspace-shell .workspace-body .member-page .access-panel {
+    max-width: none; width: 100%; margin-inline: 0;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; box-shadow: none;
+    /* visible (not hidden) so the sticky save footer can stick */
+    overflow: visible;
+  }
+
+  /* Identity header: avatar, name + username, status, password action */
+  body .workspace-shell .workspace-body .member-page .access-identity {
+    display: flex; align-items: center; gap: 14px; flex-wrap: nowrap;
+    padding: 18px 22px; border-bottom: 1px solid var(--border);
+    border-radius: 18px 18px 0 0;
+  }
+  body .workspace-shell .workspace-body .member-page .access-avatar {
+    display: grid; place-items: center; width: 48px; height: 48px; flex: none;
+    border-radius: 50%; background: var(--selected); color: var(--action);
+    font-size: 19px; font-weight: 700; line-height: 1; padding-top: 2px;
+    box-sizing: border-box;
+  }
+  body .workspace-shell .workspace-body .member-page .access-name {
+    display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap;
+    min-width: 0; flex: 1;
+  }
+  body .workspace-shell .workspace-body .member-page .access-name h2 {
+    margin: 0; font-size: 17px; font-weight: 700; line-height: 1.5;
+  }
+  body .workspace-shell .workspace-body .member-page .access-identity-meta {
+    display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+    min-width: 0;
+  }
+  body .workspace-shell .workspace-body .member-page .access-name bdi {
+    display: inline; font-size: 13px; color: var(--secondary); line-height: 1.5;
+  }
+  body .workspace-shell .workspace-body .member-page .access-identity-meta bdi + bdi::before {
+    content: "·"; margin-inline-end: 8px; color: var(--secondary);
+  }
+  body .workspace-shell .workspace-body .member-page .access-status {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 32px; padding: 3px 14px 1px; margin-inline-start: auto;
+    border-radius: 999px; background: var(--selected); color: var(--action);
+    font-size: 12.5px; font-weight: 700; line-height: 1; white-space: nowrap;
+    flex: none;
+  }
+  body .workspace-shell .workspace-body .member-page .access-status[data-active="false"] {
+    background: var(--attention); color: var(--text);
+  }
+  body .workspace-shell .workspace-body .member-page .access-identity .access-password-action {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; height: 44px; padding: 2px 18px 0; flex: none;
+    border: 1px solid var(--border); border-radius: 11px;
+    background: var(--surface); color: var(--action);
+    font-size: 13.5px; font-weight: 700; line-height: 1; white-space: nowrap;
+    cursor: pointer; box-sizing: border-box;
+  }
+  body .workspace-shell .workspace-body .member-page .access-identity .access-password-action:hover,
+  body .workspace-shell .workspace-body .member-page .access-identity .access-password-action[aria-expanded="true"] {
+    background: var(--action); border-color: var(--action); color: #fff;
+  }
+  body .workspace-shell .workspace-body .member-page .access-panel .password-settings {
+    max-width: none; padding: 18px 22px; border: 0;
+    border-bottom: 1px solid var(--border); border-radius: 0;
+  }
+
+  /* Settings card: role, mobile and entry permission in one aligned row */
+  body .workspace-shell .workspace-body .member-page .access-settings {
+    display: grid; align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(300px, 1fr);
+    gap: 8px 20px; margin: 0; padding: 20px 22px;
+    background: var(--canvas); border: 0; border-bottom: 1px solid var(--border);
+    min-width: 0;
+  }
+  body .workspace-shell .workspace-body .member-page .access-role {
+    display: grid; grid-template-rows: 20px 44px minmax(20px, auto);
+    gap: 6px; min-width: 0; margin: 0;
+  }
+  body .workspace-shell .workspace-body .member-page .access-field-label {
+    display: flex; align-items: center; min-height: 20px;
+    font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--text);
+  }
+  body .workspace-shell .workspace-body .member-page .access-role :is(select, input) {
+    width: 100%; height: 44px; min-height: 44px; margin: 0;
+    padding: 2px 14px 0; box-sizing: border-box;
+    border: 1px solid var(--border); border-radius: 11px;
+    background: var(--surface); color: var(--text);
+    font-size: 14px; line-height: 1.4;
+  }
+  body .workspace-shell .workspace-body .member-page .access-role select {
+    appearance: none; -webkit-appearance: none; padding-left: 40px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23655d70' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: left 14px center;
+  }
+  body .workspace-shell .workspace-body .member-page .access-role input[dir="ltr"] {
+    text-align: left;
+  }
+  body .workspace-shell .workspace-body .member-page .access-field-hint {
+    display: block; margin: 0; font-size: 12px; line-height: 1.7;
+    color: var(--secondary);
+  }
+  @media (min-width: 1181px) {
+    body .workspace-shell .workspace-body .member-page .access-field-hint {
+      white-space: nowrap;
+    }
+  }
+  body .workspace-shell .workspace-body .member-page .access-activation {
+    display: flex; align-items: center; gap: 12px;
+    height: 44px; min-height: 44px; margin: 26px 0 0; padding: 0 14px;
+    border: 1px solid var(--border); border-radius: 11px;
+    background: var(--surface); box-sizing: border-box; cursor: pointer;
+  }
+  body .workspace-shell .workspace-body .member-page .access-activation input[type="checkbox"] {
+    appearance: none; -webkit-appearance: none;
+    position: relative; width: 48px; height: 28px; min-height: 28px;
+    margin: 0; flex: none; border: 0; border-radius: 999px;
+    background: #cfc5dc; cursor: pointer;
+    transition: background-color 140ms ease;
+  }
+  body .workspace-shell .workspace-body .member-page .access-activation input[type="checkbox"]::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 22px; height: 22px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 4px rgb(42 23 63 / .3);
+    transition: transform 140ms ease;
+  }
+  body .workspace-shell .workspace-body .member-page .access-activation input[type="checkbox"]:checked {
+    background: var(--action);
+  }
+  body .workspace-shell .workspace-body .member-page .access-activation input[type="checkbox"]:checked::after {
+    transform: translateX(20px);
+  }
+  body .workspace-shell .workspace-body .member-page .access-activation input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--action); outline-offset: 2px;
+  }
+  body .workspace-shell .workspace-body .member-page .access-activation input[type="checkbox"]:disabled {
+    opacity: .55; cursor: default;
+  }
+  body .workspace-shell .workspace-body .member-page .access-activation-text {
+    display: grid; gap: 0; min-width: 0;
+  }
+  body .workspace-shell .workspace-body .member-page .access-activation-text strong {
+    display: block; font-size: 13.5px; font-weight: 700; line-height: 1.45;
+    color: var(--text);
+  }
+  body .workspace-shell .workspace-body .member-page .access-activation-text small {
+    display: block; margin: 0; font-size: 11.5px; line-height: 1.45;
+    color: var(--secondary); white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 1180px) and (min-width: 751px) {
+    body .workspace-shell .workspace-body .member-page .access-settings {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    body .workspace-shell .workspace-body .member-page .access-activation {
+      grid-column: 1 / -1; margin-top: 6px; height: 52px; min-height: 52px;
+    }
+  }
+
+  /* Permissions heading + search */
+  body .workspace-shell .workspace-body .member-page .access-permission-heading {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 20px 22px 4px;
+  }
+  body .workspace-shell .workspace-body .member-page .access-permission-heading h3 {
+    margin: 0; font-size: 17px; font-weight: 700; line-height: 1.5;
+  }
+  body .workspace-shell .workspace-body .member-page .access-permission-heading p {
+    margin: 2px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--secondary);
+  }
+  body .workspace-shell .workspace-body .member-page .access-selected-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 34px; padding: 4px 16px 2px; flex: none;
+    border-radius: 999px; background: var(--action); color: #fff;
+    font-size: 13px; font-weight: 800; line-height: 1; white-space: nowrap;
+  }
+  body .workspace-shell .workspace-body .member-page .access-search {
+    display: block; position: relative; padding: 12px 22px 16px; margin: 0;
+  }
+  body .workspace-shell .workspace-body .member-page .access-search > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  body .workspace-shell .workspace-body .member-page .access-search input {
+    width: 100%; height: 46px; min-height: 46px; margin: 0;
+    padding: 2px 44px 0 14px !important; box-sizing: border-box;
+    border: 1px solid var(--border); border-radius: 12px;
+    background-color: var(--canvas); color: var(--text);
+    font-size: 14px; line-height: 1.4;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23655d70' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 15px center;
+  }
+
+  /* Category sidebar + options */
+  body .workspace-shell .workspace-body .member-page .access-browser {
+    display: grid; grid-template-columns: 244px minmax(0, 1fr);
+    border-top: 1px solid var(--border); align-items: stretch;
+  }
+  body .workspace-shell .workspace-body .member-page .access-categories {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 16px 14px; background: var(--canvas);
+    border-inline-end: 1px solid var(--border); min-width: 0;
+  }
+  body .workspace-shell .workspace-body .member-page .access-categories button {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; width: 100%; min-height: 46px; height: auto;
+    padding: 4px 12px 2px; margin: 0; box-sizing: border-box;
+    border: 1px solid transparent; border-inline-start: 3px solid transparent;
+    border-radius: 10px; background: transparent; color: var(--secondary);
+    font-size: 13.5px; font-weight: 600; line-height: 1.4;
+    text-align: start; cursor: pointer;
+  }
+  body .workspace-shell .workspace-body .member-page .access-categories button > span {
+    flex: 1; min-width: 0; overflow-wrap: anywhere;
+  }
+  body .workspace-shell .workspace-body .member-page .access-categories button small {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 30px; height: 24px; padding: 2px 8px 0; flex: none;
+    border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface); color: var(--secondary);
+    font-size: 12px; font-weight: 700; line-height: 1; box-sizing: border-box;
+  }
+  body .workspace-shell .workspace-body .member-page .access-categories button:hover {
+    background: var(--selected); color: var(--action);
+  }
+  body .workspace-shell .workspace-body .member-page .access-categories button.selected {
+    background: var(--selected); color: var(--action); font-weight: 800;
+    border-inline-start-color: var(--action);
+  }
+  body .workspace-shell .workspace-body .member-page .access-categories button.selected small {
+    background: var(--action); border-color: var(--action); color: #fff;
+  }
+  body .workspace-shell .workspace-body .member-page .access-options {
+    margin: 0; padding: 16px 20px 20px; border: 0; min-width: 0;
+  }
+  body .workspace-shell .workspace-body .member-page .access-options-legend {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; padding: 0;
+  }
+  body .workspace-shell .workspace-body .member-page .access-options-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding-bottom: 12px; margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  body .workspace-shell .workspace-body .member-page .access-options-head h4 {
+    margin: 0; font-size: 15px; font-weight: 800; line-height: 1.5;
+    color: var(--text); min-width: 0; overflow-wrap: anywhere;
+  }
+  body .workspace-shell .workspace-body .member-page .access-select-all {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 40px; height: 40px; padding: 2px 16px 0; flex: none;
+    border: 1px solid var(--action); border-radius: 10px;
+    background: var(--selected); color: var(--action);
+    font-size: 13px; font-weight: 800; line-height: 1; white-space: nowrap;
+    cursor: pointer; box-sizing: border-box;
+  }
+  body .workspace-shell .workspace-body .member-page .access-select-all:hover:not(:disabled) {
+    background: var(--action); color: #fff;
+  }
+  body .workspace-shell .workspace-body .member-page .access-select-all:disabled {
+    opacity: .55; cursor: default;
+  }
+  body .workspace-shell .workspace-body .member-page .access-option-list {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px;
+  }
+  @media (min-width: 1400px) {
+    body .workspace-shell .workspace-body .member-page .access-option-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px;
+    }
+  }
+  body .workspace-shell .workspace-body .member-page .access-option {
+    display: flex; align-items: center; gap: 12px;
+    min-height: 64px; margin: 0; padding: 10px 14px; box-sizing: border-box;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface); cursor: pointer;
+  }
+  body .workspace-shell .workspace-body .member-page .access-option:hover {
+    border-color: color-mix(in srgb, var(--action) 45%, var(--border));
+  }
+  body .workspace-shell .workspace-body .member-page .access-option.checked {
+    background: var(--selected);
+    border-color: color-mix(in srgb, var(--action) 40%, var(--border));
+  }
+  body .workspace-shell .workspace-body .member-page .access-option:is([data-source="role"], [data-source="system"]),
+  body .workspace-shell .workspace-body .member-page .access-options:disabled .access-option {
+    cursor: default;
+  }
+  body .workspace-shell .workspace-body .member-page .access-option input[type="checkbox"] {
+    appearance: none; -webkit-appearance: none;
+    display: grid; place-items: center;
+    width: 24px; height: 24px; min-height: 24px; margin: 0; flex: none;
+    border: 2px solid color-mix(in srgb, var(--secondary) 55%, var(--border));
+    border-radius: 7px; background: var(--surface); cursor: pointer;
+    box-sizing: border-box;
+  }
+  body .workspace-shell .workspace-body .member-page .access-option input[type="checkbox"]:checked {
+    background: var(--action); border-color: var(--action);
+    opacity: 1;
+  }
+  body .workspace-shell .workspace-body .member-page .access-option input[type="checkbox"]:checked::after {
+    content: ""; width: 12px; height: 7px;
+    border: solid #fff; border-width: 0 0 2.5px 2.5px;
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+  body .workspace-shell .workspace-body .member-page .access-option input[type="checkbox"]:disabled {
+    opacity: 1; cursor: default;
+  }
+  body .workspace-shell .workspace-body .member-page .access-option[data-source="system"] input[type="checkbox"] {
+    background: var(--canvas); border-color: var(--border);
+  }
+  body .workspace-shell .workspace-body .member-page .access-option input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--action); outline-offset: 2px;
+  }
+  body .workspace-shell .workspace-body .member-page .access-option-text {
+    display: grid; gap: 3px; flex: 1; min-width: 0; justify-items: start;
+  }
+  body .workspace-shell .workspace-body .member-page .access-option-text strong {
+    display: block; font-size: 14px; font-weight: 600; line-height: 1.55;
+    color: var(--text); overflow-wrap: anywhere;
+  }
+  body .workspace-shell .workspace-body .member-page .access-option-source {
+    display: block; margin: 0; font-size: 12px; line-height: 1.6;
+    color: var(--secondary);
+  }
+  body .workspace-shell .workspace-body .member-page .access-option[data-source="role"] .access-option-source {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 22px; padding: 2px 10px 0; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--action) 35%, var(--border));
+    background: var(--surface); color: var(--action);
+    font-size: 11.5px; font-weight: 800; line-height: 1; white-space: nowrap;
+  }
+  body .workspace-shell .workspace-body .member-page .access-option[data-source="system"] .access-option-source {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 22px; padding: 2px 10px 0; border-radius: 999px;
+    border: 1px solid #ecdc9e; background: var(--attention); color: #8a6d1a;
+    font-size: 11.5px; font-weight: 800; line-height: 1; white-space: nowrap;
+  }
+  body .workspace-shell .workspace-body .member-page .access-option-state {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 26px; padding: 3px 11px 1px; margin-inline-start: auto;
+    flex: none; border-radius: 999px;
+    font-size: 11.5px; font-style: normal; font-weight: 800; line-height: 1;
+    white-space: nowrap;
+  }
+  body .workspace-shell .workspace-body .member-page .access-option-state.is-ready {
+    background: #e2f2e4; color: #2e7d46;
+  }
+  body .workspace-shell .workspace-body .member-page .access-option-state.is-future {
+    background: #fdf3cf; color: #8a6d1a;
+  }
+  body .workspace-shell .workspace-body .member-page .access-options-empty {
+    margin: 0; padding: 28px 16px; text-align: center;
+    border: 1px dashed var(--border); border-radius: 12px;
+    color: var(--secondary); font-size: 13.5px; line-height: 1.7;
+  }
+
+  /* Sticky save footer inside the card */
+  body .workspace-shell .workspace-body .member-page .access-footer {
+    position: sticky; bottom: 16px; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+    margin: 4px 16px 16px; padding: 12px 14px;
+    border: 1px solid var(--border); border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 12px 32px rgb(42 23 63 / .14);
+  }
+  body .workspace-shell .workspace-body .member-page .access-footer p {
+    flex: 1; min-width: 200px; margin: 0;
+    font-size: 13px; line-height: 1.7; color: var(--secondary);
+  }
+  body .workspace-shell .workspace-body .member-page .access-footer-actions {
+    display: flex; align-items: center; gap: 10px; flex: none;
+  }
+  body .workspace-shell .workspace-body .member-page .access-footer .access-save {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 190px; min-height: 50px; height: 50px; padding: 2px 28px 0;
+    border: 0; border-radius: 12px; background: var(--action); color: #fff;
+    font-size: 15px; font-weight: 800; line-height: 1; cursor: pointer;
+    box-shadow: 0 8px 20px rgb(113 34 114 / .25); box-sizing: border-box;
+  }
+  body .workspace-shell .workspace-body .member-page .access-footer .access-save:hover:not(:disabled) {
+    background: var(--action-hover, #90278e);
+  }
+  body .workspace-shell .workspace-body .member-page .access-footer .access-save:disabled {
+    opacity: .6; cursor: default; box-shadow: none;
+  }
+  body .workspace-shell .workspace-body .member-page .access-footer .access-reload {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 50px; height: 50px; padding: 2px 20px 0;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface); color: var(--action);
+    font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer;
+    box-sizing: border-box;
+  }
+
+  /* Mobile: v2 app feel — chip rail, large rows, save bar above bottom nav */
+  @media (max-width: 750px) {
+    body .workspace-shell .workspace-body .member-page .access-panel {
+      border-radius: 20px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-identity {
+      flex-wrap: wrap; gap: 10px 12px; padding: 16px;
+      border-radius: 20px 20px 0 0;
+    }
+    body .workspace-shell .workspace-body .member-page .access-name {
+      flex: 1 1 calc(100% - 62px);
+    }
+    body .workspace-shell .workspace-body .member-page .access-name h2 {
+      font-size: 16px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-status {
+      order: 3; margin-inline-start: 0; min-height: 34px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-identity .access-password-action {
+      order: 4; flex: 1 1 auto; min-height: 48px; height: 48px;
+      border-radius: 14px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-panel .password-settings {
+      padding: 16px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-settings {
+      grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-role {
+      grid-template-rows: auto var(--m2-field-h, 50px) auto; gap: 7px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-role :is(select, input) {
+      height: var(--m2-field-h, 50px); min-height: var(--m2-field-h, 50px);
+      border-radius: 16px; padding: 2px 15px 0;
+    }
+    body .workspace-shell .workspace-body .member-page .access-role select {
+      background-position: left 15px center;
+    }
+    body .workspace-shell .workspace-body .member-page .access-field-hint {
+      white-space: normal;
+    }
+    body .workspace-shell .workspace-body .member-page .access-activation {
+      margin-top: 0; height: 58px; min-height: 58px; padding: 0 14px;
+      border-radius: 16px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-activation-text small {
+      white-space: normal;
+    }
+    body .workspace-shell .workspace-body .member-page .access-permission-heading {
+      padding: 16px 16px 2px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-permission-heading h3 {
+      font-size: 16px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-search {
+      /* mobile-v2 zeroes [class*="-search"] padding with !important */
+      padding: 12px 16px 14px !important;
+    }
+    body .workspace-shell .workspace-body .member-page .access-search input {
+      height: var(--m2-field-h, 50px); min-height: var(--m2-field-h, 50px);
+      border-radius: 16px; background-position: right 16px center;
+    }
+    body .workspace-shell .workspace-body .member-page .access-browser {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    body .workspace-shell .workspace-body .member-page .access-categories {
+      flex-direction: row; flex-wrap: nowrap; gap: 8px;
+      overflow-x: auto; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 16px; border-inline-end: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    body .workspace-shell .workspace-body .member-page .access-categories::-webkit-scrollbar {
+      display: none;
+    }
+    body .workspace-shell .workspace-body .member-page .access-categories button {
+      flex: none; width: auto; min-height: 48px; height: 48px;
+      padding: 2px 14px 0; gap: 8px;
+      border: 1px solid var(--border); border-radius: 999px;
+      background: var(--surface); white-space: nowrap;
+    }
+    body .workspace-shell .workspace-body .member-page .access-categories button > span {
+      flex: none; overflow-wrap: normal;
+    }
+    body .workspace-shell .workspace-body .member-page .access-categories button small {
+      min-width: 26px; height: 22px; background: var(--canvas);
+    }
+    body .workspace-shell .workspace-body .member-page .access-categories button.selected {
+      background: var(--action); border-color: var(--action); color: #fff;
+    }
+    body .workspace-shell .workspace-body .member-page .access-categories button.selected small {
+      background: #fff; border-color: #fff; color: var(--action);
+    }
+    body .workspace-shell .workspace-body .member-page .access-options {
+      padding: 14px 16px 16px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-options-head {
+      padding-bottom: 10px; margin-bottom: 10px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-select-all {
+      min-height: 48px; height: 48px; padding: 2px 14px 0;
+      border-radius: 14px; font-size: 12.5px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-option {
+      min-height: 66px; padding: 12px; border-radius: 16px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-option input[type="checkbox"] {
+      width: 26px; height: 26px; min-height: 26px; border-radius: 8px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-footer {
+      bottom: calc(98px + env(safe-area-inset-bottom)); z-index: 30;
+      margin: 2px 12px 12px; padding: 10px; border-radius: 18px;
+      gap: 10px; flex-wrap: wrap;
+    }
+    body .workspace-shell .workspace-body .member-page .access-footer p {
+      flex: 1 1 150px; min-width: 0; font-size: 12.5px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-footer-actions {
+      flex: 1 1 170px;
+    }
+    body .workspace-shell .workspace-body .member-page .access-footer .access-save {
+      flex: 1; width: 100%; min-width: 0;
+      min-height: var(--m2-primary-h, 54px); height: var(--m2-primary-h, 54px);
+      border-radius: 16px; background: var(--m2-gradient, var(--action));
+    }
+    body .workspace-shell .workspace-body .member-page .access-footer .access-reload {
+      min-height: var(--m2-primary-h, 54px); height: var(--m2-primary-h, 54px);
+      border-radius: 16px;
+    }
+  }
+}
